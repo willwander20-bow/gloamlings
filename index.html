@@ -126,6 +126,10 @@ nav.tabs button .dot{position:absolute;margin:-2px 0 0 18px;width:9px;height:9px
 .cc.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
 .cc .star{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-size:15px;line-height:1}
 .cc .star.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.cc.legend{border-color:#e8c36a;box-shadow:0 0 0 2px rgba(232,195,106,.3),0 0 18px -4px rgba(232,195,106,.55)}
+.cc.legend .mt{color:#e8c36a}
+.bar.rest i{background:linear-gradient(90deg,#7f6bd8,#b8a8ff)!important;animation:restpulse 2.4s ease-in-out infinite}
+@keyframes restpulse{50%{filter:brightness(1.3)}}
 .cc.unk .sp svg{filter:brightness(0) opacity(.28)}
 .sectionh{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 10px}
 .sectionh h2{font-size:22px}
@@ -199,7 +203,7 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 
 <div id="app">
   <header class="top">
-    <div class="brand"><h1>Gloamlings</h1><span>field notes · v1.3</span></div>
+    <div class="brand"><h1>Gloamlings</h1><span>field notes · v1.4</span></div>
     <div class="chips">
       <span class="chip mono" title="Glints"><i class="glint"></i><b id="glints">0</b></span>
       <button class="chip btn" id="sndBtn" aria-label="Toggle sound" title="Sound"></button>
@@ -258,7 +262,7 @@ function setMusic(){clearInterval(musicT);if(S.music&&S.sound){ac();musicT=setIn
 
 /* ============ creature art ============ */
 let GID=0;
-const BODY={blob:{rx:54,ry:50,cy:122},tall:{rx:46,ry:62,cy:114},wide:{rx:68,ry:48,cy:124},big:{rx:66,ry:64,cy:112}};
+const BODY={blob:{rx:54,ry:50,cy:122},tall:{rx:46,ry:62,cy:114},wide:{rx:68,ry:48,cy:124},big:{rx:66,ry:64,cy:112},chunk:{rx:78,ry:66,cy:112}};
 function ring(c,n,from,to,fac,col,w=.13){let o='';for(let i=0;i<n;i++){const t=n===1?0:from+(to-from)*i/(n-1);const P=u=>[c.cx+c.rx*Math.sin(u),c.cy-c.ry*Math.cos(u)];const a=P(t-w),b=P(t+w),tip=[c.cx+c.rx*fac*Math.sin(t),c.cy-c.ry*fac*Math.cos(t)];o+=`<path d="M${a[0].toFixed(1)},${a[1].toFixed(1)} L${tip[0].toFixed(1)},${tip[1].toFixed(1)} L${b[0].toFixed(1)},${b[1].toFixed(1)}Z" fill="${col}" stroke="${shade(col,-.3)}" stroke-width="2" stroke-linejoin="round"/>`}return o}
 function tipArt(t,x,y,a,m,s=1){
   const k=s;
@@ -292,12 +296,20 @@ const FX={
   kintsugi(c){const g=d=>`<path d="${d}" stroke="${c.p[2]}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;return ['',`<g clip-path="url(#${c.id}c)">`+g(`M${c.cx-c.rx*.95},${c.cy+c.ry*.2} l12,8 l-4,12 l11,10`)+g(`M${c.cx+c.rx*.95},${c.cy+c.ry*.1} l-11,9 l8,9 l-6,12`)+g(`M${c.cx-c.rx*.5},${c.cy+c.ry*.92} l6,-9 l-3,-8`)+'</g>']},
   strap(c){const d=`M${c.cx-c.rx*.85},${c.cy+c.ry*.3} L${c.cx+16},${c.cy+c.ry*.56}`;return ['',`<g clip-path="url(#${c.id}c)"><path d="${d}" stroke="#3b2214" stroke-width="9" stroke-linecap="round"/><path d="${d}" stroke="#7a4a2c" stroke-width="5.5" stroke-linecap="round"/></g>`]},
   satchel(c){const x=c.cx+2,y=c.cy+c.ry*.5;return ['',`<rect x="${x}" y="${y}" width="30" height="25" rx="4" fill="#7a4a2c" stroke="#3b2214" stroke-width="3"/><path d="M${x+3},${y+8} L${x+27},${y+8}" stroke="#3b2214" stroke-width="2" opacity=".7"/><rect x="${x+12}" y="${y+5}" width="7" height="8" rx="1.5" fill="#d8a845" stroke="#3b2214" stroke-width="1.8"/><circle cx="${x+4}" cy="${y-2}" r="3.2" fill="none" stroke="#9b8f7a" stroke-width="2"/>`]},
+  aussieEars(c,a){const X=c.x,fl=a==='fluffy';let o='';for(const s of[-1,1]){const b1=[c.cx+s*c.rx*.12,c.cy-c.ry*.92],b2=[c.cx+s*c.rx*.9,c.cy-c.ry*.42],up=[c.cx+s*c.rx*.5,c.cy-c.ry-30],fold=[c.cx+s*c.rx*1.0,c.cy-c.ry-(fl?8:14)];o+=`<path d="M${b1} L${up} L${fold} L${b2}Z" fill="${X.ear||c.p[0]}" stroke="${shade(X.ear||c.p[0],-.4)}" stroke-width="3" stroke-linejoin="round"/><path d="M${up} L${fold}" stroke="${shade(X.ear||c.p[0],-.55)}" stroke-width="3" opacity=".6"/>`;if(fl)o+=`<path d="M${c.cx+s*c.rx*.62},${c.cy-c.ry*.6} q${s*8},-10 ${s*6},-22 M${c.cx+s*c.rx*.78},${c.cy-c.ry*.5} q${s*8},-10 ${s*4},-20" stroke="${X.white}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/>`;o+=`<path d="M${c.cx+s*c.rx*.4},${c.cy-c.ry*.85} L${c.cx+s*c.rx*.55},${c.cy-c.ry-14} L${c.cx+s*c.rx*.78},${c.cy-c.ry*.55}Z" fill="${X.tan}" opacity=".55"/>`}return [o,'']},
+  plume(c){const X=c.x,ox=c.cx+c.rx*.72,oy=c.cy+c.ry*.4,pts=`M${ox},${oy} C${ox+18},${oy+8} ${ox+32},${oy-6} ${ox+26},${oy-38}`;let t='';for(let i=0;i<3;i++){const u=.35+i*.22,px=ox+26*u+6*Math.sin(u*3),py=oy-38*u+4;t+=`<path d="M${px},${py} q${7},${-3} ${10},${5}" stroke="${shade(X.white,-.1)}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/>`}return [`<path d="${pts}" stroke="${shade(c.p[0],-.4)}" stroke-width="22" fill="none" stroke-linecap="round"/><path d="${pts}" stroke="${X.tail||c.p[0]}" stroke-width="16" fill="none" stroke-linecap="round"/>${t}<ellipse cx="${ox+26}" cy="${oy-40}" rx="8" ry="11" fill="${X.white}" stroke="${shade(X.white,-.3)}" stroke-width="2"/>`,'']},
+  halo(c){const g=c.p[2];return [`<g><circle cx="100" cy="${c.cy}" r="92" fill="${g}" opacity=".16"><animate attributeName="opacity" values=".1;.26;.1" dur="3.4s" repeatCount="indefinite"/></circle><circle cx="100" cy="${c.cy}" r="80" fill="none" stroke="${g}" stroke-width="2" stroke-dasharray="3 9" opacity=".7"/></g>`,'']},
+  sparkle(c){const st=(x,y,r)=>`<path d="M${x},${y-r} L${x+r*.28},${y-r*.28} L${x+r},${y} L${x+r*.28},${y+r*.28} L${x},${y+r} L${x-r*.28},${y+r*.28} L${x-r},${y} L${x-r*.28},${y-r*.28}Z" fill="#fff6c8" opacity=".95"/>`;return ['',st(26,34,8)+st(176,52,6)+st(166,150,7)+st(30,140,5)]},
+  merle(c){const X=c.x,d=X.dark,bl=[[-.55,-.62,15,11],[.35,-.7,17,10],[-.8,-.1,12,16],[.75,-.2,13,14],[-.2,-.3,10,8],[.55,.3,15,12],[-.62,.4,12,11],[.05,-.85,9,6]];let o=`<g clip-path="url(#${c.id}c)">`;for(const[x,y,rx,ry]of bl)o+=`<ellipse cx="${c.cx+x*c.rx}" cy="${c.cy+y*c.ry}" rx="${rx}" ry="${ry}" fill="${d}" opacity=".78"/>`;for(const[x,y]of[[-.3,-.5],[.2,-.45],[.6,-.05],[-.7,.25],[.3,.55]])o+=`<circle cx="${c.cx+x*c.rx}" cy="${c.cy+y*c.ry}" r="4" fill="${shade(c.p[0],.3)}" opacity=".7"/>`;return ['',o+'</g>']},
+  ruff(c){const X=c.x;let o=`<g clip-path="url(#${c.id}c)"><path d="M${c.cx-c.rx*.5},${c.cy+c.ry*.12} Q${c.cx},${c.cy+c.ry*.5} ${c.cx+c.rx*.5},${c.cy+c.ry*.12} L${c.cx+c.rx*.62},${c.cy+c.ry*.55}`;for(let i=0;i<5;i++)o+=` L${c.cx+c.rx*(.5-i*.25)},${c.cy+c.ry*(.72+(i%2?.0:.14))}`;o+=` L${c.cx-c.rx*.62},${c.cy+c.ry*.55}Z" fill="${X.white}" opacity=".97"/></g>`;return ['',o]},
+  blaze(c){const X=c.x,w=c.rx*.09,y0=c.cy-c.ry*.98,ye=c.cy-c.ry*.08;return ['',`<g clip-path="url(#${c.id}c)"><path d="M${c.cx-w},${y0} L${c.cx+w},${y0} L${c.cx+w*1.1},${ye} L${c.cx+c.rx*.2},${c.cy+c.ry*.12} Q${c.cx},${c.cy+c.ry*.4} ${c.cx-c.rx*.2},${c.cy+c.ry*.12} L${c.cx-w*1.1},${ye}Z" fill="${X.white}"/></g><ellipse cx="${c.cx}" cy="${c.cy+c.ry*.13}" rx="7" ry="5" fill="#1d2430"/><ellipse cx="${c.cx-2}" cy="${c.cy+c.ry*.13-1.5}" rx="2.2" ry="1.4" fill="#fff" opacity=".6"/>`]},
+  tanpts(c){const X=c.x,ex=c.rx*.38,y=c.cy-c.ry*.1;let o='';for(const s of[-1,1])o+=`<ellipse cx="${c.cx+s*(ex+4)}" cy="${y-19}" rx="7" ry="4.5" fill="${X.tan}" stroke="${shade(X.tan,-.35)}" stroke-width="1.6"/><path d="M${c.cx+s*c.rx*.52},${c.cy+c.ry*.08} q${s*12},4 ${s*10},18 q${-s*10},2 ${-s*20},-6Z" fill="${X.tan}" opacity=".9"/>`;return ['',o]},
   specs(c){const ex=c.rx*.38,y=c.cy-c.ry*.1,r=(c.s===1?11:9.5)+6;return ['',`<circle cx="${c.cx-ex}" cy="${y}" r="${r}" fill="rgba(255,255,255,.18)" stroke="#e8c36a" stroke-width="3"/><circle cx="${c.cx+ex}" cy="${y}" r="${r}" fill="rgba(255,255,255,.18)" stroke="#e8c36a" stroke-width="3"/><path d="M${c.cx-ex+r},${y} L${c.cx+ex-r},${y}" stroke="#e8c36a" stroke-width="3"/>`]}
 };
 function eyes(c,mood){const ex=c.rx*.38,y=c.cy-c.ry*.1,r=c.s===1?11:9.5,D='#1d2430';let o='<g class="eyes">';for(const s of[-1,1]){const x=c.cx+s*ex;
   if(mood==='happy')o+=`<path d="M${x-r},${y+3} Q${x},${y-r*1.3} ${x+r},${y+3}" stroke="${D}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
   else if(mood==='sleep')o+=`<path d="M${x-r},${y-1} Q${x},${y+r*.9} ${x+r},${y-1}" stroke="${D}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
-  else{o+=`<ellipse cx="${x}" cy="${y}" rx="${r*.85}" ry="${r}" fill="${c.glow?'#6a2f12':D}"/>${c.glow?`<ellipse cx="${x}" cy="${y}" rx="${r*.62}" ry="${r*.74}" fill="#ffb347"/><circle cx="${x}" cy="${y}" r="${r*.3}" fill="#fff3c8"/>`:''}<circle cx="${x-r*.28}" cy="${y-r*.35}" r="${r*.32}" fill="#fff"/><circle cx="${x+r*.25}" cy="${y+r*.32}" r="${r*.15}" fill="#fff" opacity=".7"/>`;
+  else{o+=`<ellipse cx="${x}" cy="${y}" rx="${r*.85}" ry="${r}" fill="${c.glow?'#6a2f12':(c.iris?c.iris[s<0?0:1]:D)}"/>${c.iris?`<ellipse cx="${x}" cy="${y}" rx="${r*.5}" ry="${r*.62}" fill="${D}"/>`:''}${c.glow?`<ellipse cx="${x}" cy="${y}" rx="${r*.62}" ry="${r*.74}" fill="#ffb347"/><circle cx="${x}" cy="${y}" r="${r*.3}" fill="#fff3c8"/>`:''}<circle cx="${x-r*.28}" cy="${y-r*.35}" r="${r*.32}" fill="#fff"/><circle cx="${x+r*.25}" cy="${y+r*.32}" r="${r*.15}" fill="#fff" opacity=".7"/>`;
     if(mood==='sad'){const ix=x-s*r,ox=x+s*r;o+=`<path d="M${ix},${y-r-9} L${ox},${y-r-1}" stroke="${D}" stroke-width="3.5" stroke-linecap="round"/>`}
     if(mood==='fierce'){const ix=x-s*r,ox=x+s*r;o+=`<path d="M${ix},${y-r-2} L${ox},${y-r-10}" stroke="${D}" stroke-width="4" stroke-linecap="round"/>`}}}
   return o+'</g>'}
@@ -309,11 +321,11 @@ function mouth(c,mood){const x=c.cx,y=c.cy+c.ry*.24,D='#1d2430';
   return `<path d="M${x-6},${y} Q${x},${y+7} ${x+6},${y}" stroke="${D}" stroke-width="3" fill="none" stroke-linecap="round"/>`}
 function draw(spId,mood='ok'){
   const sp=SP[spId]||SPX[spId],B=BODY[sp.body],id='g'+(++GID);
-  const c={cx:100,cy:B.cy,rx:B.rx,ry:B.ry,p:sp.pal,t:sp.t,s:sp.s,id,glow:sp.glow};
+  const c={cx:100,cy:B.cy,rx:B.rx,ry:B.ry,p:sp.pal,t:sp.t,s:sp.s,id,glow:sp.glow,iris:sp.iris,x:sp.x||{}};
   const m=sp.pal[0],b=sp.pal[1],stroke=shade(m,-.35);
   let back='',front='';
   for(const f of sp.feat){const [n,a]=f.split(':');const r=FX[n](c,a);back+=r[0];front+=r[1]}
-  const feet=[-1,1].map(s=>`<ellipse cx="${c.cx+s*c.rx*.42}" cy="${c.cy+c.ry-3}" rx="17" ry="10" fill="${shade(m,-.2)}" stroke="${stroke}" stroke-width="3"/>`).join('');
+  const feet=[-1,1].map(s=>`<ellipse cx="${c.cx+s*c.rx*.42}" cy="${c.cy+c.ry-3}" rx="17" ry="10" fill="${sp.feet||shade(m,-.2)}" stroke="${stroke}" stroke-width="3"/>`).join('');
   const zs=mood==='sleep'?`<text class="zz" x="${c.cx+c.rx*.55}" y="${c.cy-c.ry*.55}" font-size="26">z</text><text class="zz" x="${c.cx+c.rx*.8}" y="${c.cy-c.ry*.8}" font-size="19">z</text>`:'';
   return `<svg viewBox="0 0 200 200" role="img" aria-label="${esc(sp.n)}"><defs><radialGradient id="${id}b" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="${shade(m,.28)}"/><stop offset=".55" stop-color="${m}"/><stop offset="1" stop-color="${shade(m,-.14)}"/></radialGradient><clipPath id="${id}c"><ellipse cx="${c.cx}" cy="${c.cy}" rx="${c.rx}" ry="${c.ry}"/></clipPath></defs>
   <ellipse cx="100" cy="178" rx="${c.rx*.95}" ry="8" fill="rgba(0,0,0,.22)"/>
@@ -347,7 +359,9 @@ const SP={
  hushling:{n:'Hushling',t:'dusk',s:1,evo:'murkowl',arch:'bal',body:'blob',pal:['#a88b6a','#f1e6d4','#d9a441'],feat:['tufts','disc','barring'],lore:'Arrives in the quiet part of the evening and stays exactly as long as the quiet does. Blinks first.'},
  murkowl:{n:'Murkowl',t:'dusk',s:2,evo:'duskwarden',arch:'bal',body:'tall',pal:['#7f6a8f','#e9dff0','#d9a441'],feat:['tufts','disc','barring','wings'],lore:'Knows who ate the last of something. Will not say. Will look at you until you say it yourself.'},
  duskwarden:{n:'Duskwarden',t:'dusk',s:3,arch:'bal',body:'big',pal:['#4f4470','#d8cde8','#f0c15a'],feat:['tufts','disc','barring','wings','stars'],lore:'Keeps the hours between dusk and dawn, and keeps them strictly. Its stare has ended arguments, and a few friendships.'},
- backlink:{n:'Backlink',t:'dusk',s:2,arch:'sneak',body:'tall',pal:['#2e3b52','#cfd9ec','#79e6d8'],feat:['ears','wings','link','stars'],special:true,lore:'Silas will not say where it came from. It connects things that had no business being connected, then looks pleased.'}
+ backlink:{n:'Backlink',t:'dusk',s:2,arch:'sneak',body:'tall',pal:['#2e3b52','#cfd9ec','#79e6d8'],feat:['ears','wings','link','stars'],special:true,lore:'Silas will not say where it came from. It connects things that had no business being connected, then looks pleased.'},
+ ashmere:{n:'Ashmere',t:'tide',s:3,legend:true,arch:'bal',boost:1.2,body:'big',pal:['#8591ad','#f5f2eb','#bfe4ff'],feet:'#f5f2eb',iris:['#5aa9e6','#7a4a24'],x:{dark:'#2a2d3d',white:'#f5f2eb',tan:'#c58a4a',ear:'#3c4259',tail:'#6f7a9c'},feat:['halo','aussieEars','plume','merle','ruff','blaze','tanpts','sparkle'],lore:'Marbled like a night sea, one eye the colour of a clear sky and one of a warm hearth. Watches a room the way a tide watches a shore.'},
+ jaxen:{n:'Jaxen',t:'spark',s:3,legend:true,arch:'spd',boost:1.2,body:'chunk',pal:['#2a2a33','#f5f2eb','#ffe27a'],feet:'#b5733a',iris:['#8a5230','#8a5230'],x:{dark:'#1d1d24',white:'#f5f2eb',tan:'#b5733a',ear:'#2a2a33',tail:'#2a2a33'},feat:['halo','aussieEars:fluffy','plume','ruff','blaze','tanpts','sparkle'],lore:'Dark as the space between two lightning strikes, with the storm saved up in the ears. Fluffy, loyal, and absolutely certain you were about to share that.'}
 };
 const SPX={silas:{n:'Silas',t:'dusk',s:2,body:'tall',glow:true,pal:['#c0562e','#e8946a','#f5b83a'],feat:['bigears','pencil','arms','slashes','kintsugi','strap','satchel','brows']}};
 const LINES={smolt:'cinderfox',sprig:'mossback',drip:'brinefin',zipwing:'voltmoth',gloamlet:'vesperling'};
@@ -364,7 +378,7 @@ const MV={
 const POOL={ember:['cinder','flare','singe','kindle','inferno'],moss:['leaf','snare','bramble','bask','overgrow'],tide:['splash','jet','drench','tidebrace','deluge'],spark:['nip','zap','jolt','charge','arc'],dusk:['gloam','jinx','bite','shade','pulse']};
 function learnset(id){const sp=SP[id];if(id==='backlink')return [[1,'wikilink'],[1,'dry'],[8,'headbutt'],[10,'xref'],[16,'shade'],[22,'graph']];const p=POOL[sp.t];return [[1,'nuzzle'],[1,p[0]],[4,p[1]],[7,'headbutt'],[9,p[2]],[14,p[3]],[20,p[4]]]}
 function moveset(id,L){const l=learnset(id).filter(x=>x[0]<=L).map(x=>x[1]);return l.slice(-4)}
-function stat(id,L,k){const sp=SP[id];let v=STG[sp.s][k]*ARCH[sp.arch][k]*(1+(L-1)*.09);return Math.floor(k==='hp'?v+8:v)}
+function stat(id,L,k){const sp=SP[id];let v=STG[sp.s][k]*ARCH[sp.arch][k]*(1+(L-1)*.09)*(sp.boost||1);return Math.floor(k==='hp'?v+8:v)}
 const FOOD={
  berry:{n:'Fenberry',i:'🫐',belly:22,joy:2,price:6,d:'Plain, reliable, slightly tart.'},
  stew:{n:'Hearty Stew',i:'🍲',belly:44,joy:4,price:18,d:'Fills the belly and the silence.'},
@@ -388,14 +402,16 @@ const MEDALS=[
  {id:'evo',i:'✨',n:'Grown up',d:'Evolve a Gloamling.',f:s=>s.stats.evolves>=1},
  {id:'bond',i:'💗',n:'Best friends',d:'Max out a bond.',f:s=>s.crea.some(c=>c.bond>=100)},
  {id:'silas',i:'🗿',n:'Silas approves',d:'Receive Silas’s gift.',f:s=>!!s.owned.backlink},
- {id:'guide',i:'🔭',n:'Field complete',d:'Record every species.',f:s=>Object.keys(s.seen).length>=ORDER.length},
- {id:'clear',i:'🏔️',n:'Stormcrown',d:'Beat Thane Orrin.',f:s=>!!s.cleared.ridge}
+ {id:'guide',i:'🔭',n:'Field complete',d:'Record every species.',f:s=>ORDER.every(id=>SP[id].legend||s.seen[id])},
+ {id:'clear',i:'🏔️',n:'Stormcrown',d:'Beat Thane Orrin.',f:s=>!!s.cleared.ridge},
+ {id:'metash',i:'🌊',n:'The Blue One',d:'Meet the legendary Ashmere.',f:s=>!!s.seen.ashmere},
+ {id:'metjax',i:'⚡',n:'The Dark One',d:'Meet the legendary Jaxen.',f:s=>!!s.seen.jaxen}
 ];
 
 /* ============ state ============ */
 const KEY='gloamlings.v1';
 let S=null;
-function fresh(){return {v:1,glints:30,inv:{berry:4,bun:1,charm:2},crea:[],active:null,party:[],seen:{},owned:{},cleared:{},stats:{wins:0,hatched:0,evolves:0,plays:0,fed:0},day:'',streak:null,errand:null,bed:false,last:Date.now(),sound:true,music:false,onboard:false,medals:{},saved:0,silasNote:''}}
+function fresh(){return {v:1,glints:30,inv:{berry:4,bun:1,charm:2},crea:[],active:null,party:[],seen:{},owned:{},cleared:{},stats:{wins:0,hatched:0,evolves:0,plays:0,fed:0},day:'',streak:null,errand:null,eggs:[],bed:false,last:Date.now(),sound:true,music:false,onboard:false,medals:{},saved:0,silasNote:''}}
 function loadLocal(){try{const j=localStorage.getItem(KEY);return j?JSON.parse(j):null}catch(e){return null}}
 function save(){S.saved=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 window.addEventListener('pagehide',()=>{if(S){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}});
@@ -486,6 +502,9 @@ function renderHome(m){
   petKey='';applySky($('#scene'));paintHome(true);
 }
 function bar(label,v,cls=''){const lv=v<25?'low':v<50?'mid':'';return `<div class="meter"><span>${label}</span><div class="bar ${cls||lv}"><i style="width:${Math.round(v)}%"></i></div><span class="mono muted">${Math.round(v)}</span></div>`}
+function paintMeters(c){const el=$('#meters');if(!el)return;let en=c.energy,note='';
+  if(c.sleeping){const rate=S.bed?36:24;en=Math.min(100,c.energy+rate*Math.max(0,Date.now()-S.last)/3.6e6);note=`<div class="muted" style="font-size:12.5px;padding-left:2px">💤 Resting${S.bed?' in the Cosy Bed':''}: fully rested in ${en>=99.5?'a moment':timeLeft((100-en)/rate*3.6e6)}</div>`}
+  el.innerHTML=bar('Belly',c.belly)+bar('Joy',c.joy)+bar('Energy',en,c.sleeping?'rest':'')+note+`<div style="height:1px;background:var(--line)"></div>`+bar('Bond',c.bond,'bond')+bar('XP',c.lv>=30?100:c.xp/xpNeed(c.lv)*100,'xp')}
 function paintHome(force){paintDaily();
   if(view!=='home'||!$('#pet'))return;const c=act();if(!c)return;const sp=SP[c.sp],md=moodOf(c);
   const key=c.sp+md.k;const pet=$('#pet');
@@ -495,7 +514,7 @@ function paintHome(force){paintDaily();
   const days=Math.max(1,Math.floor((Date.now()-c.born)/864e5)+1);
   $('#sub').textContent=`${sp.n} · ${stageTxt} · Day ${days} together`;
   $('#tags').innerHTML=`<span class="tag ${sp.t}">${TNAME[sp.t]}</span><span class="tag" style="background:${md.label==='Radiant'?'var(--good)':md.k==='sad'?'var(--bad)':'var(--muted)'}">${md.label}</span><span class="chip mono" style="padding:3px 9px;font-size:12px">Lv ${c.lv}</span>`;
-  $('#meters').innerHTML=bar('Belly',c.belly)+bar('Joy',c.joy)+bar('Energy',c.energy)+`<div style="height:1px;background:var(--line)"></div>`+bar('Bond',c.bond,'bond')+bar('XP',c.lv>=30?100:c.xp/xpNeed(c.lv)*100,'xp');
+  paintMeters(c);
   const ev=$('#evo');
   if(canEvolve(c))ev.innerHTML=`<div class="evo"><div><b>${esc(c.name)} is ready to evolve.</b><div class="muted" style="font-size:13px">Silas has already chosen a seat.</div></div><button class="btn pri" data-a="evolve">Evolve</button></div>`;
   else{const h=evoHint(c);ev.innerHTML=h?`<div class="muted" style="font-size:13px;padding:0 4px">${h}.</div>`:''}
@@ -541,8 +560,20 @@ async function evolve(){const c=act(),from=c.sp,to=SP[from].evo;ac();
   setSilas('Evolved. I took notes. Several were about me.');save()}
 
 /* ============ DEN ============ */
+const EGG_H={wild:6,boss:8};
+function maybeEgg(kind,z){S.eggs=S.eggs||[];if(S.eggs.length>=3||Math.random()>(kind==='boss'?.6:.12))return null;let pool=(z.sp||[]).filter(id=>SP[id].s===1&&!SP[id].legend);if(!pool.length)pool=ORDER.filter(id=>SP[id].s===1&&!SP[id].legend);const e={id:uid(),sp:pick(pool),at:Date.now()+EGG_H[kind]*3.6e6,ping:false};S.eggs.push(e);return e}
+function timeLeft(ms){const tm=Math.max(1,Math.ceil(ms/6e4)),h=Math.floor(tm/60),mi=tm%60;return h>0?h+'h '+mi+'m':mi+'m'}
+function paintEggs(){const el=$('#eggs');if(!el||view!=='den')return;const es=S.eggs||[];if(!es.length){el.innerHTML='';return}const now=Date.now();
+  el.innerHTML=`<div class="sectionh"><h2 style="font-size:17px">Eggs</h2><span class="muted">${es.length}/3 · species is a surprise</span></div><div class="grid" style="margin-bottom:16px">${es.map(e=>{const left=e.at-now,ready=left<=0;return `<button class="cc" data-egg2="${e.id}" ${ready?'':'disabled'} style="align-items:center;text-align:center"><div style="width:64px">${eggArt(SP[e.sp].t,ready)}</div><div class="nm">${ready?'Ready to hatch':'Unknown egg'}</div><span class="mt">${ready?'Tap to hatch':timeLeft(left)+' left'}</span></button>`}).join('')}</div>`}
+function hatchEgg(id){const e=(S.eggs||[]).find(x=>x.id===id);if(!e||e.at>Date.now())return;if(S.crea.length>=24){toast('Your den is full. Release someone first.');return}
+  const sp=e.sp,t=SP[sp].t,el=document.createElement('div');el.className='ov';el.id='hz';$('#layer').appendChild(el);let taps=0;
+  el.innerHTML=`<div class="in center"><h3>Something is moving</h3><p class="muted" style="margin:0">Tap the egg. Gently. It can tell.</p><button class="egg" id="eg" style="width:190px;margin:0 auto" aria-label="Tap the egg">${eggArt(t)}</button><div class="mono muted" id="ec">0 / 6</div></div>`;
+  const eg=$('#eg',el);eg.onclick=async()=>{taps++;$('#ec',el).textContent=taps+' / 6';fx(eg,'wob');SFX.tap();tone(300+taps*60,.12,'triangle',.06);
+    if(taps>=6){eg.onclick=null;eg.innerHTML=eggArt(t,true);await sleep(500);SFX.hatch();eg.classList.add('flash');await sleep(700);
+      el.innerHTML=`<div class="in center"><div class="big-sprite">${draw(sp,'happy')}</div><h3>It's a ${SP[sp].n}.</h3><p class="muted" style="margin:0">${SP[sp].lore}</p><input class="txt" id="nin" maxlength="14" value="${SP[sp].n}" aria-label="Give it a name"><button class="btn pri" id="go">Welcome it</button></div>`;
+      $('#nin',el).select();const go=()=>{const nm=$('#nin',el).value.trim().slice(0,14)||SP[sp].n;const c=newCreature(sp,1,{name:nm,bond:10});S.crea.push(c);S.eggs=S.eggs.filter(x=>x.id!==id);S.stats.hatched=(S.stats.hatched||0)+1;save();el.remove();checkMedals();route('den')};$('#go',el).onclick=go;$('#nin',el).onkeydown=ev=>{if(ev.key==='Enter')go()}}}}
 function renderDen(m){
-  m.innerHTML=`<div class="sectionh"><h2>Den</h2><span class="muted">${S.crea.length} Gloamling${S.crea.length===1?'':'s'} · party ${S.party.length}/3</span></div><p class="muted" style="margin-top:-4px">Tap a creature to visit or manage it. The star puts it in your battle party.</p><div class="grid" id="dg"></div>`;
+  m.innerHTML=`<div class="sectionh"><h2>Den</h2><span class="muted">${S.crea.length} Gloamling${S.crea.length===1?'':'s'} · party ${S.party.length}/3</span></div><p class="muted" style="margin-top:-4px">Tap a creature to visit or manage it. The star puts it in your battle party.</p><div id="eggs"></div><div class="grid" id="dg"></div>`;paintEggs();$('#eggs').onclick=e=>{const b=e.target.closest('[data-egg2]');if(b&&!b.disabled)hatchEgg(b.dataset.egg2)};
   const g=$('#dg');g.innerHTML=S.crea.map(c=>{const md=moodOf(c),sp=SP[c.sp];return `<div class="cc ${c.id===S.active?'active':''}" data-open="${c.id}" role="button" tabindex="0"><button class="star ${S.party.includes(c.id)?'on':''}" data-star="${c.id}" aria-label="Toggle party membership">★</button><div class="sp">${draw(c.sp,md.k==='sleep'?'sleep':'ok')}</div><div class="nm">${esc(c.name)}</div><div class="row" style="gap:6px"><span class="tag ${sp.t}">${TNAME[sp.t]}</span><span class="mt mono">Lv ${c.lv}</span></div><div class="mt">${md.label}${c.id===S.active?' · at home':''}</div></div>`}).join('');
   g.onclick=e=>{const s=e.target.closest('[data-star]');if(s){e.stopPropagation();toggleParty(s.dataset.star);return}const o=e.target.closest('[data-open]');if(o)denDetail(o.dataset.open)};
   g.onkeydown=e=>{if(e.key==='Enter'){const o=e.target.closest('[data-open]');if(o&&e.target===o)denDetail(o.dataset.open)}}}
@@ -574,7 +605,7 @@ function renderShop(m){
 function renderGuide(m){
   const seen=Object.keys(S.seen).length;
   m.innerHTML=`<div class="sectionh"><h2>Field guide</h2><span class="muted mono">${seen}/${ORDER.length} recorded</span></div>
-   <div class="grid" id="gg">${ORDER.map(id=>{const sp=SP[id],s=S.seen[id],o=S.owned[id];return `<button class="cc ${s?'':'unk'}" data-g="${id}" ${s?'':'disabled'}><div class="sp">${draw(id,'ok')}</div><div class="nm">${s?sp.n:'???'}</div><div class="row" style="gap:6px">${s?`<span class="tag ${sp.t}">${TNAME[sp.t]}</span>`:''}<span class="mt">${o?'Befriended':s?'Seen':'Unknown'}</span></div></button>`}).join('')}</div>
+   <div class="grid" id="gg">${ORDER.map(id=>{const sp=SP[id],s=S.seen[id],o=S.owned[id];return `<button class="cc ${s?'':'unk'} ${sp.legend?'legend':''}" data-g="${id}" ${s?'':'disabled'}><div class="sp">${draw(id,'ok')}</div><div class="nm">${s?sp.n:'???'}${sp.legend?' ★':''}</div><div class="row" style="gap:6px">${s?`<span class="tag ${sp.t}">${TNAME[sp.t]}</span>`:''}<span class="mt">${o?'Befriended':s?'Seen':'Unknown'}</span></div></button>`}).join('')}</div>
    <div class="sectionh" style="margin-top:22px"><h2>Medals</h2><span class="muted mono">${Object.keys(S.medals).length}/${MEDALS.length}</span></div>
    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${MEDALS.map(x=>`<div class="medal ${S.medals[x.id]?'got':''}"><span class="m">${x.i}</span><span><b>${x.n}</b><div class="muted" style="font-size:12.5px">${x.d}</div></span></div>`).join('')}</div>
    <div class="sectionh" style="margin-top:22px"><h2>Ledger</h2></div>
@@ -584,7 +615,7 @@ function renderGuide(m){
    <div class="row" style="gap:8px"><button class="btn sm" id="expSave">Export save</button><button class="btn sm" id="impSave">Import save</button></div>
    <div style="margin-top:18px"><button class="btn sm ghost" id="reset">Start over</button></div>`;
   $('#expSave').onclick=exportSave;$('#impSave').onclick=importSave;
-  $('#gg').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const sp=SP[b.dataset.g];openSheetSimple(`<div class="big-sprite" style="width:min(50%,200px)">${draw(b.dataset.g,'ok')}</div><h3 class="center">${sp.n}</h3><div class="center" style="margin:6px 0"><span class="tag ${sp.t}">${TNAME[sp.t]}</span></div><p class="center muted">${sp.lore}</p><p class="center muted" style="font-size:13px">${sp.evo?'Evolves into '+(S.seen[sp.evo]?SP[sp.evo].n:'something you haven’t met')+'.':'Final form.'}</p>`)};
+  $('#gg').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const sp=SP[b.dataset.g];openSheetSimple(`<div class="big-sprite" style="width:min(50%,200px)">${draw(b.dataset.g,'ok')}</div><h3 class="center">${sp.n}</h3><div class="center" style="margin:6px 0"><span class="tag ${sp.t}">${TNAME[sp.t]}</span></div><p class="center muted">${sp.lore}</p>${sp.legend?'<p class="center" style="font-size:13px;color:#e8c36a"><b>Legendary.</b> Does not evolve. Coax Charms do not work on it.</p>':''}<p class="center muted" style="font-size:13px">${sp.evo?'Evolves into '+(S.seen[sp.evo]?SP[sp.evo].n:'something you haven’t met')+'.':'Final form.'}</p>`)};
   $('#reset').onclick=function(){if(this.dataset.s){try{localStorage.removeItem(KEY)}catch(e){}S=fresh();save();location.reload()}else{this.dataset.s=1;this.textContent='Tap again. This erases everything.';this.classList.remove('ghost')}}}
 /* ---- move a save between devices (no backend): copy a code, paste it elsewhere ---- */
 const SAVE_TAG='GLOAM1:';
@@ -625,7 +656,9 @@ function renderTrials(m){
 const isNight=()=>{const p=dayPhase();return p==='dusk'||p==='night'};
 function wildPool(z){return z.sp.concat((isNight()?z.night:z.day)||[])}
 function wildSpec(z){const id=pick(wildPool(z)),sp=SP[id];let lv=rnd(z.lv[0],z.lv[1]);if(sp.s===2)lv=Math.max(lv,EVO_LV[1]);if(sp.s===3)lv=Math.max(lv,EVO_LV[2]);return {sp:id,lv:Math.min(lv,30)}}
-function startWild(i){const z=ZONES[i];beginBattle({kind:'wild',zone:z,foes:[wildSpec(z)]})}
+function legendChance(){const n=S.streak?S.streak.n:0;return Math.min(2.5,.5+.2*Math.max(0,n-1))}
+function startWild(i){const z=ZONES[i];const spec=Math.random()*100<legendChance()?{sp:pick(['ashmere','jaxen']),lv:Math.min(30,Math.max(z.lv[1]+4,22))}:wildSpec(z);beginBattle({kind:'wild',zone:z,foes:[spec]})}
+const LEGEND_SILAS={ashmere:'Silas, from somewhere behind you: "Do not move. Do not blink. That is not a wild thing. That is a story, and it has noticed you."',jaxen:'Silas, from somewhere behind you: "Ah. The dark one. Do not offer it anything. It will assume the whole pantry was always its idea."'};
 function startBoss(i){const z=ZONES[i];beginBattle({kind:'boss',zone:z,foes:z.boss.team.map(([sp,lv])=>({sp,lv}))})}
 
 /* ============ BATTLE ============ */
@@ -635,14 +668,14 @@ function beginBattle(cfg){
   const party=S.party.map(byId).filter(Boolean).map(c=>mkB(c,true));
   if(!party.length){toast('Your party is empty.');return}
   B=Object.assign({},cfg,{party,foes:cfg.foes.map(f=>mkB(f,false)),pi:0,fi:0,busy:true,over:false,xpGain:{},seenFoes:{}});
-  B.party[0].used=true;B.foes.forEach(f=>{S.seen[f.sp]=1});save();
+  B.party[0].used=true;B.first=B.foes.map(f=>f.sp).find(id=>SP[id].legend&&!S.seen[id]);B.foes.forEach(f=>{S.seen[f.sp]=1});save();checkMedals();
   const z=cfg.zone,el=document.createElement('div');el.className='ov';el.id='bt';
   el.innerHTML=`<div class="bt"><div class="arena"><div class="bg" style="background:linear-gradient(180deg,${z.bg[0]},${z.bg[1]})"></div><div class="gr" style="background:${shade(z.bg[1],-.15)}"></div>
     <div class="fighter foe" id="ffoe"></div><div class="fighter me" id="fme"></div>
     <div class="hud foe" id="hfoe"></div><div class="hud me" id="hme"></div></div>
     <div class="log" id="blog" aria-live="polite"></div><div id="bmenu"></div></div>`;
   $('#layer').appendChild(el);paintB();
-  (async()=>{ac();await say(cfg.kind==='boss'?`${cfg.zone.boss.n} wants a word. With creatures.`:`A wild ${B.foes[0].name} appears.`);B.busy=false;mainMenu()})()}
+  (async()=>{ac();const LG=SP[B.foes[0].sp].legend;await say(cfg.kind==='boss'?`${cfg.zone.boss.n} wants a word. With creatures.`:LG?`A legendary ${B.foes[0].name} steps out of the mist.`:`A wild ${B.foes[0].name} appears.`,LG?1500:850);if(B.first)await say(LEGEND_SILAS[B.first],3000);B.busy=false;mainMenu()})()}
 const cur=()=>B.party[B.pi],foe=()=>B.foes[B.fi];
 function hudHtml(b,showHp){const pct=Math.max(0,b.hp/b.maxHp*100);const stg=[];if(b.st.atk)stg.push('Atk '+(b.st.atk>0?'+':'')+b.st.atk);if(b.st.def)stg.push('Def '+(b.st.def>0?'+':'')+b.st.def);if(b.guard)stg.push('Guarding');return `<div class="n"><span>${esc(b.name)}</span><span class="mono">Lv${b.lv}</span></div><div class="bar ${pct<25?'low':pct<50?'mid':''}"><i style="width:${pct}%"></i></div><div class="hp mono">${showHp?`${Math.max(0,b.hp)}/${b.maxHp}`:''}</div><div class="stg">${stg.join(' · ')}</div>`}
 function paintB(){const p=cur(),f=foe();$('#ffoe').innerHTML=draw(f.sp,'fierce');$('#fme').innerHTML=draw(p.sp,'ok');$('#hfoe').innerHTML=hudHtml(f,false)+`<div class="stg">${B.kind==='boss'?`Foe ${B.fi+1}/${B.foes.length}`:'Wild'}</div>`;$('#hme').innerHTML=hudHtml(p,true)}
@@ -702,8 +735,8 @@ async function victory(){B.over=true;$('#bmenu').innerHTML='';SFX.win();await sa
   for(const bp of B.party){const c=byId(bp.ref.id);if(!c)continue;const amt=bp.used&&!bp.fainted?B.xp:bp.used?Math.round(B.xp*.7):Math.round(B.xp*.4);const r=giveXp(c,amt);c.bond=Math.min(100,c.bond+(bp.used?1.2:.4));c.joy=Math.min(100,c.joy+6);c.energy=Math.max(0,c.energy-6);c.belly=Math.max(0,c.belly-5);if(r.includes('lv'))msgs.push(`${c.name} grew to level ${c.lv}.`);r.filter(x=>x.startsWith('learn:')).forEach(x=>msgs.push(`${c.name} learned ${x.slice(6)}.`));if(canEvolve(c))evo=true}
   let gift='';if(B.kind==='boss'&&!S.cleared[B.zone.id]){S.cleared[B.zone.id]=Date.now();if(B.zone.boss.gift&&!S.owned[B.zone.boss.gift]){const g=newCreature(B.zone.boss.gift,8);S.crea.push(g);if(S.party.length<3)S.party.push(g.id);gift=g.id}}
   S.last=Date.now();save();checkMedals();
-  const bg=gift?SP.backlink:null;
-  $('#bt').querySelector('.bt').innerHTML=`<div class="card pad center" style="display:grid;gap:10px"><h2>${B.kind==='boss'?'Trial cleared':'Victory'}</h2><p style="margin:0">+${Math.round(gl)} glints · +${B.xp} XP</p>${msgs.length?`<div class="muted">${msgs.map(esc).join('<br>')}</div>`:''}${evo?'<div><b>Someone at home is ready to evolve.</b></div>':''}
+  const egg=maybeEgg(B.kind,B.zone);if(egg)save();
+  $('#bt').querySelector('.bt').innerHTML=`<div class="card pad center" style="display:grid;gap:10px"><h2>${B.kind==='boss'?'Trial cleared':'Victory'}</h2><p style="margin:0">+${Math.round(gl)} glints · +${B.xp} XP</p>${msgs.length?`<div class="muted">${msgs.map(esc).join('<br>')}</div>`:''}${evo?'<div><b>Someone at home is ready to evolve.</b></div>':''}${egg?`<div class="card pad" style="background:var(--accent-soft)"><b>You found an egg.</b><div class="muted" style="font-size:13px">It will hatch in ${EGG_H[B.kind]} hours. Check the Den.</div></div>`:''}
     ${gift?`<div class="card pad" style="background:var(--accent-soft)"><div class="big-sprite" style="width:min(44%,170px)">${draw('backlink','happy')}</div><b>Silas hands over a Gloamling.</b><p class="muted" style="margin:4px 0 0">"This is Backlink. Don't ask. It's been in the vault a while, quietly connecting things. It's yours now, level 8."</p></div>`:''}
     <div class="row" style="justify-content:center"><button class="btn pri" id="bdone">Back to the fen</button>${B.kind==='wild'?'<button class="btn" id="bagain">Wander on</button>':''}</div></div>`;
   S.silasNote=silasLine('win');
@@ -713,7 +746,7 @@ async function defeat(){B.over=true;$('#bmenu').innerHTML='';await say('Everyone
   $('#bt').querySelector('.bt').innerHTML=`<div class="card pad center" style="display:grid;gap:10px"><h2>Not today</h2><p class="muted" style="margin:0">Silas drags you out by the collar. Nothing lost but a little joy. Feed them something, level up, try again.</p><button class="btn pri" id="bdone">Back to the fen</button></div>`;$('#bdone').onclick=endBattle}
 function endBattle(){const el=$('#bt');if(el)el.remove();B=null;if(view==='trials')renderTrials($('#view'));else route(view);checkMedals()}
 async function doFlee(){B.busy=true;$('#bmenu').innerHTML='';if(Math.random()<.8){await say('You back away. Sensibly.',800);B.over=true;endBattle()}else{await say('It blocks the way.',700);await foeTurn();endRound()}}
-async function doCoax(){const f=foe();if((S.inv.charm||0)<1)return;B.busy=true;$('#bmenu').innerHTML='';S.inv.charm--;
+async function doCoax(){const f=foe();if((S.inv.charm||0)<1)return;if(SP[f.sp].legend){B.busy=true;$('#bmenu').innerHTML='';await say(`Doesn't work on ${f.name}, you'll need to use something stronger.`,1600);B.busy=false;return mainMenu()}B.busy=true;$('#bmenu').innerHTML='';S.inv.charm--;
   await say(`You offer a Coax Charm to ${f.name}.`,800);SFX.coax();
   const hpMiss=1-f.hp/f.maxHp,p=clamp(.2+hpMiss*.6+(f.lv<=cur().lv?.1:0),.1,.95);
   if(S.crea.length>=24){await say('Your den is full. Release someone first.',900);S.inv.charm++;B.busy=false;return mainMenu()}
@@ -773,7 +806,8 @@ function boot(){
   refreshHeader();buildTabs();
   if(!S.onboard||!S.crea.length){S.onboard=false;$('#tabs').style.display='none';onboard();const o=setInterval(()=>{if(S.onboard){clearInterval(o);$('#tabs').style.display='';}},400)}
   else{catchUp();start()}
-  setInterval(()=>{if(!S||!S.onboard||B)return;const now=Date.now(),dt=(now-S.last)/3.6e6;for(const c of S.crea)tick(c,dt,c.id===S.active);S.last=now;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}paintHome()},20000);
+  setInterval(()=>{if(!S||!S.onboard||B)return;const now=Date.now(),dt=(now-S.last)/3.6e6;for(const c of S.crea)tick(c,dt,c.id===S.active);S.last=now;for(const g of S.eggs||[])if(!g.ping&&g.at<=now){g.ping=true;toast('An egg in your Den is ready to hatch.')}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}paintHome();paintEggs()},20000);
+  setInterval(()=>{if(view==='home'&&S&&S.onboard&&!B){const c=act();if(c&&c.sleeping)paintMeters(c)}},1000);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})}
 boot();
 </script>
