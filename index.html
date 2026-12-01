@@ -199,7 +199,7 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 
 <div id="app">
   <header class="top">
-    <div class="brand"><h1>Gloamlings</h1><span>field notes · v1.2</span></div>
+    <div class="brand"><h1>Gloamlings</h1><span>field notes · v1.3</span></div>
     <div class="chips">
       <span class="chip mono" title="Glints"><i class="glint"></i><b id="glints">0</b></span>
       <button class="chip btn" id="sndBtn" aria-label="Toggle sound" title="Sound"></button>
@@ -281,12 +281,23 @@ const FX={
   spots(c){return ['',[[-.45,-.55,6],[.5,-.45,5],[.1,-.78,4],[-.62,.1,4]].map(([x,y,r])=>`<circle cx="${c.cx+x*c.rx}" cy="${c.cy+y*c.ry}" r="${r}" fill="${c.p[2]}" opacity=".55"/>`).join('')]},
   stars(c){const st=(x,y,r)=>`<path d="M${x},${y-r} L${x+r*.28},${y-r*.28} L${x+r},${y} L${x+r*.28},${y+r*.28} L${x},${y+r} L${x-r*.28},${y+r*.28} L${x-r},${y} L${x-r*.28},${y-r*.28}Z" fill="#fff" opacity=".85"/>`;return ['',st(c.cx-c.rx*.62,c.cy-c.ry*.45,5)+st(c.cx+c.rx*.66,c.cy+c.ry*.05,4)+st(c.cx-c.rx*.5,c.cy+c.ry*.55,3.5)+st(c.cx+c.rx*.2,c.cy-c.ry*.72,3)]},
   link(c){const ex=c.rx*.38,y=c.cy-c.ry*.1;return ['',`<path d="M${c.cx-ex},${y} Q${c.cx},${y+18} ${c.cx+ex},${y}" stroke="${c.p[2]}" stroke-width="2.5" fill="none" opacity=".95"/><circle cx="${c.cx}" cy="${y+9}" r="3.5" fill="${c.p[2]}"/><circle cx="${c.cx-ex}" cy="${y}" r="4.5" fill="none" stroke="${c.p[2]}" stroke-width="2"/><circle cx="${c.cx+ex}" cy="${y}" r="4.5" fill="none" stroke="${c.p[2]}" stroke-width="2"/>`]},
+  tufts(c){let o='';for(const s of[-1,1]){const bx=c.cx+s*c.rx*.18,by=c.cy-c.ry*.9,tx=c.cx+s*c.rx*.62,ty=c.cy-c.ry-(c.s===1?20:c.s===2?24:28),ex=c.cx+s*c.rx*.78,ey=c.cy-c.ry*.55;o+=`<path d="M${bx},${by} L${tx},${ty} L${ex},${ey}Z" fill="${c.p[0]}" stroke="${shade(c.p[0],-.3)}" stroke-width="3" stroke-linejoin="round"/><path d="M${bx+s*6},${by-3} L${tx-s*2},${ty+8}" stroke="${c.p[2]}" stroke-width="3" stroke-linecap="round" opacity=".8"/>`}return [o,'']},
+  disc(c){const ex=c.rx*.38,y=c.cy-c.ry*.1,r=(c.s===1?11:9.5)+10;let o='';for(const s of[-1,1])o+=`<circle cx="${c.cx+s*ex}" cy="${y}" r="${r}" fill="${c.p[1]}" stroke="${shade(c.p[1],-.25)}" stroke-width="2.5"/>`;const by=c.cy+c.ry*.02;o+=`<path d="M${c.cx-6},${by} L${c.cx+6},${by} L${c.cx},${by+15}Z" fill="${c.p[2]}" stroke="${shade(c.p[2],-.35)}" stroke-width="2" stroke-linejoin="round"/>`;return ['',o]},
+  barring(c){let o=`<g clip-path="url(#${c.id}c)" fill="none" stroke="${c.p[2]}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".6">`;const rows=c.s===1?2:3;for(let r=0;r<rows;r++)for(let k=-2;k<=2;k++){const x=c.cx+k*13+(r%2?6:0),y=c.cy+c.ry*(.34+.17*r);o+=`<path d="M${x-6},${y} L${x},${y+6} L${x+6},${y}"/>`}return ['',o+'</g>']},
+  arms(c){let o='';for(const s of[-1,1]){const x=c.cx+s*(c.rx+5),y=c.cy+c.ry*.1,d=shade(c.p[0],-.4);o+=`<rect x="${x-12}" y="${y-8}" width="24" height="38" rx="10" fill="${shade(c.p[0],-.18)}" stroke="${d}" stroke-width="3.5"/><rect x="${x-14}" y="${y+22}" width="28" height="18" rx="8" fill="${shade(c.p[0],-.1)}" stroke="${d}" stroke-width="3.5"/>`}return [o,'']},
+  bigears(c){let o='';for(const s of[-1,1]){const x=c.cx+s*(c.rx-2),y=c.cy-c.ry*.2;o+=`<ellipse cx="${x}" cy="${y}" rx="14" ry="18" fill="${shade(c.p[0],-.08)}" stroke="${shade(c.p[0],-.4)}" stroke-width="3.5"/><ellipse cx="${x+s*2}" cy="${y+1}" rx="7" ry="11" fill="${shade(c.p[0],-.28)}" opacity=".7"/>`}return [o,'']},
+  pencil(c){const x=c.cx+c.rx*.78,y=c.cy-c.ry*.46;return [`<g transform="translate(${x} ${y}) rotate(-52)"><rect x="-6" y="-4.5" width="7" height="9" rx="1.5" fill="#b9a98c" stroke="#6b5a3c" stroke-width="1.5"/><rect x="1" y="-4.5" width="26" height="9" fill="#e2a93e" stroke="#8a5a14" stroke-width="1.8"/><path d="M27,-4.5 L40,0 L27,4.5Z" fill="#f1d9a8" stroke="#8a5a14" stroke-width="1.8" stroke-linejoin="round"/><path d="M36,-1.6 L40,0 L36,1.6Z" fill="#2a2a2a"/></g>`,'']},
+  slashes(c){let o='';const y0=c.cy-c.ry*.74;for(const dx of[-11,0,11]){const d=`M${c.cx+dx+2},${y0} L${c.cx+dx-2},${y0+13}`;o+=`<path d="${d}" stroke="${c.p[2]}" stroke-width="8" stroke-linecap="round" opacity=".28"/><path d="${d}" stroke="${shade(c.p[2],.35)}" stroke-width="3.5" stroke-linecap="round"/>`}return ['',o]},
+  brows(c){const ex=c.rx*.38,y=c.cy-c.ry*.1,r=c.s===1?11:9.5;let o='';for(const s of[-1,1])o+=`<path d="M${c.cx+s*(ex+13)},${y-r-9} L${c.cx+s*(ex-10)},${y-r-3}" stroke="#4a2417" stroke-width="5.5" stroke-linecap="round"/>`;return ['',o]},
+  kintsugi(c){const g=d=>`<path d="${d}" stroke="${c.p[2]}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;return ['',`<g clip-path="url(#${c.id}c)">`+g(`M${c.cx-c.rx*.95},${c.cy+c.ry*.2} l12,8 l-4,12 l11,10`)+g(`M${c.cx+c.rx*.95},${c.cy+c.ry*.1} l-11,9 l8,9 l-6,12`)+g(`M${c.cx-c.rx*.5},${c.cy+c.ry*.92} l6,-9 l-3,-8`)+'</g>']},
+  strap(c){const d=`M${c.cx-c.rx*.85},${c.cy+c.ry*.3} L${c.cx+16},${c.cy+c.ry*.56}`;return ['',`<g clip-path="url(#${c.id}c)"><path d="${d}" stroke="#3b2214" stroke-width="9" stroke-linecap="round"/><path d="${d}" stroke="#7a4a2c" stroke-width="5.5" stroke-linecap="round"/></g>`]},
+  satchel(c){const x=c.cx+2,y=c.cy+c.ry*.5;return ['',`<rect x="${x}" y="${y}" width="30" height="25" rx="4" fill="#7a4a2c" stroke="#3b2214" stroke-width="3"/><path d="M${x+3},${y+8} L${x+27},${y+8}" stroke="#3b2214" stroke-width="2" opacity=".7"/><rect x="${x+12}" y="${y+5}" width="7" height="8" rx="1.5" fill="#d8a845" stroke="#3b2214" stroke-width="1.8"/><circle cx="${x+4}" cy="${y-2}" r="3.2" fill="none" stroke="#9b8f7a" stroke-width="2"/>`]},
   specs(c){const ex=c.rx*.38,y=c.cy-c.ry*.1,r=(c.s===1?11:9.5)+6;return ['',`<circle cx="${c.cx-ex}" cy="${y}" r="${r}" fill="rgba(255,255,255,.18)" stroke="#e8c36a" stroke-width="3"/><circle cx="${c.cx+ex}" cy="${y}" r="${r}" fill="rgba(255,255,255,.18)" stroke="#e8c36a" stroke-width="3"/><path d="M${c.cx-ex+r},${y} L${c.cx+ex-r},${y}" stroke="#e8c36a" stroke-width="3"/>`]}
 };
 function eyes(c,mood){const ex=c.rx*.38,y=c.cy-c.ry*.1,r=c.s===1?11:9.5,D='#1d2430';let o='<g class="eyes">';for(const s of[-1,1]){const x=c.cx+s*ex;
   if(mood==='happy')o+=`<path d="M${x-r},${y+3} Q${x},${y-r*1.3} ${x+r},${y+3}" stroke="${D}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
   else if(mood==='sleep')o+=`<path d="M${x-r},${y-1} Q${x},${y+r*.9} ${x+r},${y-1}" stroke="${D}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
-  else{o+=`<ellipse cx="${x}" cy="${y}" rx="${r*.85}" ry="${r}" fill="${D}"/><circle cx="${x-r*.28}" cy="${y-r*.35}" r="${r*.32}" fill="#fff"/><circle cx="${x+r*.25}" cy="${y+r*.32}" r="${r*.15}" fill="#fff" opacity=".7"/>`;
+  else{o+=`<ellipse cx="${x}" cy="${y}" rx="${r*.85}" ry="${r}" fill="${c.glow?'#6a2f12':D}"/>${c.glow?`<ellipse cx="${x}" cy="${y}" rx="${r*.62}" ry="${r*.74}" fill="#ffb347"/><circle cx="${x}" cy="${y}" r="${r*.3}" fill="#fff3c8"/>`:''}<circle cx="${x-r*.28}" cy="${y-r*.35}" r="${r*.32}" fill="#fff"/><circle cx="${x+r*.25}" cy="${y+r*.32}" r="${r*.15}" fill="#fff" opacity=".7"/>`;
     if(mood==='sad'){const ix=x-s*r,ox=x+s*r;o+=`<path d="M${ix},${y-r-9} L${ox},${y-r-1}" stroke="${D}" stroke-width="3.5" stroke-linecap="round"/>`}
     if(mood==='fierce'){const ix=x-s*r,ox=x+s*r;o+=`<path d="M${ix},${y-r-2} L${ox},${y-r-10}" stroke="${D}" stroke-width="4" stroke-linecap="round"/>`}}}
   return o+'</g>'}
@@ -298,7 +309,7 @@ function mouth(c,mood){const x=c.cx,y=c.cy+c.ry*.24,D='#1d2430';
   return `<path d="M${x-6},${y} Q${x},${y+7} ${x+6},${y}" stroke="${D}" stroke-width="3" fill="none" stroke-linecap="round"/>`}
 function draw(spId,mood='ok'){
   const sp=SP[spId]||SPX[spId],B=BODY[sp.body],id='g'+(++GID);
-  const c={cx:100,cy:B.cy,rx:B.rx,ry:B.ry,p:sp.pal,t:sp.t,s:sp.s};
+  const c={cx:100,cy:B.cy,rx:B.rx,ry:B.ry,p:sp.pal,t:sp.t,s:sp.s,id,glow:sp.glow};
   const m=sp.pal[0],b=sp.pal[1],stroke=shade(m,-.35);
   let back='',front='';
   for(const f of sp.feat){const [n,a]=f.split(':');const r=FX[n](c,a);back+=r[0];front+=r[1]}
@@ -310,7 +321,7 @@ function draw(spId,mood='ok'){
   <ellipse cx="${c.cx}" cy="${c.cy+c.ry*.34}" rx="${c.rx*.64}" ry="${c.ry*.6}" fill="${b}" opacity=".92" clip-path="url(#${id}c)"/>
   <ellipse cx="${c.cx}" cy="${c.cy}" rx="${c.rx}" ry="${c.ry}" fill="none" stroke="${stroke}" stroke-width="3.5"/>
   ${front}<circle cx="${c.cx-c.rx*.62}" cy="${c.cy+c.ry*.16}" r="8" fill="#ff8fa0" opacity=".38"/><circle cx="${c.cx+c.rx*.62}" cy="${c.cy+c.ry*.16}" r="8" fill="#ff8fa0" opacity=".38"/>
-  ${eyes(c,mood)}${mouth(c,mood)}${sp.feat.includes('specs')?FX.specs(c)[1]:''}${zs}</g></svg>`}
+  ${eyes(c,mood)}${sp.feat.includes('disc')?'':mouth(c,mood)}${sp.feat.includes('specs')?FX.specs(c)[1]:''}${zs}</g></svg>`}
 function eggArt(t,hot){const col=TCOL[t],id='e'+(++GID);return `<svg viewBox="0 0 120 150" role="img" aria-label="${TNAME[t]} egg"><defs><radialGradient id="${id}" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fffdf3"/><stop offset="1" stop-color="${shade('#e8e0c8',-.1)}"/></radialGradient><clipPath id="${id}c"><path d="M60,8 C96,8 112,64 112,94 C112,126 88,144 60,144 C32,144 8,126 8,94 C8,64 24,8 60,8Z"/></clipPath></defs><ellipse cx="60" cy="146" rx="42" ry="5" fill="rgba(0,0,0,.2)"/><path d="M60,8 C96,8 112,64 112,94 C112,126 88,144 60,144 C32,144 8,126 8,94 C8,64 24,8 60,8Z" fill="url(#${id})" stroke="${shade('#e8e0c8',-.4)}" stroke-width="3"/><g clip-path="url(#${id}c)"><circle cx="38" cy="58" r="11" fill="${col}"/><circle cx="82" cy="84" r="14" fill="${col}"/><circle cx="46" cy="112" r="9" fill="${col}"/><circle cx="78" cy="38" r="6" fill="${col}"/><circle cx="26" cy="92" r="5" fill="${col}"/>${hot?`<path d="M10,70 L30,62 L40,76 L58,64 L74,78 L92,66 L112,76" stroke="#3a2a18" stroke-width="3" fill="none"/>`:''}</g></svg>`}
 
 /* ============ game data ============ */
@@ -333,9 +344,12 @@ const SP={
  gloamlet:{n:'Gloamlet',t:'dusk',s:1,evo:'vesperling',arch:'sneak',body:'blob',pal:['#8f7fd0','#e3dcf8','#c9b8ff'],feat:['earsRound','crest:1','stars'],lore:'A small piece of evening that wandered off. Prefers rooms with the lights half down.'},
  vesperling:{n:'Vesperling',t:'dusk',s:2,evo:'umbralisk',arch:'sneak',body:'tall',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['ears','wings','crest:2','stars','tail'],lore:'Appears when you are not looking and judges what you were doing. Fondly.'},
  umbralisk:{n:'Umbralisk',t:'dusk',s:3,arch:'sneak',body:'big',pal:['#4f3f9a','#c9bde9','#c9b8ff'],feat:['horns','wings','mane','crest:3','stars','tail'],lore:'Eclipses things on purpose. Will return the sun once it has made its point.'},
+ hushling:{n:'Hushling',t:'dusk',s:1,evo:'murkowl',arch:'bal',body:'blob',pal:['#a88b6a','#f1e6d4','#d9a441'],feat:['tufts','disc','barring'],lore:'Arrives in the quiet part of the evening and stays exactly as long as the quiet does. Blinks first.'},
+ murkowl:{n:'Murkowl',t:'dusk',s:2,evo:'duskwarden',arch:'bal',body:'tall',pal:['#7f6a8f','#e9dff0','#d9a441'],feat:['tufts','disc','barring','wings'],lore:'Knows who ate the last of something. Will not say. Will look at you until you say it yourself.'},
+ duskwarden:{n:'Duskwarden',t:'dusk',s:3,arch:'bal',body:'big',pal:['#4f4470','#d8cde8','#f0c15a'],feat:['tufts','disc','barring','wings','stars'],lore:'Keeps the hours between dusk and dawn, and keeps them strictly. Its stare has ended arguments, and a few friendships.'},
  backlink:{n:'Backlink',t:'dusk',s:2,arch:'sneak',body:'tall',pal:['#2e3b52','#cfd9ec','#79e6d8'],feat:['ears','wings','link','stars'],special:true,lore:'Silas will not say where it came from. It connects things that had no business being connected, then looks pleased.'}
 };
-const SPX={silas:{n:'Silas',t:'dusk',s:2,body:'tall',pal:['#5a4a8c','#e2d9f4','#e8c36a'],feat:['ears','wings','specs','stars']}};
+const SPX={silas:{n:'Silas',t:'dusk',s:2,body:'tall',glow:true,pal:['#c0562e','#e8946a','#f5b83a'],feat:['bigears','pencil','arms','slashes','kintsugi','strap','satchel','brows']}};
 const LINES={smolt:'cinderfox',sprig:'mossback',drip:'brinefin',zipwing:'voltmoth',gloamlet:'vesperling'};
 const ORDER=Object.keys(SP);
 const MV={
@@ -362,10 +376,10 @@ const FOOD={
  snDusk:{n:'Gloam Plum',i:'🍇',t:'dusk',belly:18,joy:6,price:10,d:'Best eaten after dark.'}
 };
 const ZONES=[
- {id:'reed',day:['zipwing','sprig'],night:['gloamlet','gloamlet'],n:'Reedbank',d:'Shallow water, cattails, mild opinions.',lv:[2,6],sp:['sprig','drip','zipwing','smolt','gloamlet'],bg:['#7cc0b0','#2f6b58'],boss:{n:'Old Mudge',team:[['sprig',6],['drip',6],['mossback',8]],glints:70}},
- {id:'cinder',day:['smolt','cinderfox'],night:['gloamlet','voltmoth'],n:'Cinder Flats',d:'Warm ground. Do not lie down.',lv:[7,12],sp:['smolt','cinderfox','gloamlet','zipwing','voltmoth','sprig'],bg:['#e9a470','#8a4a35'],boss:{n:'Warden Kessel',team:[['cinderfox',12],['voltmoth',12],['vesperling',13]],glints:140,gift:'backlink'}},
- {id:'gloam',day:['mossback','brinefin'],night:['vesperling','gloamlet'],n:'Gloam Marsh',d:'Mist, lanterns, one very old frog.',lv:[12,19],sp:['gloamlet','vesperling','mossback','brinefin','voltmoth','cinderfox'],bg:['#6c60a8','#2a2655'],boss:{n:'The Lantern Widow',team:[['mossback',18],['brinefin',18],['vesperling',20]],glints:240}},
- {id:'ridge',n:'Stormcrown Ridge',d:'Thin air, thick weather.',lv:[19,27],sp:['voltmoth','vesperling','cinderfox','mossback','brinefin','kilnhound','tidehollow','thunderveil','umbralisk','elderbramble'],bg:['#8aa0c8','#3a4a6e'],boss:{n:'Thane Orrin',team:[['kilnhound',24],['elderbramble',24],['tidehollow',25],['thunderveil',26]].slice(0,3),glints:500}}
+ {id:'reed',day:['zipwing','sprig'],night:['gloamlet','hushling'],n:'Reedbank',d:'Shallow water, cattails, mild opinions.',lv:[2,6],sp:['sprig','drip','zipwing','smolt','gloamlet','hushling'],bg:['#7cc0b0','#2f6b58'],boss:{n:'Old Mudge',team:[['sprig',6],['drip',6],['mossback',8]],glints:70}},
+ {id:'cinder',day:['smolt','cinderfox'],night:['gloamlet','voltmoth'],n:'Cinder Flats',d:'Warm ground. Do not lie down.',lv:[7,12],sp:['smolt','cinderfox','gloamlet','zipwing','voltmoth','sprig','hushling'],bg:['#e9a470','#8a4a35'],boss:{n:'Warden Kessel',team:[['cinderfox',12],['voltmoth',12],['vesperling',13]],glints:140,gift:'backlink'}},
+ {id:'gloam',day:['mossback','brinefin'],night:['vesperling','murkowl'],n:'Gloam Marsh',d:'Mist, lanterns, one very old frog.',lv:[12,19],sp:['gloamlet','vesperling','mossback','brinefin','voltmoth','cinderfox','murkowl'],bg:['#6c60a8','#2a2655'],boss:{n:'The Lantern Widow',team:[['mossback',18],['brinefin',18],['vesperling',20]],glints:240}},
+ {id:'ridge',n:'Stormcrown Ridge',d:'Thin air, thick weather.',lv:[19,27],sp:['voltmoth','vesperling','cinderfox','mossback','brinefin','kilnhound','tidehollow','thunderveil','umbralisk','elderbramble','murkowl','duskwarden'],bg:['#8aa0c8','#3a4a6e'],boss:{n:'Thane Orrin',team:[['kilnhound',24],['elderbramble',24],['tidehollow',25],['thunderveil',26]].slice(0,3),glints:500}}
 ];
 const MEDALS=[
  {id:'hatch',i:'🥚',n:'First hatch',d:'Something is alive because of you.',f:s=>s.stats.hatched>=1},
@@ -373,7 +387,7 @@ const MEDALS=[
  {id:'wins',i:'⚔️',n:'Ten wins',d:'Win ten battles.',f:s=>s.stats.wins>=10},
  {id:'evo',i:'✨',n:'Grown up',d:'Evolve a Gloamling.',f:s=>s.stats.evolves>=1},
  {id:'bond',i:'💗',n:'Best friends',d:'Max out a bond.',f:s=>s.crea.some(c=>c.bond>=100)},
- {id:'silas',i:'🦉',n:'Silas approves',d:'Receive Silas’s gift.',f:s=>!!s.owned.backlink},
+ {id:'silas',i:'🗿',n:'Silas approves',d:'Receive Silas’s gift.',f:s=>!!s.owned.backlink},
  {id:'guide',i:'🔭',n:'Field complete',d:'Record every species.',f:s=>Object.keys(s.seen).length>=ORDER.length},
  {id:'clear',i:'🏔️',n:'Stormcrown',d:'Beat Thane Orrin.',f:s=>!!s.cleared.ridge}
 ];
