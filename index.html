@@ -199,7 +199,7 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 
 <div id="app">
   <header class="top">
-    <div class="brand"><h1>Gloamlings</h1><span>field notes · v1.1</span></div>
+    <div class="brand"><h1>Gloamlings</h1><span>field notes · v1.2</span></div>
     <div class="chips">
       <span class="chip mono" title="Glints"><i class="glint"></i><b id="glints">0</b></span>
       <button class="chip btn" id="sndBtn" aria-label="Toggle sound" title="Sound"></button>
@@ -213,6 +213,7 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 
 <script>
 "use strict";
+/* Gloamlings v1.2: save codes, daily streak and errand, day/night spawns */
 /* ============ utilities ============ */
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -361,9 +362,9 @@ const FOOD={
  snDusk:{n:'Gloam Plum',i:'🍇',t:'dusk',belly:18,joy:6,price:10,d:'Best eaten after dark.'}
 };
 const ZONES=[
- {id:'reed',n:'Reedbank',d:'Shallow water, cattails, mild opinions.',lv:[2,6],sp:['sprig','drip','zipwing','smolt','gloamlet'],bg:['#7cc0b0','#2f6b58'],boss:{n:'Old Mudge',team:[['sprig',6],['drip',6],['mossback',8]],glints:70}},
- {id:'cinder',n:'Cinder Flats',d:'Warm ground. Do not lie down.',lv:[7,12],sp:['smolt','cinderfox','gloamlet','zipwing','voltmoth','sprig'],bg:['#e9a470','#8a4a35'],boss:{n:'Warden Kessel',team:[['cinderfox',12],['voltmoth',12],['vesperling',13]],glints:140,gift:'backlink'}},
- {id:'gloam',n:'Gloam Marsh',d:'Mist, lanterns, one very old frog.',lv:[12,19],sp:['gloamlet','vesperling','mossback','brinefin','voltmoth','cinderfox'],bg:['#6c60a8','#2a2655'],boss:{n:'The Lantern Widow',team:[['mossback',18],['brinefin',18],['vesperling',20]],glints:240}},
+ {id:'reed',day:['zipwing','sprig'],night:['gloamlet','gloamlet'],n:'Reedbank',d:'Shallow water, cattails, mild opinions.',lv:[2,6],sp:['sprig','drip','zipwing','smolt','gloamlet'],bg:['#7cc0b0','#2f6b58'],boss:{n:'Old Mudge',team:[['sprig',6],['drip',6],['mossback',8]],glints:70}},
+ {id:'cinder',day:['smolt','cinderfox'],night:['gloamlet','voltmoth'],n:'Cinder Flats',d:'Warm ground. Do not lie down.',lv:[7,12],sp:['smolt','cinderfox','gloamlet','zipwing','voltmoth','sprig'],bg:['#e9a470','#8a4a35'],boss:{n:'Warden Kessel',team:[['cinderfox',12],['voltmoth',12],['vesperling',13]],glints:140,gift:'backlink'}},
+ {id:'gloam',day:['mossback','brinefin'],night:['vesperling','gloamlet'],n:'Gloam Marsh',d:'Mist, lanterns, one very old frog.',lv:[12,19],sp:['gloamlet','vesperling','mossback','brinefin','voltmoth','cinderfox'],bg:['#6c60a8','#2a2655'],boss:{n:'The Lantern Widow',team:[['mossback',18],['brinefin',18],['vesperling',20]],glints:240}},
  {id:'ridge',n:'Stormcrown Ridge',d:'Thin air, thick weather.',lv:[19,27],sp:['voltmoth','vesperling','cinderfox','mossback','brinefin','kilnhound','tidehollow','thunderveil','umbralisk','elderbramble'],bg:['#8aa0c8','#3a4a6e'],boss:{n:'Thane Orrin',team:[['kilnhound',24],['elderbramble',24],['tidehollow',25],['thunderveil',26]].slice(0,3),glints:500}}
 ];
 const MEDALS=[
@@ -380,11 +381,11 @@ const MEDALS=[
 /* ============ state ============ */
 const KEY='gloamlings.v1';
 let S=null;
-function fresh(){return {v:1,glints:30,inv:{berry:4,bun:1,charm:2},crea:[],active:null,party:[],seen:{},owned:{},cleared:{},stats:{wins:0,hatched:0,evolves:0,plays:0,fed:0},day:'',bed:false,last:Date.now(),sound:true,music:false,onboard:false,medals:{},saved:0,silasNote:''}}
+function fresh(){return {v:1,glints:30,inv:{berry:4,bun:1,charm:2},crea:[],active:null,party:[],seen:{},owned:{},cleared:{},stats:{wins:0,hatched:0,evolves:0,plays:0,fed:0},day:'',streak:null,errand:null,bed:false,last:Date.now(),sound:true,music:false,onboard:false,medals:{},saved:0,silasNote:''}}
 function loadLocal(){try{const j=localStorage.getItem(KEY);return j?JSON.parse(j):null}catch(e){return null}}
 function save(){S.saved=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 window.addEventListener('pagehide',()=>{if(S){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S&&S.onboard)save()}else if(S&&S.onboard){catchUp();paintHome();refreshHeader()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S&&S.onboard)save()}else if(S&&S.onboard){catchUp();dailyBasket();paintHome();refreshHeader()}});
 
 /* ============ creature logic ============ */
 const byId=id=>S.crea.find(c=>c.id===id);
@@ -465,12 +466,13 @@ function renderHome(m){
        <div class="row" style="margin-top:10px;gap:8px" id="tags"></div></div>
      <div class="card pad meters" id="meters"></div>
      <div id="evo"></div>
+     <div id="daily"></div>
      <div class="acts"><button class="btn" data-a="feed">${ICON.feed}Feed</button><button class="btn" data-a="play">${ICON.play}Play</button><button class="btn" data-a="rest" id="restBtn">${ICON.rest}Rest</button></div>
    </div></div>`;
   petKey='';applySky($('#scene'));paintHome(true);
 }
 function bar(label,v,cls=''){const lv=v<25?'low':v<50?'mid':'';return `<div class="meter"><span>${label}</span><div class="bar ${cls||lv}"><i style="width:${Math.round(v)}%"></i></div><span class="mono muted">${Math.round(v)}</span></div>`}
-function paintHome(force){
+function paintHome(force){paintDaily();
   if(view!=='home'||!$('#pet'))return;const c=act();if(!c)return;const sp=SP[c.sp],md=moodOf(c);
   const key=c.sp+md.k;const pet=$('#pet');
   if(key!==petKey||force){petKey=key;pet.innerHTML=draw(c.sp,md.k);pet.classList.toggle('sleeping',md.k==='sleep')}
@@ -563,9 +565,37 @@ function renderGuide(m){
    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${MEDALS.map(x=>`<div class="medal ${S.medals[x.id]?'got':''}"><span class="m">${x.i}</span><span><b>${x.n}</b><div class="muted" style="font-size:12.5px">${x.d}</div></span></div>`).join('')}</div>
    <div class="sectionh" style="margin-top:22px"><h2>Ledger</h2></div>
    <div class="card pad mono" style="font-size:13px;display:grid;gap:4px"><div>Battles won: ${S.stats.wins}</div><div>Meals served: ${S.stats.fed}</div><div>Wisps chased: ${S.stats.plays} sessions</div><div>Evolutions: ${S.stats.evolves}</div></div>
+   <div class="sectionh" style="margin-top:22px"><h2>Move your save</h2></div>
+   <p class="muted" style="margin:-4px 0 8px;font-size:13px">Copy your save as a code, then paste it on another device to carry on there.</p>
+   <div class="row" style="gap:8px"><button class="btn sm" id="expSave">Export save</button><button class="btn sm" id="impSave">Import save</button></div>
    <div style="margin-top:18px"><button class="btn sm ghost" id="reset">Start over</button></div>`;
+  $('#expSave').onclick=exportSave;$('#impSave').onclick=importSave;
   $('#gg').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const sp=SP[b.dataset.g];openSheetSimple(`<div class="big-sprite" style="width:min(50%,200px)">${draw(b.dataset.g,'ok')}</div><h3 class="center">${sp.n}</h3><div class="center" style="margin:6px 0"><span class="tag ${sp.t}">${TNAME[sp.t]}</span></div><p class="center muted">${sp.lore}</p><p class="center muted" style="font-size:13px">${sp.evo?'Evolves into '+(S.seen[sp.evo]?SP[sp.evo].n:'something you haven’t met')+'.':'Final form.'}</p>`)};
   $('#reset').onclick=function(){if(this.dataset.s){try{localStorage.removeItem(KEY)}catch(e){}S=fresh();save();location.reload()}else{this.dataset.s=1;this.textContent='Tap again. This erases everything.';this.classList.remove('ghost')}}}
+/* ---- move a save between devices (no backend): copy a code, paste it elsewhere ---- */
+const SAVE_TAG='GLOAM1:';
+function saveCode(){return SAVE_TAG+btoa(unescape(encodeURIComponent(JSON.stringify(S))))}
+function parseSaveCode(txt){
+  txt=String(txt||'').replace(/\s+/g,'');
+  if(!txt)return {err:'Paste a save code first.'};
+  if(!txt.startsWith(SAVE_TAG))return {err:'That is not a Gloamlings save code.'};
+  let r;try{r=JSON.parse(decodeURIComponent(escape(atob(txt.slice(SAVE_TAG.length)))))}catch(e){return {err:'That code is damaged or incomplete. Copy it again in full.'}}
+  if(!r||typeof r!=='object'||r.v!==1||!Array.isArray(r.crea)||!r.crea.length||!r.onboard||typeof r.glints!=='number'||!r.inv||!r.seen||!r.owned)return {err:'That code is not a usable Gloamlings save.'};
+  return {save:r}}
+function exportSave(){
+  save();const code=saveCode();
+  const el=openSheet(`<h3>Export save</h3><p class="muted" style="font-size:13px">Copy this code, then use Import save on your other device. It holds everything: creatures, items, medals.</p><textarea id="codeOut" readonly rows="5" style="width:100%;font:12px monospace;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:inherit;padding:8px">${code}</textarea><div class="row" style="justify-content:center;gap:8px;margin-top:10px"><button class="btn pri" id="cpy">Copy code</button><button class="btn" data-close>Close</button></div>`);
+  const ta=el.querySelector('#codeOut');
+  el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close();if(e.target.closest('#cpy')){ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}try{if(navigator.clipboard){navigator.clipboard.writeText(code);ok=true}}catch(x){}toast(ok?'Copied.':'Select the code and copy it.')}})}
+function importSave(){
+  const el=openSheet(`<h3>Import save</h3><p class="muted" style="font-size:13px">Paste a save code. <b>This replaces the save on this device.</b></p><textarea id="codeIn" rows="5" placeholder="GLOAM1:..." style="width:100%;font:12px monospace;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:inherit;padding:8px"></textarea><p id="codeErr" role="alert" style="color:var(--bad,#d66);font-size:13px;min-height:1em;margin:6px 0 0"></p><div class="row" style="justify-content:center;gap:8px;margin-top:6px"><button class="btn pri" id="doImp">Replace my save</button><button class="btn" data-close>Cancel</button></div>`);
+  const ta=el.querySelector('#codeIn'),er=el.querySelector('#codeErr'),go=el.querySelector('#doImp');let armed=false;
+  ta.addEventListener('input',()=>{armed=false;er.textContent='';go.textContent='Replace my save'});
+  el.addEventListener('click',e=>{
+    if(e.target.closest('[data-close]'))el.close();
+    if(e.target.closest('#doImp')){const p=parseSaveCode(ta.value);if(p.err){er.textContent=p.err;armed=false;go.textContent='Replace my save';return}
+      if(!armed){armed=true;go.textContent='Tap again to replace';er.textContent='Found '+p.save.crea.length+' Gloamling'+(p.save.crea.length===1?'':'s')+' and '+p.save.glints+' glints. Your current save will be lost.';return}
+      S=Object.assign(fresh(),p.save);S.saved=Date.now();catchUp();save();el.close();route('home');toast('Save imported.')}})}
 function openSheetSimple(h){const el=openSheet(h+'<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-close>Close</button></div>');el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()})}
 
 /* ============ TRIALS ============ */
@@ -574,10 +604,13 @@ function renderTrials(m){
   const lead=S.crea.find(c=>c.id===S.party[0])||act();
   m.innerHTML=`<div class="sectionh"><h2>Trials</h2><span class="muted">Lead: ${esc(lead.name)} · Lv ${lead.lv}</span></div><div class="zones">${ZONES.map((z,i)=>{const open=zoneOpen(i);const done=S.cleared[z.id];return `<div class="card zone ${open?'':'locked'}" style="background:linear-gradient(135deg,${z.bg[0]}33,var(--panel) 60%)"><div class="zt"><h3>${z.n}</h3><span class="mono muted">Lv ${z.lv[0]}–${z.lv[1]}</span></div><div class="muted">${z.d}</div>
     <div class="row" style="gap:6px">${[...new Set(z.sp.slice(0,6).map(s=>SP[s].t))].map(t=>`<span class="tag ${t}">${TNAME[t]}</span>`).join('')}${done?'<span class="tag" style="background:var(--good)">Cleared</span>':''}</div>
+    ${(isNight()?z.night:z.day)?`<div class="muted" style="font-size:12.5px">${isNight()?'After dark':'By day'}: more ${[...new Set(isNight()?z.night:z.day)].map(id=>S.seen[id]?SP[id].n:'???').join(', ')}</div>`:''}
     ${open?`<div class="row"><button class="btn pri grow" data-wander="${i}">Wander</button><button class="btn grow" data-boss="${i}">${done?'Rematch':'Challenge'} ${z.boss.n}</button></div>`:`<div class="muted">Beat ${ZONES[i-1].boss.n} to open this.</div>`}</div>`}).join('')}</div>
    <p class="muted" style="font-size:13px;margin-top:14px">Type circle: Ember beats Moss, Moss beats Tide, Tide beats Spark, Spark beats Dusk, Dusk beats Ember. Your party is chosen in the Den. Health restores after every fight, so nothing is lost but dignity.</p>`;
   m.onclick=e=>{const w=e.target.closest('[data-wander]'),b=e.target.closest('[data-boss]');if(w)startWild(+w.dataset.wander);if(b)startBoss(+b.dataset.boss)}}
-function wildSpec(z){const id=pick(z.sp),sp=SP[id];let lv=rnd(z.lv[0],z.lv[1]);if(sp.s===2)lv=Math.max(lv,EVO_LV[1]);if(sp.s===3)lv=Math.max(lv,EVO_LV[2]);return {sp:id,lv:Math.min(lv,30)}}
+const isNight=()=>{const p=dayPhase();return p==='dusk'||p==='night'};
+function wildPool(z){return z.sp.concat((isNight()?z.night:z.day)||[])}
+function wildSpec(z){const id=pick(wildPool(z)),sp=SP[id];let lv=rnd(z.lv[0],z.lv[1]);if(sp.s===2)lv=Math.max(lv,EVO_LV[1]);if(sp.s===3)lv=Math.max(lv,EVO_LV[2]);return {sp:id,lv:Math.min(lv,30)}}
 function startWild(i){const z=ZONES[i];beginBattle({kind:'wild',zone:z,foes:[wildSpec(z)]})}
 function startBoss(i){const z=ZONES[i];beginBattle({kind:'boss',zone:z,foes:z.boss.team.map(([sp,lv])=>({sp,lv}))})}
 
@@ -687,8 +720,33 @@ function hatch(el,sp){const t=SP[sp].t;let taps=0;
       el.innerHTML=`<div class="in center"><div class="big-sprite">${draw(sp,'happy')}</div><h3>It's a ${SP[sp].n}.</h3><p class="muted" style="margin:0">${SP[sp].lore}</p><input class="txt" id="nin" maxlength="14" value="${SP[sp].n}" aria-label="Give it a name"><button class="btn pri" id="go">Begin</button></div>`;
       $('#nin',el).select();const go=()=>{const nm=$('#nin',el).value.trim().slice(0,14)||SP[sp].n;const c=newCreature(sp,1,{name:nm,bond:10});S.crea=[c];S.active=c.id;S.party=[c.id];S.stats.hatched=1;S.onboard=true;S.last=Date.now();S.day=todayKey();S.silasNote='';save();el.remove();checkMedals();start()};$('#go',el).onclick=go;$('#nin',el).onkeydown=e=>{if(e.key==='Enter')go()}}}}
 function todayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-function dailyBasket(){if(S.day===todayKey())return;S.day=todayKey();S.inv.berry=(S.inv.berry||0)+3;S.inv.bun=(S.inv.bun||0)+1;S.inv.charm=(S.inv.charm||0)+1;S.glints+=25;save();
-  const el=openSheet(`<div class="center"><div style="width:70px;margin:0 auto">${draw('silas','ok')}</div><h3 style="margin-top:6px">Daily basket</h3><p class="muted">"Left on the step again. 3 Fenberries, a Honey Bun, a Coax Charm and 25 glints. I didn't put it there. I'm just saying where it is."</p><button class="btn pri" data-close>Take it</button></div>`);el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()})}
+/* ---- daily streak and errand ---- */
+const dayNum=k=>{const [y,m,d]=k.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+function updateStreak(){const t=dayNum(todayKey());let s=S.streak;
+  if(!s||typeof s.n!=='number')s=S.streak={n:0,best:0,last:0,forgave:-99};
+  if(s.last===t)return {kind:'same'};
+  let kind='start';
+  if(!s.last){s.n=1}
+  else{const gap=t-s.last;
+    if(gap===1){s.n++;kind='up'}
+    else if(gap===2&&t-s.forgave>=7){s.n++;s.forgave=t;kind='forgiven'}
+    else{kind=s.n>1?'lost':'start';s.n=1}}
+  s.last=t;s.best=Math.max(s.best||0,s.n);return {kind}}
+function streakLine(k){const n=S.streak?S.streak.n:0;
+  const t={up:'Day '+n+' of your streak.',forgiven:'You missed a day, but Silas covered for you. Day '+n+' of your streak. He can only do that once a week.',lost:'The streak broke. Back to day 1.',start:'Day 1. A streak starts here.'}[k];
+  return t?`<p class="muted" style="margin-top:-4px">🔥 ${t}</p>`:''}
+const ERRANDS=[
+  {id:'feed',k:'fed',n:3,t:'Serve 3 meals',gl:35},
+  {id:'play',k:'plays',n:1,t:'Chase wisps once',charm:1},
+  {id:'win',k:'wins',n:2,t:'Win 2 battles',gl:60}];
+function ensureErrand(){if(S.errand&&S.errand.day===todayKey())return false;const e=ERRANDS[dayNum(todayKey())%ERRANDS.length];S.errand={day:todayKey(),id:e.id,base:S.stats[e.k]||0,claimed:false};return true}
+function errandNow(){if(!S.errand)return null;const e=ERRANDS.find(x=>x.id===S.errand.id);if(!e)return null;const prog=Math.max(0,Math.min(e.n,(S.stats[e.k]||0)-S.errand.base));return {e,prog,done:prog>=e.n,claimed:!!S.errand.claimed}}
+function paintDaily(){const el=$('#daily');if(!el)return;const en=errandNow();if(!en&&!S.streak){el.innerHTML='';return}
+  const reward=en?(en.e.gl?en.e.gl+' glints':'a Coax Charm'):'';
+  el.innerHTML=`<div class="card pad" style="display:grid;gap:8px"><div class="row" style="justify-content:space-between"><b>Today</b>${S.streak?`<span class="mono muted">🔥 ${S.streak.n}-day streak</span>`:''}</div>${en?`<div class="row" style="justify-content:space-between;gap:10px"><div class="grow"><div>${en.e.t}</div><div class="muted" style="font-size:12.5px">${en.prog}/${en.e.n} · Reward: ${reward}</div></div>${en.claimed?'<span class="tag" style="background:var(--good)">Done</span>':`<button class="btn sm ${en.done?'pri':''}" data-a="claim" ${en.done?'':'disabled'}>Claim</button>`}</div>`:''}</div>`}
+function claimErrand(){const en=errandNow();if(!en||!en.done||en.claimed)return;S.errand.claimed=true;if(en.e.gl)S.glints+=en.e.gl;if(en.e.charm)S.inv.charm=(S.inv.charm||0)+en.e.charm;SFX.win();toast('Errand done: '+(en.e.gl?'+'+en.e.gl+' glints':'+1 Coax Charm'));setSilas('Errand done. I would say well done, but I would hate to ruin the surprise.');save();paintDaily();refreshHeader()}
+function dailyBasket(){const sk=updateStreak(),newErr=ensureErrand();if(sk.kind!=='same'||newErr)save();if(S.day===todayKey())return;S.day=todayKey();S.inv.berry=(S.inv.berry||0)+3;S.inv.bun=(S.inv.bun||0)+1;S.inv.charm=(S.inv.charm||0)+1;S.glints+=25;save();
+  const el=openSheet(`<div class="center"><div style="width:70px;margin:0 auto">${draw('silas','ok')}</div><h3 style="margin-top:6px">Daily basket</h3><p class="muted">"Left on the step again. 3 Fenberries, a Honey Bun, a Coax Charm and 25 glints. I didn't put it there. I'm just saying where it is."</p>${streakLine(sk.kind)}<button class="btn pri" data-close>Take it</button></div>`);el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()})}
 
 /* ============ boot ============ */
 function start(){route('home');setMusic();dailyBasket();checkMedals()}
@@ -697,7 +755,7 @@ function boot(){
   $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b&&S.onboard){SFX.tap();route(b.dataset.tab)}});
   $('#sndBtn').onclick=()=>{S.sound=!S.sound;if(S.sound)ac();setMusic();save();refreshHeader()};
   $('#musBtn').onclick=()=>{S.music=!S.music;if(S.music){S.sound=true;ac()}setMusic();save();refreshHeader()};
-  $('#view').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a){ac();({feed:feedSheet,play:playGame,rest:toggleRest,evolve})[a.dataset.a]();return}if(e.target.closest('#pet'))petIt();if(e.target.closest('#rename'))renameDlg(S.active)});
+  $('#view').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a){ac();({feed:feedSheet,play:playGame,rest:toggleRest,evolve,claim:claimErrand})[a.dataset.a]();return}if(e.target.closest('#pet'))petIt();if(e.target.closest('#rename'))renameDlg(S.active)});
   refreshHeader();buildTabs();
   if(!S.onboard||!S.crea.length){S.onboard=false;$('#tabs').style.display='none';onboard();const o=setInterval(()=>{if(S.onboard){clearInterval(o);$('#tabs').style.display='';}},400)}
   else{catchUp();start()}
