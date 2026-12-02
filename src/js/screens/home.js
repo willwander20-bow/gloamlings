@@ -77,7 +77,7 @@ function feed(k,c=act()){if(c.belly>=96){if(onHome(c))setSilas(c.name+' is full.
   const msg=feedOne(c,k);SFX.eat();toast(msg);save();
   if(onHome(c)){hearts(3);hop();setSilas(msg);paintHome();setTemp('eating',2400)}else paintHome();checkMedals()}
 function petOne(c){if(c.sleeping)return false;c.joy=Math.min(100,c.joy+2);c.bond=Math.min(100,c.bond+.25);return true}
-function toggleRest(c=act()){if(c.sleeping){c.sleeping=false;toast(c.name+' woke up, unimpressed.')}else{if(c.energy>=98){toast(c.name+' is wide awake.');if(onHome(c))setSilas('It is not tired. Trying to put it to bed anyway is brave of you.');return}c.sleeping=true;SFX.pet();toast(c.name+' curls up.')}save();petKey='';paintHome(true)}
+function toggleRest(c=act()){if(c.sleeping){c.sleeping=false;c.wokeAt=Date.now();toast(c.name+' woke up, unimpressed.')}else{if(c.energy>=98){toast(c.name+' is wide awake.');if(onHome(c))setSilas('It is not tired. Trying to put it to bed anyway is brave of you.');return}c.sleeping=true;delete c.wokeAt;SFX.pet();toast(c.name+' curls up.')}save();petKey='';paintHome(true)}
 
 /* ---- care for the whole party in one go ---- */
 function careParty(){const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(c=>!c.sleeping),hungry=awake.filter(c=>c.belly<96);
