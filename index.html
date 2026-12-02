@@ -1092,36 +1092,65 @@ Object.assign(STATUS,{
 });
 /* When each care status applies. Sulky's ignore chance is cap × (1 − bond/100 × bondCut): about 30% at bond 0, about 9% at bond 100. */
 const CARE={hungry:{belly:30},tired:{energy:25},sulky:{joy:30,cap:.3,bondCut:.7},radiant:{all:70},groggyMin:60};
-/* Order school moves. Filled by the ticket "School moves, batch 1".
-   - Moves go into MV below, ids prefixed 'or_' so schools never clash (fields: see data/moves.js).
-   - New statuses for this school go into STATUS below (fields: see data/statuses.js).
-   - SC_LEARN.order is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
-     While it is empty, Order creatures use their old element pool. */
 Object.assign(MV,{
+ or_tap:{n:'Gavel Tap',t:'dusk',p:38,a:100,sc:'order',tier:1,d:'A plain, firm strike'},
+ or_firm:{n:'Stand Firm',t:'neutral',p:0,a:100,st:{id:'or_bulwark',self:true},sc:'order',tier:1,d:'Bulwark: Defence up for 3 turns'},
+ or_clause:{n:'Binding Clause',t:'dusk',p:30,a:100,st:{id:'bind'},sc:'order',tier:2,d:'Binds: slower, no swapping'},
+ or_rule:{n:'Rule Strike',t:'dusk',p:60,a:95,sc:'order',tier:2,var:{hushling:'Hush Strike'},d:'A measured blow'},
+ or_edict:{n:'Edict Shield',t:'neutral',p:0,a:100,pri:1,fx:'guard',st:{id:'or_bulwark',self:true},sc:'order',tier:3,var:{shellby:'Shell Statute'},d:'Blocks most damage, then Bulwark'},
+ or_writ:{n:'Writ of Stillness',t:'dusk',p:72,a:95,st:{id:'bind',ch:40},sc:'order',tier:3,var:{murkowl:'Hush Order'},d:'40% to bind'},
+ or_decree:{n:'Decree',t:'dusk',p:84,a:95,fx:'rattle',sc:'order',tier:4,d:'Lowers Defence'},
+ or_ledger:{n:'Iron Ledger',t:'neutral',p:0,a:90,st:{id:'or_shackle'},sc:'order',tier:4,d:'Shackles: much slower, no swapping'},
+ or_tidewall:{n:'Tidewall Mandate',t:'tide',p:95,a:90,st:{id:'or_bulwark',ch:50,self:true},sc:'order',tier:5,var:{shellby:'Shellwall Mandate'},d:'50% to raise Bulwark'},
+ or_court:{n:'Court of Dusk',t:'dusk',p:100,a:90,st:{id:'bind',ch:35},sc:'order',tier:5,var:{duskwarden:"Warden's Verdict"},d:'35% to bind'},
+ or_law:{n:'Unbending Law',t:'neutral',p:0,a:100,pri:1,fx:'guard',st:{id:'or_shackle'},sc:'order',tier:6,d:'Blocks most damage and shackles the foe'},
+ or_judgement:{n:'Final Judgement',t:'dusk',p:130,a:85,st:{id:'or_shackle',ch:30},sc:'order',tier:6,d:'30% to shackle'}
 });
 Object.assign(STATUS,{
+ or_bulwark:{n:'Bulwark',i:'🛡️',lbl:'Bulwark',bad:false,dur:[3,3],stack:'refresh',mod:{def:1.35},txt:{on:'{n} plants its feet.',off:'{n} eases its stance.'}},
+ or_shackle:{n:'Shackle',i:'⚖️',lbl:'Shackled',bad:true,dur:[3,3],stack:'extend',max:5,trap:true,mod:{spd:.55},txt:{on:'{n} is shackled by the rules.',off:'{n} is released on appeal.'}}
 });
-SC_LEARN.order=[];
-/* Chaos school moves. Filled by the ticket "School moves, batch 1".
-   - Moves go into MV below, ids prefixed 'ch_' so schools never clash (fields: see data/moves.js).
-   - New statuses for this school go into STATUS below (fields: see data/statuses.js).
-   - SC_LEARN.chaos is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
-     While it is empty, Chaos creatures use their old element pool. */
+SC_LEARN.order=[[1,'or_tap'],[1,'or_firm'],[7,'headbutt'],[12,'or_clause'],[12,'or_rule'],[30,'or_edict'],[30,'or_writ'],[55,'or_decree'],[55,'or_ledger'],[85,'or_tidewall'],[85,'or_court'],[125,'or_law'],[125,'or_judgement']];
+/* sw:[lo,hi] is Chaos's swingy power: the engine is meant to multiply p by a random value in that range.
+   Until battle.js reads it (listed as an engine gap in the PR), these moves hit at plain p. */
 Object.assign(MV,{
+ ch_spark:{n:'Wild Spark',t:'spark',p:40,a:100,sw:[.5,1.5],sc:'chaos',tier:1,var:{zipwing:'Zipzap'},d:'Power swings from 20 to 60'},
+ ch_jitter:{n:'Jitter',t:'neutral',p:0,a:95,st:{id:'ch_scramble'},sc:'chaos',tier:1,d:'Scrambles: may mix up orders, less accurate'},
+ ch_coin:{n:'Coin-Flip Jolt',t:'spark',p:62,a:95,sw:[.3,1.7],sc:'chaos',tier:2,var:{zapbean:'Bean Toss'},d:'Power swings from 19 to 105'},
+ ch_rile:{n:'Rile Up',t:'neutral',p:0,a:90,st:{id:'frenzy'},sc:'chaos',tier:2,d:'Frenzies the foe: stronger but erratic'},
+ ch_overload:{n:'Overload',t:'neutral',p:0,a:100,st:{id:'ch_surge',self:true},sc:'chaos',tier:3,d:'Surge: Attack up, Defence and aim down'},
+ ch_scatter:{n:'Scatterbolt',t:'spark',p:76,a:85,sw:[.4,1.6],st:{id:'ch_scramble',ch:25},sc:'chaos',tier:3,var:{voltmoth:'Mothstorm Scatter'},d:'Swingy, 25% to scramble'},
+ ch_roulette:{n:'Ember Roulette',t:'ember',p:88,a:90,sw:[.2,1.8],sc:'chaos',tier:4,var:{cinderbun:'Bunfire Roulette'},d:'Power swings from 18 to 158'},
+ ch_madcap:{n:'Madcap Dive',t:'spark',p:94,a:90,st:{id:'frenzy',self:true},sc:'chaos',tier:4,var:{skybeak:'Skyfall Madcap'},d:'Big hit, then the user goes into a frenzy'},
+ ch_maybe:{n:'Storm of Maybe',t:'spark',p:105,a:85,sw:[.3,1.7],sc:'chaos',tier:5,d:'Power swings from 32 to 179'},
+ ch_static:{n:'Static Riot',t:'spark',p:96,a:90,st:{id:'ch_scramble',ch:40},sc:'chaos',tier:5,var:{thunderveil:'Veil of Static'},d:'40% to scramble'},
+ ch_entropy:{n:'Entropy',t:'neutral',p:125,a:80,sw:[.1,2],sc:'chaos',tier:6,var:{jaxen:'Jackpot'},d:'Power swings from 12 to 250'},
+ ch_unravel:{n:'Unravel',t:'spark',p:110,a:90,st:{id:'frenzy',ch:50},sc:'chaos',tier:6,d:'50% to frenzy the foe'}
 });
 Object.assign(STATUS,{
+ ch_scramble:{n:'Scramble',i:'🎲',lbl:'Scrambled',bad:true,dur:[2,2],stack:'refresh',ignore:.3,mod:{acc:.85},txt:{on:'{n} gets its wires crossed.',ignore:'{n} mixes up its orders.',off:'{n} unscrambles.'}},
+ ch_surge:{n:'Surge',i:'⚡',lbl:'Surging',bad:false,dur:[2,3],stack:'refresh',mod:{atk:1.3,def:.8,acc:.9},txt:{on:'{n} crackles with too much power.',off:'{n} powers down.'}}
 });
-SC_LEARN.chaos=[];
-/* Rune school moves. Filled by the ticket "School moves, batch 1".
-   - Moves go into MV below, ids prefixed 'ru_' so schools never clash (fields: see data/moves.js).
-   - New statuses for this school go into STATUS below (fields: see data/statuses.js).
-   - SC_LEARN.rune is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
-     While it is empty, Rune creatures use their old element pool. */
+SC_LEARN.chaos=[[1,'ch_spark'],[1,'ch_jitter'],[7,'headbutt'],[12,'ch_coin'],[12,'ch_rile'],[30,'ch_overload'],[30,'ch_scatter'],[55,'ch_roulette'],[55,'ch_madcap'],[85,'ch_maybe'],[85,'ch_static'],[125,'ch_entropy'],[125,'ch_unravel']];
 Object.assign(MV,{
+ ru_scratch:{n:'Scratch Glyph',t:'moss',p:38,a:100,sc:'rune',tier:1,d:'A quick carved mark'},
+ ru_inscribe:{n:'Inscribe',t:'neutral',p:0,a:100,st:{id:'ru_inscribed',self:true},sc:'rune',tier:1,d:'Inscribed: Attack and aim up for 3 turns'},
+ ru_seal:{n:'Sealing Mark',t:'dusk',p:0,a:95,st:{id:'seal'},sc:'rune',tier:2,d:"Seals the foe's last move"},
+ ru_etch:{n:'Etched Stone',t:'moss',p:62,a:95,sc:'rune',tier:2,var:{geodrake:'Geode Etch'},d:'A precise, heavy strike'},
+ ru_brand:{n:'Runebrand',t:'dusk',p:70,a:95,st:{id:'seal',ch:35},sc:'rune',tier:3,d:'35% to seal a move'},
+ ru_redraw:{n:'Erase and Redraw',t:'neutral',p:0,a:100,fx:'cleanse',st:{id:'ru_inscribed',self:true},sc:'rune',tier:3,d:'Clears afflictions, then Inscribed'},
+ ru_lock:{n:'Lockrune',t:'neutral',p:0,a:90,st:{id:'ru_lock'},sc:'rune',tier:4,d:'Locks a second move and blocks stat raises'},
+ ru_quake:{n:'Glyphquake',t:'moss',p:88,a:90,fx:'rattle',sc:'rune',tier:4,var:{geodrake:'Geoglyph Quake'},d:'Lowers Defence'},
+ ru_script:{n:'Binding Script',t:'dusk',p:100,a:90,st:{id:'seal',ch:40},sc:'rune',tier:5,d:'40% to seal a move'},
+ ru_sigil:{n:'Cinder Sigil',t:'ember',p:92,a:100,st:{id:'ru_inscribed',ch:50,self:true},sc:'rune',tier:5,d:'50% to become Inscribed'},
+ ru_truename:{n:'True Name',t:'neutral',p:125,a:100,sc:'rune',tier:6,d:'Exact. Never misses unless blinded'},
+ ru_grandseal:{n:'Grand Seal',t:'dusk',p:115,a:90,st:{id:'ru_lock',ch:50},sc:'rune',tier:6,d:'50% to lock a move'}
 });
 Object.assign(STATUS,{
+ ru_inscribed:{n:'Inscribed',i:'✒️',lbl:'Inscribed',bad:false,dur:[3,3],stack:'refresh',mod:{atk:1.15,acc:1.2},txt:{on:'{n} draws a rune on itself.',off:"{n}'s rune fades."}},
+ ru_lock:{n:'Lockrune',i:'🔏',lbl:'Locked',bad:true,dur:[2,2],stack:'refresh',seal:true,noBuff:true,txt:{on:"{n} can't use {mv} or steady itself.",off:'The lockrune on {mv} breaks.'}}
 });
-SC_LEARN.rune=[];
+SC_LEARN.rune=[[1,'ru_scratch'],[1,'ru_inscribe'],[7,'headbutt'],[12,'ru_seal'],[12,'ru_etch'],[30,'ru_brand'],[30,'ru_redraw'],[55,'ru_lock'],[55,'ru_quake'],[85,'ru_script'],[85,'ru_sigil'],[125,'ru_truename'],[125,'ru_grandseal']];
 /* Dream school moves. Filled by the ticket "School moves, batch 2".
    - Moves go into MV below, ids prefixed 'dr_' so schools never clash (fields: see data/moves.js).
    - New statuses for this school go into STATUS below (fields: see data/statuses.js).
