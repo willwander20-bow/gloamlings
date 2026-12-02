@@ -1,14 +1,34 @@
 /* ============ evolution ============ */
 /* Requirements per species (evoLv, evoBond) plus the school's condition from EVO_COND.
    Progress sits on the creature as c.ev and is reset when it evolves. */
-function evNew(){return {sleep:0,wins:0,care:0,careBest:0,careDay:0,night:0,seen:{},grand:false}}
+function evNew(){return {sleep:0,wins:0,care:0,careBest:0,careDay:0,night:0,luck:0,home:Date.now(),awayBest:0,seen:{},grand:false}}
 /* A creature without c.ev comes from a save made before evolution requirements existed.
-   If it had already met the 1.x rule for its stage, it keeps the right to evolve (grand). */
-function evT(c){if(!c.ev||typeof c.ev!=='object'){const sp=SP[c.sp],o=sp&&EVO_OLD[sp.s];c.ev=evNew();c.ev.grand=!!(sp&&sp.evo&&o&&c.lv>=o.lv&&c.bond>=o.bond)}return c.ev}
-function evCond(sp){const k=EVO_COND[sp.sc];if(!k)return null;return {k:k.k,n:k.n,need:sp.evoN??k.need[sp.s]??k.need[1]}}
+   If it had already met the 1.x rule for its stage, it keeps the right to evolve (grand).
+   Fields added later are filled in so older c.ev objects keep working. */
+function evT(c){if(!c.ev||typeof c.ev!=='object'){const sp=SP[c.sp],o=sp&&EVO_OLD[sp.s];c.ev=evNew();c.ev.grand=!!(sp&&sp.evo&&o&&c.lv>=o.lv&&c.bond>=o.bond)}
+  else{const n=evNew();for(const k in n)if(c.ev[k]==null)c.ev[k]=n[k]}return c.ev}
+function evCond(sp){const k=EVO_COND[sp.sc];if(!k)return null;return {k:k.k,need:sp.evoN??k.need[sp.s]??k.need[1]}}
 const prevoOf=id=>ORDER.find(k=>SP[k].evo===id);
 /* the lowest level a wild one of this species turns up at: the level its line evolves into it */
 function wildFloor(id){const sp=SP[id];if(sp.s<2)return 1;const p=prevoOf(id);return p&&SP[p].evoLv?SP[p].evoLv:EVO_WILD_MIN[sp.s]||1}
+const atHome=c=>S.party.includes(c.id)||c.id===S.active;
+/* best Den stretch in days. t.home is reset on every tick while it is home, so now-home is the current
+   stretch (or the one that just ended, if it was brought home since the last tick). */
+function awayDays(c){const t=evT(c);return Math.max(t.awayBest,(Date.now()-t.home)/864e5)}
+const isDaylight=()=>dayPhase()==='day';
+/* The school condition: [requirement text, progress text, met, progress worth noticing].
+   lvOk/bdOk are whether level and bond are already met. */
+function condRow(c,cd,L,lvOk,bdOk){const t=evT(c),N=cd.need,f1=x=>Math.floor(x*10)/10;
+  switch(cd.k){
+   case 'sleep':return [N+' hours of real sleep',f1(t.sleep)+' so far',t.sleep>=N,t.sleep>=1];
+   case 'wins':return [N+' battle wins',t.wins+' so far',t.wins>=N,t.wins>=1];
+   case 'care':return ['Fed or played with '+N+' days running','best run '+t.careBest,t.careBest>=N,t.careBest>=2];
+   case 'night':return [(N===1?'A level-up':N+' level-ups')+' after dark, at level '+L+' or above',t.night+' so far',t.night>=N,t.night>=1];
+   case 'luck':return ['Something unpredictable, after a win','not yet',t.luck>=1,lvOk&&bdOk];
+   case 'away':{const d=awayDays(c);return [N+' days in a row left alone in the Den',f1(d)+' days at best',d>=N,d>=1]}
+   case 'light':{const ok=!!c.favKnown,day=isDaylight();return ['Its favourite food found, then evolve in daylight (8 am to 5 pm)',!ok?'favourite unknown':day?'':'wait for daylight',ok&&day,ok]}
+  }
+  return ['','',true,false]}
 /* Every requirement for the next stage: what it is, what the creature has, whether it is met,
    and whether Silas has noticed it yet. Noticed stays noticed (c.ev.seen). */
 function evoReqs(c){const sp=SP[c.sp];if(!sp||!sp.evo)return null;const t=evT(c),L=sp.evoLv||MAX_LV,Bd=sp.evoBond||0,rows=[];
@@ -16,12 +36,7 @@ function evoReqs(c){const sp=SP[c.sp];if(!sp||!sp.evo)return null;const t=evT(c)
   rows.push({id:'lv',n:'Level '+L,have:'Lv '+c.lv,met:lvOk,see:lvOk||c.lv>=Math.ceil(L*EVO_SEE.lv)});
   rows.push({id:'bond',n:'Bond '+Bd,have:'now '+Math.floor(c.bond),met:bdOk,see:bdOk||c.bond>=Bd*EVO_SEE.bond});
   const cd=evCond(sp);
-  if(cd){const h=cd.k==='sleep'?t.sleep:cd.k==='wins'?t.wins:cd.k==='care'?t.careBest:t.night,met=h>=cd.need;
-    const txt={sleep:[cd.need+' hours of real sleep',Math.floor(h*10)/10+' so far'],
-      wins:[cd.need+' battle wins',h+' so far'],
-      care:['Fed or played with '+cd.need+' days running','best run '+h],
-      night:['A level-up after dark, at level '+L+' or above',met?'done':'not yet']}[cd.k];
-    rows.push({id:'cond',n:txt[0],have:txt[1],met,see:met||(lvOk&&bdOk)||(cd.k==='night'?lvOk:cd.k==='care'?h>=2:h>=1)})}
+  if(cd){const [n,have,met,prog]=condRow(c,cd,L,lvOk,bdOk);rows.push({id:'cond',n,have,met,see:met||prog||(lvOk&&bdOk)})}
   for(const r of rows){if(r.see)t.seen[r.id]=1;r.see=!!t.seen[r.id]}
   return rows}
 function canEvolve(c){const sp=SP[c.sp];if(!sp||!sp.evo||moodOf(c).label==='Sulking')return false;if(evT(c).grand)return true;return evoReqs(c).every(r=>r.met)}
@@ -30,7 +45,7 @@ function evoHint(c){const rows=evoReqs(c);if(!rows)return null;
   if(evT(c).grand||rows.every(r=>r.met))return 'Ready, but it needs to be in a good mood';
   const open=rows.filter(r=>r.see&&!r.met),hid=rows.some(r=>!r.see);
   if(!open.length)return hid?'Too early to tell what it will take to evolve. Silas is watching':null;
-  return 'To evolve it still needs: '+open.map(r=>r.id==='cond'?r.n.charAt(0).toLowerCase()+r.n.slice(1):r.n.toLowerCase()).join(', ')+(hid?', and something Silas has not worked out yet':'')}
+  return 'To evolve it still needs: '+open.map(r=>r.n.charAt(0).toLowerCase()+r.n.slice(1)).join('; ')+(hid?'; and something Silas has not worked out yet':'')}
 /* the Den detail block: discovered requirements with progress */
 function evoBlock(c){const rows=evoReqs(c);if(!rows)return '';const t=evT(c);
   let body;
@@ -42,7 +57,11 @@ function evoBlock(c){const rows=evoReqs(c);if(!rows)return '';const t=evT(c);
   return `<div class="evreq" aria-label="Evolution requirements"><div class="eh">Evolution</div>${body}</div>`}
 /* ---- progress hooks ---- */
 function evoSlept(c,h){if(h>0)evT(c).sleep+=h}
-function evoWon(c){evT(c).wins++}
+/* a battle win it fought in; for Chaos, once level and bond are met, a 1 in N roll */
+function evoWon(c){const t=evT(c),sp=SP[c.sp];t.wins++;const cd=sp&&sp.evo&&evCond(sp);
+  if(cd&&cd.k==='luck'&&!t.luck&&c.lv>=(sp.evoLv||MAX_LV)&&c.bond>=(sp.evoBond||0)&&Math.random()<1/cd.need)t.luck=1}
 function evoCared(c){const t=evT(c),d=dayNum(todayKey());if(t.careDay===d)return;t.care=t.careDay===d-1?t.care+1:1;t.careDay=d;t.careBest=Math.max(t.careBest,t.care)}
-function evoLevelled(c){const sp=SP[c.sp];if(sp&&sp.evo&&isNight()&&c.lv>=(sp.evoLv||MAX_LV))evT(c).night=1}
+function evoLevelled(c){const sp=SP[c.sp];if(sp&&sp.evo&&isNight()&&c.lv>=(sp.evoLv||MAX_LV))evT(c).night++}
+/* called from tick: while in the party or at home, close any Den stretch and restart the clock */
+function evoAway(c){if(!atHome(c))return;const t=evT(c),now=Date.now();t.awayBest=Math.max(t.awayBest,(now-t.home)/864e5);t.home=now}
 function evoReset(c){c.ev=evNew()}

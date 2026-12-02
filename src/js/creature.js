@@ -11,7 +11,7 @@ function learnMove(c,k){if(!MV[k]||c.learned.includes(k))return false;c.learned.
 /* Drain: party members (and a den creature visiting home) drain lighter than the old companion and stop at 20,
    so a workday leaves them hungry but never sulking; den creatures keep their slow rate and floor of 35. */
 const DRAIN={party:{rate:.8,floor:20},den:{rate:.5,floor:35}};
-function tick(c,dt){const d=S.party.includes(c.id)||c.id===S.active?DRAIN.party:DRAIN.den,rate=d.rate,fl=d.floor;
+function tick(c,dt){evoAway(c);const d=S.party.includes(c.id)||c.id===S.active?DRAIN.party:DRAIN.den,rate=d.rate,fl=d.floor;
   const dn=(v,amt)=>Math.max(Math.min(fl,v),v-amt*dt*rate);/* drains toward the floor, never lifts a value already below it */
   if(c.sleeping){const zr=S.bed?36:24;evoSlept(c,Math.min(dt,Math.max(0,100-c.energy)/zr));c.energy=Math.min(100,c.energy+zr*dt);c.belly=dn(c.belly,2.5);c.joy=dn(c.joy,1);if(c.energy>=100)c.sleeping=false}
   else{c.belly=dn(c.belly,6);c.joy=dn(c.joy,4);c.energy=dn(c.energy,3)}
