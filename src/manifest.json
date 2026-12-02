@@ -8,6 +8,16 @@
   "js/audio.js",
   "js/art.js",
   "data/species.js",
+  "data/species-void.js",
+  "data/species-shadow.js",
+  "data/species-ancestral.js",
+  "data/species-wild.js",
+  "data/species-light.js",
+  "data/species-hollow.js",
+  "data/species-blood.js",
+  "data/species-rune.js",
+  "data/species-order.js",
+  "data/species-dream.js",
   "data/moves.js",
   "js/rules.js",
   "data/foods.js",
@@ -43,6 +53,7 @@
   "js/daily.js",
   "data/errands.js",
   "js/daily-errands.js",
+  "js/debug.js",
   "js/boot.js"
  ]
 }

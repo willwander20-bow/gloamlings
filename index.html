@@ -461,21 +461,27 @@ function mouth(c,mood){const x=c.cx,y=c.cy+c.ry*.24,D='#1d2430';
   return `<path d="M${x-6},${y} Q${x},${y+7} ${x+6},${y}" stroke="${D}" stroke-width="3" fill="none" stroke-linecap="round"/>`}
 const bodyEl=(c,B,a)=>B.path?`<path d="${B.path(c)}" ${a}/>`:`<ellipse cx="${c.cx}" cy="${c.cy}" rx="${c.rx}" ry="${c.ry}" ${a}/>`;
 const LEGEND_ONLY=['merle','blaze','ruff','tanpts','aussieEars'],SILAS_ONLY=['pencil','strap','satchel'];
+/* Species flags (2.0): float = no feet or ground shadow; blank = outline only (true) or partly rubbed out ('dashed');
+   fade = the lower body fades out. AURA parts draw behind everything, outside the body's fade. NOMOUTH parts replace the mouth. */
+const AURA=['eclipse'],NOMOUTH=['disc','beak','voidmaw'];
 function draw(spId,mood='ok'){
   const sp=SP[spId]||SPX[spId],B=BODY[sp.body],id='g'+(++GID);
-  const c={cx:100,cy:B.cy,rx:B.rx,ry:B.ry,p:sp.pal,t:sp.t,s:sp.s,id,glow:sp.glow,iris:sp.iris,x:sp.x||{}};
+  const c={cx:100,cy:B.cy,rx:B.rx,ry:B.ry,B,p:sp.pal,t:sp.t,s:sp.s,id,glow:sp.glow,iris:sp.iris,x:sp.x||{}};
   const m=sp.pal[0],b=sp.pal[1],stroke=shade(m,-.35);
-  let back='',front='';
-  for(const f of sp.feat){const [n,a]=f.split(':');if(LEGEND_ONLY.includes(n)&&!sp.legend)continue;if(SILAS_ONLY.includes(n)&&spId!=='silas')continue;const r=FX[n](c,a);back+=r[0];front+=r[1]}
-  const feet=[-1,1].map(s=>`<ellipse cx="${c.cx+s*c.rx*.42}" cy="${c.cy+c.ry-3}" rx="17" ry="10" fill="${sp.feet||shade(m,-.2)}" stroke="${stroke}" stroke-width="3"/>`).join('');
+  let back='',front='',aura='';
+  for(const f of sp.feat){const [n,a]=f.split(':');if(LEGEND_ONLY.includes(n)&&!sp.legend)continue;if(SILAS_ONLY.includes(n)&&spId!=='silas')continue;const r=FX[n](c,a);if(AURA.includes(n))aura+=r[0];else back+=r[0];front+=r[1]}
+  const feet=sp.float?'':[-1,1].map(s=>`<ellipse cx="${c.cx+s*c.rx*.42}" cy="${c.cy+c.ry-3}" rx="17" ry="10" fill="${sp.feet||shade(m,-.2)}"${sp.blank?' fill-opacity="0"':''} stroke="${stroke}" stroke-width="3"/>`).join('');
   const zs=mood==='sleep'?`<text class="zz" x="${c.cx+c.rx*.55}" y="${c.cy-c.ry*.55}" font-size="26">z</text><text class="zz" x="${c.cx+c.rx*.8}" y="${c.cy-c.ry*.8}" font-size="19">z</text>`:'';
-  return `<svg viewBox="0 0 200 200" role="img" aria-label="${esc(sp.n)}"><defs><radialGradient id="${id}b" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="${shade(m,.28)}"/><stop offset=".55" stop-color="${m}"/><stop offset="1" stop-color="${shade(m,-.14)}"/></radialGradient><clipPath id="${id}c">${bodyEl(c,B,'')}</clipPath></defs>
-  <ellipse cx="100" cy="178" rx="${c.rx*.95}" ry="8" fill="rgba(0,0,0,.22)"/>
-  <g class="rig">${back}${feet}${bodyEl(c,B,`fill="url(#${id}b)"`)}
-  <ellipse cx="${c.cx}" cy="${c.cy+c.ry*.34}" rx="${c.rx*.64}" ry="${c.ry*.6}" fill="${b}" opacity=".92" clip-path="url(#${id}c)"/>
-  ${bodyEl(c,B,`fill="none" stroke="${stroke}" stroke-width="3.5"`)}
-  ${front}<circle cx="${c.cx-c.rx*.62}" cy="${c.cy+c.ry*.16}" r="8" fill="#ff8fa0" opacity=".38"/><circle cx="${c.cx+c.rx*.62}" cy="${c.cy+c.ry*.16}" r="8" fill="#ff8fa0" opacity=".38"/>
-  ${eyes(c,mood)}${sp.feat.includes('disc')||sp.feat.includes('beak')?'':mouth(c,mood)}${zs}</g></svg>`}
+  const dash=sp.blank==='dashed'?' stroke-dasharray="26 9 8 12 40 14"':'';
+  const fadeDefs=sp.fade?`<linearGradient id="${id}fg" x1="0" y1="0" x2="0" y2="1"><stop offset=".6" stop-color="#fff"/><stop offset=".97" stop-color="#000"/></linearGradient><mask id="${id}fm" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="url(#${id}fg)"/></mask>`:'';
+  const noMouth=sp.feat.some(f=>NOMOUTH.includes(f.split(':')[0]));
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="${esc(sp.n)}"><defs><radialGradient id="${id}b" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="${shade(m,.28)}"/><stop offset=".55" stop-color="${m}"/><stop offset="1" stop-color="${shade(m,-.14)}"/></radialGradient><clipPath id="${id}c">${bodyEl(c,B,'')}</clipPath>${fadeDefs}</defs>
+  ${sp.float||sp.fade?'':`<ellipse cx="100" cy="178" rx="${c.rx*.95}" ry="8" fill="rgba(0,0,0,.22)"/>`}
+  ${aura}<g class="rig"${sp.fade?` mask="url(#${id}fm)"`:''}>${back}${feet}${bodyEl(c,B,sp.blank?'fill="none"':`fill="url(#${id}b)"`)}
+  ${sp.blank?'':`<ellipse cx="${c.cx}" cy="${c.cy+c.ry*.34}" rx="${c.rx*.64}" ry="${c.ry*.6}" fill="${b}" opacity=".92" clip-path="url(#${id}c)"/>`}
+  ${bodyEl(c,B,`fill="none" stroke="${stroke}" stroke-width="3.5"${dash}`)}
+  ${front}${sp.blank?'':`<circle cx="${c.cx-c.rx*.62}" cy="${c.cy+c.ry*.16}" r="8" fill="#ff8fa0" opacity=".38"/><circle cx="${c.cx+c.rx*.62}" cy="${c.cy+c.ry*.16}" r="8" fill="#ff8fa0" opacity=".38"/>`}
+  ${eyes(c,mood)}${noMouth?'':mouth(c,mood)}${zs}</g></svg>`}
 function eggArt(t,hot){const col=TCOL[t],id='e'+(++GID);return `<svg viewBox="0 0 120 150" role="img" aria-label="${TNAME[t]} egg"><defs><radialGradient id="${id}" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fffdf3"/><stop offset="1" stop-color="${shade('#e8e0c8',-.1)}"/></radialGradient><clipPath id="${id}c"><path d="M60,8 C96,8 112,64 112,94 C112,126 88,144 60,144 C32,144 8,126 8,94 C8,64 24,8 60,8Z"/></clipPath></defs><ellipse cx="60" cy="146" rx="42" ry="5" fill="rgba(0,0,0,.2)"/><path d="M60,8 C96,8 112,64 112,94 C112,126 88,144 60,144 C32,144 8,126 8,94 C8,64 24,8 60,8Z" fill="url(#${id})" stroke="${shade('#e8e0c8',-.4)}" stroke-width="3"/><g clip-path="url(#${id}c)"><circle cx="38" cy="58" r="11" fill="${col}"/><circle cx="82" cy="84" r="14" fill="${col}"/><circle cx="46" cy="112" r="9" fill="${col}"/><circle cx="78" cy="38" r="6" fill="${col}"/><circle cx="26" cy="92" r="5" fill="${col}"/>${hot?`<path d="M10,70 L30,62 L40,76 L58,64 L74,78 L92,66 L112,76" stroke="#3a2a18" stroke-width="3" fill="none"/>`:''}</g></svg>`}
 
 /* ============ game data ============ */
@@ -520,6 +526,337 @@ const SP={
 const SPX={silas:{n:'Silas',t:'dusk',s:2,body:'tall',glow:true,pal:['#c0562e','#e8946a','#f5b83a'],feat:['bigears','pencil','arms','slashes','kintsugi','strap','satchel','brows']}};
 const LINES={smolt:'cinderfox',sprig:'mossback',drip:'brinefin',zipwing:'voltmoth',gloamlet:'vesperling'};
 const ORDER=Object.keys(SP);
+/* ============ Void: new creatures (2.0) ============ */
+/* 4 lines, 8 creatures, designs approved by Justin on 2026-12-02.
+   Fields beyond species.js: rar (Common, Uncommon, Rare) and the draw flags float, blank and fade (see art.js).
+   Moves come from SC_LEARN.void (data/moves/void.js); evolution conditions from EVO_COND. */
+const VOIDK='#07070d';
+/* where a void hole sits, so orbit can spiral into it */
+const holeAt=c=>c.vc||{x:c.cx,y:c.cy+c.ry*.6,r:c.ry*.2};
+if(typeof FX!=='undefined')Object.assign(FX,{ // art parts; skipped when tools load only the data files
+  /* a hole in the belly: pure black, faint event-horizon rim */
+  voidcore(c,a){const k=+a||1,x=c.cx,y=c.cy+c.ry*.6,rx=c.rx*.24*k,ry=c.ry*.2*k;c.vc={x,y,r:Math.min(rx,ry)};const g=c.p[2];
+    return ['',`<g clip-path="url(#${c.id}c)"><ellipse cx="${x}" cy="${y}" rx="${rx+7}" ry="${ry+7}" fill="none" stroke="${g}" stroke-width="7" opacity=".18"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${VOIDK}"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="${g}" stroke-width="2.2" opacity=".85"><animate attributeName="opacity" values=".55;.95;.55" dur="3.8s" repeatCount="indefinite"/></ellipse></g>`]},
+  /* a mouth that goes nowhere */
+  voidmaw(c){const x=c.cx,y=c.cy+c.ry*.34,rx=c.rx*.42,ry=c.ry*.3;c.vc={x,y,r:Math.min(rx,ry)};const lip=shade(c.p[0],-.5),g=c.p[2];
+    return ['',`<g clip-path="url(#${c.id}c)"><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${VOIDK}" stroke="${lip}" stroke-width="3.5"/><path d="M${x-rx*.55},${y+ry*.15} Q${x},${y-ry*.55} ${x+rx*.5},${y+ry*.05}" stroke="${g}" stroke-width="2" fill="none" opacity=".45"/><path d="M${x-rx*.3},${y-ry*.95} l4,8 l4,-8Z M${x+rx*.22},${y-ry*.95} l4,8 l4,-8Z" fill="#f4f2ff" stroke="${lip}" stroke-width="1.5" stroke-linejoin="round"/></g>`]},
+  /* motes being pulled into the hole */
+  orbit(c){const h=holeAt(c),g=c.p[2];let o='';for(let i=0;i<7;i++){const u=i/6,t=-.6+u*4.2,r=h.r+8+(1-u)*c.rx*.62;o+=`<circle cx="${(h.x+r*Math.cos(t)).toFixed(1)}" cy="${(h.y+r*.62*Math.sin(t)).toFixed(1)}" r="${(4.2-u*2.6).toFixed(1)}" fill="${g}" opacity="${(.95-u*.6).toFixed(2)}"/>`}return ['',o]},
+  /* bits of the body coming loose and leaving */
+  shards(c){const col=c.p[0],st=shade(col,-.4);let o='';for(const[x,y,s,r]of[[.98,-.55,9,20],[1.18,-.82,6,-15],[-1.06,-.2,7,40],[1.3,-.18,4,10]]){const px=c.cx+x*c.rx,py=c.cy+y*c.ry;o+=`<path transform="rotate(${r} ${px} ${py})" d="M${px-s},${py+s*.6} L${px-s*.2},${py-s} L${px+s},${py-s*.2} L${px+s*.4},${py+s}Z" fill="${col}" stroke="${st}" stroke-width="2" stroke-linejoin="round" opacity="${s>6?1:.6}"/>`}return [o,'']},
+  /* a dark disc behind it with a thin corona: it is in front of something that is not there */
+  eclipse(c){const g=c.p[2],y=c.cy-c.ry*.1,r=c.ry*.92;return [`<circle cx="${c.cx}" cy="${y}" r="${r+16}" fill="${g}" opacity=".14"><animate attributeName="opacity" values=".08;.22;.08" dur="4.2s" repeatCount="indefinite"/></circle><circle cx="${c.cx}" cy="${y}" r="${r+5}" fill="none" stroke="${g}" stroke-width="3" opacity=".7"/><circle cx="${c.cx}" cy="${y}" r="${r+3}" fill="${VOIDK}"/>`,'']}
+});
+Object.assign(SP,{
+ nought:{n:'Nought',t:'dusk',sc:'void',s:1,evo:'lacuna',evoLv:36,evoBond:30,rar:'Common',arch:'sneak',body:'blob',pal:['#4a4a62','#8d8da8','#b8b0ff'],iris:['#e4e0ff','#e4e0ff'],feat:['earsRound','voidcore:.8'],lore:'Round, quiet, and missing its middle. Things dropped near it are not lost, exactly. They are just not anywhere.'},
+ lacuna:{n:'Lacuna',t:'dusk',sc:'void',s:2,evo:'nadirax',evoLv:108,evoBond:60,rar:'Common',arch:'sneak',body:'tall',fade:true,pal:['#3c3c55','#7d7d9c','#b8b0ff'],iris:['#e4e0ff','#e4e0ff'],feat:['ears','tail','shards','voidcore:1'],lore:'Has stopped bothering with its lower half. Walks anyway. Nobody knows how, and it would rather you did not ask.'},
+ nadirax:{n:'Nadirax',t:'dusk',sc:'void',s:3,rar:'Common',arch:'sneak',body:'big',fade:true,pal:['#2b2b40','#6a6a8c','#c9b8ff'],iris:['#e4e0ff','#e4e0ff'],feat:['mane','horns','shards','voidcore:1.25','orbit'],lore:'The lowest point of anything, with horns. Small objects drift toward it and do not come back, which it regards as tidying.'},
+ mawkin:{n:'Mawkin',t:'tide',sc:'void',s:1,evo:'gulfmaw',evoLv:44,evoBond:35,rar:'Uncommon',arch:'tank',body:'squat',pal:['#53566e','#a3a6bd','#9fd0ff'],feat:['earsRound','voidmaw'],lore:'Opens its mouth and the room gets slightly larger. Nobody has found the bottom. Nobody has volunteered a coin to check.'},
+ gulfmaw:{n:'Gulfmaw',t:'tide',sc:'void',s:2,rar:'Uncommon',arch:'tank',body:'wide',pal:['#3f4259','#8e91ab','#9fd0ff'],feat:['spikes','fins','voidmaw','orbit'],lore:'Yawns, and the weather changes. Eats nothing, swallows everything, and has never once been full.'},
+ blank:{n:'Blank',t:'spark',sc:'void',s:1,evo:'erasure',evoLv:52,evoBond:35,rar:'Uncommon',arch:'spd',body:'bean',blank:true,pal:['#55556d','#c9c9dc','#b8b0ff'],feat:['antennae'],lore:'An outline with nothing filled in. Not empty, it insists. Pending.'},
+ erasure:{n:'Erasure',t:'spark',sc:'void',s:2,rar:'Uncommon',arch:'spd',body:'pear',blank:'dashed',pal:['#55556d','#c9c9dc','#b8b0ff'],feat:['antennae','shards'],lore:'Rubs itself out at the edges when nervous, which is often. What is left is fast, because there is less of it to carry.'},
+ absentee:{n:'Absentee',t:'dusk',sc:'void',s:2,rar:'Rare',arch:'bal',body:'teardrop',float:true,fade:true,pal:['#3a3a58','#6e6e92','#e2d8ff'],iris:['#e4e0ff','#e4e0ff'],feat:['eclipse','voidcore:.9'],lore:'Present on the register, absent from the room. Has been marked down as both every morning for years and sees no problem.'}
+});
+ORDER.push('nought','lacuna','nadirax','mawkin','gulfmaw','blank','erasure','absentee');
+/* ============ Shadow: new creatures (2.0) ============ */
+/* 3 lines, 6 creatures, designs approved by Justin on 2026-12-02.
+   Fields beyond species.js: rar (Common, Uncommon, Rare) and the draw flags float, blank and fade (see art.js).
+   Moves come from SC_LEARN.shadow (data/moves/shadow.js); evolution conditions from EVO_COND. */
+/* Shadow school parts */
+if(typeof FX!=='undefined')Object.assign(FX,{ // art parts; skipped when tools load only the data files
+  /* its own shadow, cast to one side and not quite matching: pointed ears it does not have. silhouette:2 adds eyes in the shadow */
+  silhouette(c,a){const B=Object.values(BODY).find(b=>b.rx===c.rx&&b.ry===c.ry&&b.cy===c.cy),sh=shade(c.p[0],-.62),{cx,cy,rx,ry}=c,dx=Math.min(rx*.5,24),dy=-ry*.22;
+    const tf=`translate(${(cx+dx).toFixed(1)} ${(cy+dy).toFixed(1)}) scale(1.08) translate(${-cx} ${-cy})`,top=cy-ry;let ears='';for(const s of[-1,1])ears+=`<path d="M${cx+s*rx*.18},${top+ry*.1} L${cx+s*rx*.62},${top-ry*.42} L${cx+s*rx*.78},${top+ry*.32}Z"/>`;
+    let glint='';if(+a>=2)for(const u of[.5,.82])glint+=`<path d="M${cx+u*rx-8},${cy-ry*.5} q8,-7 16,0 q-8,6 -16,0Z" fill="${c.p[2]}"><animate attributeName="opacity" values="1;1;1;0;1;1" dur="5s" repeatCount="indefinite"/></path>`;
+    return [`<g transform="${tf}"><g fill="${sh}" opacity=".6">${bodyEl(c,B,'')}${ears}</g>${glint}</g>`,'']},
+  /* dappled camouflage: patches of shade and light, like leaves over the sun */
+  dapple(c){const dk=shade(c.p[0],-.38),lt=shade(c.p[1],.15);let o=`<g clip-path="url(#${c.id}c)">`;
+    for(const[x,y,rx,ry,r,l]of[[-.78,-.5,.26,.16,30,0],[.7,-.62,.22,.14,-20,0],[-.15,-.92,.3,.12,5,0],[.88,.2,.18,.3,10,0],[-.9,.35,.16,.26,-8,0],[.35,-.82,.12,.08,0,1],[-.5,-.78,.1,.07,20,1],[.72,-.15,.08,.1,0,1],[-.66,.62,.22,.12,15,0],[.5,.8,.24,.12,-10,0]]){const px=c.cx+x*c.rx,py=c.cy+y*c.ry;o+=`<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="${(rx*c.rx).toFixed(1)}" ry="${(ry*c.ry).toFixed(1)}" transform="rotate(${r} ${px.toFixed(1)} ${py.toFixed(1)})" fill="${l?lt:dk}" opacity="${l?.55:.5}"/>`}
+    return ['',o+'</g>']},
+  /* wings folded round the front like a closed umbrella, face left showing */
+  wrap(c){const m=c.p[2],st=shade(m,-.4),{cx,cy,rx,ry}=c;let o='';
+    for(const s of[-1,1]){const X=u=>(cx+s*u*rx).toFixed(1),Y=v=>(cy+v*ry).toFixed(1);
+      const d=`M${X(1.1)},${Y(-.12)} C${X(1.22)},${Y(.55)} ${X(.9)},${Y(1.04)} ${X(.06)},${Y(1.04)} Q${X(.16)},${Y(.82)} ${X(.1)},${Y(.6)} Q${X(.36)},${Y(.62)} ${X(.42)},${Y(.42)} Q${X(.7)},${Y(.46)} ${X(.74)},${Y(.24)} Q${X(1)},${Y(.2)} ${X(1.1)},${Y(-.12)}Z`;
+      o+=`<path d="${d}" fill="${m}" stroke="${st}" stroke-width="3" stroke-linejoin="round"/><path d="M${X(1.1)},${Y(-.12)} L${X(.42)},${Y(.42)} M${X(1.1)},${Y(-.12)} L${X(.1)},${Y(.6)} M${X(1.1)},${Y(-.12)} L${X(.74)},${Y(.24)}" stroke="${st}" stroke-width="1.6" opacity=".55" fill="none"/><circle cx="${X(1.1)}" cy="${Y(-.12)}" r="4" fill="${st}"/>`}
+    return ['',o]}
+});
+Object.assign(SP,{
+ penumbit:{n:'Penumbit',t:'dusk',sc:'shadow',s:1,evo:'furtivore',evoLv:33,evoBond:30,rar:'Common',arch:'str',body:'tiny',pal:['#5c6383','#b9bdd3','#e6f0a8'],iris:['#e6f0a8','#e6f0a8'],feat:['earsRound','silhouette'],lore:'Has round ears. Its shadow has pointed ones. They have agreed not to discuss it.'},
+ furtivore:{n:'Furtivore',t:'dusk',sc:'shadow',s:2,evo:'ambushade',evoLv:114,evoBond:60,rar:'Common',arch:'str',body:'tall',pal:['#4f5572','#a9aec6','#e6f0a8'],iris:['#e6f0a8','#e6f0a8'],feat:['silhouette','ears','tail','tabby'],lore:'Eats only what does not see it coming, which is most things. Sits very still in doorways and is mistaken for a coat about twice a week.'},
+ ambushade:{n:'Ambushade',t:'dusk',sc:'shadow',s:3,rar:'Common',arch:'str',body:'big',pal:['#3e4460','#959bb7','#e6f0a8'],iris:['#e6f0a8','#e6f0a8'],feat:['silhouette:2','ears','tail','tabby','spikes','fangs'],lore:'The shadow does the watching now. It takes the night shift and reports back, and so far it has never once been wrong about where you are.'},
+ mimmock:{n:'Mimmock',t:'moss',sc:'shadow',s:1,evo:'fauxlith',evoLv:47,evoBond:35,rar:'Uncommon',arch:'tank',body:'squat',pal:['#7d8471','#c4c8b0','#5a6b52'],feat:['dapple','hornnub'],lore:'Spends most of the day being a rock, and is honestly better at it than several rocks.'},
+ fauxlith:{n:'Fauxlith',t:'moss',sc:'shadow',s:2,rar:'Uncommon',arch:'tank',body:'wide',pal:['#6b7262','#b5baa2','#8a9aa8'],feat:['dapple','crystals','hornnub'],lore:'Has been a landmark on three maps and a boundary stone in one dispute. Moved once, to settle it.'},
+ glimpsel:{n:'Glimpsel',t:'tide',sc:'shadow',s:2,rar:'Rare',arch:'spd',body:'teardrop',pal:['#3d4058','#8a8ca6','#6e6a9c'],iris:['#e8e2ff','#e8e2ff'],feat:['ears','wrap'],lore:'Only ever seen out of the corner of the eye. Look straight at it and it is a folded umbrella. Nobody in the house owns an umbrella.'}
+});
+ORDER.push('penumbit','furtivore','ambushade','mimmock','fauxlith','glimpsel');
+/* ============ Ancestral: new creatures (2.0) ============ */
+/* 3 lines, 6 creatures, designs approved by Justin on 2026-12-02.
+   Fields beyond species.js: rar (Common, Uncommon, Rare) and the draw flags float, blank and fade (see art.js).
+   Moves come from SC_LEARN.ancestral (data/moves/ancestral.js); evolution conditions from EVO_COND. */
+/* ===== Ancestral school: new parts ===== */
+if(typeof FX!=='undefined')Object.assign(FX,{ // art parts; skipped when tools load only the data files
+  /* carved notch bands across the lower body, rubbed with ochre: a family's marks cut in wood. arg = number of bands */
+  carving(c,a){const n=+a||1,g=c.p[2],gr=shade(c.p[0],-.45);let o=`<g clip-path="url(#${c.id}c)" fill="none" stroke-linejoin="round" stroke-linecap="round">`;
+    for(let b=0;b<n;b++){const y=c.cy+c.ry*(.62+.14*b),w=c.rx*1.1,k=10;let d='';for(let i=0;i<=Math.ceil(2*w/k);i++){const x=c.cx-w+i*k;d+=(i?'L':'M')+x.toFixed(1)+','+(y+(i%2?-5:5)).toFixed(1)}
+      o+=`<path d="M${c.cx-w},${y-9} L${c.cx+w},${y-9} M${c.cx-w},${y+9} L${c.cx+w},${y+9}" stroke="${gr}" stroke-width="2.4" opacity=".7"/><path d="${d}" stroke="${g}" stroke-width="3.2"/>`}
+    if(n>1)for(const s of[-1,1])o+=`<path d="M${c.cx+s*c.rx*.86},${c.cy-c.ry*.5} l${-s*7},6 l${s*7},6 l${-s*7},6" stroke="${g}" stroke-width="3"/>`;
+    return ['',o+'</g>']},
+  /* tines: branching antlers, pale as old bone */
+  tines(c){const col=shade(c.p[1],-.08),st=shade(c.p[1],-.5);let o='';for(const s of[-1,1]){const x=c.cx+s*c.rx*.36,y=c.cy-c.ry*.88,
+      d=`M${x},${y} Q${x+s*8},${y-18} ${x+s*24},${y-32} M${x+s*7},${y-15} Q${x+s*1},${y-26} ${x+s*4},${y-36} M${x+s*16},${y-26} Q${x+s*28},${y-28} ${x+s*36},${y-22} M${x+s*21},${y-30} Q${x+s*19},${y-40} ${x+s*25},${y-46}`;
+      o+=`<path d="${d}" stroke="${st}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${col}" stroke-width="5.5" fill="none" stroke-linecap="round"/>`}return [o,'']},
+  /* a stone hearth set into the belly, with a fire that never quite goes out. arg = scale */
+  hearth(c,a){const k=+a||1,x=c.cx,y=c.cy+c.ry*.76,w=c.rx*.3*k,h=c.ry*.17*(1+(k-1)*.5),st=shade(c.p[1],-.25),sk=shade(c.p[1],-.55),inner='#2a1a14';
+    let stones='';const N=7;for(let i=0;i<N;i++){const t=Math.PI*(i/(N-1));const sx=x-Math.cos(t)*(w+4),sy=y-Math.sin(t)*(h+4);stones+=`<ellipse cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" rx="${(5.5*k).toFixed(1)}" ry="4" fill="${i%2?st:shade(st,.12)}" stroke="${sk}" stroke-width="1.8"/>`}
+    const f=`M${x-w*.5},${y+h*.55} Q${x-w*.62},${y-h*.15} ${x-w*.1},${y-h*.75} Q${x+w*.05},${y-h*.2} ${x+w*.2},${y-h*.45} Q${x+w*.62},${y-h*.05} ${x+w*.5},${y+h*.55}Z`;
+    return ['',`<g clip-path="url(#${c.id}c)"><path d="M${x-w},${y+h*.7} L${x-w},${y} A${w} ${h} 0 0 1 ${x+w},${y} L${x+w},${y+h*.7}Z" fill="${inner}"/><ellipse cx="${x}" cy="${y+h*.3}" rx="${w*.9}" ry="${h*.7}" fill="${c.p[2]}" opacity=".25"><animate attributeName="opacity" values=".18;.38;.18" dur="2.2s" repeatCount="indefinite"/></ellipse><path d="${f}" fill="${c.p[2]}"><animate attributeName="opacity" values=".85;1;.85" dur="1.3s" repeatCount="indefinite"/></path><path d="M${x-w*.22},${y+h*.55} Q${x-w*.28},${y+h*.05} ${x},${y-h*.3} Q${x+w*.26},${y+h*.05} ${x+w*.22},${y+h*.55}Z" fill="#ffe08a"/>${stones}<rect x="${x-w-8}" y="${y+h*.62}" width="${2*w+16}" height="5" rx="2" fill="${st}" stroke="${sk}" stroke-width="1.8"/></g>`]},
+  /* a little stack of stones on the head; every generation adds one. arg = number of stones */
+  cairn(c,a){const n=+a||3,base=c.cy-c.ry*.86;let o='',y=base;for(let i=0;i<n;i++){const rx=21-i*4.5,ry=7.5-i*.8;const col=i%2?shade(c.p[1],-.1):shade(c.p[0],.15),x=c.cx+(i%2?3:-2)*(i?1:0);y-=ry*(i?1.6:.6);
+      o+=`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${col}" stroke="${shade(col,-.45)}" stroke-width="2.4"/>`;if(i===n-1)o+=`<path d="M${x-4},${y-1} l4,-3 l4,3" stroke="${c.p[2]}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;y-=ry*.6}
+    return [o,'']}
+});
+Object.assign(SP,{
+ whittlin:{n:'Whittlin',t:'moss',sc:'ancestral',s:1,evo:'kinpost',evoLv:33,evoBond:30,rar:'Common',arch:'str',body:'tiny',pal:['#9a6a3c','#dcb98c','#c4492c'],feat:['woodgrain','carving:1','sprout'],lore:'Carved by someone who meant to finish it. Has been adding its own notches ever since, one per birthday, including several that were not its own.'},
+ kinpost:{n:'Kinpost',t:'moss',sc:'ancestral',s:2,evo:'totemarch',evoLv:118,evoBond:60,rar:'Common',arch:'str',body:'tall',pal:['#8d5e34','#d6b183','#c4492c'],feat:['woodgrain','carving:2','hornnub','sprout'],lore:'Every notch on it is a relative. It can recite all of them, in order, and will, the moment anyone says the word family.'},
+ totemarch:{n:'Totemarch',t:'moss',sc:'ancestral',s:3,rar:'Common',arch:'str',body:'big',pal:['#7a4e2a','#d2a978','#c4492c'],feat:['woodgrain','carving:3','tines'],lore:'Head of the family by virtue of being the tallest thing in it. Settles arguments by standing still until everyone else gets tired.'},
+ hoblet:{n:'Hoblet',t:'ember',sc:'ancestral',s:1,evo:'ingleward',evoLv:47,evoBond:35,rar:'Uncommon',arch:'bal',body:'pear',pal:['#86766a','#e2d2bc','#ff8a3c'],feat:['earsRound','hearth:.9','freckles'],lore:'Has a small fire in its middle that somebody lit generations ago. Nobody has let it go out. Nobody is entirely sure what happens if they do.'},
+ ingleward:{n:'Ingleward',t:'ember',sc:'ancestral',s:2,rar:'Uncommon',arch:'bal',body:'big',pal:['#776557','#dccab2','#ff8a3c'],feat:['earsRound','mane','hearth:1.25','freckles'],lore:'Keeps the hearth for a house that is no longer there. Still sets out a place for everyone, and still notices who is late.'},
+ cairnold:{n:'Cairnold',t:'dusk',sc:'ancestral',s:3,rar:'Rare',arch:'tank',body:'lumpy',pal:['#7c8377','#c9cbbb','#8d5e34'],feat:['cairn:4','spots','kintsugi'],lore:'Each visitor leaves a stone, and it keeps every one. Very slow, very old, and has outlived three families that each assumed it was theirs.'}
+});
+ORDER.push('whittlin','kinpost','totemarch','hoblet','ingleward','cairnold');
+/* ============ Wild: new creatures (2.0) ============ */
+/* 2 lines, 4 creatures, designs approved by Justin on 2026-12-02.
+   Fields beyond species.js: rar (Common, Uncommon, Rare) and the draw flags float, blank and fade (see art.js).
+   Moves come from SC_LEARN.wild (data/moves/wild.js); evolution conditions from EVO_COND. */
+/* ---- Wild school parts (design stage) ---- */
+if(typeof FX!=='undefined')Object.assign(FX,{ // art parts; skipped when tools load only the data files
+  /* a mushroom cap on the head, spotted, with gills underneath. Arg scales it per stage. */
+  cap(c,a){const k=+a||1,x=c.cx,yb=c.cy-c.ry*.55,W=c.rx*1.08*k,H=c.ry*.6*k+10,col=c.p[2],st=shade(col,-.42),gill=shade(c.p[1],-.22),dot=shade(c.p[1],.35);
+    const top=`M${x-W},${yb} C${x-W*1.02},${yb-H*1.25} ${x+W*1.02},${yb-H*1.25} ${x+W},${yb} Q${x},${yb+5} ${x-W},${yb}Z`;
+    let g='';for(let i=-4;i<=4;i++){const u=i/4.6;g+=`<path d="M${x+u*W*.35},${yb+4} L${x+u*W*.92},${yb+1}" stroke="${shade(gill,-.3)}" stroke-width="1.6" opacity=".6"/>`}
+    let s='';for(const[u,v,r]of[[-.48,.42,7],[.12,.72,8.5],[.55,.38,6],[-.12,.3,4.5],[.36,.62,4]])s+=`<ellipse cx="${x+u*W}" cy="${yb-v*H}" rx="${r*k}" ry="${r*k*.78}" fill="${dot}" opacity=".92"/>`;
+    return ['',`<path d="M${x-W*.96},${yb} Q${x},${yb+13} ${x+W*.96},${yb} Z" fill="${gill}" stroke="${shade(gill,-.35)}" stroke-width="2"/>${g}<path d="${top}" fill="${col}" stroke="${st}" stroke-width="3.5" stroke-linejoin="round"/><path d="M${x-W*.62},${yb-H*.55} Q${x-W*.3},${yb-H*.86} ${x+W*.05},${yb-H*.9}" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".28"/>${s}`]},
+  /* spores puffing up and drifting off */
+  spores(c){const col=shade(c.p[2],.38),n=c.s===3?1:0;let o='';for(const[u,v,r,d]of[[-1.05,-.55,4,3.2],[1.1,-.75,3.2,4.1],[-.8,-1.15,2.6,3.7],[.75,-1.25,3.6,2.9],[1.25,-.15,2.4,4.6],[-1.25,-.05,3,3.9]].concat(n?[[-1.15,-.95,3.4,3.4],[1.2,-1.05,2.8,4.3],[0,-1.5,3,3.1]]:[])){const px=(c.cx+u*c.rx).toFixed(1),py=c.cy+v*c.ry;o+=`<circle cx="${px}" cy="${py.toFixed(1)}" r="${r*1.5}" fill="${col}" stroke="${shade(col,-.35)}" stroke-width="1.5" opacity=".9"><animate attributeName="cy" values="${(py+6).toFixed(1)};${(py-10).toFixed(1)}" dur="${d}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".35;.95;.35" dur="${d}s" repeatCount="indefinite"/></circle>`}return ['',o]},
+  /* antlers: blossom on the left (spring), frost on the right (winter) */
+  antlers(c){const bone=shade(c.p[1],-.18),st=shade(bone,-.42),pet=c.p[2];let o='';
+    for(const s of[-1,1]){const x=c.cx+s*c.rx*.34,y=c.cy-c.ry*.9,tx=x+s*30,ty=y-46;
+      const beam=`M${x},${y} C${x+s*4},${y-22} ${x+s*20},${y-30} ${tx},${ty}`,t1=`M${x+s*8},${y-22} Q${x-s*4},${y-34} ${x-s*2},${y-44}`,t2=`M${x+s*20},${y-31} Q${x+s*34},${y-34} ${x+s*44},${y-28}`;
+      for(const d of[beam,t1,t2])o+=`<path d="${d}" stroke="${st}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${bone}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+      const tips=[[tx,ty],[x-s*2,y-44],[x+s*44,y-28]];
+      for(const[px,py]of tips){if(s<0){for(let i=0;i<5;i++){const a=i*1.2566;o+=`<circle cx="${(px+Math.cos(a)*4.6).toFixed(1)}" cy="${(py+Math.sin(a)*4.6).toFixed(1)}" r="3.8" fill="${pet}" stroke="${shade(pet,-.3)}" stroke-width="1"/>`}o+=`<circle cx="${px}" cy="${py}" r="2.6" fill="#ffe27a"/>`}
+        else o+=`<path d="M${px-5},${py+1} L${px},${py-6} L${px+5},${py+1} L${px},${py+7}Z" fill="#f4fbff" stroke="#9cc3dc" stroke-width="1.5" stroke-linejoin="round"/>`}}
+    return [o,'']},
+  /* a coat in two seasons: leaves drift on the warm side, frost creeps over the cold side */
+  seasons(c){const x=c.cx,t=c.cy-c.ry-4,b=c.cy+c.ry+4,pet=c.p[2];
+    let o=`<g clip-path="url(#${c.id}c)"><path d="M${x+2},${t} Q${x+10},${c.cy-c.ry*.5} ${x},${c.cy} Q${x-10},${c.cy+c.ry*.5} ${x+2},${b} L${x+c.rx+6},${b} L${x+c.rx+6},${t}Z" fill="#eef6ff" opacity=".5"/>`;
+    for(const[u,v,r]of[[.3,-.62,3],[.62,-.3,2.4],[.78,.12,3],[.45,.5,2.2],[.2,.78,2.8],[.7,.6,2]])o+=`<circle cx="${x+u*c.rx}" cy="${c.cy+v*c.ry}" r="${r}" fill="#fff" opacity=".95"/>`;
+    for(const[u,v,r]of[[-.6,-.45,20],[-.75,.3,-30],[-.35,.62,50]]){const px=x+u*c.rx,py=c.cy+v*c.ry;o+=`<path transform="rotate(${r} ${px} ${py})" d="M${px},${py-7} Q${px+6},${py} ${px},${py+7} Q${px-6},${py} ${px},${py-7}Z" fill="${pet}" opacity=".85"/>`}
+    return ['',o+'</g>']}
+});
+Object.assign(SP,{
+ capling:{n:'Capling',t:'dusk',sc:'wild',s:1,evo:'puffgill',evoLv:40,evoBond:30,rar:'Common',arch:'str',body:'tiny',pal:['#e2d3b4','#f6eedc','#b4472f'],feat:['cap:.85','freckles'],lore:'Came up overnight after rain, which is how it does everything. Nobody planted it. It would like that on the record.'},
+ puffgill:{n:'Puffgill',t:'dusk',sc:'wild',s:2,evo:'myconarch',evoLv:118,evoBond:60,rar:'Common',arch:'str',body:'pear',pal:['#d7c4a0','#f3e8d0','#a23a2a'],feat:['pom','cap:1','spores'],lore:'Sneezes when startled and is startled by most things. The sneeze is now its whole personality, and also the cloud you are standing in.'},
+ myconarch:{n:'Myconarch',t:'dusk',sc:'wild',s:3,rar:'Common',arch:'str',body:'big',pal:['#c9b38a','#efe1c4','#8c2f25'],feat:['pom','whiskers','fangs','cap:1.18','spores'],lore:'Most of it is underground and connected to everything else. Knows what the whole wood is doing. Tells you only what it thinks you can handle.'},
+ solstag:{n:'Solstag',t:'moss',sc:'wild',s:2,rar:'Rare',arch:'spd',body:'tall',pal:['#4f9a55','#e8f2d6','#f2a2bf'],feat:['tail','antlers','seasons'],lore:'Blooms on one side, frosts over on the other, and refuses to pick. Runs ahead of the weather and is usually right about it.'}
+});
+ORDER.push('capling','puffgill','myconarch','solstag');
+/* ============ Light: new creatures (2.0) ============ */
+/* 1 lines, 3 creatures, designs approved by Justin on 2026-12-02.
+   Fields beyond species.js: rar (Common, Uncommon, Rare) and the draw flags float, blank and fade (see art.js).
+   Moves come from SC_LEARN.light (data/moves/light.js); evolution conditions from EVO_COND. */
+const GLASS='#d3ecff';
+const SPECTRUM=['#ff7a7a','#ffb35c','#ffe066','#7ddc8a','#62b6ff','#a58bff'];
+if(typeof FX!=='undefined')Object.assign(FX,{ // art parts; skipped when tools load only the data files
+  /* a glass prism grown from the crown, throwing a small fan of colour */
+  prism(c,a){const k=+a||1,x=c.cx,y=c.cy-c.ry+8+8*k,h=34*k,w=17*k,g=GLASS,st=shade(g,-.55),tx=x,ty=y-h;let fan='';const L=30*k;
+    SPECTRUM.forEach((col,i)=>{const a0=(-50+i*7)*Math.PI/180,a1=a0+7.5*Math.PI/180;fan+=`<path d="M${tx},${ty} L${(tx+L*Math.cos(a0)).toFixed(1)},${(ty+L*Math.sin(a0)).toFixed(1)} L${(tx+L*Math.cos(a1)).toFixed(1)},${(ty+L*Math.sin(a1)).toFixed(1)}Z" fill="${col}"/>`});
+    return [`<g opacity=".8">${fan}<animate attributeName="opacity" values=".55;.95;.55" dur="3.4s" repeatCount="indefinite"/></g><path d="M${x-w},${y} L${tx},${ty} L${x+w},${y}Z" fill="${g}" fill-opacity=".85" stroke="${st}" stroke-width="2.5" stroke-linejoin="round"/><path d="M${x-w*.55},${y-1} L${tx},${ty+5} L${x-w*.05},${y-1}Z" fill="#fff" opacity=".8"/><path d="M${tx},${ty+3} L${x+w*.3},${y-1}" stroke="${st}" stroke-width="1.5" opacity=".5"/>`,'']},
+  /* the body catches light in flat planes, like cut glass */
+  facets(c){const P=(x,y)=>`${(c.cx+x*c.rx).toFixed(1)},${(c.cy+y*c.ry).toFixed(1)}`;let o='';
+    for(const[pts,op]of[[[[-1,-.3],[-.62,-.95],[-.66,-.05]],.32],[[[-1,.15],[-.66,-.05],[-.82,.7]],.16],[[[1,.25],[.66,.0],[.84,.75]],.26],[[[.4,-1],[.78,-.62],[.5,-.5]],.22]])o+=`<polygon points="${pts.map(p=>P(...p)).join(' ')}" fill="#fff" opacity="${op}"/>`;
+    o+=`<path d="M${P(-.62,-.95)} L${P(-.66,-.05)} L${P(-.82,.7)} M${P(.66,0)} L${P(.84,.75)}" stroke="#fff" stroke-width="1.6" fill="none" opacity=".55"/>`;
+    return ['',`<g clip-path="url(#${c.id}c)">${o}</g>`]},
+  /* a sun coming up behind it, rays turning slowly */
+  dawn(c){const g=c.p[2],x=c.cx,y=c.cy-c.ry*.25,r=c.rx*1.0,cut=c.cy+c.ry*.92;let rays='';
+    for(let i=0;i<18;i++){const t=i/18*Math.PI*2,u=.075;const q=(a,d)=>`${(x+d*Math.cos(a)).toFixed(1)},${(y+d*Math.sin(a)).toFixed(1)}`;rays+=`<path d="M${q(t-u,r+3)} L${q(t,r+(i%2?13:24))} L${q(t+u,r+3)}Z" fill="${g}"/>`}
+    return [`<clipPath id="${c.id}dk"><rect x="0" y="0" width="200" height="${cut}"/></clipPath><g clip-path="url(#${c.id}dk)"><g opacity=".85">${rays}<animateTransform attributeName="transform" type="rotate" from="0 ${x} ${y}" to="360 ${x} ${y}" dur="80s" repeatCount="indefinite"/></g><circle cx="${x}" cy="${y}" r="${r}" fill="${g}" opacity=".55"><animate attributeName="opacity" values=".42;.68;.42" dur="4.6s" repeatCount="indefinite"/></circle></g>`,'']}
+});
+if(typeof AURA!=='undefined')AURA.push('dawn');
+Object.assign(SP,{
+ prismit:{n:'Prismit',t:'spark',sc:'light',s:1,evo:'candorel',evoLv:38,evoBond:30,rar:'Common',arch:'tank',body:'tiny',pal:['#e9c862','#fff4d2','#ff9f6b'],feat:['prism:.75','freckles'],lore:'Born with a sliver of glass in its head and no talent for lying. Sits in the window all afternoon and leaves rainbows on whatever you were hiding.'},
+ candorel:{n:'Candorel',t:'spark',sc:'light',s:2,evo:'meridawn',evoLv:116,evoBond:60,rar:'Common',arch:'tank',body:'tall',pal:['#d9ad3c','#fbe8b8','#ff9f6b'],feat:['ears','tail','facets','prism:1','freckles'],lore:'Clear all the way through, which makes it a poor keeper of secrets and an excellent window. Tells you the truth about your haircut whether or not you asked.'},
+ meridawn:{n:'Meridawn',t:'spark',sc:'light',s:3,rar:'Common',arch:'tank',body:'chunk',pal:['#c99428','#f7dfa6','#ff8f5e'],feat:['dawn','ears','facets','prism:1.05'],lore:'Stone that has been sitting in the sun since the first morning and has stored up every degree of it. Gets up early. Expects you to as well.'}
+});
+ORDER.push('prismit','candorel','meridawn');
+/* ============ Hollow: new creatures (2.0) ============ */
+/* 3 lines, 6 creatures, designs approved by Justin on 2026-12-02.
+   Fields beyond species.js: rar (Common, Uncommon, Rare) and the draw flags float, blank and fade (see art.js).
+   Moves come from SC_LEARN.hollow (data/moves/hollow.js); evolution conditions from EVO_COND. */
+/* Hollow: four new parts */
+if(typeof FX!=='undefined')Object.assign(FX,{ // art parts; skipped when tools load only the data files
+  /* a ragged hem where the legs should be: for float bodies */
+  tatters(c,a){const k=+a||1,m=shade(c.p[0],-.08),st=shade(c.p[0],-.35),top=c.cy+c.ry*.15,bot=Math.min(c.cy+c.ry+22*k,197),n=5;let d=`M${c.cx-c.rx*.96},${top}`;
+    for(let i=0;i<=n;i++){const u=i/n,x=c.cx-c.rx*.92+u*c.rx*1.84,y=bot-(i%2?0:9*k)-(i===0||i===n?6:0);d+=` L${(x-c.rx*.16).toFixed(1)},${(y-10*k).toFixed(1)} L${x.toFixed(1)},${y.toFixed(1)}`}
+    d+=` L${c.cx+c.rx*.96},${top}Z`;
+    return [`<g><animateTransform attributeName="transform" type="translate" values="0 0;2.5 0;0 0;-2.5 0;0 0" dur="3.6s" repeatCount="indefinite"/><path d="${d}" fill="${m}" stroke="${st}" stroke-width="3" stroke-linejoin="round"/></g>`,'']},
+  /* a seedling that has given up: stem bent over, leaves hanging */
+  wilt(c){const x=c.cx+4,y=c.cy-c.ry+4,st='#6b5a3e',lf=c.p[2],ls=shade(lf,-.35),k=c.s===1?1.15:1.4;
+    return [`<g transform="translate(${x} ${y}) scale(${k})"><path d="M0,0 Q-2,-22 14,-28 Q26,-30 28,-14" stroke="${st}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M28,-14 Q42,-6 36,12 Q22,2 28,-14Z" fill="${lf}" stroke="${ls}" stroke-width="2" stroke-linejoin="round"/><path d="M12,-27 Q0,-12 8,2 Q20,-12 12,-27Z" fill="${shade(lf,.12)}" stroke="${ls}" stroke-width="2" stroke-linejoin="round"/></g>`,'']},
+  /* roots reaching out along the ground and up the body */
+  roots(c){const col=c.p[2],st=shade(col,-.35),g=Math.min(c.cy+c.ry+4,190);let back='',front='';
+    for(const s of[-1,1]){const x0=c.cx+s*c.rx*.55,y0=c.cy+c.ry*.6;
+      back+=`<path d="M${x0},${y0} Q${x0+s*c.rx*.45},${g-6} ${c.cx+s*(c.rx+26)},${g}" stroke="${st}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M${x0},${y0} Q${x0+s*c.rx*.45},${g-6} ${c.cx+s*(c.rx+26)},${g}" stroke="${col}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M${c.cx+s*(c.rx+4)},${g-4} q${s*8},-12 ${s*18},-14" stroke="${col}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+      front+=`<path d="M${c.cx+s*c.rx*.9},${c.cy+c.ry} Q${c.cx+s*c.rx*.75},${c.cy+c.ry*.55} ${c.cx+s*c.rx*.9},${c.cy+c.ry*.15} M${c.cx+s*c.rx*.78},${c.cy+c.ry*.55} q${-s*8},-6 ${-s*10},-16" stroke="${col}" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".85"/>`}
+    return [back,`<g clip-path="url(#${c.id}c)">${front}</g>`]},
+  /* a flame that gives light and no heat */
+  coldflame(c,a){const k=+a||1,x=c.cx,y=c.cy-c.ry+6,g=c.p[2];
+    return [`<g transform="translate(${x} ${y}) scale(${k})"><circle cx="0" cy="-20" r="24" fill="${g}" opacity=".18"><animate attributeName="opacity" values=".12;.28;.12" dur="2.9s" repeatCount="indefinite"/></circle><path d="M-11,4 Q-15,-12 -2,-34 Q0,-24 6,-30 Q15,-14 11,4Z" fill="${g}" stroke="${shade(g,-.35)}" stroke-width="2.2" stroke-linejoin="round"><animateTransform attributeName="transform" type="skewX" values="0;4;-3;0" dur="2.2s" repeatCount="indefinite"/></path><path d="M-5,3 Q-7,-8 0,-18 Q7,-8 5,3Z" fill="#effffb"/></g>`,c.x.wax?`<g clip-path="url(#${c.id}c)">${[[-.55,26],[-.18,14],[.3,34],[.62,18]].map(([dx,h])=>{const wx=c.cx+dx*c.rx,wy=c.cy-c.ry*(1-Math.abs(dx)*.45)-4;return `<path d="M${wx-7},${wy} L${wx-7},${wy+h} a7,7 0 0,0 14,0 L${wx+7},${wy}Z" fill="${shade(c.p[0],.2)}" stroke="${shade(c.p[0],-.25)}" stroke-width="2"/>`}).join('')}</g>`:'']}
+});
+Object.assign(SP,{
+ shivlet:{n:'Shivlet',t:'tide',sc:'hollow',s:1,evo:'rimewraith',evoLv:38,evoBond:30,rar:'Common',arch:'sneak',body:'tiny',float:true,pal:['#a9d3cc','#e8f6f3','#8fdcec'],feat:['tatters:.8'],lore:'Small, chilly, and drawn to anything warm. Takes your seat the moment you stand up, and looks wounded when you want it back.'},
+ rimewraith:{n:'Rimewraith',t:'tide',sc:'hollow',s:2,evo:'hoarmourn',evoLv:114,evoBond:60,rar:'Common',arch:'sneak',body:'tall',float:true,pal:['#7fbcb3','#dcf0ec','#a6e6f2'],feat:['crystals','tatters:1'],lore:'Leaves frost on the inside of windows. Drifts up to fires, sighs at them, and they go out. It only wanted to sit closer.'},
+ hoarmourn:{n:'Hoarmourn',t:'tide',sc:'hollow',s:3,rar:'Common',arch:'sneak',body:'big',float:true,pal:['#4f938a','#c4e3dd','#b4eef6'],iris:['#e6fbff','#e6fbff'],feat:['crystals','floppy','tatters:1.25'],lore:'Grieves loudly, mostly about the temperature. The air goes still and white around it, and the kettle will not boil for a week.'},
+ droopkin:{n:'Droopkin',t:'moss',sc:'hollow',s:1,evo:'barrowroot',evoLv:47,evoBond:35,rar:'Uncommon',arch:'tank',body:'squat',pal:['#9a977a','#d6d2b8','#9c8a5a'],feat:['wilt'],lore:'A seedling that gave up halfway and made it everyone else\'s problem. Plants near it start drooping out of sympathy.'},
+ barrowroot:{n:'Barrowroot',t:'moss',sc:'hollow',s:2,rar:'Uncommon',arch:'tank',body:'lumpy',pal:['#6f7a5e','#b9b79c','#7a6244'],feat:['wilt','roots','hornnub'],lore:'An old burial mound that got up and wandered off. Nothing grows within a stone\'s throw of it. It calls this a lawn.'},
+ gutterglim:{n:'Gutterglim',t:'ember',sc:'hollow',s:2,rar:'Rare',arch:'str',body:'tall',pal:['#e4ddc8','#f8f4e8','#5fd8c0'],x:{wax:1},feat:['coldflame:1.15'],lore:'A candle that burns cold. Gives light and takes heat, which it considers a fair trade. Nobody else was consulted.'}
+});
+ORDER.push('shivlet','rimewraith','hoarmourn','droopkin','barrowroot','gutterglim');
+/* ============ Blood: new creatures (2.0) ============ */
+/* 3 lines, 6 creatures, designs approved by Justin on 2026-12-02.
+   Fields beyond species.js: rar (Common, Uncommon, Rare) and the draw flags float, blank and fade (see art.js).
+   Moves come from SC_LEARN.blood (data/moves/blood.js); evolution conditions from EVO_COND. */
+/* where the heart sits, so pulse and veins can start from it */
+const heartAt=c=>c.hc||{x:c.cx,y:c.cy+c.ry*.56,s:c.rx*.17};
+const BEAT='values="1;1.2;1;1.12;1;1" keyTimes="0;.1;.2;.3;.42;1" dur="1.15s" repeatCount="indefinite"';
+if(typeof FX!=='undefined')Object.assign(FX,{ // art parts; skipped when tools load only the data files
+  /* a heart on the chest that beats: lub, dub, rest */
+  heart(c,a){const k=+a||1,x=c.cx,y=c.cy+c.ry*.56,s=Math.min(c.rx*.17,c.ry*.22)*k;c.hc={x,y,s};const col=c.p[2],st=shade(col,-.45);
+    const d=`M0,${s*.95} C${-s*1.35},${s*.05} ${-s*1.05},${-s*1.05} 0,${-s*.38} C${s*1.05},${-s*1.05} ${s*1.35},${s*.05} 0,${s*.95}Z`;
+    return ['',`<g transform="translate(${x} ${y})"><g><animateTransform attributeName="transform" type="scale" ${BEAT}/><path d="${d}" fill="${col}" stroke="${st}" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="${-s*.45}" cy="${-s*.4}" rx="${s*.22}" ry="${s*.14}" fill="#fff" opacity=".55" transform="rotate(-30 ${-s*.45} ${-s*.4})"/></g></g>`]},
+  /* rings that go out from the heart on every beat */
+  pulse(c){const h=heartAt(c),g=c.p[2];let o=`<g clip-path="url(#${c.id}c)" fill="none" stroke="${g}" stroke-width="2.5">`;for(const b of[0,.18])o+=`<circle cx="${h.x}" cy="${h.y}" r="${h.s}" opacity="0"><animate attributeName="r" values="${h.s};${h.s*2.7}" dur="1.15s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".55;0" dur="1.15s" begin="${b}s" repeatCount="indefinite"/></circle>`;return ['',o+'</g>']},
+  /* warm lines running out from the heart, brightening on the beat */
+  veins(c){const h=heartAt(c),g=c.p[2],X=c.cx,R=c.rx,Y=c.cy,RY=c.ry;let d='';for(const s of[-1,1]){d+=`M${h.x+s*h.s*.6},${h.y-h.s*.3} Q${X+s*R*.38},${h.y-RY*.12} ${X+s*R*.62},${Y-RY*.02} Q${X+s*R*.8},${Y-RY*.12} ${X+s*R*.92},${Y-RY*.38} M${X+s*R*.62},${Y-RY*.02} Q${X+s*R*.78},${Y+RY*.18} ${X+s*R*.98},${Y+RY*.12} M${h.x+s*h.s*.5},${h.y+h.s*.5} Q${X+s*R*.3},${Y+RY*.82} ${X+s*R*.46},${Y+RY*.98} `}
+    return ['',`<g clip-path="url(#${c.id}c)"><path d="${d}" stroke="${g}" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".5"><animate attributeName="opacity" values=".4;.85;.45;.7;.4;.4" keyTimes="0;.1;.2;.3;.42;1" dur="1.15s" repeatCount="indefinite"/></path></g>`]},
+  /* a pact sealed with a thumbprint, on the forehead */
+  pactmark(c){const x=c.cx,y=c.cy-c.ry*(c.s===1?.74:.66),r=c.s===1?Math.min(7,c.ry*.17):10,col=c.p[2],ln=shade(col,.55);let w='';for(const k of[.25,.5,.75])w+=`<path d="M${x-r*k},${y+r*.25} A${r*k} ${r*k*.95} 0 1 1 ${x+r*k},${y+r*.2}" stroke="${ln}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
+    return ['',`<g clip-path="url(#${c.id}c)"><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*1.12}" fill="${col}" stroke="${shade(col,-.4)}" stroke-width="1.8"/>${w}</g>`]}
+});
+Object.assign(SP,{
+ lubdub:{n:'Lubdub',t:'ember',sc:'blood',s:1,evo:'thrummox',evoLv:40,evoBond:30,rar:'Common',arch:'tank',body:'blob',pal:['#c0675a','#f6dccd','#d8283c'],feat:['earsRound','heart:.85'],lore:'Named for the only thing it says. It says it about seventy times a minute, and louder when you pick it up.'},
+ thrummox:{n:'Thrummox',t:'ember',sc:'blood',s:2,evo:'cardiarch',evoLv:118,evoBond:60,rar:'Common',arch:'tank',body:'wide',pal:['#a9524a','#f1d2c1','#e0283d'],feat:['hornnub','heart:1','pulse'],lore:'You can feel it coming through the floor before you see it. Slow, steady and in no hurry, because it has never once lost a pushing match.'},
+ cardiarch:{n:'Cardiarch',t:'ember',sc:'blood',s:3,rar:'Common',arch:'tank',body:'chunk',pal:['#8d3c34','#ecc6b3','#e8324a'],feat:['mane','hornnub','heart:1.25','pulse','veins'],lore:'Has a heart the size of a kettle and keeps it on the outside so everyone can check. Rules a hillside by out-living every argument.'},
+ swornet:{n:'Swornet',t:'dusk',sc:'blood',s:1,evo:'tithewing',evoLv:50,evoBond:35,rar:'Uncommon',arch:'spd',body:'tiny',pal:['#5c3a4d','#dcc4cb','#cf3540'],iris:['#ffe0e3','#ffe0e3'],feat:['wings','pactmark'],lore:'Small, fast, and bound by a promise it made before it hatched. It cannot remember the terms. It is keeping them anyway.'},
+ tithewing:{n:'Tithewing',t:'dusk',sc:'blood',s:2,rar:'Uncommon',arch:'spd',body:'pear',pal:['#4a2d3d','#cfb2bc','#d83a46'],iris:['#ffe0e3','#ffe0e3'],feat:['wings','tufts','pactmark','veins'],lore:'Takes one tenth of whatever you have, flies off with it, and comes back faster. It calls this an arrangement. Nobody remembers agreeing to it.'},
+ ichorn:{n:'Ichorn',t:'moss',sc:'blood',s:2,rar:'Rare',arch:'bal',body:'tall',pal:['#7a3a33','#ead0b4','#e6ad3c'],iris:['#ffe9c2','#ffe9c2'],feat:['horns','heart:.9','veins'],lore:'Its horns run warm to the tip. It will lend you that warmth on a cold night and send an itemised bill in the morning.'}
+});
+ORDER.push('lubdub','thrummox','cardiarch','swornet','tithewing','ichorn');
+/* ============ Rune: new creatures (2.0) ============ */
+/* 2 lines, 3 creatures, designs approved by Justin on 2026-12-02.
+   Fields beyond species.js: rar (Common, Uncommon, Rare) and the draw flags float, blank and fade (see art.js).
+   Moves come from SC_LEARN.rune (data/moves/rune.js); evolution conditions from EVO_COND. */
+const GLYPH=[
+  (x,y,s)=>`M${x},${y-s} L${x},${y+s} M${x},${y-s*.3} L${x+s*.6},${y-s*.9} M${x},${y+s*.15} L${x-s*.6},${y-s*.4}`,
+  (x,y,s)=>`M${x},${y-s} L${x+s*.55},${y} L${x},${y+s*.4} L${x-s*.55},${y}Z M${x},${y+s*.4} L${x},${y+s}`,
+  (x,y,s)=>`M${x-s*.55},${y+s} L${x-s*.55},${y-s} L${x+s*.55},${y-s*.35} M${x+s*.55},${y-s*.35} L${x+s*.55},${y+s}`,
+  (x,y,s)=>`M${x-s*.6},${y-s} L${x+s*.6},${y+s*.1} L${x-s*.6},${y+s} M${x+s*.2},${y-s} L${x+s*.2},${y-s*.35}`,
+  (x,y,s)=>`M${x-s*.6},${y-s*.6} L${x+s*.6},${y-s*.6} M${x},${y-s} L${x},${y+s} M${x-s*.5},${y+s*.5} L${x+s*.5},${y+s*.2}`
+];
+if(typeof FX!=='undefined')Object.assign(FX,{ // art parts; skipped when tools load only the data files
+  /* glowing glyphs inscribed on the body; arg 1 = a few, 2 = covered */
+  runes(c,a){const k=+a||1,g=c.p[2],pts=[[-.74,-.52,0],[.7,.58,1],[0,.74,2]].concat(k>1?[[.66,-.58,3],[-.72,.56,4],[-.34,.88,1],[.36,.88,0]]:[]);let d='';
+    for(const[x,y,i]of pts)d+=GLYPH[i](c.cx+x*c.rx,c.cy+y*c.ry,c.s===1?6:7);
+    return ['',`<g clip-path="url(#${c.id}c)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="${g}" stroke-width="6" opacity=".22"/><path d="${d}" stroke="${g}" stroke-width="2.4"><animate attributeName="opacity" values=".7;1;.7" dur="3.2s" repeatCount="indefinite"/></path></g>`]},
+  /* a tail that ends in a pen nib, still writing on the ground */
+  nibtail(c){const x0=c.cx+c.rx*.62,y0=c.cy+c.ry*.45,ex=c.cx+c.rx*1.18,ey=Math.min(c.cy+c.ry+2,186),m=c.p[0],st=shade(m,-.35),nib=shade(c.p[2],-.15),ink=shade(m,-.55);
+    const tail=`M${x0},${y0} C${c.cx+c.rx*1.45},${c.cy} ${c.cx+c.rx*1.5},${ey-30} ${ex},${ey-12}`;
+    const n=`M${ex-7},${ey-15} L${ex+5},${ey-10} L${ex-4},${ey+2}Z`;
+    const script=`M${ex-3},${ey+2} q4,-7 7,0 q3,6 6,-1 q2,-6 5,0 q3,7 7,-2 q3,-6 5,1`;
+    return [`<path d="${script}" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-dasharray="60" stroke-dashoffset="60"><animate attributeName="stroke-dashoffset" values="0;0;60;0" keyTimes="0;.6;.62;1" dur="4s" repeatCount="indefinite"/></path><path d="${tail}" stroke="${st}" stroke-width="12" fill="none" stroke-linecap="round"/><path d="${tail}" stroke="${m}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="${n}" fill="${nib}" stroke="${shade(nib,-.45)}" stroke-width="2" stroke-linejoin="round"/><path d="M${ex-1},${ey-11} L${ex-3},${ey-3}" stroke="${shade(nib,-.5)}" stroke-width="1.6"/>`,'']},
+  /* a written ward circling behind it, turning slowly */
+  wardring(c){const g=c.p[2],dk=shade(c.p[0],-.25),x=c.cx,y=c.cy-c.ry*.05,r=Math.max(c.rx,c.ry)+16;let t='';for(let i=0;i<12;i++){const a=i/12*Math.PI*2,gx=x+Math.cos(a)*(r-6),gy=y+Math.sin(a)*(r-6);t+=`<path transform="rotate(${i*30+90} ${gx.toFixed(1)} ${gy.toFixed(1)})" d="${GLYPH[i%5](+gx.toFixed(1),+gy.toFixed(1),3.6)}"/>`}
+    const ring=(col,w)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${col}" stroke-width="${2.4+w}"/><circle cx="${x}" cy="${y}" r="${r-12}" stroke="${col}" stroke-width="${1.6+w}"/><g stroke="${col}" stroke-width="${2+w}">${t}</g>`;
+    return [`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><animateTransform attributeName="transform" type="rotate" from="0 ${x} ${y}" to="360 ${x} ${y}" dur="40s" repeatCount="indefinite"/>${ring(dk,3)}${ring(g,0)}</g>`,'']},
+  /* a wax seal pressed into the belly, stamped with a glyph */
+  waxseal(c){const g=c.x.wax||'#b8322a',x=c.cx,y=c.cy+c.ry*.66,r=Math.min(c.rx,c.ry)*.25;let d='';for(let i=0;i<16;i++){const a=i/16*Math.PI*2,rr=r*(i%2?1:1.1);d+=(i?'L':'M')+(x+Math.cos(a)*rr).toFixed(1)+','+(y+Math.sin(a)*rr).toFixed(1)}
+    return ['',`<path d="${d}Z" fill="${g}" stroke="${shade(g,-.4)}" stroke-width="2" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="${r*.68}" fill="none" stroke="${shade(g,-.3)}" stroke-width="1.8"/><path d="${GLYPH[1](x,y,r*.42)}" stroke="${shade(g,-.38)}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="${x-r*.35}" cy="${y-r*.4}" rx="${r*.25}" ry="${r*.14}" fill="#fff" opacity=".35"/>`]}
+});
+Object.assign(SP,{
+ scrivlet:{n:'Scrivlet',t:'dusk',sc:'rune',s:1,evo:'marginalia',evoLv:47,evoBond:35,rar:'Uncommon',arch:'spd',body:'tiny',pal:['#3a2c6b','#a99fd6','#ffcf6b'],iris:['#efe9ff','#efe9ff'],feat:['earsRound','nibtail','runes:1'],lore:'Hatched with a nib for a tail and nothing in particular to say. Writes it down anyway, then reads it back, impressed.'},
+ marginalia:{n:'Marginalia',t:'dusk',sc:'rune',s:2,rar:'Uncommon',arch:'spd',body:'tall',pal:['#2f2360','#9a8fd0','#ffd98a'],iris:['#efe9ff','#efe9ff'],feat:['wardring','ears','nibtail','runes:2'],lore:'Draws a ward around itself every morning and checks each stroke twice. Also writes notes in the margins of your books. They mostly say no.'},
+ signet:{n:'Signet',t:'tide',sc:'rune',s:2,rar:'Rare',arch:'str',body:'squat',pal:['#5d5a78','#cfcbe0','#4b4868'],feat:['fins','spots','whiskers','waxseal'],lore:'A seal, in both senses. Presses its belly onto anything it approves of, which so far is one letter and a biscuit.'}
+});
+ORDER.push('scrivlet','marginalia','signet');
+/* ============ Order: new creatures (2.0) ============ */
+/* 2 lines, 3 creatures, designs approved by Justin on 2026-12-02.
+   Fields beyond species.js: rar (Common, Uncommon, Rare) and the draw flags float, blank and fade (see art.js).
+   Moves come from SC_LEARN.order (data/moves/order.js); evolution conditions from EVO_COND. */
+/* a gear wheel: n teeth, outer radius r, slow turn (dir 1 or -1) */
+function gearSvg(x,y,r,n,col,dur,dir){const st=shade(col,-.4),ri=r*.78;let d='';for(let i=0;i<n*2;i++){const a0=i*Math.PI/n,a1=(i+1)*Math.PI/n,R=i%2?ri:r;d+=(i?'L':'M')+(x+R*Math.cos(a0+.08)).toFixed(1)+','+(y+R*Math.sin(a0+.08)).toFixed(1)+'L'+(x+R*Math.cos(a1-.08)).toFixed(1)+','+(y+R*Math.sin(a1-.08)).toFixed(1)}
+  return `<g><animateTransform attributeName="transform" type="rotate" from="0 ${x} ${y}" to="${360*dir} ${x} ${y}" dur="${dur}s" repeatCount="indefinite"/><path d="${d}Z" fill="${col}" stroke="${st}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="${r*.42}" fill="none" stroke="${st}" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="${r*.14}" fill="${st}"/></g>`}
+if(typeof FX!=='undefined')Object.assign(FX,{ // art parts; skipped when tools load only the data files
+  /* a clock face on the belly: twelve ticks, two hands that keep time */
+  clockface(c,a){const k=+a||1,x=c.cx,y=c.cy+c.ry*.66,r=Math.min(c.rx,c.ry)*.25*k,g=c.p[2],ink=shade(c.p[0],-.55);let t='';
+    for(let i=0;i<12;i++){const u=i*Math.PI/6,l=i%3?.14:.26;t+=`<line x1="${(x+r*.92*Math.sin(u)).toFixed(1)}" y1="${(y-r*.92*Math.cos(u)).toFixed(1)}" x2="${(x+r*(.92-l)*Math.sin(u)).toFixed(1)}" y2="${(y-r*(.92-l)*Math.cos(u)).toFixed(1)}" stroke="${ink}" stroke-width="${i%3?1.4:2.4}" stroke-linecap="round"/>`}
+    return ['',`<g clip-path="url(#${c.id}c)"><circle cx="${x}" cy="${y}" r="${r+3}" fill="${g}" stroke="${shade(g,-.35)}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r}" fill="${shade(c.p[1],.35)}"/>${t}
+    <line x1="${x}" y1="${y}" x2="${x}" y2="${y-r*.5}" stroke="${ink}" stroke-width="3" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="300 ${x} ${y}" to="660 ${x} ${y}" dur="120s" repeatCount="indefinite"/></line>
+    <line x1="${x}" y1="${y}" x2="${x}" y2="${y-r*.78}" stroke="${ink}" stroke-width="2" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0 ${x} ${y}" to="360 ${x} ${y}" dur="10s" calcMode="discrete" values="${Array.from({length:60},(_,i)=>`${i*6} ${x} ${y}`).join(';')}" repeatCount="indefinite"/></line>
+    <circle cx="${x}" cy="${y}" r="2.6" fill="${g}" stroke="${ink}" stroke-width="1.2"/></g>`]},
+  /* gears behind the body, turning against each other */
+  cogs(c,a){const k=+a||1,g=c.p[2];return [
+    gearSvg(c.cx+c.rx*.86,c.cy-c.ry*.62,22*k,10,g,14,1)+gearSvg(c.cx+c.rx*1.12,c.cy-c.ry*.02,14*k,8,shade(g,-.12),9,-1)+gearSvg(c.cx-c.rx*.95,c.cy-c.ry*.45,17*k,9,shade(g,-.06),11,-1),'']},
+  /* mortar courses: the body is laid like a brick wall */
+  masonry(c){const m=shade(c.p[1],.15),st=shade(c.p[0],-.25);let o='';const top=c.cy-c.ry,h=15;let row=0;
+    for(let y=top+h;y<c.cy+c.ry;y+=h,row++){o+=`<line x1="${c.cx-c.rx-4}" y1="${y}" x2="${c.cx+c.rx+4}" y2="${y}" stroke="${m}" stroke-width="2.2"/>`;
+      for(let x=c.cx-c.rx+(row%2?18:0);x<c.cx+c.rx;x+=36)o+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+h}" stroke="${m}" stroke-width="2.2"/>`;
+      o+=`<line x1="${c.cx-c.rx}" y1="${y+1.6}" x2="${c.cx+c.rx}" y2="${y+1.6}" stroke="${st}" stroke-width="1" opacity=".35"/>`}
+    return ['',`<g clip-path="url(#${c.id}c)" opacity=".55">${o}</g>`]},
+  /* the wedge at the top of the arch that holds the rest up */
+  keystone(c){const x=c.cx,y=c.cy-c.ry,g=c.p[2],st=shade(g,-.4);
+    return ['',`<path d="M${x-21},${y-14} L${x+21},${y-14} L${x+12},${y+24} L${x-12},${y+24}Z" fill="${g}" stroke="${st}" stroke-width="3" stroke-linejoin="round"/><path d="M${x-15},${y-8} L${x+15},${y-8}" stroke="${shade(g,.35)}" stroke-width="2.5" stroke-linecap="round"/>`]}
+});
+Object.assign(SP,{
+ tocklet:{n:'Tocklet',t:'spark',sc:'order',s:1,evo:'mainspring',evoLv:40,evoBond:35,rar:'Uncommon',arch:'bal',body:'blob',pal:['#3d6296','#b9c6dc','#d4a84a'],iris:['#f3ead2','#f3ead2'],feat:['earsRound','clockface'],lore:'Ticks. Not loudly, but always, and always on time. If you are late it will not say anything. It will just tick a little more pointedly.'},
+ mainspring:{n:'Mainspring',t:'spark',sc:'order',s:2,rar:'Uncommon',arch:'bal',body:'chunk',pal:['#2f5185','#a9b9d4','#d9ac46'],iris:['#f3ead2','#f3ead2'],feat:['cogs:1.1','earsRound','antennae','clockface:1.2'],lore:'Wound tight and has been since the day it evolved. Has never once run slow, and keeps a quiet list of everyone who has.'},
+ tallywall:{n:'Tallywall',t:'ember',sc:'order',s:2,rar:'Rare',arch:'tank',body:'wide',pal:['#b0644a','#e3c6ac','#3f6aa8'],feat:['keystone','masonry'],lore:'Built itself one brick at a time and has counted every one. Will happily tell you the total. Will then tell you again, in case you were not listening.'}
+});
+ORDER.push('tocklet','mainspring','tallywall');
+/* ============ Dream: new creatures (2.0) ============ */
+/* 2 lines, 5 creatures, designs approved by Justin on 2026-12-02.
+   Fields beyond species.js: rar (Common, Uncommon, Rare) and the draw flags float, blank and fade (see art.js).
+   Moves come from SC_LEARN.dream (data/moves/dream.js); evolution conditions from EVO_COND. */
+/* Dream parts */
+if(typeof FX!=='undefined')Object.assign(FX,{ // art parts; skipped when tools load only the data files
+  /* fleece: a ring of cloud puffs behind the head and shoulders; arg scales it */
+  fleece(c,a){const k=+a||1,col=shade(c.p[1],.08),st=shade(c.p[1],-.3);let o='',hi='';
+    for(let i=0;i<11;i++){const t=-1.9+i*3.8/10,r=(13+(i%2)*4)*k,x=c.cx+(c.rx+r*.35)*Math.sin(t),y=c.cy-(c.ry+r*.35)*Math.cos(t);
+      o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" stroke="${st}" stroke-width="2.5"/>`;hi+=`<circle cx="${(x-r*.3).toFixed(1)}" cy="${(y-r*.35).toFixed(1)}" r="${(r*.35).toFixed(1)}" fill="#fff" opacity=".55"/>`}
+    return [o+hi,'']},
+  /* twoface: the right half is a different creature, day one side and night the other, with a wavy seam */
+  twoface(c){const g=c.p[2],x=c.cx,t=c.cy-c.ry-4,b=c.cy+c.ry+4;const seam=`M${x},${t} C${x+9},${t+c.ry*.5} ${x-9},${c.cy+c.ry*.2} ${x+4},${b}`;
+    const st=(px,py,r)=>`<path d="M${px},${py-r} L${px+r*.3},${py-r*.3} L${px+r},${py} L${px+r*.3},${py+r*.3} L${px},${py+r} L${px-r*.3},${py+r*.3} L${px-r},${py} L${px-r*.3},${py-r*.3}Z" fill="#fff6c8" opacity=".9"/>`;
+    return ['',`<g clip-path="url(#${c.id}c)"><path d="${seam} L${x+c.rx+10},${b} L${x+c.rx+10},${t}Z" fill="${g}" opacity=".88"/>${st(x+c.rx*.55,c.cy-c.ry*.55,4)}${st(x+c.rx*.72,c.cy+c.ry*.35,3)}${st(x+c.rx*.3,c.cy+c.ry*.72,2.6)}<path d="${seam}" stroke="${shade(g,-.35)}" stroke-width="2.5" fill="none"/></g>`]},
+  /* mirage: two shimmering copies of the outline, a little to each side */
+  mirage(c){const g=c.p[2];let o='';for(const[dx,dy,d]of[[-24,-5,'0s'],[24,4,'1.6s']])o+=`<g transform="translate(${dx} ${dy})" opacity=".3">${bodyEl(c,c.B,`fill="${shade(c.p[0],.25)}" stroke="${g}" stroke-width="2.5"`)}<animate attributeName="opacity" values=".12;.42;.12" dur="3.2s" begin="${d}" repeatCount="indefinite"/></g>`;return [o,'']},
+  /* ramhorns: thick ridged horns that curl down and round beside the head */
+  ramhorns(c){const g=c.p[2],dk=shade(g,-.45),lt=shade(g,.2);let o='';for(const s of[-1,1]){const X=k=>(c.cx+s*c.rx*k).toFixed(1),Y=k=>(c.cy-c.ry*k).toFixed(1);
+    const d=`M${X(.3)},${Y(.92)} C${X(.75)},${Y(1.32)} ${X(1.22)},${Y(1.05)} ${X(1.18)},${Y(.55)} C${X(1.15)},${Y(.12)} ${X(.84)},${Y(.08)} ${X(.8)},${Y(.32)} C${X(.78)},${Y(.48)} ${X(.94)},${Y(.52)} ${X(.98)},${Y(.4)}`;
+    o+=`<path d="${d}" stroke="${dk}" stroke-width="19" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${lt}" stroke-width="13" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${dk}" stroke-width="13" fill="none" stroke-dasharray="2 7" opacity=".45"/>`}return [o,'']},
+  /* dreamwisp: a thought-cloud rising off the head, with a little moon in it */
+  dreamwisp(c){const x=c.cx+c.rx*.5,y=c.cy-c.ry*1.08,col=shade(c.p[1],.1),st=shade(c.p[1],-.35),g=c.p[2];
+    const cx=Math.min(x+34,174),cy=Math.max(y-30,24);let o=`<circle cx="${x+4}" cy="${y-6}" r="4" fill="${col}" stroke="${st}" stroke-width="2"/><circle cx="${x+14}" cy="${y-17}" r="6" fill="${col}" stroke="${st}" stroke-width="2"/>`;
+    o+=`<g><path d="M${cx-20},${cy+8} a9,9 0 0,1 4,-16 a11,11 0 0,1 20,-4 a9,9 0 0,1 12,10 a7,7 0 0,1 -4,12Z" fill="${col}" stroke="${st}" stroke-width="2.5" stroke-linejoin="round"/><path d="M${cx+2},${cy-6} a7,7 0 1,0 6,9 a5.5,5.5 0 1,1 -6,-9Z" fill="${g}"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="4s" repeatCount="indefinite"/></g>`;
+    return ['',o]}
+});
+Object.assign(SP,{
+ lullamb:{n:'Lullamb',t:'moss',sc:'dream',s:1,evo:'nodwool',evoLv:33,evoBond:30,rar:'Common',arch:'tank',body:'tiny',pal:['#c4b3df','#f3eefb','#77348d'],feat:['fleece:.85','floppy'],lore:'The one that gets counted. Has jumped the same fence every night for centuries and would like, just once, to be the one who drops off first.'},
+ nodwool:{n:'Nodwool',t:'moss',sc:'dream',s:2,evo:'reverram',evoLv:112,evoBond:60,rar:'Common',arch:'tank',body:'blob',pal:['#a690cc','#efe8fa','#77348d'],feat:['fleece:1','floppy','hornnub','stars'],lore:'Fleece of thick cloud, kept at exactly the temperature of the cool side of the pillow. Leans on people until they lose the afternoon.'},
+ reverram:{n:'Reverram',t:'moss',sc:'dream',s:3,rar:'Common',arch:'tank',body:'big',pal:['#6a4a8f','#e6dcf6','#c9a8e8'],iris:['#efe6ff','#efe6ff'],feat:['fleece:1.3','ramhorns','stars','dreamwisp'],lore:'Its horns curl the way thoughts do just before sleep. Charges through your dreams all night and, by morning, has been standing quietly by the bed the whole time.'},
+ fibbit:{n:'Fibbit',t:'spark',sc:'dream',s:1,evo:'mirajack',evoLv:47,evoBond:35,rar:'Uncommon',arch:'spd',body:'bean',pal:['#efb98f','#fbe9d8','#3d3f80'],feat:['bunny','twoface'],lore:'Day on one side, night on the other, and a different story from each. Both stories are about how it did not take the carrot.'},
+ mirajack:{n:'Mirajack',t:'spark',sc:'dream',s:2,rar:'Uncommon',arch:'spd',body:'tall',pal:['#e8a473','#fbe4cf','#352f74'],feat:['mirage','bunny','twoface','whiskers'],lore:'Seen on the horizon long before it arrives, and sometimes instead of arriving. Has been caught in two places at once and denied being in either.'}
+});
+ORDER.push('lullamb','nodwool','reverram','fibbit','mirajack');
 /* Moves. Fields: n name, t 'neutral' or the old element (flavour only: a typed move is cast in the
    caster's school), p power (0 = utility), a accuracy, fx effect, d effect text, pri priority.
    Room for 2.0: sc school that teaches it, tier 1-5, st status it applies (see statuses.js),
@@ -989,7 +1326,7 @@ function renderGuide(m){
    <div class="row" style="gap:8px"><button class="btn sm" id="expSave">Export save</button><button class="btn sm" id="impSave">Import save</button></div>
    <div style="margin-top:18px"><button class="btn sm ghost" id="reset">Start over</button></div>`;
   $('#expSave').onclick=exportSave;$('#impSave').onclick=importSave;
-  $('#tcG').onclick=()=>showSchools();$('#gg').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const sp=SP[b.dataset.g];openSheetSimple(`<div class="big-sprite" style="width:min(50%,200px)">${draw(b.dataset.g,'ok')}</div><h3 class="center">${sp.n}</h3><div class="center" style="margin:6px 0">${scTag(sp.sc)} <span class="muted" style="font-size:12.5px">${TNAME[sp.t]}-touched</span></div><p class="center muted">${sp.lore}</p>${sp.legend?'<p class="center" style="font-size:13px;color:#e8c36a"><b>Legendary.</b> Does not evolve. Coax Charms do not work on it.</p>':''}<p class="center muted" style="font-size:13px">${sp.evo?'Evolves into '+(S.seen[sp.evo]?SP[sp.evo].n:'something you haven’t met')+'.':'Final form.'}</p>`)};
+  $('#tcG').onclick=()=>showSchools();$('#gg').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const sp=SP[b.dataset.g];openSheetSimple(`<div class="big-sprite" style="width:min(50%,200px)">${draw(b.dataset.g,'ok')}</div><h3 class="center">${sp.n}</h3><div class="center" style="margin:6px 0">${scTag(sp.sc)} <span class="muted" style="font-size:12.5px">${TNAME[sp.t]}-touched${sp.rar?' · '+sp.rar:''}</span></div><p class="center muted">${sp.lore}</p>${sp.legend?'<p class="center" style="font-size:13px;color:#e8c36a"><b>Legendary.</b> Does not evolve. Coax Charms do not work on it.</p>':''}<p class="center muted" style="font-size:13px">${sp.evo?'Evolves into '+(S.seen[sp.evo]?SP[sp.evo].n:'something you haven’t met')+'.':'Final form.'}</p>`)};
   $('#reset').onclick=function(){if(this.dataset.s){try{localStorage.removeItem(KEY)}catch(e){}S=fresh();save();location.reload()}else{this.dataset.s=1;this.textContent='Tap again. This erases everything.';this.classList.remove('ghost')}}}
 /* ---- move a save between devices (no backend): copy a code, paste it elsewhere ---- */
 const SAVE_TAG='GLOAM1:';  // code format marker, not the save version; codes hold v1 or v2 saves
@@ -1151,36 +1488,75 @@ Object.assign(STATUS,{
  ru_lock:{n:'Lockrune',i:'🔏',lbl:'Locked',bad:true,dur:[2,2],stack:'refresh',seal:true,noBuff:true,txt:{on:"{n} can't use {mv} or steady itself.",off:'The lockrune on {mv} breaks.'}}
 });
 SC_LEARN.rune=[[1,'ru_scratch'],[1,'ru_inscribe'],[7,'headbutt'],[12,'ru_seal'],[12,'ru_etch'],[30,'ru_brand'],[30,'ru_redraw'],[55,'ru_lock'],[55,'ru_quake'],[85,'ru_script'],[85,'ru_sigil'],[125,'ru_truename'],[125,'ru_grandseal']];
-/* Dream school moves. Filled by the ticket "School moves, batch 2".
-   - Moves go into MV below, ids prefixed 'dr_' so schools never clash (fields: see data/moves.js).
-   - New statuses for this school go into STATUS below (fields: see data/statuses.js).
-   - SC_LEARN.dream is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
-     While it is empty, Dream creatures use their old element pool. */
+/* Dream school moves (batch 2). Signature: sleep and confusion.
+   dr_daze stands in for confusion: the foe may ignore orders and its aim wavers. A true
+   "hits itself" confuse needs engine support (listed in the PR as an engine gap).
+   Learnset is weakest first, because bestFour takes the last four learned. */
 Object.assign(MV,{
+ dr_wisp:{n:'Mist Tap',t:'dusk',p:38,a:100,sc:'dream',tier:1},
+ dr_lull:{n:'Lullaby',t:'dusk',p:0,a:70,sc:'dream',tier:1,st:{id:'sleep'},d:'Puts the foe to sleep'},
+ dr_haze:{n:'Haze Wash',t:'tide',p:55,a:95,sc:'dream',tier:2,st:{id:'dr_daze',ch:25},d:'May daze'},
+ dr_lucid:{n:'Lucid Turn',t:'dusk',p:0,a:100,sc:'dream',tier:2,st:{id:'dr_lucid',self:true},d:'Raises aim and speed'},
+ dr_drift:{n:'Drift Strike',t:'dusk',p:72,a:95,sc:'dream',tier:3,st:{id:'dr_drowse',ch:30},d:'May make drowsy'},
+ dr_mirage:{n:'Mirage',t:'dusk',p:0,a:90,sc:'dream',tier:3,st:{id:'dr_daze'},d:'Dazes the foe'},
+ dr_reverie:{n:'Reverie Lash',t:'tide',p:86,a:90,sc:'dream',tier:4,fx:'jinx',d:'Lowers Attack'},
+ dr_lids:{n:'Heavy Lids',t:'dusk',p:0,a:95,sc:'dream',tier:4,st:{id:'dr_drowse'},d:'Makes the foe drowsy'},
+ dr_phantasm:{n:'Phantasm',t:'dusk',p:100,a:90,sc:'dream',tier:5,st:{id:'dr_daze',ch:30},d:'May daze',var:{gloamgem:'Third-Eye Phantasm'}},
+ dr_cradle:{n:'Cradle Song',t:'dusk',p:0,a:85,sc:'dream',tier:5,st:{id:'sleep'},d:'Puts the foe to sleep'},
+ dr_nightmare:{n:'Nightmare',t:'dusk',p:125,a:85,sc:'dream',tier:6,st:{id:'dr_drowse',ch:40},d:'May make drowsy'},
+ dr_dreamfall:{n:'Dreamfall',t:'tide',p:134,a:80,sc:'dream',tier:6,st:{id:'dr_daze',ch:30},d:'May daze',var:{noodlefin:'Long Dream'}}
 });
 Object.assign(STATUS,{
+ dr_daze:{n:'Daze',i:'💫',lbl:'Dazed',bad:true,dur:[2,3],stack:'refresh',ignore:.35,mod:{acc:.85},txt:{on:'{n} looks lost.',ignore:'{n} forgets what it was doing.',off:'{n} snaps out of it.'}},
+ dr_drowse:{n:'Drowse',i:'🥱',lbl:'Drowsy',bad:true,dur:[2,3],stack:'refresh',skip:.3,mod:{spd:.8},txt:{on:'{n} gets drowsy.',skip:'{n} nods off for a moment.',off:'{n} shakes off the drowsiness.'}},
+ dr_lucid:{n:'Lucid',i:'👁️',lbl:'Lucid',bad:false,dur:[3,3],stack:'refresh',mod:{acc:1.2,spd:1.2},txt:{on:'{n} sees the shape of the dream.',off:'{n}\'s lucid spell fades.'}}
 });
-SC_LEARN.dream=[];
-/* Blood school moves. Filled by the ticket "School moves, batch 2".
-   - Moves go into MV below, ids prefixed 'bl_' so schools never clash (fields: see data/moves.js).
-   - New statuses for this school go into STATUS below (fields: see data/statuses.js).
-   - SC_LEARN.blood is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
-     While it is empty, Blood creatures use their old element pool. */
+SC_LEARN.dream=[[1,'dr_wisp'],[6,'dr_lull'],[10,'headbutt'],[12,'dr_haze'],[18,'dr_lucid'],[30,'dr_drift'],[38,'dr_mirage'],[55,'dr_reverie'],[65,'dr_lids'],[85,'dr_phantasm'],[100,'dr_cradle'],[125,'dr_nightmare'],[140,'dr_dreamfall']];
+/* Blood school moves (batch 2). Signature: bleed and drain, with a price paid in the caster's own HP.
+   bl_rush is a boon that raises Attack but costs HP every round; Open Vein makes the caster bleed.
+   Learnset is weakest first, because bestFour takes the last four learned. */
 Object.assign(MV,{
+ bl_nick:{n:'Nick',t:'neutral',p:36,a:100,sc:'blood',tier:1,st:{id:'bleed',ch:30},d:'May cause bleeding',var:{sailfang:'Fin Nick'}},
+ bl_sip:{n:'Sip',t:'dusk',p:40,a:100,sc:'blood',tier:1,fx:'drain',d:'Heals half'},
+ bl_letting:{n:'Bloodletting',t:'tide',p:56,a:95,sc:'blood',tier:2,st:{id:'bleed',ch:50},d:'May cause bleeding'},
+ bl_rush:{n:'Bloodrush',t:'dusk',p:0,a:100,sc:'blood',tier:2,st:{id:'bl_rush',self:true},d:'Attack up, costs HP each round'},
+ bl_leech:{n:'Leech Bite',t:'dusk',p:70,a:95,sc:'blood',tier:3,fx:'drain',d:'Heals half'},
+ bl_rake:{n:'Vein Rake',t:'tide',p:62,a:95,sc:'blood',tier:3,st:{id:'bleed'},d:'Causes bleeding'},
+ bl_pulse:{n:'Pulse Drain',t:'dusk',p:86,a:90,sc:'blood',tier:4,fx:'drain',st:{id:'bleed',ch:30},d:'Heals half, may cause bleeding'},
+ bl_hemo:{n:'Hemorrhage',t:'tide',p:92,a:85,sc:'blood',tier:4,st:{id:'bleed',ch:50},d:'May cause bleeding'},
+ bl_feast:{n:'Feast',t:'dusk',p:100,a:90,sc:'blood',tier:5,fx:'drain',d:'Heals half'},
+ bl_vein:{n:'Open Vein',t:'tide',p:118,a:90,sc:'blood',tier:5,st:{id:'bleed',self:true},d:'Huge hit, the user bleeds'},
+ bl_exsang:{n:'Exsanguinate',t:'dusk',p:125,a:85,sc:'blood',tier:6,fx:'drain',st:{id:'bleed',ch:40},d:'Heals half, may cause bleeding',var:{sailfang:'Red Sail'}},
+ bl_price:{n:'Lifeprice',t:'tide',p:136,a:80,sc:'blood',tier:6,st:{id:'bl_rush',self:true},d:'Then Bloodrush'}
 });
 Object.assign(STATUS,{
+ bl_rush:{n:'Bloodrush',i:'❤️‍🔥',lbl:'Bloodrush',bad:false,dur:[3,3],stack:'refresh',tick:.05,mod:{atk:1.35},txt:{on:'{n}\'s blood runs hot.',tick:'{n} pays in blood.',off:'{n}\'s pulse slows.'}}
 });
-SC_LEARN.blood=[];
-/* Void school moves. Filled by the ticket "School moves, batch 2".
-   - Moves go into MV below, ids prefixed 'vo_' so schools never clash (fields: see data/moves.js).
-   - New statuses for this school go into STATUS below (fields: see data/statuses.js).
-   - SC_LEARN.void is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
-     While it is empty, Void creatures use their old element pool. */
+SC_LEARN.blood=[[1,'bl_nick'],[6,'bl_sip'],[10,'headbutt'],[12,'bl_letting'],[18,'bl_rush'],[30,'bl_leech'],[38,'bl_rake'],[55,'bl_pulse'],[65,'bl_hemo'],[85,'bl_feast'],[100,'bl_vein'],[125,'bl_exsang'],[140,'bl_price']];
+/* Void school moves (batch 2). Signature: strip buffs (Strip status) and ignore guard.
+   pierce:true marks moves meant to ignore Guard. The engine does not read it yet (listed in the
+   PR as an engine gap), so until then they hit like normal moves.
+   vo_fade is a damage-over-time status that Blood shrugs off: living blood refuses emptiness.
+   No Void species exist yet, so no line-specific names. Learnset is weakest first. */
 Object.assign(MV,{
+ vo_erase:{n:'Erase',t:'neutral',p:38,a:100,sc:'void',tier:1},
+ vo_unravel:{n:'Unravel',t:'dusk',p:0,a:95,sc:'void',tier:1,st:{id:'expose'},d:'Strips raised stats and Guard'},
+ vo_gnaw:{n:'Gnaw of Nothing',t:'dusk',p:56,a:95,sc:'void',tier:2,st:{id:'vo_fade',ch:30},d:'May make the foe fade'},
+ vo_undo:{n:'Undo',t:'dusk',p:0,a:90,sc:'void',tier:2,st:{id:'vo_unmade'},d:'Weakens the foe'},
+ vo_through:{n:'Pass Through',t:'dusk',p:70,a:95,sc:'void',tier:3,pierce:true,d:'Ignores Guard'},
+ vo_fadeout:{n:'Fade Out',t:'dusk',p:0,a:90,sc:'void',tier:3,st:{id:'vo_fade'},d:'Makes the foe fade'},
+ vo_maw:{n:'Open Maw',t:'dusk',p:88,a:90,sc:'void',tier:4,st:{id:'expose',ch:30},d:'May strip the foe'},
+ vo_absence:{n:'Absence',t:'dusk',p:84,a:95,sc:'void',tier:4,pierce:true,st:{id:'vo_unmade',ch:30},d:'Ignores Guard, may weaken'},
+ vo_swallow:{n:'Swallow',t:'dusk',p:100,a:90,sc:'void',tier:5,st:{id:'vo_fade',ch:30},d:'May make the foe fade'},
+ vo_nothing:{n:'Nothing Left',t:'dusk',p:108,a:85,sc:'void',tier:5,pierce:true,st:{id:'expose',ch:40},d:'Ignores Guard, may strip'},
+ vo_unmake:{n:'Unmake',t:'dusk',p:125,a:85,sc:'void',tier:6,pierce:true,st:{id:'vo_unmade',ch:40},d:'Ignores Guard, may weaken'},
+ vo_horizon:{n:'Event Horizon',t:'dusk',p:136,a:80,sc:'void',tier:6,st:{id:'vo_fade',ch:50},d:'May make the foe fade'}
 });
 Object.assign(STATUS,{
+ vo_unmade:{n:'Unmade',i:'🫥',lbl:'Unmade',bad:true,dur:[3,3],stack:'refresh',mod:{def:.75,atk:.9},txt:{on:'Parts of {n} are missing.',off:'{n} fills back in.'}},
+ vo_fade:{n:'Fade',i:'🌫️',lbl:'Fading',bad:true,dur:[3,3],stack:'refresh',tick:.05,immune:['blood'],txt:{on:'{n} starts to fade.',tick:'{n} fades a little more.',off:'{n} comes back into focus.'}}
 });
-SC_LEARN.void=[];
+SC_LEARN.void=[[1,'vo_erase'],[6,'vo_unravel'],[10,'headbutt'],[12,'vo_gnaw'],[18,'vo_undo'],[30,'vo_through'],[38,'vo_fadeout'],[55,'vo_maw'],[65,'vo_absence'],[85,'vo_swallow'],[100,'vo_nothing'],[125,'vo_unmake'],[140,'vo_horizon']];
 /* Light school moves. Filled by the ticket "School moves, batch 3".
    - Moves go into MV below, ids prefixed 'li_' so schools never clash (fields: see data/moves.js).
    - New statuses for this school go into STATUS below (fields: see data/statuses.js).
@@ -1455,6 +1831,10 @@ function claimErrand(){const en=errandNow();if(!en||!en.done||en.claimed)return;
 function dailyBasket(){const sk=updateStreak(),newErr=ensureErrand();if(sk.kind!=='same'||newErr)save();if(S.day===todayKey())return;S.day=todayKey();S.inv.berry=(S.inv.berry||0)+3;S.inv.bun=(S.inv.bun||0)+1;S.inv.charm=(S.inv.charm||0)+1;S.glints+=25;save();
   const el=openSheet(`<div class="center"><div style="width:70px;margin:0 auto">${draw('silas','ok')}</div><h3 style="margin-top:6px">Daily basket</h3><p class="muted">"Left on the step again. 3 Fenberries, a Honey Bun, a Coax Charm and 25 glints. I didn't put it there. I'm just saying where it is."</p>${streakLine(sk.kind)}<button class="btn pri" data-close>Take it</button></div>`);el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()})}
 
+/* ============ debug ============ */
+/* Test helpers for the browser console, not reachable from the game UI.
+   debugHatch('nought',40) adds a creature to the Den as if hatched, marks it seen and owned, and saves. */
+function debugHatch(sp,lv=1){if(!SP[sp])return 'no such species: '+sp;if(S.crea.length>=24)return 'Den is full';const c=newCreature(sp,lv);S.crea.push(c);S.seen[sp]=1;S.owned[sp]=1;save();if(typeof view!=='undefined'&&view)route(view);return c.id}
 /* ============ boot ============ */
 function start(){route('home');setMusic();dailyBasket();checkMedals()}
 function boot(){
