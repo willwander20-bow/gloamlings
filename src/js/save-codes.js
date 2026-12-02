@@ -1,13 +1,13 @@
 /* ---- move a save between devices (no backend): copy a code, paste it elsewhere ---- */
-const SAVE_TAG='GLOAM1:';
+const SAVE_TAG='GLOAM1:';  // code format marker, not the save version; codes hold v1 or v2 saves
 function saveCode(){return SAVE_TAG+btoa(unescape(encodeURIComponent(JSON.stringify(S))))}
 function parseSaveCode(txt){
   txt=String(txt||'').replace(/\s+/g,'');
   if(!txt)return {err:'Paste a save code first.'};
   if(!txt.startsWith(SAVE_TAG))return {err:'That is not a Gloamlings save code.'};
   let r;try{r=JSON.parse(decodeURIComponent(escape(atob(txt.slice(SAVE_TAG.length)))))}catch(e){return {err:'That code is damaged or incomplete. Copy it again in full.'}}
-  if(!r||typeof r!=='object'||r.v!==1||!Array.isArray(r.crea)||!r.crea.length||!r.onboard||typeof r.glints!=='number'||!r.inv||!r.seen||!r.owned)return {err:'That code is not a usable Gloamlings save.'};
-  return {save:r}}
+  if(!r||typeof r!=='object'||(r.v!==1&&r.v!==2)||!Array.isArray(r.crea)||!r.crea.length||!r.onboard||typeof r.glints!=='number'||!r.inv||!r.seen||!r.owned)return {err:'That code is not a usable Gloamlings save.'};
+  return {save:migrate(r)}}
 function exportSave(){
   save();const code=saveCode();
   const el=openSheet(`<h3>Export save</h3><p class="muted" style="font-size:13px">Copy this code, then use Import save on your other device. It holds everything: creatures, items, medals.</p><textarea id="codeOut" readonly rows="5" style="width:100%;font:12px monospace;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:inherit;padding:8px">${code}</textarea><div class="row" style="justify-content:center;gap:8px;margin-top:10px"><button class="btn pri" id="cpy">Copy code</button><button class="btn" data-close>Close</button></div>`);

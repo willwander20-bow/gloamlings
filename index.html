@@ -168,6 +168,7 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .hud{position:absolute;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:7px 10px;min-width:150px;box-shadow:var(--shadow);font-size:13px}
 .hud.foe{left:5%;top:8%}.hud.me{right:5%;bottom:9%}
 .hud .n{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-family:var(--f-display)}
+.hud .n .mono{white-space:nowrap;flex:none}
 .hud .bar{margin-top:5px;height:9px}
 .hud .hp{font-size:11px;margin-top:3px;text-align:right}
 .hud .stg{font-size:11px;color:var(--muted)}
@@ -508,7 +509,21 @@ const MV={
 const POOL={ember:['cinder','flare','singe','kindle','inferno'],moss:['leaf','snare','bramble','bask','overgrow'],tide:['splash','jet','drench','tidebrace','deluge'],spark:['nip','zap','jolt','charge','arc'],dusk:['gloam','jinx','bite','shade','pulse']};
 function learnset(id){const sp=SP[id];if(id==='backlink')return [[1,'wikilink'],[1,'dry'],[8,'headbutt'],[10,'xref'],[16,'shade'],[22,'graph']];const p=POOL[sp.t];return [[1,'nuzzle'],[1,p[0]],[4,p[1]],[7,'headbutt'],[9,p[2]],[14,p[3]],[20,p[4]]]}
 function moveset(id,L){const l=learnset(id).filter(x=>x[0]<=L).map(x=>x[1]);return l.slice(-4)}
-function stat(id,L,k){const sp=SP[id];let v=STG[sp.s][k]*ARCH[sp.arch][k]*(1+(L-1)*.09)*(sp.boost||1);return Math.floor(k==='hp'?v+8:v)}
+/* ---- levels: cap, stat growth, XP curve. Starting values; the simulator pass tunes them. ----
+   Stats grow by the same factor every level (GROW10 per 10 levels), and battle damage also
+   scales with the attacker's growth (lvDmg), so an equal-level fight takes about the same number
+   of hits at Lv 5 or Lv 150. A 10-level edge then multiplies attack, defence, HP and damage by
+   GROW10 each: about GROW10^4 (2x with 1.19) in power at any level. */
+const MAX_LV=155,GROW10=1.19,DMG_K=.35;
+const lvGrow=L=>Math.pow(GROW10,(L-1)/10);
+const lvDmg=L=>DMG_K*lvGrow(L);
+function stat(id,L,k){const sp=SP[id];let v=STG[sp.s][k]*ARCH[sp.arch][k]*lvGrow(L)*(sp.boost||1);return Math.floor(k==='hp'?v+8:v)}
+/* XP: a level takes winsPerLv(L) wins over a same-level foe.
+   Bands: Lv 1-10 about 3 wins, 11-30 about 4.5, 31-60 about 7, 61-100 about 10.5, 101-155 about 15.
+   Lv 1 to 25 is about 90 wins (was about 50); Lv 1 to 155 is about 1,580. */
+const foeXp=L=>7*L+8;
+const winsPerLv=L=>2.5+.1*L;
+const xpNeed=L=>Math.round(winsPerLv(L)*foeXp(L));
 const FOOD={
  berry:{n:'Fenberry',i:'🫐',belly:22,joy:2,price:6,d:'Plain, reliable, slightly tart.'},
  stew:{n:'Hearty Stew',i:'🍲',belly:44,joy:4,price:18,d:'Fills the belly and the silence.'},
@@ -539,10 +554,15 @@ const MEDALS=[
 ];
 
 /* ============ state ============ */
-const KEY='gloamlings.v1';
+const KEY='gloamlings.v1';  // storage key stays put; the save's own version is S.v
+const SAVE_V=2;
+/* v1: level cap 30. v2: level cap 155 (levels carry over unchanged). A save from a newer game is left as it is. */
+function migrate(s){if(!s||typeof s!=='object')return s;const v=s.v||1;if(v>SAVE_V)return s;
+  if(v<2){for(const c of s.crea||[]){c.lv=clamp(Math.floor(+c.lv||1),1,MAX_LV);c.xp=Math.max(0,+c.xp||0)}}
+  s.v=SAVE_V;return s}
 let S=null;
-function fresh(){return {v:1,glints:30,inv:{berry:4,bun:1,charm:2},crea:[],active:null,party:[],seen:{},owned:{},cleared:{},stats:{wins:0,hatched:0,evolves:0,plays:0,fed:0},day:'',streak:null,errand:null,eggs:[],bed:false,last:Date.now(),sound:true,music:false,onboard:false,medals:{},saved:0,silasNote:''}}
-function loadLocal(){try{const j=localStorage.getItem(KEY);return j?JSON.parse(j):null}catch(e){return null}}
+function fresh(){return {v:SAVE_V,glints:30,inv:{berry:4,bun:1,charm:2},crea:[],active:null,party:[],seen:{},owned:{},cleared:{},stats:{wins:0,hatched:0,evolves:0,plays:0,fed:0},day:'',streak:null,errand:null,eggs:[],bed:false,last:Date.now(),sound:true,music:false,onboard:false,medals:{},saved:0,silasNote:''}}
+function loadLocal(){try{const j=localStorage.getItem(KEY);return j?migrate(JSON.parse(j)):null}catch(e){return null}}
 function save(){S.saved=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 window.addEventListener('pagehide',()=>{if(S){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S&&S.onboard)save()}else if(S&&S.onboard){catchUp();dailyBasket();paintHome();refreshHeader()}});
@@ -564,8 +584,7 @@ function moodOf(c){const m=Math.min(c.belly,c.joy,c.energy);
   if(c.energy<25)return {k:'sad',label:'Drowsy',mult:.9};
   if(m>=70)return {k:'happy',label:'Radiant',mult:1.1};
   return {k:'ok',label:'Content',mult:1}}
-const xpNeed=L=>20+L*14;
-function giveXp(c,amt){const out=[];if(c.lv>=30)return out;c.xp+=amt;while(c.lv<30&&c.xp>=xpNeed(c.lv)){c.xp-=xpNeed(c.lv);c.lv++;out.push('lv');const ml=learnset(c.sp).filter(x=>x[0]===c.lv).map(x=>MV[x[1]].n);if(ml.length)out.push('learn:'+ml.join(', '))}if(c.lv>=30)c.xp=0;return out}
+function giveXp(c,amt){const out=[];if(c.lv>=MAX_LV)return out;c.xp+=amt;while(c.lv<MAX_LV&&c.xp>=xpNeed(c.lv)){c.xp-=xpNeed(c.lv);c.lv++;out.push('lv');const ml=learnset(c.sp).filter(x=>x[0]===c.lv).map(x=>MV[x[1]].n);if(ml.length)out.push('learn:'+ml.join(', '))}if(c.lv>=MAX_LV)c.xp=0;return out}
 function canEvolve(c){const sp=SP[c.sp];return !!(sp.evo&&c.lv>=EVO_LV[sp.s]&&c.bond>=EVO_BOND[sp.s]&&moodOf(c).label!=='Sulking')}
 function evoHint(c){const sp=SP[c.sp];if(!sp.evo)return null;const need=[];if(c.lv<EVO_LV[sp.s])need.push('level '+EVO_LV[sp.s]);if(c.bond<EVO_BOND[sp.s])need.push('bond '+EVO_BOND[sp.s]);return need.length?'Evolves at '+need.join(' and '):'Ready, but it needs to be in a good mood'}
 function checkMedals(){let n=0;for(const m of MEDALS){if(!S.medals[m.id]&&m.f(S)){S.medals[m.id]=Date.now();toast(m.i+' Medal: '+m.n);n++}}if(n)save()}
@@ -751,15 +770,15 @@ function renderGuide(m){
   $('#tcG').onclick=()=>showSchools();$('#gg').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const sp=SP[b.dataset.g];openSheetSimple(`<div class="big-sprite" style="width:min(50%,200px)">${draw(b.dataset.g,'ok')}</div><h3 class="center">${sp.n}</h3><div class="center" style="margin:6px 0">${scTag(sp.sc)} <span class="muted" style="font-size:12.5px">${TNAME[sp.t]}-touched</span></div><p class="center muted">${sp.lore}</p>${sp.legend?'<p class="center" style="font-size:13px;color:#e8c36a"><b>Legendary.</b> Does not evolve. Coax Charms do not work on it.</p>':''}<p class="center muted" style="font-size:13px">${sp.evo?'Evolves into '+(S.seen[sp.evo]?SP[sp.evo].n:'something you haven’t met')+'.':'Final form.'}</p>`)};
   $('#reset').onclick=function(){if(this.dataset.s){try{localStorage.removeItem(KEY)}catch(e){}S=fresh();save();location.reload()}else{this.dataset.s=1;this.textContent='Tap again. This erases everything.';this.classList.remove('ghost')}}}
 /* ---- move a save between devices (no backend): copy a code, paste it elsewhere ---- */
-const SAVE_TAG='GLOAM1:';
+const SAVE_TAG='GLOAM1:';  // code format marker, not the save version; codes hold v1 or v2 saves
 function saveCode(){return SAVE_TAG+btoa(unescape(encodeURIComponent(JSON.stringify(S))))}
 function parseSaveCode(txt){
   txt=String(txt||'').replace(/\s+/g,'');
   if(!txt)return {err:'Paste a save code first.'};
   if(!txt.startsWith(SAVE_TAG))return {err:'That is not a Gloamlings save code.'};
   let r;try{r=JSON.parse(decodeURIComponent(escape(atob(txt.slice(SAVE_TAG.length)))))}catch(e){return {err:'That code is damaged or incomplete. Copy it again in full.'}}
-  if(!r||typeof r!=='object'||r.v!==1||!Array.isArray(r.crea)||!r.crea.length||!r.onboard||typeof r.glints!=='number'||!r.inv||!r.seen||!r.owned)return {err:'That code is not a usable Gloamlings save.'};
-  return {save:r}}
+  if(!r||typeof r!=='object'||(r.v!==1&&r.v!==2)||!Array.isArray(r.crea)||!r.crea.length||!r.onboard||typeof r.glints!=='number'||!r.inv||!r.seen||!r.owned)return {err:'That code is not a usable Gloamlings save.'};
+  return {save:migrate(r)}}
 function exportSave(){
   save();const code=saveCode();
   const el=openSheet(`<h3>Export save</h3><p class="muted" style="font-size:13px">Copy this code, then use Import save on your other device. It holds everything: creatures, items, medals.</p><textarea id="codeOut" readonly rows="5" style="width:100%;font:12px monospace;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:inherit;padding:8px">${code}</textarea><div class="row" style="justify-content:center;gap:8px;margin-top:10px"><button class="btn pri" id="cpy">Copy code</button><button class="btn" data-close>Close</button></div>`);
@@ -788,9 +807,9 @@ function renderTrials(m){
   m.onclick=e=>{if(e.target.closest('[data-web]')){showSchools(act()&&SP[act().sp].sc);return}const w=e.target.closest('[data-wander]'),b=e.target.closest('[data-boss]');if(w)startWild(+w.dataset.wander);if(b)startBoss(+b.dataset.boss)}}
 const isNight=()=>{const p=dayPhase();return p==='dusk'||p==='night'};
 function wildPool(z){return z.sp.concat((isNight()?z.night:z.day)||[])}
-function wildSpec(z){const id=pick(wildPool(z)),sp=SP[id];let lv=rnd(z.lv[0],z.lv[1]);if(sp.s===2)lv=Math.max(lv,EVO_LV[1]);if(sp.s===3)lv=Math.max(lv,EVO_LV[2]);return {sp:id,lv:Math.min(lv,30)}}
+function wildSpec(z){const id=pick(wildPool(z)),sp=SP[id];let lv=rnd(z.lv[0],z.lv[1]);if(sp.s===2)lv=Math.max(lv,EVO_LV[1]);if(sp.s===3)lv=Math.max(lv,EVO_LV[2]);return {sp:id,lv:Math.min(lv,MAX_LV)}}
 function legendChance(){const n=S.streak?S.streak.n:0;return Math.min(2.5,.5+.2*Math.max(0,n-1))}
-function startWild(i){const z=ZONES[i];const spec=Math.random()*100<legendChance()?{sp:pick(['ashmere','jaxen']),lv:Math.min(30,Math.max(z.lv[1]+4,22))}:wildSpec(z);beginBattle({kind:'wild',zone:z,foes:[spec]})}
+function startWild(i){const z=ZONES[i];const spec=Math.random()*100<legendChance()?{sp:pick(['ashmere','jaxen']),lv:Math.min(MAX_LV,Math.max(z.lv[1]+4,22))}:wildSpec(z);beginBattle({kind:'wild',zone:z,foes:[spec]})}
 const LEGEND_SILAS={ashmere:'Silas, from somewhere behind you: "Do not move. Do not blink. That is not a wild thing. That is a story, and it has noticed you."',jaxen:'Silas, from somewhere behind you: "Ah. The dark one. Do not offer it anything. It will assume the whole pantry was always its idea."'};
 function startBoss(i){const z=ZONES[i];beginBattle({kind:'boss',zone:z,foes:z.boss.team.map(([sp,lv])=>({sp,lv}))})}
 /* ============ status effects (battle only, never saved) ============
@@ -941,7 +960,7 @@ async function doMove(a,d,mk){const m=MV[mk],aSide=a.isP?'me':'foe',dSide=a.isP?
     if(m.st)await stFromMove(a,d,m);
     paintHud();return}
   const e=moveEff(m,a,d),stab=m.t===a.t?1.25:1,am=Math.pow(1.22,a.st.atk)*stMul(a,'atk'),dm=Math.pow(1.22,d.st.def)*stMul(d,'def');
-  let dmg=m.p*(a.atk*am)/(d.def*dm)*.55*stab*e*a.mood*(.88+Math.random()*.24);const crit=Math.random()<.06;if(crit)dmg*=1.5;if(d.guard){dmg*=.4;d.guard=false}
+  let dmg=m.p*(a.atk*am)/(d.def*dm)*.55*lvDmg(a.lv)*stab*e*a.mood*(.88+Math.random()*.24);const crit=Math.random()<.06;if(crit)dmg*=1.5;if(d.guard){dmg*=.4;d.guard=false}
   dmg=Math.max(1,Math.round(dmg));d.hp=Math.max(0,d.hp-dmg);
   await sleep(120);fx($(a.isP?'#ffoe':'#fme'),'shake');(e>1?SFX.big:e<1?SFX.weak:SFX.hit)();floatDmg(dSide,'-'+dmg);paintHud();
   if(m.fx==='drain'){const h=Math.round(dmg*.5);a.hp=Math.min(a.maxHp,a.hp+h);floatDmg(aSide,'+'+h)}
@@ -952,7 +971,7 @@ async function doMove(a,d,mk){const m=MV[mk],aSide=a.isP?'me':'foe',dSide=a.isP?
   if(m.fx==='rattle'&&d.hp>0)await say(`${d.name}'s defence drops.`,600);if(m.fx==='jinx'&&d.hp>0)await say(`${d.name} feels judged. Attack drops.`,650);
   if(m.st)await stFromMove(a,d,m)}
 async function foeDown(){const f=foe();f.sts=[];SFX.faint();fx($('#ffoe'),'faint');await say(`${f.name} is spent.`,900);
-  const xp=Math.round((f.lv*7+8)*(B.kind==='boss'?1.6:1));B.xp=(B.xp||0)+xp;
+  const xp=Math.round(foeXp(f.lv)*(B.kind==='boss'?1.6:1));B.xp=(B.xp||0)+xp;
   if(B.fi<B.foes.length-1){B.fi++;paintB();await say(`${B.zone.boss.n} sends out ${foe().name}.`,900);B.busy=false;return mainMenu()}
   return victory()}
 async function playerDown(){const p=cur();p.fainted=true;p.sts=[];SFX.faint();fx($('#fme'),'faint');await say(`${p.name} can't go on.`,900);
