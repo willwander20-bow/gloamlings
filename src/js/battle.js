@@ -1,7 +1,7 @@
 
 /* ============ BATTLE ============ */
 let B=null;
-function mkB(spec,isP){const id=spec.sp,L=spec.lv,mood=isP?moodOf(spec).mult:1;const hp=stat(id,L,'hp');return {ref:spec,id:spec.id||uid(),sp:id,name:isP?spec.name:SP[id].n,lv:L,t:SP[id].t,maxHp:hp,hp,atk:stat(id,L,'atk'),def:stat(id,L,'def'),spd:stat(id,L,'spd'),st:{atk:0,def:0},guard:false,moves:moveset(id,L),mood,fainted:false,isP,used:false,sts:[],last:null}}
+function mkB(spec,isP){const id=spec.sp,L=spec.lv,mood=isP?moodOf(spec).mult:1;const hp=stat(id,L,'hp');return {ref:spec,id:spec.id||uid(),sp:id,name:isP?spec.name:SP[id].n,lv:L,t:SP[id].t,sc:SP[id].sc,maxHp:hp,hp,atk:stat(id,L,'atk'),def:stat(id,L,'def'),spd:stat(id,L,'spd'),st:{atk:0,def:0},guard:false,moves:moveset(id,L),mood,fainted:false,isP,used:false,sts:[],last:null}}
 function beginBattle(cfg){
   const party=S.party.map(byId).filter(Boolean).map(c=>mkB(c,true));
   if(!party.length){toast('Your party is empty.');return}
@@ -22,12 +22,12 @@ async function say(t,ms=850){const l=$('#blog');if(!l)return;l.textContent=t;awa
 function mainMenu(){if(B.over)return;const m=$('#bmenu');const wild=B.kind==='wild';
   m.innerHTML=`<div class="menu"><button class="btn pri" data-b="fight">Fight</button><button class="btn" data-b="swap" ${B.party.filter(x=>!x.fainted).length<2||stTrapped(cur())?'disabled':''}>Swap</button><button class="btn" data-b="coax" ${wild&&(S.inv.charm||0)>0?'':'disabled'}>Coax ×${S.inv.charm||0}</button><button class="btn" data-b="flee" ${wild&&!stTrapped(cur())?'':'disabled'}>${wild?'Flee':'No fleeing'}</button></div>`;$('#blog').textContent='What now?';
   m.onclick=e=>{const b=e.target.closest('[data-b]');if(!b||B.busy)return;SFX.tap();({fight:moveMenu,swap:swapMenu,coax:()=>doCoax(),flee:()=>doFlee()})[b.dataset.b]()}}
-function moveMenu(){const p=cur(),m=$('#bmenu');m.innerHTML=`<div class="menu">${p.moves.map(k=>{const v=MV[k],sl=stSealed(p,k);return `<button class="mv ${v.t}" data-mv="${k}" ${sl?'disabled':''}><b>${v.n}</b><small>${sl?'Sealed':v.p?'Power '+v.p:v.d}</small></button>`}).join('')}</div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
+function moveMenu(){const p=cur(),m=$('#bmenu');m.innerHTML=`<div class="menu">${p.moves.map(k=>{const v=MV[k],sl=stSealed(p,k);return `<button class="mv" style="border-color:${v.t==='neutral'?'var(--muted)':SC[p.sc].c}" data-mv="${k}" ${sl?'disabled':''}><b>${v.n}</b><small>${sl?'Sealed':v.p?'Power '+v.p:v.d}</small></button>`}).join('')}</div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
   m.onclick=e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return mainMenu();const b=e.target.closest('[data-mv]');if(b&&!b.disabled)round({type:'move',mv:b.dataset.mv})}}
 function swapMenu(forced){const m=$('#bmenu');m.innerHTML=`<div class="list">${B.party.map((p,i)=>`<button class="item" data-sw="${i}" ${p.fainted||i===B.pi?'disabled':''}><span class="ic" style="padding:2px">${draw(p.sp,'ok')}</span><span><div class="nm">${esc(p.name)} <span class="mono muted">Lv${p.lv}</span></div><div class="ds">${p.fainted?'Fainted':p.hp+'/'+p.maxHp+' HP'}</div></span></button>`).join('')}</div>${forced?'':'<button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>'}`;
   m.onclick=async e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return mainMenu();const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;const i=+b.dataset.sw;if(forced){await doSwap(i);B.busy=false;mainMenu()}else round({type:'swap',i})}}
 async function doSwap(i){B.busy=true;$('#bmenu').innerHTML='';const old=cur();await say(`${old.name} steps back.`,500);B.pi=i;cur().used=true;paintB();SFX.pet();await say(`${cur().name}, you're up.`,700)}
-function pickFoeMove(f,p){const ok=f.moves.filter(k=>!stSealed(f,k)),ks=ok.length?ok:f.moves;const w=ks.map(k=>{const v=MV[k];let x;if(!v.p){if(v.fx==='mend')x=f.hp<f.maxHp*.5?3:.1;else if(v.fx==='guard')x=.5;else if(v.fx==='focus')x=f.st.atk<1?1.1:.1;else x=.6}else x=v.p/40*effOf(v.t,p.t)*(v.a/100);return stWeigh(f,p,v,x)});let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<ks.length;i++){r-=w[i];if(r<=0)return ks[i]}return ks[0]}
+function pickFoeMove(f,p){const ok=f.moves.filter(k=>!stSealed(f,k)),ks=ok.length?ok:f.moves;const w=ks.map(k=>{const v=MV[k];let x;if(!v.p){if(v.fx==='mend')x=f.hp<f.maxHp*.5?3:.1;else if(v.fx==='guard')x=.5;else if(v.fx==='focus')x=f.st.atk<1?1.1:.1;else x=.6}else x=v.p/40*moveEff(v,f,p)*(v.a/100);return stWeigh(f,p,v,x)});let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<ks.length;i++){r-=w[i];if(r<=0)return ks[i]}return ks[0]}
 async function round(choice){B.busy=true;$('#bmenu').innerHTML='';
   const p=cur(),f=foe();
   if(choice.type==='swap'){await doSwap(choice.i);if(B.over||await foeTurn())return;return endRound()}
@@ -61,7 +61,7 @@ async function doMove(a,d,mk){const m=MV[mk],aSide=a.isP?'me':'foe',dSide=a.isP?
     else if(m.fx==='cleanse')await stCleanse(a);
     if(m.st)await stFromMove(a,d,m);
     paintHud();return}
-  const e=effOf(m.t,d.t),stab=m.t===a.t?1.25:1,am=Math.pow(1.22,a.st.atk)*stMul(a,'atk'),dm=Math.pow(1.22,d.st.def)*stMul(d,'def');
+  const e=moveEff(m,a,d),stab=m.t===a.t?1.25:1,am=Math.pow(1.22,a.st.atk)*stMul(a,'atk'),dm=Math.pow(1.22,d.st.def)*stMul(d,'def');
   let dmg=m.p*(a.atk*am)/(d.def*dm)*.55*lvDmg(a.lv)*stab*e*a.mood*(.88+Math.random()*.24);const crit=Math.random()<.06;if(crit)dmg*=1.5;if(d.guard){dmg*=.4;d.guard=false}
   dmg=Math.max(1,Math.round(dmg));d.hp=Math.max(0,d.hp-dmg);
   await sleep(120);fx($(a.isP?'#ffoe':'#fme'),'shake');(e>1?SFX.big:e<1?SFX.weak:SFX.hit)();floatDmg(dSide,'-'+dmg);paintHud();

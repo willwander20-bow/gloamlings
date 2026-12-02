@@ -3,7 +3,8 @@
  "script": [
   "js/util.js",
   "data/types.js",
-  "js/types.js",
+  "data/schools.js",
+  "js/schools.js",
   "js/audio.js",
   "js/art.js",
   "data/species.js",
