@@ -107,7 +107,7 @@ const LEGEND_ONLY=['merle','blaze','ruff','tanpts','aussieEars'],SILAS_ONLY=['pe
 const AURA=['eclipse'],NOMOUTH=['disc','beak','voidmaw'];
 function draw(spId,mood='ok'){
   const sp=SP[spId]||SPX[spId],B=BODY[sp.body],id='g'+(++GID);
-  const c={cx:100,cy:B.cy,rx:B.rx,ry:B.ry,p:sp.pal,t:sp.t,s:sp.s,id,glow:sp.glow,iris:sp.iris,x:sp.x||{}};
+  const c={cx:100,cy:B.cy,rx:B.rx,ry:B.ry,B,p:sp.pal,t:sp.t,s:sp.s,id,glow:sp.glow,iris:sp.iris,x:sp.x||{}};
   const m=sp.pal[0],b=sp.pal[1],stroke=shade(m,-.35);
   let back='',front='',aura='';
   for(const f of sp.feat){const [n,a]=f.split(':');if(LEGEND_ONLY.includes(n)&&!sp.legend)continue;if(SILAS_ONLY.includes(n)&&spId!=='silas')continue;const r=FX[n](c,a);if(AURA.includes(n))aura+=r[0];else back+=r[0];front+=r[1]}
