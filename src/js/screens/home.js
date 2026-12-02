@@ -33,7 +33,7 @@ function paintHome(force){paintDaily();
   $('#nm').textContent=c.name;
   const days=Math.max(1,Math.floor((Date.now()-c.born)/864e5)+1);
   $('#sub').textContent=`${sp.n} · ${stageTxt} · Day ${days} together`;
-  $('#tags').innerHTML=`<span class="tag ${sp.t}">${TNAME[sp.t]}</span><span class="tag" style="background:${md.label==='Radiant'?'var(--good)':md.k==='sad'?'var(--bad)':'var(--muted)'}">${md.label}</span><span class="chip mono" style="padding:3px 9px;font-size:12px">Lv ${c.lv}</span>`;
+  $('#tags').innerHTML=`${scTag(sp.sc)}<span class="tag" style="background:${md.label==='Radiant'?'var(--good)':md.k==='sad'?'var(--bad)':'var(--muted)'}">${md.label}</span><span class="chip mono" style="padding:3px 9px;font-size:12px">Lv ${c.lv}</span>`;
   paintMeters(c);
   const ev=$('#evo');
   if(canEvolve(c))ev.innerHTML=`<div class="evo"><div><b>${esc(c.name)} is ready to evolve.</b><div class="muted" style="font-size:13px">Silas has already chosen a seat.</div></div><button class="btn pri" data-a="evolve">Evolve</button></div>`;
