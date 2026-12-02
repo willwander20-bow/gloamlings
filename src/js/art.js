@@ -102,20 +102,26 @@ function mouth(c,mood){const x=c.cx,y=c.cy+c.ry*.24,D='#1d2430';
   return `<path d="M${x-6},${y} Q${x},${y+7} ${x+6},${y}" stroke="${D}" stroke-width="3" fill="none" stroke-linecap="round"/>`}
 const bodyEl=(c,B,a)=>B.path?`<path d="${B.path(c)}" ${a}/>`:`<ellipse cx="${c.cx}" cy="${c.cy}" rx="${c.rx}" ry="${c.ry}" ${a}/>`;
 const LEGEND_ONLY=['merle','blaze','ruff','tanpts','aussieEars'],SILAS_ONLY=['pencil','strap','satchel'];
+/* Species flags (2.0): float = no feet or ground shadow; blank = outline only (true) or partly rubbed out ('dashed');
+   fade = the lower body fades out. AURA parts draw behind everything, outside the body's fade. NOMOUTH parts replace the mouth. */
+const AURA=['eclipse'],NOMOUTH=['disc','beak','voidmaw'];
 function draw(spId,mood='ok'){
   const sp=SP[spId]||SPX[spId],B=BODY[sp.body],id='g'+(++GID);
   const c={cx:100,cy:B.cy,rx:B.rx,ry:B.ry,p:sp.pal,t:sp.t,s:sp.s,id,glow:sp.glow,iris:sp.iris,x:sp.x||{}};
   const m=sp.pal[0],b=sp.pal[1],stroke=shade(m,-.35);
-  let back='',front='';
-  for(const f of sp.feat){const [n,a]=f.split(':');if(LEGEND_ONLY.includes(n)&&!sp.legend)continue;if(SILAS_ONLY.includes(n)&&spId!=='silas')continue;const r=FX[n](c,a);back+=r[0];front+=r[1]}
-  const feet=[-1,1].map(s=>`<ellipse cx="${c.cx+s*c.rx*.42}" cy="${c.cy+c.ry-3}" rx="17" ry="10" fill="${sp.feet||shade(m,-.2)}" stroke="${stroke}" stroke-width="3"/>`).join('');
+  let back='',front='',aura='';
+  for(const f of sp.feat){const [n,a]=f.split(':');if(LEGEND_ONLY.includes(n)&&!sp.legend)continue;if(SILAS_ONLY.includes(n)&&spId!=='silas')continue;const r=FX[n](c,a);if(AURA.includes(n))aura+=r[0];else back+=r[0];front+=r[1]}
+  const feet=sp.float?'':[-1,1].map(s=>`<ellipse cx="${c.cx+s*c.rx*.42}" cy="${c.cy+c.ry-3}" rx="17" ry="10" fill="${sp.feet||shade(m,-.2)}"${sp.blank?' fill-opacity="0"':''} stroke="${stroke}" stroke-width="3"/>`).join('');
   const zs=mood==='sleep'?`<text class="zz" x="${c.cx+c.rx*.55}" y="${c.cy-c.ry*.55}" font-size="26">z</text><text class="zz" x="${c.cx+c.rx*.8}" y="${c.cy-c.ry*.8}" font-size="19">z</text>`:'';
-  return `<svg viewBox="0 0 200 200" role="img" aria-label="${esc(sp.n)}"><defs><radialGradient id="${id}b" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="${shade(m,.28)}"/><stop offset=".55" stop-color="${m}"/><stop offset="1" stop-color="${shade(m,-.14)}"/></radialGradient><clipPath id="${id}c">${bodyEl(c,B,'')}</clipPath></defs>
-  <ellipse cx="100" cy="178" rx="${c.rx*.95}" ry="8" fill="rgba(0,0,0,.22)"/>
-  <g class="rig">${back}${feet}${bodyEl(c,B,`fill="url(#${id}b)"`)}
-  <ellipse cx="${c.cx}" cy="${c.cy+c.ry*.34}" rx="${c.rx*.64}" ry="${c.ry*.6}" fill="${b}" opacity=".92" clip-path="url(#${id}c)"/>
-  ${bodyEl(c,B,`fill="none" stroke="${stroke}" stroke-width="3.5"`)}
-  ${front}<circle cx="${c.cx-c.rx*.62}" cy="${c.cy+c.ry*.16}" r="8" fill="#ff8fa0" opacity=".38"/><circle cx="${c.cx+c.rx*.62}" cy="${c.cy+c.ry*.16}" r="8" fill="#ff8fa0" opacity=".38"/>
-  ${eyes(c,mood)}${sp.feat.includes('disc')||sp.feat.includes('beak')?'':mouth(c,mood)}${zs}</g></svg>`}
+  const dash=sp.blank==='dashed'?' stroke-dasharray="26 9 8 12 40 14"':'';
+  const fadeDefs=sp.fade?`<linearGradient id="${id}fg" x1="0" y1="0" x2="0" y2="1"><stop offset=".6" stop-color="#fff"/><stop offset=".97" stop-color="#000"/></linearGradient><mask id="${id}fm" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="url(#${id}fg)"/></mask>`:'';
+  const noMouth=sp.feat.some(f=>NOMOUTH.includes(f.split(':')[0]));
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="${esc(sp.n)}"><defs><radialGradient id="${id}b" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="${shade(m,.28)}"/><stop offset=".55" stop-color="${m}"/><stop offset="1" stop-color="${shade(m,-.14)}"/></radialGradient><clipPath id="${id}c">${bodyEl(c,B,'')}</clipPath>${fadeDefs}</defs>
+  ${sp.float||sp.fade?'':`<ellipse cx="100" cy="178" rx="${c.rx*.95}" ry="8" fill="rgba(0,0,0,.22)"/>`}
+  ${aura}<g class="rig"${sp.fade?` mask="url(#${id}fm)"`:''}>${back}${feet}${bodyEl(c,B,sp.blank?'fill="none"':`fill="url(#${id}b)"`)}
+  ${sp.blank?'':`<ellipse cx="${c.cx}" cy="${c.cy+c.ry*.34}" rx="${c.rx*.64}" ry="${c.ry*.6}" fill="${b}" opacity=".92" clip-path="url(#${id}c)"/>`}
+  ${bodyEl(c,B,`fill="none" stroke="${stroke}" stroke-width="3.5"${dash}`)}
+  ${front}${sp.blank?'':`<circle cx="${c.cx-c.rx*.62}" cy="${c.cy+c.ry*.16}" r="8" fill="#ff8fa0" opacity=".38"/><circle cx="${c.cx+c.rx*.62}" cy="${c.cy+c.ry*.16}" r="8" fill="#ff8fa0" opacity=".38"/>`}
+  ${eyes(c,mood)}${noMouth?'':mouth(c,mood)}${zs}</g></svg>`}
 function eggArt(t,hot){const col=TCOL[t],id='e'+(++GID);return `<svg viewBox="0 0 120 150" role="img" aria-label="${TNAME[t]} egg"><defs><radialGradient id="${id}" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fffdf3"/><stop offset="1" stop-color="${shade('#e8e0c8',-.1)}"/></radialGradient><clipPath id="${id}c"><path d="M60,8 C96,8 112,64 112,94 C112,126 88,144 60,144 C32,144 8,126 8,94 C8,64 24,8 60,8Z"/></clipPath></defs><ellipse cx="60" cy="146" rx="42" ry="5" fill="rgba(0,0,0,.2)"/><path d="M60,8 C96,8 112,64 112,94 C112,126 88,144 60,144 C32,144 8,126 8,94 C8,64 24,8 60,8Z" fill="url(#${id})" stroke="${shade('#e8e0c8',-.4)}" stroke-width="3"/><g clip-path="url(#${id}c)"><circle cx="38" cy="58" r="11" fill="${col}"/><circle cx="82" cy="84" r="14" fill="${col}"/><circle cx="46" cy="112" r="9" fill="${col}"/><circle cx="78" cy="38" r="6" fill="${col}"/><circle cx="26" cy="92" r="5" fill="${col}"/>${hot?`<path d="M10,70 L30,62 L40,76 L58,64 L74,78 L92,66 L112,76" stroke="#3a2a18" stroke-width="3" fill="none"/>`:''}</g></svg>`}
 
