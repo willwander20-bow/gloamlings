@@ -1557,36 +1557,79 @@ Object.assign(STATUS,{
  vo_fade:{n:'Fade',i:'🌫️',lbl:'Fading',bad:true,dur:[3,3],stack:'refresh',tick:.05,immune:['blood'],txt:{on:'{n} starts to fade.',tick:'{n} fades a little more.',off:'{n} comes back into focus.'}}
 });
 SC_LEARN.void=[[1,'vo_erase'],[6,'vo_unravel'],[10,'headbutt'],[12,'vo_gnaw'],[18,'vo_undo'],[30,'vo_through'],[38,'vo_fadeout'],[55,'vo_maw'],[65,'vo_absence'],[85,'vo_swallow'],[100,'vo_nothing'],[125,'vo_unmake'],[140,'vo_horizon']];
-/* Light school moves. Filled by the ticket "School moves, batch 3".
-   - Moves go into MV below, ids prefixed 'li_' so schools never clash (fields: see data/moves.js).
-   - New statuses for this school go into STATUS below (fields: see data/statuses.js).
-   - SC_LEARN.light is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
-     While it is empty, Light creatures use their old element pool. */
+/* Light school moves (batch 3). Signature: cleanse and blind, with Sear burning off what is false.
+   - Moves go into MV below, ids prefixed 'li_' (fields: see data/moves.js).
+   - New statuses go into STATUS below (fields: see data/statuses.js).
+   - SC_LEARN.light is the learnset, [[level, moveId], ...] on the 155 scale, weakest first. */
 Object.assign(MV,{
+ li_glint:{n:'Glint',t:'dusk',p:40,a:100,sc:'light',tier:1,var:{wickle:'Wick Spark'}},
+ li_flash:{n:'Flash',t:'neutral',p:0,a:90,st:{id:'blind'},d:'Blinds the foe',sc:'light',tier:1,var:{moonmoth:'Moonflash'}},
+ li_ray:{n:'Kindled Ray',t:'ember',p:55,a:95,st:{id:'li_sear',ch:20},d:'May sear',sc:'light',tier:2},
+ li_dawnwash:{n:'Dawnwash',t:'neutral',p:0,a:100,fx:'cleanse',st:{id:'li_halo',self:true},d:'Cleanses self, raises Defence',sc:'light',tier:2},
+ li_glare:{n:'Glare',t:'dusk',p:62,a:95,st:{id:'blind',ch:30},d:'May blind',sc:'light',tier:2},
+ li_lantern:{n:'Lantern Beam',t:'ember',p:75,a:95,st:{id:'li_sear',ch:30},d:'May sear',sc:'light',tier:3,var:{cindergourd:'Gourd Lantern'}},
+ li_warmth:{n:'Warm Light',t:'neutral',p:0,a:100,fx:'mend',d:'Heals 35%',sc:'light',tier:3},
+ li_truth:{n:'Truthsear',t:'ember',p:88,a:90,st:{id:'li_sear',ch:40},d:'May sear',sc:'light',tier:4},
+ li_dawn:{n:'Blinding Dawn',t:'dusk',p:80,a:90,st:{id:'blind',ch:50},d:'Often blinds',sc:'light',tier:4},
+ li_noon:{n:'High Noon',t:'dusk',p:105,a:85,st:{id:'li_halo',self:true,ch:30},d:'May raise own Defence',sc:'light',tier:5},
+ li_sanctify:{n:'Sanctify',t:'neutral',p:0,a:100,fx:'cleanse',st:{id:'li_radiant',self:true},d:'Cleanses self, sharpens aim and Attack',sc:'light',tier:5},
+ li_sunfall:{n:'Sunfall',t:'ember',p:130,a:80,st:{id:'li_sear',ch:50},d:'Often sears',sc:'light',tier:6}
 });
 Object.assign(STATUS,{
+ li_sear:{n:'Sear',i:'☀️',lbl:'Seared',bad:true,dur:[3,3],stack:'refresh',tick:.04,mod:{def:.9},txt:{on:'{n} is seared by the light.',tick:'{n} smoulders.',off:'{n} cools off.'}},
+ li_halo:{n:'Halo',i:'😇',lbl:'Haloed',bad:false,dur:[3,3],stack:'refresh',mod:{def:1.3},txt:{on:'A halo settles over {n}.',off:'{n}\'s halo fades.'}},
+ li_radiant:{n:'Radiance',i:'✨',lbl:'Shining',bad:false,dur:[3,3],stack:'refresh',mod:{atk:1.15,acc:1.15},txt:{on:'{n} shines with purpose.',off:'{n}\'s glow dims.'}}
 });
-SC_LEARN.light=[];
-/* Shadow school moves. Filled by the ticket "School moves, batch 3".
-   - Moves go into MV below, ids prefixed 'sh_' so schools never clash (fields: see data/moves.js).
-   - New statuses for this school go into STATUS below (fields: see data/statuses.js).
+SC_LEARN.light=[[1,'li_glint'],[5,'li_flash'],[9,'headbutt'],[12,'li_ray'],[18,'li_dawnwash'],[24,'li_glare'],[30,'li_lantern'],[40,'li_warmth'],[55,'li_truth'],[70,'li_dawn'],[85,'li_noon'],[100,'li_sanctify'],[125,'li_sunfall']];
+/* Shadow school moves (batch 3). Signature: priority strikes, blind, Dread, and Shroud (evasion).
+   - Moves go into MV below, ids prefixed 'sh_' (fields: see data/moves.js).
+   - New statuses go into STATUS below (fields: see data/statuses.js).
    - SC_LEARN.shadow is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
-     While it is empty, Shadow creatures use their old element pool. */
+   Engine gap: sh_shroud's evade field (chance a foe's aimed move misses its holder) is not read by
+   battle.js yet; until it is, Shroud only raises Speed. */
 Object.assign(MV,{
+ sh_flicker:{n:'Shade Flick',t:'dusk',p:36,a:100,pri:1,d:'Strikes first',sc:'shadow',tier:1,var:{gloamlet:'Gloam Flick'}},
+ sh_murk:{n:'Murk',t:'dusk',p:0,a:90,st:{id:'blind'},d:'Blinds the foe',sc:'shadow',tier:1},
+ sh_cut:{n:'Night Cut',t:'dusk',p:56,a:95,st:{id:'blind',ch:20},d:'May blind',sc:'shadow',tier:2},
+ sh_fade:{n:'Fade',t:'dusk',p:0,a:100,pri:1,st:{id:'sh_shroud',self:true},d:'Hard to hit, faster',sc:'shadow',tier:2,var:{vesperling:'Vesper Fade'}},
+ sh_stalk:{n:'Stalk',t:'dusk',p:48,a:100,pri:1,d:'Strikes first',sc:'shadow',tier:2},
+ sh_fang:{n:'Dusk Fang',t:'dusk',p:74,a:95,st:{id:'blind',ch:30},d:'May blind',sc:'shadow',tier:3},
+ sh_whisper:{n:'Whisper in the Dark',t:'dusk',p:0,a:95,st:{id:'sh_dread'},d:'Fills the foe with dread',sc:'shadow',tier:3,var:{umbralisk:'Umbral Stare'}},
+ sh_knife:{n:'Knife in the Dark',t:'dusk',p:70,a:95,pri:1,d:'Strikes first',sc:'shadow',tier:4},
+ sh_nightfall:{n:'Nightfall',t:'dusk',p:88,a:90,st:{id:'sh_dread',ch:30},d:'May cause dread',sc:'shadow',tier:4},
+ sh_meld:{n:'Shadowmeld',t:'dusk',p:60,a:100,pri:1,st:{id:'sh_shroud',self:true},d:'Strikes first, then hides',sc:'shadow',tier:5},
+ sh_eclipse:{n:'Eclipse',t:'dusk',p:95,a:90,st:{id:'blind',ch:50},d:'Often blinds',sc:'shadow',tier:5},
+ sh_dark:{n:'Total Dark',t:'dusk',p:128,a:80,st:{id:'sh_dread',ch:40},d:'May cause dread',sc:'shadow',tier:6}
 });
 Object.assign(STATUS,{
+ sh_shroud:{n:'Shroud',i:'🌫️',lbl:'Shrouded',bad:false,dur:[2,3],stack:'refresh',evade:.3,mod:{spd:1.25},txt:{on:'{n} melts into the dark.',off:'{n} steps out of hiding.'}},
+ sh_dread:{n:'Dread',i:'😨',lbl:'Dreading',bad:true,dur:[2,3],stack:'refresh',mod:{atk:.8,spd:.9},txt:{on:'Something in the dark unnerves {n}.',off:'{n} shakes off the dread.'}}
 });
-SC_LEARN.shadow=[];
-/* Hollow school moves. Filled by the ticket "School moves, batch 3".
-   - Moves go into MV below, ids prefixed 'ho_' so schools never clash (fields: see data/moves.js).
-   - New statuses for this school go into STATUS below (fields: see data/statuses.js).
-   - SC_LEARN.hollow is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
-     While it is empty, Hollow creatures use their old element pool. */
+SC_LEARN.shadow=[[1,'sh_flicker'],[5,'sh_murk'],[9,'headbutt'],[12,'sh_cut'],[18,'sh_fade'],[24,'sh_stalk'],[30,'sh_fang'],[40,'sh_whisper'],[55,'sh_knife'],[70,'sh_nightfall'],[85,'sh_meld'],[100,'sh_eclipse'],[125,'sh_dark']];
+/* Hollow school moves (batch 3). Signature: wither and drain, plus Chill (saps energy) and Blight (stacking rot).
+   The dead don't rot: Hollow creatures are immune to Chill and Blight.
+   - Moves go into MV below, ids prefixed 'ho_' (fields: see data/moves.js).
+   - New statuses go into STATUS below (fields: see data/statuses.js).
+   - SC_LEARN.hollow is the learnset, [[level, moveId], ...] on the 155 scale, weakest first. */
 Object.assign(MV,{
+ ho_touch:{n:'Cold Touch',t:'tide',p:40,a:100,sc:'hollow',tier:1,var:{drip:'Cold Drip'}},
+ ho_wilt:{n:'Wilt',t:'neutral',p:0,a:95,st:{id:'wither'},d:'Withers the foe',sc:'hollow',tier:1},
+ ho_gnaw:{n:'Gnaw',t:'tide',p:52,a:95,fx:'drain',st:{id:'ho_chill',ch:20},d:'Heals half, may chill',sc:'hollow',tier:2,var:{brinefin:'Brine Gnaw'}},
+ ho_gravechill:{n:'Grave Chill',t:'tide',p:0,a:95,st:{id:'ho_chill'},d:'Chills the foe',sc:'hollow',tier:2},
+ ho_siphon:{n:'Siphon Warmth',t:'tide',p:62,a:95,st:{id:'wither',ch:30},d:'May wither',sc:'hollow',tier:2},
+ ho_blight:{n:'Blight',t:'moss',p:70,a:95,st:{id:'ho_blight',ch:40},d:'May blight',sc:'hollow',tier:3},
+ ho_rot:{n:'Rot Seed',t:'moss',p:0,a:90,st:{id:'ho_blight'},d:'Blights the foe (stacks)',sc:'hollow',tier:3},
+ ho_devour:{n:'Devour Hope',t:'tide',p:80,a:90,fx:'drain',d:'Heals half',sc:'hollow',tier:4},
+ ho_frost:{n:'Deathfrost',t:'tide',p:85,a:90,st:{id:'ho_chill',ch:40},d:'May chill',sc:'hollow',tier:4,var:{tidehollow:'Drowned Tide'}},
+ ho_harrow:{n:'Harrowing',t:'tide',p:95,a:90,st:{id:'ho_blight',ch:50},d:'Often blights',sc:'hollow',tier:5},
+ ho_feast:{n:'Grave Feast',t:'tide',p:100,a:85,fx:'drain',d:'Heals half',sc:'hollow',tier:5},
+ ho_hunger:{n:'Endless Hunger',t:'tide',p:125,a:80,st:{id:'wither',ch:60},d:'Often withers',sc:'hollow',tier:6}
 });
 Object.assign(STATUS,{
+ ho_chill:{n:'Chill',i:'🥶',lbl:'Chilled',bad:true,dur:[2,3],stack:'extend',max:5,immune:['hollow'],mod:{spd:.7,atk:.9},txt:{on:'A grave chill seeps into {n}.',off:'{n} warms up.'}},
+ ho_blight:{n:'Blight',i:'🍂',lbl:'Blighted',bad:true,dur:[3,3],stack:'stack',max:3,immune:['hollow'],tick:.025,mod:{def:.85},txt:{on:'Blight creeps over {n}.',tick:'{n} rots a little.',off:'The blight on {n} dries up.'}}
 });
-SC_LEARN.hollow=[];
+SC_LEARN.hollow=[[1,'ho_touch'],[5,'ho_wilt'],[9,'headbutt'],[12,'ho_gnaw'],[18,'ho_gravechill'],[24,'ho_siphon'],[30,'ho_blight'],[40,'ho_rot'],[55,'ho_devour'],[70,'ho_frost'],[85,'ho_harrow'],[100,'ho_feast'],[125,'ho_hunger']];
 /* Ancestral school moves. Filled by the ticket "School moves, batch 4".
    - Moves go into MV below, ids prefixed 'an_' so schools never clash (fields: see data/moves.js).
    - New statuses for this school go into STATUS below (fields: see data/statuses.js).
