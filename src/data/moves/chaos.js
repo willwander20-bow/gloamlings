@@ -2,16 +2,16 @@
    Until battle.js reads it (listed as an engine gap in the PR), these moves hit at plain p. */
 Object.assign(MV,{
  ch_spark:{n:'Wild Spark',t:'spark',p:40,a:100,sw:[.5,1.5],sc:'chaos',tier:1,var:{zipwing:'Zipzap'},d:'Power swings from 20 to 60'},
- ch_jitter:{n:'Jitter',t:'neutral',p:0,a:95,st:{id:'ch_scramble'},sc:'chaos',tier:1,d:'Scrambles: may mix up orders, less accurate'},
+ ch_jitter:{n:'Jitter',t:'spark',p:0,a:95,st:{id:'ch_scramble'},sc:'chaos',tier:1,d:'Scrambles: may mix up orders, less accurate'},
  ch_coin:{n:'Coin-Flip Jolt',t:'spark',p:62,a:95,sw:[.3,1.7],sc:'chaos',tier:2,var:{zapbean:'Bean Toss'},d:'Power swings from 19 to 105'},
- ch_rile:{n:'Rile Up',t:'neutral',p:0,a:90,st:{id:'frenzy'},sc:'chaos',tier:2,d:'Frenzies the foe: stronger but erratic'},
- ch_overload:{n:'Overload',t:'neutral',p:0,a:100,st:{id:'ch_surge',self:true},sc:'chaos',tier:3,d:'Surge: Attack up, Defence and aim down'},
+ ch_rile:{n:'Rile Up',t:'spark',p:0,a:90,st:{id:'frenzy'},sc:'chaos',tier:2,d:'Frenzies the foe: stronger but erratic'},
+ ch_overload:{n:'Overload',t:'spark',p:0,a:100,st:{id:'ch_surge',self:true},sc:'chaos',tier:3,d:'Surge: Attack up, Defence and aim down'},
  ch_scatter:{n:'Scatterbolt',t:'spark',p:76,a:85,sw:[.4,1.6],st:{id:'ch_scramble',ch:25},sc:'chaos',tier:3,var:{voltmoth:'Mothstorm Scatter'},d:'Swingy, 25% to scramble'},
  ch_roulette:{n:'Ember Roulette',t:'ember',p:88,a:90,sw:[.2,1.8],sc:'chaos',tier:4,var:{cinderbun:'Bunfire Roulette'},d:'Power swings from 18 to 158'},
  ch_madcap:{n:'Madcap Dive',t:'spark',p:94,a:90,st:{id:'frenzy',self:true},sc:'chaos',tier:4,var:{skybeak:'Skyfall Madcap'},d:'Big hit, then the user goes into a frenzy'},
  ch_maybe:{n:'Storm of Maybe',t:'spark',p:105,a:85,sw:[.3,1.7],sc:'chaos',tier:5,d:'Power swings from 32 to 179'},
  ch_static:{n:'Static Riot',t:'spark',p:96,a:90,st:{id:'ch_scramble',ch:40},sc:'chaos',tier:5,var:{thunderveil:'Veil of Static'},d:'40% to scramble'},
- ch_entropy:{n:'Entropy',t:'neutral',p:125,a:80,sw:[.1,2],sc:'chaos',tier:6,var:{jaxen:'Jackpot'},d:'Power swings from 12 to 250'},
+ ch_entropy:{n:'Entropy',t:'spark',p:125,a:80,sw:[.1,2],sc:'chaos',tier:6,var:{jaxen:'Jackpot'},d:'Power swings from 12 to 250'},
  ch_unravel:{n:'Unravel',t:'spark',p:110,a:90,st:{id:'frenzy',ch:50},sc:'chaos',tier:6,d:'50% to frenzy the foe'}
 });
 Object.assign(STATUS,{
