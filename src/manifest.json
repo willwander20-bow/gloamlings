@@ -16,6 +16,7 @@
   "data/species-hollow.js",
   "data/species-blood.js",
   "data/species-rune.js",
+  "data/species-order.js",
   "data/moves.js",
   "js/rules.js",
   "data/foods.js",
