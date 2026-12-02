@@ -34,7 +34,7 @@ function partyEditor(){let picking=false;const el=openSheet('<div id="pe"></div>
        const sp=SP[c.sp],md=moodOf(c);return `<div class="pslot"><div class="row" style="gap:10px;align-items:center;flex-wrap:nowrap"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':md.k)}</span><span class="grow" style="min-width:0"><span class="slot mono">${i===0?'Lead':'Slot '+(i+1)}</span><div class="nm">${esc(c.name)}</div><div class="row" style="gap:6px">${scTag(sp.sc)}<span class="mt mono">Lv ${c.lv}</span><span class="mt">${c.sleeping?'Asleep · sits out fights':md.label}</span>${c.sleeping?`<button class="btn sm" data-wake="${c.id}" aria-label="Wake ${esc(c.name)}">Wake</button>`:''}</div></span>
          <span class="pctl"><button class="btn sm ghost" data-up="${c.id}" aria-label="Move ${esc(c.name)} up" ${i===0?'disabled':''}>↑</button><button class="btn sm ghost" data-dn="${c.id}" aria-label="Move ${esc(c.name)} down" ${i===ps.length-1?'disabled':''}>↓</button><button class="btn sm ghost" data-rm="${c.id}" aria-label="Remove ${esc(c.name)}" ${ps.length<=1?'disabled':''}>✕</button></span></div>
          <div class="stat4 sm">${KS.map(([k,l])=>{const v=stat(c.sp,c.lv,k);return `<div class="${ps.length>1&&v===best[k]?'top':''}"><b>${v}</b><span>${l}</span></div>`}).join('')}</div>
-         <div class="row" style="gap:5px">${moveset(c.sp,c.lv).map(k=>`<span class="tag" style="background:${MV[k].t==='neutral'?'var(--muted)':SC[sp.sc].c}">${MV[k].n}</span>`).join('')}</div></div>`}).join('')}</div>
+         <div class="row" style="gap:5px">${ensureMoves(c).moves.map(k=>mvTag(k,c)).join('')}</div></div>`}).join('')}</div>
      <div style="height:12px"></div><button class="btn pri" style="width:100%" data-close>Done</button>`}
   el.addEventListener('click',e=>{const t=a=>e.target.closest('['+a+']');let b;
     if(t('data-close')){el.close();return}if(t('data-pick')){picking=true;paint();return}if(t('data-back')){picking=false;paint();return}
@@ -44,12 +44,12 @@ function partyEditor(){let picking=false;const el=openSheet('<div id="pe"></div>
     if(b=t('data-up')){partyMove(b.dataset.up,-1);SFX.tap();save();paint();return}
     if(b=t('data-dn')){partyMove(b.dataset.dn,1);SFX.tap();save();paint()}});
   paint()}
-function denDetail(id){const c=byId(id);if(!c)return;const sp=SP[c.sp],md=moodOf(c);const ms=moveset(c.sp,c.lv),inP=S.party.includes(c.id);
+function denDetail(id){const c=byId(id);if(!c)return;const sp=SP[c.sp],md=moodOf(c);const ms=ensureMoves(c).moves,inP=S.party.includes(c.id);
   const el=openSheet(`<div class="big-sprite" style="width:min(48%,190px)">${draw(c.sp,md.k)}</div><h3 class="center" style="margin-top:6px">${esc(c.name)}</h3><div class="center muted" style="margin-bottom:10px">${sp.n} · Lv ${c.lv} · ${md.label}${inP?' · '+(S.party[0]===c.id?'party lead':'in party'):''}</div>
    <div class="stat4"><div><b>${stat(c.sp,c.lv,'hp')}</b><span>HP</span></div><div><b>${stat(c.sp,c.lv,'atk')}</b><span>Atk</span></div><div><b>${stat(c.sp,c.lv,'def')}</b><span>Def</span></div><div><b>${stat(c.sp,c.lv,'spd')}</b><span>Spd</span></div></div>
    <div class="meters" style="margin:12px 0">${bar('Belly',c.belly)}${bar('Joy',c.joy)}${bar('Energy',c.energy,c.sleeping?'rest':'')}${bar('Bond',c.bond,'bond')}</div>
    <div class="acts" style="margin-bottom:12px"><button class="btn" data-cf>${ICON.feed}Feed</button><button class="btn" data-cp>${ICON.play}Pet</button><button class="btn" data-cr>${ICON.rest}${c.sleeping?'Wake':'Rest'}</button></div>
-   <div class="row" style="gap:6px;margin-bottom:10px">${ms.map(k=>`<span class="tag" style="background:${MV[k].t==='neutral'?'var(--muted)':SC[sp.sc].c}">${MV[k].n}</span>`).join('')}</div>
+   <div class="row" style="gap:6px;margin-bottom:10px;align-items:center">${ms.map(k=>mvTag(k,c)).join('')}<button class="btn sm" data-mvs style="margin-left:auto">Moves ${c.learned.length>4?`(${c.learned.length})`:''}${c.newMv&&c.newMv.length?' · new':''}</button></div>
    <p class="muted" style="font-size:13px;margin:0 0 6px">${sp.lore}</p><p class="muted" style="font-size:13px;margin:0 0 12px">${c.favKnown?'Favourite food: '+FOOD[c.fav].n+'.':'Favourite food: still a mystery. Try a few.'}</p>
    <div class="row"><button class="btn pri grow" data-pt>${inP?'Remove from party':'Add to party'}</button><button class="btn grow" data-v ${c.id===S.active?'disabled':''}>${c.id===S.active?'At home':'Bring home'}</button><button class="btn" data-rn="${c.id}">Rename</button></div>
    <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-rel="${c.id}" id="rel">Release</button><span class="grow"></span><button class="btn sm" data-close>Close</button></div>`);
@@ -57,6 +57,7 @@ function denDetail(id){const c=byId(id);if(!c)return;const sp=SP[c.sp],md=moodOf
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close();
     if(e.target.closest('[data-cf]')){ac();feedSheet(c,again);return}
     if(e.target.closest('[data-cp]')){ac();if(!petOne(c)){toast('Let it sleep.');return}SFX.pet();save();again();return}
+    if(e.target.closest('[data-mvs]')){ac();el.remove();movePicker(c,()=>denDetail(id));return}
     if(e.target.closest('[data-cr]')){ac();toggleRest(c);again();return}
     if(e.target.closest('[data-pt]')){if(inP?partyRemove(id):partyAdd(id)){SFX.tap();save();again()}return}
     if(e.target.closest('[data-v]')){S.active=id;save();el.close();toast(c.name+(inP?' is home.':' is visiting home.'));route('home');return}
@@ -65,3 +66,19 @@ function denDetail(id){const c=byId(id);if(!c)return;const sp=SP[c.sp],md=moodOf
 function renameDlg(id){const c=byId(id);const el=openSheet(`<h3>Rename</h3><input class="txt" id="rnin" maxlength="14" value="${esc(c.name)}" aria-label="Name"><div class="row" style="margin-top:12px"><button class="btn pri grow" id="rok">Save</button><button class="btn" data-close>Cancel</button></div>`);const i=$('#rnin',el);i.focus();i.select();
   const ok=()=>{const v=i.value.trim().slice(0,14);if(v){c.name=v;save();el.close();if(view==='home')paintHome(true);else if(view==='den')renderDen($('#view'))}};$('#rok',el).onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok()};el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()})}
 
+/* ---- moves: four equipped out of everything learned ---- */
+function mvTag(k,c){const m=MV[k];return `<span class="tag" style="background:${m.t==='neutral'?'var(--muted)':SC[SP[c.sp].sc].c}">${esc(mvName(k,c.sp))}</span>`}
+function mvLine(m){return m.p?`Power ${m.p} · Acc ${m.a}`:esc(m.d||'Utility')}
+function movePicker(c,onClose){ensureMoves(c);const fresh=new Set(c.newMv||[]);delete c.newMv;save();
+  const el=openSheet('<div id="mp"></div>',onClose);
+  const paint=()=>{const eq=c.moves,sc=SP[c.sp].sc;
+    $('#mp',el).innerHTML=`<h3>${esc(c.name)}'s moves</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">Four go into battle. Tap to equip or unequip. ${eq.length}/4 equipped.</p>
+    <div class="list">${c.learned.map(k=>{const m=MV[k],on=eq.includes(k),full=!on&&eq.length>=4;
+      return `<button class="item" data-mk="${k}" ${full?'aria-disabled="true"':''} style="${on?'outline:2px solid var(--accent);':''}${full?'opacity:.55':''}"><span class="ic" style="background:${m.t==='neutral'?'var(--muted)':SC[sc].c};color:#fff;font-weight:700">${on?eq.indexOf(k)+1:''}</span><span class="grow"><div class="nm">${esc(mvName(k,c.sp))}${fresh.has(k)?' <span class="tag" style="background:var(--good)">New</span>':''}</div><div class="ds">${m.t==='neutral'?'Neutral':SC[sc].n} · ${mvLine(m)}</div></span></button>`}).join('')}</div>
+    <p class="muted" id="mpn" style="font-size:12.5px;min-height:1em;margin:8px 0 0"></p>
+    <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn pri" data-close>Done</button></div>`};
+  el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}const b=e.target.closest('[data-mk]');if(!b)return;const k=b.dataset.mk,i=c.moves.indexOf(k);
+    if(i>=0){if(c.moves.length<=1){$('#mpn',el).textContent='Keep at least one move.';return}c.moves.splice(i,1)}
+    else{if(c.moves.length>=4){$('#mpn',el).textContent='Four already. Unequip one first.';return}c.moves.push(k)}
+    SFX.tap();save();paint()});
+  paint();return el}
