@@ -1,0 +1,10 @@
+const MV={
+ nuzzle:{n:'Nuzzle',t:'neutral',p:30,a:100},headbutt:{n:'Headbutt',t:'neutral',p:52,a:95},
+ cinder:{n:'Spit Cinder',t:'ember',p:40,a:100},flare:{n:'Flare Rush',t:'ember',p:58,a:95},singe:{n:'Scorch',t:'ember',p:72,a:90},kindle:{n:'Kindle',t:'ember',p:0,a:100,fx:'focus',d:'Raises Attack'},inferno:{n:'Brand Wave',t:'ember',p:98,a:80},
+ leaf:{n:'Leaf Flick',t:'moss',p:40,a:100},snare:{n:'Root Snare',t:'moss',p:22,a:100,fx:'rattle',d:'Lowers Defence'},bramble:{n:'Bramble Lash',t:'moss',p:68,a:95},bask:{n:'Bask',t:'moss',p:0,a:100,fx:'mend',d:'Heals 35%'},overgrow:{n:'Overgrow',t:'moss',p:95,a:85},
+ splash:{n:'Drizzle',t:'tide',p:40,a:100},jet:{n:'Brine Jet',t:'tide',p:58,a:95},drench:{n:'Drench',t:'tide',p:68,a:95},tidebrace:{n:'Tide Brace',t:'tide',p:0,a:100,fx:'guard',pri:1,d:'Blocks most damage'},deluge:{n:'Deluge',t:'tide',p:98,a:80},
+ nip:{n:'Static Nip',t:'spark',p:40,a:100},zap:{n:'Zap Line',t:'spark',p:58,a:95},jolt:{n:'Jolt',t:'spark',p:70,a:92},charge:{n:'Overcharge',t:'spark',p:0,a:100,fx:'focus',d:'Raises Attack'},arc:{n:'Arc Burst',t:'spark',p:98,a:80},
+ gloam:{n:'Gloam Swipe',t:'dusk',p:40,a:100},jinx:{n:'Hex Whisper',t:'dusk',p:22,a:100,fx:'jinx',d:'Lowers Attack'},bite:{n:'Night Bite',t:'dusk',p:66,a:95,fx:'drain',d:'Heals half'},shade:{n:'Shade Veil',t:'dusk',p:0,a:100,fx:'guard',pri:1,d:'Blocks most damage'},pulse:{n:'Umbral Pulse',t:'dusk',p:98,a:80},
+ wikilink:{n:'Wikilink',t:'spark',p:56,a:100},dry:{n:'Dry Remark',t:'dusk',p:20,a:100,fx:'jinx',d:'Lowers Attack'},xref:{n:'Cross-Reference',t:'dusk',p:66,a:95,fx:'drain',d:'Heals half'},graph:{n:'Graph View',t:'spark',p:100,a:85}
+};
+const POOL={ember:['cinder','flare','singe','kindle','inferno'],moss:['leaf','snare','bramble','bask','overgrow'],tide:['splash','jet','drench','tidebrace','deluge'],spark:['nip','zap','jolt','charge','arc'],dusk:['gloam','jinx','bite','shade','pulse']};

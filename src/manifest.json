@@ -1,0 +1,32 @@
+{
+ "style": "style.css",
+ "script": [
+  "js/util.js",
+  "data/types.js",
+  "js/types.js",
+  "js/audio.js",
+  "js/art.js",
+  "data/species.js",
+  "data/moves.js",
+  "js/rules.js",
+  "data/foods.js",
+  "data/regions.js",
+  "data/medals.js",
+  "js/save.js",
+  "js/creature.js",
+  "data/silas-lines.js",
+  "js/chrome.js",
+  "js/screens/home.js",
+  "js/screens/den.js",
+  "js/screens/shop.js",
+  "js/screens/guide.js",
+  "js/save-codes.js",
+  "js/screens/trials.js",
+  "js/battle.js",
+  "js/onboarding.js",
+  "js/daily.js",
+  "data/errands.js",
+  "js/daily-errands.js",
+  "js/boot.js"
+ ]
+}
