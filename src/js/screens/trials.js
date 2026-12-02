@@ -10,8 +10,8 @@ function renderTrials(m){
   m.onclick=e=>{const w=e.target.closest('[data-wander]'),b=e.target.closest('[data-boss]');if(w)startWild(+w.dataset.wander);if(b)startBoss(+b.dataset.boss)}}
 const isNight=()=>{const p=dayPhase();return p==='dusk'||p==='night'};
 function wildPool(z){return z.sp.concat((isNight()?z.night:z.day)||[])}
-function wildSpec(z){const id=pick(wildPool(z)),sp=SP[id];let lv=rnd(z.lv[0],z.lv[1]);if(sp.s===2)lv=Math.max(lv,EVO_LV[1]);if(sp.s===3)lv=Math.max(lv,EVO_LV[2]);return {sp:id,lv:Math.min(lv,30)}}
+function wildSpec(z){const id=pick(wildPool(z)),sp=SP[id];let lv=rnd(z.lv[0],z.lv[1]);if(sp.s===2)lv=Math.max(lv,EVO_LV[1]);if(sp.s===3)lv=Math.max(lv,EVO_LV[2]);return {sp:id,lv:Math.min(lv,MAX_LV)}}
 function legendChance(){const n=S.streak?S.streak.n:0;return Math.min(2.5,.5+.2*Math.max(0,n-1))}
-function startWild(i){const z=ZONES[i];const spec=Math.random()*100<legendChance()?{sp:pick(['ashmere','jaxen']),lv:Math.min(30,Math.max(z.lv[1]+4,22))}:wildSpec(z);beginBattle({kind:'wild',zone:z,foes:[spec]})}
+function startWild(i){const z=ZONES[i];const spec=Math.random()*100<legendChance()?{sp:pick(['ashmere','jaxen']),lv:Math.min(MAX_LV,Math.max(z.lv[1]+4,22))}:wildSpec(z);beginBattle({kind:'wild',zone:z,foes:[spec]})}
 const LEGEND_SILAS={ashmere:'Silas, from somewhere behind you: "Do not move. Do not blink. That is not a wild thing. That is a story, and it has noticed you."',jaxen:'Silas, from somewhere behind you: "Ah. The dark one. Do not offer it anything. It will assume the whole pantry was always its idea."'};
 function startBoss(i){const z=ZONES[i];beginBattle({kind:'boss',zone:z,foes:z.boss.team.map(([sp,lv])=>({sp,lv}))})}

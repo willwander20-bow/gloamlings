@@ -51,7 +51,7 @@ async function doMove(a,d,mk){const m=MV[mk],aSide=a.isP?'me':'foe',dSide=a.isP?
     else if(m.fx==='mend'){const h=Math.round(a.maxHp*.35);a.hp=Math.min(a.maxHp,a.hp+h);SFX.buff();floatDmg(aSide,'+'+h);await say(`${a.name} recovers a little.`,650)}
     paintHud();return}
   const e=effOf(m.t,d.t),stab=m.t===a.t?1.25:1,am=Math.pow(1.22,a.st.atk),dm=Math.pow(1.22,d.st.def);
-  let dmg=m.p*(a.atk*am)/(d.def*dm)*.55*stab*e*a.mood*(.88+Math.random()*.24);const crit=Math.random()<.06;if(crit)dmg*=1.5;if(d.guard){dmg*=.4;d.guard=false}
+  let dmg=m.p*(a.atk*am)/(d.def*dm)*.55*lvDmg(a.lv)*stab*e*a.mood*(.88+Math.random()*.24);const crit=Math.random()<.06;if(crit)dmg*=1.5;if(d.guard){dmg*=.4;d.guard=false}
   dmg=Math.max(1,Math.round(dmg));d.hp=Math.max(0,d.hp-dmg);
   await sleep(120);fx($(a.isP?'#ffoe':'#fme'),'shake');(e>1?SFX.big:e<1?SFX.weak:SFX.hit)();floatDmg(dSide,'-'+dmg);paintHud();
   if(m.fx==='drain'){const h=Math.round(dmg*.5);a.hp=Math.min(a.maxHp,a.hp+h);floatDmg(aSide,'+'+h)}
@@ -61,7 +61,7 @@ async function doMove(a,d,mk){const m=MV[mk],aSide=a.isP?'me':'foe',dSide=a.isP?
   const note=e>1?'Struck a nerve!':e<1?'It glanced off.':'';await say((crit?'A sharp one! ':'')+note||`${dmg} damage.`,e!==1||crit?900:300);
   if(m.fx==='rattle'&&d.hp>0)await say(`${d.name}'s defence drops.`,600);if(m.fx==='jinx'&&d.hp>0)await say(`${d.name} feels judged. Attack drops.`,650)}
 async function foeDown(){const f=foe();SFX.faint();fx($('#ffoe'),'faint');await say(`${f.name} is spent.`,900);
-  const xp=Math.round((f.lv*7+8)*(B.kind==='boss'?1.6:1));B.xp=(B.xp||0)+xp;
+  const xp=Math.round(foeXp(f.lv)*(B.kind==='boss'?1.6:1));B.xp=(B.xp||0)+xp;
   if(B.fi<B.foes.length-1){B.fi++;paintB();await say(`${B.zone.boss.n} sends out ${foe().name}.`,900);B.busy=false;return mainMenu()}
   return victory()}
 async function playerDown(){const p=cur();p.fainted=true;SFX.faint();fx($('#fme'),'faint');await say(`${p.name} can't go on.`,900);
