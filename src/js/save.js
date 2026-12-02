@@ -5,6 +5,8 @@ const SAVE_V=3;
 function migrate(s){if(!s||typeof s!=='object')return s;const v=s.v||1;if(v>SAVE_V)return s;
   if(v<2){for(const c of s.crea||[]){c.lv=clamp(Math.floor(+c.lv||1),1,MAX_LV);c.xp=Math.max(0,+c.xp||0)}}
   if(v<3){for(const c of s.crea||[]){if(c&&SP[c.sp])ensureMoves(c)}}
+  /* evolution progress (no version bump: it only fills in creatures that lack it, so it composes with other steps) */
+  for(const c of s.crea||[])if(c&&SP[c.sp])evT(c);
   s.v=SAVE_V;return s}
 let S=null;
 function fresh(){return {v:SAVE_V,glints:30,inv:{berry:4,bun:1,charm:2},crea:[],active:null,party:[],seen:{},owned:{},cleared:{},stats:{wins:0,hatched:0,evolves:0,plays:0,fed:0},day:'',streak:null,errand:null,eggs:[],bed:false,last:Date.now(),sound:true,music:false,onboard:false,medals:{},saved:0,silasNote:''}}

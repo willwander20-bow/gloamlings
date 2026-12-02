@@ -50,6 +50,7 @@ function denDetail(id){const c=byId(id);if(!c)return;const sp=SP[c.sp],md=moodOf
    <div class="meters" style="margin:12px 0">${bar('Belly',c.belly)}${bar('Joy',c.joy)}${bar('Energy',c.energy,c.sleeping?'rest':'')}${bar('Bond',c.bond,'bond')}</div>
    <div class="acts" style="margin-bottom:12px"><button class="btn" data-cf>${ICON.feed}Feed</button><button class="btn" data-cp>${ICON.play}Pet</button><button class="btn" data-cr>${ICON.rest}${c.sleeping?'Wake':'Rest'}</button></div>
    <div class="row" style="gap:6px;margin-bottom:10px;align-items:center">${ms.map(k=>mvTag(k,c)).join('')}<button class="btn sm" data-mvs style="margin-left:auto">Moves ${c.learned.length>4?`(${c.learned.length})`:''}${c.newMv&&c.newMv.length?' · new':''}</button></div>
+   ${evoBlock(c)}
    <p class="muted" style="font-size:13px;margin:0 0 6px">${sp.lore}</p><p class="muted" style="font-size:13px;margin:0 0 12px">${c.favKnown?'Favourite food: '+FOOD[c.fav].n+'.':'Favourite food: still a mystery. Try a few.'}</p>
    <div class="row"><button class="btn pri grow" data-pt>${inP?'Remove from party':'Add to party'}</button><button class="btn grow" data-v ${c.id===S.active?'disabled':''}>${c.id===S.active?'At home':'Bring home'}</button><button class="btn" data-rn="${c.id}">Rename</button></div>
    <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-rel="${c.id}" id="rel">Release</button><span class="grow"></span><button class="btn sm" data-close>Close</button></div>`);

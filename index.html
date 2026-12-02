@@ -108,6 +108,7 @@ nav.tabs button .dot{position:absolute;margin:-2px 0 0 18px;width:9px;height:9px
 .acts .btn{flex-direction:column;gap:3px;padding:10px 6px;min-height:62px;font-size:13px}
 .acts .btn svg{width:22px;height:22px}
 .evo{background:linear-gradient(90deg,var(--accent-soft),var(--panel));border:1px solid var(--accent);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.evreq{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;display:grid;gap:6px;font-size:13px}.evreq .eh{font-weight:700;font-size:13.5px}.evreq .er{display:flex;gap:8px;align-items:baseline}.evreq .er .ck{width:14px;color:var(--muted)}.evreq .er.ok .ck{color:var(--good)}.evreq .er.ok .grow{color:var(--muted)}
 .sheet{position:fixed;inset:0;z-index:40;background:rgba(8,16,16,.55);display:flex;align-items:flex-end;justify-content:center;padding:0 max(0px,env(safe-area-inset-left,0px))}
 .sheet .box{background:var(--panel);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:86vh;overflow:auto;border:1px solid var(--line)}
 @media (min-width:700px){.sheet{align-items:center}.sheet .box{border-radius:22px}}
@@ -479,26 +480,26 @@ function eggArt(t,hot){const col=TCOL[t],id='e'+(++GID);return `<svg viewBox="0 
 
 /* ============ game data ============ */
 const STG={1:{hp:38,atk:9,def:9,spd:10},2:{hp:54,atk:13,def:13,spd:13},3:{hp:74,atk:18,def:17,spd:17}};
+/* Species that evolve carry evoLv (level, 155 scale) and evoBond; school conditions are in data/evolution.js. */
 const ARCH={str:{hp:1,atk:1.2,def:.9,spd:1},tank:{hp:1.15,atk:.95,def:1.2,spd:.85},bal:{hp:1,atk:1,def:1,spd:1},spd:{hp:.9,atk:1,def:.9,spd:1.3},sneak:{hp:.95,atk:1.12,def:.95,spd:1.12}};
-const EVO_LV={1:10,2:22},EVO_BOND={1:30,2:60};
 const SP={
- smolt:{n:'Smolt',t:'ember',sc:'ancestral',s:1,evo:'cinderfox',arch:'str',body:'blob',pal:['#f08a4b','#ffe3bd','#ffb02e'],feat:['earsRound','crest:1'],lore:'A warm lump with ambitions. Leaves scorch marks on furniture and apologises with its whole face.'},
- cinderfox:{n:'Cinderfox',t:'ember',sc:'ancestral',s:2,evo:'kilnhound',arch:'str',body:'tall',pal:['#e8703a','#ffe0c0','#ffb02e'],feat:['ears','crest:2','tail','whiskers'],lore:'Quick, smug, faintly smoky. Believes every door is a challenge it has already won.'},
+ smolt:{n:'Smolt',t:'ember',sc:'ancestral',s:1,evo:'cinderfox',evoLv:32,evoBond:30,arch:'str',body:'blob',pal:['#f08a4b','#ffe3bd','#ffb02e'],feat:['earsRound','crest:1'],lore:'A warm lump with ambitions. Leaves scorch marks on furniture and apologises with its whole face.'},
+ cinderfox:{n:'Cinderfox',t:'ember',sc:'ancestral',s:2,evo:'kilnhound',evoLv:95,evoBond:60,arch:'str',body:'tall',pal:['#e8703a','#ffe0c0','#ffb02e'],feat:['ears','crest:2','tail','whiskers'],lore:'Quick, smug, faintly smoky. Believes every door is a challenge it has already won.'},
  kilnhound:{n:'Kilnhound',t:'ember',sc:'ancestral',s:3,arch:'str',body:'big',pal:['#d14e2c','#f6c9a0','#ffb02e'],feat:['ears','mane','crest:3','tail','spikes','whiskers'],lore:'Carries a furnace where a heart should be. Gentle with children, thorough with rivals.'},
- sprig:{n:'Sprig',t:'moss',sc:'wild',s:1,evo:'mossback',arch:'tank',body:'blob',pal:['#86c882','#eaf6d4','#3f9a52'],feat:['crest:2','spots'],lore:'Photosynthesises with great conviction. Naps are technically work.'},
- mossback:{n:'Mossback',t:'moss',sc:'wild',s:2,evo:'elderbramble',arch:'tank',body:'wide',pal:['#5ba56a','#dff0c8','#2f7d46'],feat:['crest:3','earsRound','spots','tail'],lore:'Slow, solid, and a small ecosystem. Things live on it. It has stopped asking who.'},
+ sprig:{n:'Sprig',t:'moss',sc:'wild',s:1,evo:'mossback',evoLv:36,evoBond:35,arch:'tank',body:'blob',pal:['#86c882','#eaf6d4','#3f9a52'],feat:['crest:2','spots'],lore:'Photosynthesises with great conviction. Naps are technically work.'},
+ mossback:{n:'Mossback',t:'moss',sc:'wild',s:2,evo:'elderbramble',evoLv:102,evoBond:65,arch:'tank',body:'wide',pal:['#5ba56a','#dff0c8','#2f7d46'],feat:['crest:3','earsRound','spots','tail'],lore:'Slow, solid, and a small ecosystem. Things live on it. It has stopped asking who.'},
  elderbramble:{n:'Elderbramble',t:'moss',sc:'wild',s:3,arch:'tank',body:'big',pal:['#468c58','#cfe6b2','#9b6a3f'],feat:['horns','mane','crest:3','spikes','tail'],lore:'Roots go down three storeys. Has opinions about your lawn and the courtesy not to share them.'},
- drip:{n:'Drip',t:'tide',sc:'hollow',s:1,evo:'brinefin',arch:'bal',body:'blob',pal:['#6fbdea','#e3f5ff','#2f86c2'],feat:['crest:1','spots'],lore:'Mostly water, partly attitude. Leaves a damp patch wherever it feels strongly.'},
- brinefin:{n:'Brinefin',t:'tide',sc:'hollow',s:2,evo:'tidehollow',arch:'bal',body:'tall',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['fins','crest:2','tail','whiskers'],lore:'Swims through air with the confidence of someone who was never told otherwise.'},
+ drip:{n:'Drip',t:'tide',sc:'hollow',s:1,evo:'brinefin',evoLv:34,evoBond:30,arch:'bal',body:'blob',pal:['#6fbdea','#e3f5ff','#2f86c2'],feat:['crest:1','spots'],lore:'Mostly water, partly attitude. Leaves a damp patch wherever it feels strongly.'},
+ brinefin:{n:'Brinefin',t:'tide',sc:'hollow',s:2,evo:'tidehollow',evoLv:98,evoBond:60,arch:'bal',body:'tall',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['fins','crest:2','tail','whiskers'],lore:'Swims through air with the confidence of someone who was never told otherwise.'},
  tidehollow:{n:'Tidehollow',t:'tide',sc:'hollow',s:3,arch:'bal',body:'big',pal:['#3a82c2','#c8e3f5','#17497a'],feat:['fins','mane','crest:3','tail','horns'],lore:'Sounds like the sea in a shell. Calm until the tide turns, then it is the tide.'},
- zipwing:{n:'Zipwing',t:'spark',sc:'chaos',s:1,evo:'voltmoth',arch:'spd',body:'blob',pal:['#f7dc55','#fff7c8','#e0a41c'],feat:['crest:1','wings'],lore:'Cannot sit still and has been asked to stop. Static cling on all your socks, forever.'},
- voltmoth:{n:'Voltmoth',t:'spark',sc:'chaos',s:2,evo:'thunderveil',arch:'spd',body:'tall',pal:['#f2c93a','#fff1b0','#8467e8'],feat:['crest:2','wings','earsRound','whiskers','tail'],lore:'Drawn to lamps, phones, and bad ideas. Surprisingly good company during blackouts.'},
+ zipwing:{n:'Zipwing',t:'spark',sc:'chaos',s:1,evo:'voltmoth',evoLv:30,evoBond:30,arch:'spd',body:'blob',pal:['#f7dc55','#fff7c8','#e0a41c'],feat:['crest:1','wings'],lore:'Cannot sit still and has been asked to stop. Static cling on all your socks, forever.'},
+ voltmoth:{n:'Voltmoth',t:'spark',sc:'chaos',s:2,evo:'thunderveil',evoLv:92,evoBond:55,arch:'spd',body:'tall',pal:['#f2c93a','#fff1b0','#8467e8'],feat:['crest:2','wings','earsRound','whiskers','tail'],lore:'Drawn to lamps, phones, and bad ideas. Surprisingly good company during blackouts.'},
  thunderveil:{n:'Thunderveil',t:'spark',sc:'chaos',s:3,arch:'spd',body:'big',pal:['#e8b62a','#ffe9a3','#5b3fd0'],feat:['crest:3','wings','mane','spikes','tail','ears'],lore:'Wears a storm like a cape. Please do not stand in the open and please do not tell it that.'},
- gloamlet:{n:'Gloamlet',t:'dusk',sc:'shadow',s:1,evo:'vesperling',arch:'sneak',body:'blob',pal:['#8f7fd0','#e3dcf8','#c9b8ff'],feat:['earsRound','crest:1','stars'],lore:'A small piece of evening that wandered off. Prefers rooms with the lights half down.'},
- vesperling:{n:'Vesperling',t:'dusk',sc:'shadow',s:2,evo:'umbralisk',arch:'sneak',body:'tall',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['ears','wings','crest:2','stars','tail'],lore:'Appears when you are not looking and judges what you were doing. Fondly.'},
+ gloamlet:{n:'Gloamlet',t:'dusk',sc:'shadow',s:1,evo:'vesperling',evoLv:33,evoBond:35,arch:'sneak',body:'blob',pal:['#8f7fd0','#e3dcf8','#c9b8ff'],feat:['earsRound','crest:1','stars'],lore:'A small piece of evening that wandered off. Prefers rooms with the lights half down.'},
+ vesperling:{n:'Vesperling',t:'dusk',sc:'shadow',s:2,evo:'umbralisk',evoLv:96,evoBond:65,arch:'sneak',body:'tall',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['ears','wings','crest:2','stars','tail'],lore:'Appears when you are not looking and judges what you were doing. Fondly.'},
  umbralisk:{n:'Umbralisk',t:'dusk',sc:'shadow',s:3,arch:'sneak',body:'big',pal:['#4f3f9a','#c9bde9','#c9b8ff'],feat:['horns','wings','mane','crest:3','stars','tail'],lore:'Eclipses things on purpose. Will return the sun once it has made its point.'},
- hushling:{n:'Hushling',t:'dusk',sc:'order',s:1,evo:'murkowl',arch:'bal',body:'blob',pal:['#a88b6a','#f1e6d4','#d9a441'],feat:['tufts','disc','barring'],lore:'Arrives in the quiet part of the evening and stays exactly as long as the quiet does. Blinks first.'},
- murkowl:{n:'Murkowl',t:'dusk',sc:'order',s:2,evo:'duskwarden',arch:'bal',body:'tall',pal:['#7f6a8f','#e9dff0','#d9a441'],feat:['tufts','disc','barring','wings'],lore:'Knows who ate the last of something. Will not say. Will look at you until you say it yourself.'},
+ hushling:{n:'Hushling',t:'dusk',sc:'order',s:1,evo:'murkowl',evoLv:35,evoBond:35,arch:'bal',body:'blob',pal:['#a88b6a','#f1e6d4','#d9a441'],feat:['tufts','disc','barring'],lore:'Arrives in the quiet part of the evening and stays exactly as long as the quiet does. Blinks first.'},
+ murkowl:{n:'Murkowl',t:'dusk',sc:'order',s:2,evo:'duskwarden',evoLv:100,evoBond:65,arch:'bal',body:'tall',pal:['#7f6a8f','#e9dff0','#d9a441'],feat:['tufts','disc','barring','wings'],lore:'Knows who ate the last of something. Will not say. Will look at you until you say it yourself.'},
  duskwarden:{n:'Duskwarden',t:'dusk',sc:'order',s:3,arch:'bal',body:'big',pal:['#4f4470','#d8cde8','#f0c15a'],feat:['tufts','disc','barring','wings','stars'],lore:'Keeps the hours between dusk and dawn, and keeps them strictly. Its stare has ended arguments, and a few friendships.'},
  backlink:{n:'Backlink',t:'dusk',sc:'rune',s:2,arch:'sneak',body:'tall',pal:['#2e3b52','#cfd9ec','#79e6d8'],feat:['ears','wings','link','stars'],special:true,lore:'Silas will not say where it came from. It connects things that had no business being connected, then looks pleased.'},
  noodlefin:{n:'Noodlefin',t:'tide',sc:'dream',s:1,arch:'bal',body:'noodle',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['fishtail','freckles','ombre'],lore:'Longer than it is tall and unbothered by either. Takes corners in two instalments.'},
@@ -587,6 +588,28 @@ const MEDALS=[
  {id:'metjax',i:'⚡',n:'The Dark One',d:'Meet the legendary Jaxen.',f:s=>!!s.seen.jaxen}
 ];
 
+/* ============ evolution requirements ============ */
+/* Each species that evolves carries its own evoLv and evoBond (155-level scale) in species.js.
+   A school can add one flavoured condition on top. Progress lives on the creature (c.ev) and
+   starts again from zero each time it evolves. Built: Dream, Blood, Order, Shadow, Chaos, Void, Light.
+   Rune waits on the school moves, Hollow on the care statuses; Ancestral and Wild wait for regions.
+   The numbers are starting values for the simulator pass. */
+const EVO_COND={
+ dream:{k:'sleep',need:{1:24,2:60}},   // hours actually asleep (counted until it wakes)
+ blood:{k:'wins',need:{1:175,2:700}},  // battle wins it fought in; set above what the level alone takes
+ order:{k:'care',need:{1:14,2:30}},    // days in a row fed or played with (best run)
+ shadow:{k:'night',need:{1:3,2:5}},    // level-ups after dark at or above its evolution level
+ chaos:{k:'luck',need:{1:8,2:8}},      // once level and bond are met, each win has a 1 in N chance
+ void:{k:'away',need:{1:7,2:14}},      // days in a row left in the Den, out of the party and not at home (best stretch)
+ light:{k:'light',need:{1:1,2:1}}      // favourite food discovered, and it evolves in daylight (8 am to 5 pm)
+};
+/* The 1.x rule (one level and bond per stage, on the old 30-level scale). Kept only so a creature that
+   had already met it when 2.0 arrived can still evolve. Nothing new is judged by it. */
+const EVO_OLD={1:{lv:10,bond:30},2:{lv:22,bond:60}};
+/* How close a creature must be before Silas notices a requirement (shares of the target). */
+const EVO_SEE={lv:.75,bond:.6};
+/* Wild minimum level for an evolved species that has no earlier form (lines use the earlier form's evoLv). */
+const EVO_WILD_MIN={2:30,3:90};
 /* ============ state ============ */
 const KEY='gloamlings.v1';  // storage key stays put; the save's own version is S.v
 const SAVE_V=3;
@@ -594,6 +617,8 @@ const SAVE_V=3;
 function migrate(s){if(!s||typeof s!=='object')return s;const v=s.v||1;if(v>SAVE_V)return s;
   if(v<2){for(const c of s.crea||[]){c.lv=clamp(Math.floor(+c.lv||1),1,MAX_LV);c.xp=Math.max(0,+c.xp||0)}}
   if(v<3){for(const c of s.crea||[]){if(c&&SP[c.sp])ensureMoves(c)}}
+  /* evolution progress (no version bump: it only fills in creatures that lack it, so it composes with other steps) */
+  for(const c of s.crea||[])if(c&&SP[c.sp])evT(c);
   s.v=SAVE_V;return s}
 let S=null;
 function fresh(){return {v:SAVE_V,glints:30,inv:{berry:4,bun:1,charm:2},crea:[],active:null,party:[],seen:{},owned:{},cleared:{},stats:{wins:0,hatched:0,evolves:0,plays:0,fed:0},day:'',streak:null,errand:null,eggs:[],bed:false,last:Date.now(),sound:true,music:false,onboard:false,medals:{},saved:0,silasNote:''}}
@@ -605,7 +630,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S&&S.on
 /* ============ creature logic ============ */
 const byId=id=>S.crea.find(c=>c.id===id);
 const act=()=>byId(S.active);
-function newCreature(sp,lv=1,extra={}){const c=Object.assign({id:uid(),sp,name:SP[sp].n,lv,xp:0,belly:80,joy:70,energy:90,bond:5,sleeping:false,born:Date.now(),fav:pick(['berry','stew','bun','snEmber','snMoss','snTide','snSpark','snDusk']),favKnown:false},extra);ensureMoves(c);S.owned[sp]=1;S.seen[sp]=1;return c}
+function newCreature(sp,lv=1,extra={}){const c=Object.assign({id:uid(),sp,name:SP[sp].n,lv,xp:0,belly:80,joy:70,energy:90,bond:5,sleeping:false,born:Date.now(),ev:evNew(),fav:pick(['berry','stew','bun','snEmber','snMoss','snTide','snSpark','snDusk']),favKnown:false},extra);ensureMoves(c);S.owned[sp]=1;S.seen[sp]=1;return c}
 /* learned: every move it knows; moves: the (up to) four it takes into battle. A save without them gets
    the moves its level would have taught, with its old automatic four equipped. */
 function ensureMoves(c){const all=learnedBy(c.sp,c.lv);if(!Array.isArray(c.learned))c.learned=[];c.learned=c.learned.filter(k=>MV[k]);for(const k of all)if(!c.learned.includes(k))c.learned.push(k);
@@ -615,9 +640,9 @@ function learnMove(c,k){if(!MV[k]||c.learned.includes(k))return false;c.learned.
 /* Drain: party members (and a den creature visiting home) drain lighter than the old companion and stop at 20,
    so a workday leaves them hungry but never sulking; den creatures keep their slow rate and floor of 35. */
 const DRAIN={party:{rate:.8,floor:20},den:{rate:.5,floor:35}};
-function tick(c,dt){const d=S.party.includes(c.id)||c.id===S.active?DRAIN.party:DRAIN.den,rate=d.rate,fl=d.floor;
+function tick(c,dt){evoAway(c);const d=S.party.includes(c.id)||c.id===S.active?DRAIN.party:DRAIN.den,rate=d.rate,fl=d.floor;
   const dn=(v,amt)=>Math.max(Math.min(fl,v),v-amt*dt*rate);/* drains toward the floor, never lifts a value already below it */
-  if(c.sleeping){c.energy=Math.min(100,c.energy+(S.bed?36:24)*dt);c.belly=dn(c.belly,2.5);c.joy=dn(c.joy,1);if(c.energy>=100)c.sleeping=false}
+  if(c.sleeping){const zr=S.bed?36:24;evoSlept(c,Math.min(dt,Math.max(0,100-c.energy)/zr));c.energy=Math.min(100,c.energy+zr*dt);c.belly=dn(c.belly,2.5);c.joy=dn(c.joy,1);if(c.energy>=100)c.sleeping=false}
   else{c.belly=dn(c.belly,6);c.joy=dn(c.joy,4);c.energy=dn(c.energy,3)}
   if(Math.min(c.belly,c.joy)<12)c.bond=Math.max(0,c.bond-.4*dt)}
 function catchUp(){const now=Date.now();const dt=clamp((now-S.last)/3.6e6,0,72);if(dt>0.001){for(const c of S.crea){const was=c.sleeping;tick(c,dt,c.id===S.active)}}S.last=now}
@@ -629,11 +654,76 @@ function moodOf(c){const m=Math.min(c.belly,c.joy,c.energy);
   if(c.energy<25)return {k:'sad',label:'Drowsy',mult:.9};
   if(m>=70)return {k:'happy',label:'Radiant',mult:1.1};
   return {k:'ok',label:'Content',mult:1}}
-function giveXp(c,amt){const out=[];ensureMoves(c);if(c.lv>=MAX_LV)return out;c.xp+=amt;while(c.lv<MAX_LV&&c.xp>=xpNeed(c.lv)){c.xp-=xpNeed(c.lv);c.lv++;out.push('lv');const ml=learnset(c.sp).filter(x=>x[0]===c.lv&&learnMove(c,x[1])).map(x=>mvName(x[1],c.sp));if(ml.length)out.push('learn:'+ml.join(', '))}if(c.lv>=MAX_LV)c.xp=0;return out}
-function canEvolve(c){const sp=SP[c.sp];return !!(sp.evo&&c.lv>=EVO_LV[sp.s]&&c.bond>=EVO_BOND[sp.s]&&moodOf(c).label!=='Sulking')}
-function evoHint(c){const sp=SP[c.sp];if(!sp.evo)return null;const need=[];if(c.lv<EVO_LV[sp.s])need.push('level '+EVO_LV[sp.s]);if(c.bond<EVO_BOND[sp.s])need.push('bond '+EVO_BOND[sp.s]);return need.length?'Evolves at '+need.join(' and '):'Ready, but it needs to be in a good mood'}
+function giveXp(c,amt){const out=[];ensureMoves(c);if(c.lv>=MAX_LV)return out;c.xp+=amt;while(c.lv<MAX_LV&&c.xp>=xpNeed(c.lv)){c.xp-=xpNeed(c.lv);c.lv++;out.push('lv');evoLevelled(c);const ml=learnset(c.sp).filter(x=>x[0]===c.lv&&learnMove(c,x[1])).map(x=>mvName(x[1],c.sp));if(ml.length)out.push('learn:'+ml.join(', '))}if(c.lv>=MAX_LV)c.xp=0;return out}
 function checkMedals(){let n=0;for(const m of MEDALS){if(!S.medals[m.id]&&m.f(S)){S.medals[m.id]=Date.now();toast(m.i+' Medal: '+m.n);n++}}if(n)save()}
 
+/* ============ evolution ============ */
+/* Requirements per species (evoLv, evoBond) plus the school's condition from EVO_COND.
+   Progress sits on the creature as c.ev and is reset when it evolves. */
+function evNew(){return {sleep:0,wins:0,care:0,careBest:0,careDay:0,night:0,luck:0,home:Date.now(),awayBest:0,seen:{},grand:false}}
+/* A creature without c.ev comes from a save made before evolution requirements existed.
+   If it had already met the 1.x rule for its stage, it keeps the right to evolve (grand).
+   Fields added later are filled in so older c.ev objects keep working. */
+function evT(c){if(!c.ev||typeof c.ev!=='object'){const sp=SP[c.sp],o=sp&&EVO_OLD[sp.s];c.ev=evNew();c.ev.grand=!!(sp&&sp.evo&&o&&c.lv>=o.lv&&c.bond>=o.bond)}
+  else{const n=evNew();for(const k in n)if(c.ev[k]==null)c.ev[k]=n[k]}return c.ev}
+function evCond(sp){const k=EVO_COND[sp.sc];if(!k)return null;return {k:k.k,need:sp.evoN??k.need[sp.s]??k.need[1]}}
+const prevoOf=id=>ORDER.find(k=>SP[k].evo===id);
+/* the lowest level a wild one of this species turns up at: the level its line evolves into it */
+function wildFloor(id){const sp=SP[id];if(sp.s<2)return 1;const p=prevoOf(id);return p&&SP[p].evoLv?SP[p].evoLv:EVO_WILD_MIN[sp.s]||1}
+const atHome=c=>S.party.includes(c.id)||c.id===S.active;
+/* best Den stretch in days. t.home is reset on every tick while it is home, so now-home is the current
+   stretch (or the one that just ended, if it was brought home since the last tick). */
+function awayDays(c){const t=evT(c);return Math.max(t.awayBest,(Date.now()-t.home)/864e5)}
+const isDaylight=()=>dayPhase()==='day';
+/* The school condition: [requirement text, progress text, met, progress worth noticing].
+   lvOk/bdOk are whether level and bond are already met. */
+function condRow(c,cd,L,lvOk,bdOk){const t=evT(c),N=cd.need,f1=x=>Math.floor(x*10)/10;
+  switch(cd.k){
+   case 'sleep':return [N+' hours of real sleep',f1(t.sleep)+' so far',t.sleep>=N,t.sleep>=1];
+   case 'wins':return [N+' battle wins',t.wins+' so far',t.wins>=N,t.wins>=1];
+   case 'care':return ['Fed or played with '+N+' days running','best run '+t.careBest,t.careBest>=N,t.careBest>=2];
+   case 'night':return [(N===1?'A level-up':N+' level-ups')+' after dark, at level '+L+' or above',t.night+' so far',t.night>=N,t.night>=1];
+   case 'luck':return ['Something unpredictable, after a win','not yet',t.luck>=1,lvOk&&bdOk];
+   case 'away':{const d=awayDays(c);return [N+' days in a row left alone in the Den',f1(d)+' days at best',d>=N,d>=1]}
+   case 'light':{const ok=!!c.favKnown,day=isDaylight();return ['Its favourite food found, then evolve in daylight (8 am to 5 pm)',!ok?'favourite unknown':day?'':'wait for daylight',ok&&day,ok]}
+  }
+  return ['','',true,false]}
+/* Every requirement for the next stage: what it is, what the creature has, whether it is met,
+   and whether Silas has noticed it yet. Noticed stays noticed (c.ev.seen). */
+function evoReqs(c){const sp=SP[c.sp];if(!sp||!sp.evo)return null;const t=evT(c),L=sp.evoLv||MAX_LV,Bd=sp.evoBond||0,rows=[];
+  const lvOk=c.lv>=L,bdOk=c.bond>=Bd;
+  rows.push({id:'lv',n:'Level '+L,have:'Lv '+c.lv,met:lvOk,see:lvOk||c.lv>=Math.ceil(L*EVO_SEE.lv)});
+  rows.push({id:'bond',n:'Bond '+Bd,have:'now '+Math.floor(c.bond),met:bdOk,see:bdOk||c.bond>=Bd*EVO_SEE.bond});
+  const cd=evCond(sp);
+  if(cd){const [n,have,met,prog]=condRow(c,cd,L,lvOk,bdOk);rows.push({id:'cond',n,have,met,see:met||prog||(lvOk&&bdOk)})}
+  for(const r of rows){if(r.see)t.seen[r.id]=1;r.see=!!t.seen[r.id]}
+  return rows}
+function canEvolve(c){const sp=SP[c.sp];if(!sp||!sp.evo||moodOf(c).label==='Sulking')return false;if(evT(c).grand)return true;return evoReqs(c).every(r=>r.met)}
+/* one line for Home: only what has been discovered */
+function evoHint(c){const rows=evoReqs(c);if(!rows)return null;
+  if(evT(c).grand||rows.every(r=>r.met))return 'Ready, but it needs to be in a good mood';
+  const open=rows.filter(r=>r.see&&!r.met),hid=rows.some(r=>!r.see);
+  if(!open.length)return hid?'Too early to tell what it will take to evolve. Silas is watching':null;
+  return 'To evolve it still needs: '+open.map(r=>r.n.charAt(0).toLowerCase()+r.n.slice(1)).join('; ')+(hid?'; and something Silas has not worked out yet':'')}
+/* the Den detail block: discovered requirements with progress */
+function evoBlock(c){const rows=evoReqs(c);if(!rows)return '';const t=evT(c);
+  let body;
+  if(canEvolve(c))body=`<div><b>Ready to evolve.</b> ${c.id===S.active?'Do it from Home.':'Bring it home to do it.'}</div>`;
+  else if(t.grand)body='<div>It met the old rules before they changed, so it can evolve once it is in a better mood.</div>';
+  else{const seen=rows.filter(r=>r.see),hid=rows.length-seen.length;
+    body=seen.map(r=>`<div class="er${r.met?' ok':''}"><span class="ck" aria-hidden="true">${r.met?'✓':'○'}</span><span class="grow">${r.n}</span><span class="mono muted">${r.met?'met':r.have}</span></div>`).join('')
+      +(hid?`<div class="muted">${seen.length?'Silas has not worked out the rest yet.':'Too early to tell what it will take. Silas is watching.'}</div>`:'')}
+  return `<div class="evreq" aria-label="Evolution requirements"><div class="eh">Evolution</div>${body}</div>`}
+/* ---- progress hooks ---- */
+function evoSlept(c,h){if(h>0)evT(c).sleep+=h}
+/* a battle win it fought in; for Chaos, once level and bond are met, a 1 in N roll */
+function evoWon(c){const t=evT(c),sp=SP[c.sp];t.wins++;const cd=sp&&sp.evo&&evCond(sp);
+  if(cd&&cd.k==='luck'&&!t.luck&&c.lv>=(sp.evoLv||MAX_LV)&&c.bond>=(sp.evoBond||0)&&Math.random()<1/cd.need)t.luck=1}
+function evoCared(c){const t=evT(c),d=dayNum(todayKey());if(t.careDay===d)return;t.care=t.careDay===d-1?t.care+1:1;t.careDay=d;t.careBest=Math.max(t.careBest,t.care)}
+function evoLevelled(c){const sp=SP[c.sp];if(sp&&sp.evo&&isNight()&&c.lv>=(sp.evoLv||MAX_LV))evT(c).night++}
+/* called from tick: while in the party or at home, close any Den stretch and restart the clock */
+function evoAway(c){if(!atHome(c))return;const t=evT(c),now=Date.now();t.awayBest=Math.max(t.awayBest,(now-t.home)/864e5);t.home=now}
+function evoReset(c){c.ev=evNew()}
 /* ============ Silas lines ============ */
 const SIL={
  hungry:["It's hungry. It has not said so, but it's looking at your pockets.","Belly's low. I'd say something clever, but food first.","Feed it. Moral support only goes so far on an empty stomach."],
@@ -746,7 +836,7 @@ function feedSheet(c=act(),after){if(c.sleeping){toast(c.name+' is asleep. Wake 
   el.addEventListener('click',e=>{const b=e.target.closest('[data-food]');if(b){feed(b.dataset.food,c);el.close();after&&after()}if(e.target.closest('[data-close]'))el.close()})}
 /* feeds one creature from the pantry; returns its line, or null if it was not hungry */
 function feedOne(c,k){const f=FOOD[k];if(c.belly>=96||!(S.inv[k]>0))return null;
-  S.inv[k]--;c.belly=Math.min(100,c.belly+f.belly);c.joy=Math.min(100,c.joy+f.joy);c.bond=Math.min(100,c.bond+.6);let msg='Nom.';
+  S.inv[k]--;evoCared(c);c.belly=Math.min(100,c.belly+f.belly);c.joy=Math.min(100,c.joy+f.joy);c.bond=Math.min(100,c.bond+.6);let msg='Nom.';
   if(f.t&&f.t===SP[c.sp].t){c.joy=Math.min(100,c.joy+10);c.bond=Math.min(100,c.bond+1);msg='Right at home with that one.'}
   if(c.fav===k){c.joy=Math.min(100,c.joy+14);c.bond=Math.min(100,c.bond+2);c.favKnown=true;msg='That is its favourite. It looks personally vindicated.'}
   S.stats.fed++;return msg}
@@ -778,7 +868,7 @@ function playGame(c=act()){if(c.sleeping){toast(c.name+' is asleep.');return}if(
   function spawn(){if(ended)return;const gold=Math.random()<.14,w=document.createElement('button');w.className='wisp'+(gold?' gold':'');w.setAttribute('aria-label','Wisp');w.style.left=(10+Math.random()*80)+'%';w.style.top=(12+Math.random()*76)+'%';let hit=false;
     const down=e=>{e.preventDefault();if(hit)return;hit=true;score+=gold?3:1;$('#ws',el).textContent=score;gold?SFX.gold():SFX.wisp();w.classList.add('pop');setTimeout(()=>w.remove(),250)};w.addEventListener('pointerdown',down);wa.appendChild(w);setTimeout(()=>{if(!hit)w.remove()},900)}
   const sp=setInterval(spawn,520),tm=setInterval(()=>{time--;$('#wt',el).textContent=time+'s';if(time<=0){clearInterval(sp);clearInterval(tm);ended=true;finish()}},1000);spawn();
-  function finish(){const joy=Math.min(45,6+score*3),xp=score*3,gl=score;c.joy=Math.min(100,c.joy+joy);c.energy=Math.max(0,c.energy-14);c.belly=Math.max(0,c.belly-5);c.bond=Math.min(100,c.bond+Math.min(3,score*.4));S.glints+=gl;S.stats.plays++;const r=giveXp(c,xp);save();SFX.win();
+  function finish(){const joy=Math.min(45,6+score*3),xp=score*3,gl=score;c.joy=Math.min(100,c.joy+joy);c.energy=Math.max(0,c.energy-14);c.belly=Math.max(0,c.belly-5);c.bond=Math.min(100,c.bond+Math.min(3,score*.4));S.glints+=gl;S.stats.plays++;evoCared(c);const r=giveXp(c,xp);save();SFX.win();
     $('.in',el).innerHTML=`<div class="center"><h3>${score>=14?'Excellent chaos':score>=7?'Respectable chasing':'A start'}</h3><p>${score} caught. Joy +${joy}, XP +${xp}, ${gl} glints.</p>${r.includes('lv')?`<p><b>${esc(c.name)} reached level ${c.lv}.</b></p>`:''}<div class="big-sprite">${draw(c.sp,'dizzy')}</div><button class="btn pri" id="done" style="margin-top:10px">Back home</button></div>`;
     $('#done',el).onclick=()=>{el.remove();petKey='';paintHome(true);setTemp('dizzy',3200);checkMedals();if(r.includes('lv'))SFX.lvl()}}}
 
@@ -786,7 +876,7 @@ function playGame(c=act()){if(c.sleeping){toast(c.name+' is asleep.');return}if(
 async function evolve(){const c=act(),from=c.sp,to=SP[from].evo;ac();
   const el=document.createElement('div');el.className='ov';el.innerHTML=`<div class="in center"><h3 id="et">Something is happening.</h3><div class="big-sprite" id="es">${draw(from,'ok')}</div></div>`;$('#layer').appendChild(el);
   SFX.evo();await sleep(700);$('#es',el).classList.add('flash');await sleep(550);
-  c.sp=to;ensureMoves(c);S.owned[to]=1;S.seen[to]=1;c.name=(c.name===SP[from].n)?SP[to].n:c.name;S.stats.evolves++;c.joy=100;c.belly=Math.max(c.belly,70);c.energy=Math.max(c.energy,60);
+  c.sp=to;ensureMoves(c);evoReset(c);S.owned[to]=1;S.seen[to]=1;c.name=(c.name===SP[from].n)?SP[to].n:c.name;S.stats.evolves++;c.joy=100;c.belly=Math.max(c.belly,70);c.energy=Math.max(c.energy,60);
   $('#es',el).innerHTML=draw(to,'happy');$('#et',el).textContent=`${esc(SP[from].n)} became ${SP[to].n}!`;
   $('.in',el).insertAdjacentHTML('beforeend',`<p>${SP[to].lore}</p><button class="btn pri" id="done">Marvellous</button>`);$('#done',el).onclick=()=>{el.remove();petKey='';paintHome(true);checkMedals()};
   setSilas('Evolved. I took notes. Several were about me.');save()}
@@ -843,6 +933,7 @@ function denDetail(id){const c=byId(id);if(!c)return;const sp=SP[c.sp],md=moodOf
    <div class="meters" style="margin:12px 0">${bar('Belly',c.belly)}${bar('Joy',c.joy)}${bar('Energy',c.energy,c.sleeping?'rest':'')}${bar('Bond',c.bond,'bond')}</div>
    <div class="acts" style="margin-bottom:12px"><button class="btn" data-cf>${ICON.feed}Feed</button><button class="btn" data-cp>${ICON.play}Pet</button><button class="btn" data-cr>${ICON.rest}${c.sleeping?'Wake':'Rest'}</button></div>
    <div class="row" style="gap:6px;margin-bottom:10px;align-items:center">${ms.map(k=>mvTag(k,c)).join('')}<button class="btn sm" data-mvs style="margin-left:auto">Moves ${c.learned.length>4?`(${c.learned.length})`:''}${c.newMv&&c.newMv.length?' · new':''}</button></div>
+   ${evoBlock(c)}
    <p class="muted" style="font-size:13px;margin:0 0 6px">${sp.lore}</p><p class="muted" style="font-size:13px;margin:0 0 12px">${c.favKnown?'Favourite food: '+FOOD[c.fav].n+'.':'Favourite food: still a mystery. Try a few.'}</p>
    <div class="row"><button class="btn pri grow" data-pt>${inP?'Remove from party':'Add to party'}</button><button class="btn grow" data-v ${c.id===S.active?'disabled':''}>${c.id===S.active?'At home':'Bring home'}</button><button class="btn" data-rn="${c.id}">Rename</button></div>
    <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-rel="${c.id}" id="rel">Release</button><span class="grow"></span><button class="btn sm" data-close>Close</button></div>`);
@@ -938,7 +1029,7 @@ function renderTrials(m){
   m.onclick=e=>{if(e.target.closest('[data-web]')){showSchools(act()&&SP[act().sp].sc);return}const w=e.target.closest('[data-wander]'),b=e.target.closest('[data-boss]');if(w)startWild(+w.dataset.wander);if(b)startBoss(+b.dataset.boss)}}
 const isNight=()=>{const p=dayPhase();return p==='dusk'||p==='night'};
 function wildPool(z){return z.sp.concat((isNight()?z.night:z.day)||[])}
-function wildSpec(z){const id=pick(wildPool(z)),sp=SP[id];let lv=rnd(z.lv[0],z.lv[1]);if(sp.s===2)lv=Math.max(lv,EVO_LV[1]);if(sp.s===3)lv=Math.max(lv,EVO_LV[2]);return {sp:id,lv:Math.min(lv,MAX_LV)}}
+function wildSpec(z){const id=pick(wildPool(z)),sp=SP[id];let lv=rnd(z.lv[0],z.lv[1]);lv=Math.max(lv,Math.min(wildFloor(id),z.lv[1]));/* evolved forms sit no lower than their line evolves, capped at the zone's top until zones move to the 155 scale */return {sp:id,lv:Math.min(lv,MAX_LV)}}
 function legendChance(){const n=S.streak?S.streak.n:0;return Math.min(2.5,.5+.2*Math.max(0,n-1))}
 function startWild(i){fightGate('wild',()=>startWildNow(i))}
 function startWildNow(i){const z=ZONES[i];const spec=Math.random()*100<legendChance()?{sp:pick(['ashmere','jaxen']),lv:Math.min(MAX_LV,Math.max(z.lv[1]+4,22))}:wildSpec(z);beginBattle({kind:'wild',zone:z,foes:[spec]})}
@@ -1272,7 +1363,7 @@ async function playerDown(){const p=cur();p.fainted=true;p.sts=[];SFX.faint();fx
 async function victory(){B.over=true;$('#bmenu').innerHTML='';SFX.win();await say('Victory.',900);
   const gl=B.kind==='boss'?(B.zone.boss.glints*(S.cleared[B.zone.id]?.4:1)):8+B.foes[0].lv*2;S.glints+=Math.round(gl);S.stats.wins++;
   const msgs=[];let evo=false;
-  for(const bp of B.party){const c=byId(bp.ref.id);if(!c)continue;const amt=bp.used&&!bp.fainted?B.xp:bp.used?Math.round(B.xp*.7):Math.round(B.xp*.4);const r=giveXp(c,amt);c.bond=Math.min(100,c.bond+(bp.used?1.2:.4));c.joy=Math.min(100,c.joy+6);c.energy=Math.max(0,c.energy-6);c.belly=Math.max(0,c.belly-5);if(r.includes('lv'))msgs.push(`${c.name} grew to level ${c.lv}.`);r.filter(x=>x.startsWith('learn:')).forEach(x=>msgs.push(`${c.name} learned ${x.slice(6)}.`));if(canEvolve(c))evo=true}
+  for(const bp of B.party){const c=byId(bp.ref.id);if(!c)continue;const amt=bp.used&&!bp.fainted?B.xp:bp.used?Math.round(B.xp*.7):Math.round(B.xp*.4);if(bp.used)evoWon(c);const r=giveXp(c,amt);c.bond=Math.min(100,c.bond+(bp.used?1.2:.4));c.joy=Math.min(100,c.joy+6);c.energy=Math.max(0,c.energy-6);c.belly=Math.max(0,c.belly-5);if(r.includes('lv'))msgs.push(`${c.name} grew to level ${c.lv}.`);r.filter(x=>x.startsWith('learn:')).forEach(x=>msgs.push(`${c.name} learned ${x.slice(6)}.`));if(canEvolve(c))evo=true}
   let gift='';if(B.kind==='boss'&&!S.cleared[B.zone.id]){S.cleared[B.zone.id]=Date.now();if(B.zone.boss.gift&&!S.owned[B.zone.boss.gift]){const g=newCreature(B.zone.boss.gift,8);S.crea.push(g);if(S.party.length<3)S.party.push(g.id);gift=g.id}}
   S.last=Date.now();save();checkMedals();
   const egg=maybeEgg(B.kind,B.zone);if(egg)save();
