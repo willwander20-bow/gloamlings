@@ -520,6 +520,10 @@ const SP={
 const SPX={silas:{n:'Silas',t:'dusk',s:2,body:'tall',glow:true,pal:['#c0562e','#e8946a','#f5b83a'],feat:['bigears','pencil','arms','slashes','kintsugi','strap','satchel','brows']}};
 const LINES={smolt:'cinderfox',sprig:'mossback',drip:'brinefin',zipwing:'voltmoth',gloamlet:'vesperling'};
 const ORDER=Object.keys(SP);
+/* Moves. Fields: n name, t 'neutral' or the old element (flavour only: a typed move is cast in the
+   caster's school), p power (0 = utility), a accuracy, fx effect, d effect text, pri priority.
+   Room for 2.0: sc school that teaches it, tier 1-5, st status it applies (see statuses.js),
+   var {speciesId: 'Line-specific name'} for one or two flavour variants. */
 const MV={
  nuzzle:{n:'Nuzzle',t:'neutral',p:30,a:100},headbutt:{n:'Headbutt',t:'neutral',p:52,a:95},
  cinder:{n:'Spit Cinder',t:'ember',p:40,a:100},flare:{n:'Flare Rush',t:'ember',p:58,a:95},singe:{n:'Scorch',t:'ember',p:72,a:90},kindle:{n:'Kindle',t:'ember',p:0,a:100,fx:'focus',d:'Raises Attack'},inferno:{n:'Brand Wave',t:'ember',p:98,a:80},
@@ -530,8 +534,16 @@ const MV={
  wikilink:{n:'Wikilink',t:'spark',p:56,a:100},dry:{n:'Dry Remark',t:'dusk',p:20,a:100,fx:'jinx',d:'Lowers Attack'},xref:{n:'Cross-Reference',t:'dusk',p:66,a:95,fx:'drain',d:'Heals half'},graph:{n:'Graph View',t:'spark',p:100,a:85}
 };
 const POOL={ember:['cinder','flare','singe','kindle','inferno'],moss:['leaf','snare','bramble','bask','overgrow'],tide:['splash','jet','drench','tidebrace','deluge'],spark:['nip','zap','jolt','charge','arc'],dusk:['gloam','jinx','bite','shade','pulse']};
-function learnset(id){const sp=SP[id];if(id==='backlink')return [[1,'wikilink'],[1,'dry'],[8,'headbutt'],[10,'xref'],[16,'shade'],[22,'graph']];const p=POOL[sp.t];return [[1,'nuzzle'],[1,p[0]],[4,p[1]],[7,'headbutt'],[9,p[2]],[14,p[3]],[20,p[4]]]}
-function moveset(id,L){const l=learnset(id).filter(x=>x[0]<=L).map(x=>x[1]);return l.slice(-4)}
+/* Per-school learnsets, [[level, moveId], ...] on the 155 scale. Empty until the school move tickets
+   fill them; a school with no list falls back to its species' old element pool. */
+const SC_LEARN={};
+function learnset(id){const sp=SP[id];if(sp.learn)return sp.learn;if(id==='backlink')return [[1,'wikilink'],[1,'dry'],[8,'headbutt'],[10,'xref'],[16,'shade'],[22,'graph']];const sl=SC_LEARN[sp.sc];if(sl&&sl.length)return [[1,'nuzzle']].concat(sl);const p=POOL[sp.t];return [[1,'nuzzle'],[1,p[0]],[4,p[1]],[7,'headbutt'],[9,p[2]],[14,p[3]],[20,p[4]]]}
+function learnedBy(id,L){return [...new Set(learnset(id).filter(x=>x[0]<=L).map(x=>x[1]))].filter(k=>MV[k])}
+/* Best four for wild creatures and bosses: the four most recently learned. Learnsets are ordered
+   weakest to strongest, so this is the strongest set; it is also the pre-2.0 rule, so balance holds. */
+function bestFour(id,L){return learnedBy(id,L).slice(-4)}
+function moveset(id,L){return bestFour(id,L)}
+function mvName(k,spId){const m=MV[k];return (m.var&&m.var[spId])||m.n}
 /* ---- levels: cap, stat growth, XP curve. Starting values; the simulator pass tunes them. ----
    Stats grow by the same factor every level (GROW10 per 10 levels), and battle damage also
    scales with the attacker's growth (lvDmg), so an equal-level fight takes about the same number
@@ -597,10 +609,11 @@ const EVO_SEE={lv:.75,bond:.6};
 const EVO_WILD_MIN={2:30,3:90};
 /* ============ state ============ */
 const KEY='gloamlings.v1';  // storage key stays put; the save's own version is S.v
-const SAVE_V=2;
-/* v1: level cap 30. v2: level cap 155 (levels carry over unchanged). A save from a newer game is left as it is. */
+const SAVE_V=3;
+/* v1: level cap 30. v2: level cap 155 (levels carry over unchanged). v3: learned moves and an equipped four. A save from a newer game is left as it is. */
 function migrate(s){if(!s||typeof s!=='object')return s;const v=s.v||1;if(v>SAVE_V)return s;
   if(v<2){for(const c of s.crea||[]){c.lv=clamp(Math.floor(+c.lv||1),1,MAX_LV);c.xp=Math.max(0,+c.xp||0)}}
+  if(v<3){for(const c of s.crea||[]){if(c&&SP[c.sp])ensureMoves(c)}}
   /* evolution progress (no version bump: it only fills in creatures that lack it, so it composes with other steps) */
   for(const c of s.crea||[])if(c&&SP[c.sp])evT(c);
   s.v=SAVE_V;return s}
@@ -614,7 +627,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S&&S.on
 /* ============ creature logic ============ */
 const byId=id=>S.crea.find(c=>c.id===id);
 const act=()=>byId(S.active);
-function newCreature(sp,lv=1,extra={}){const c=Object.assign({id:uid(),sp,name:SP[sp].n,lv,xp:0,belly:80,joy:70,energy:90,bond:5,sleeping:false,born:Date.now(),ev:evNew(),fav:pick(['berry','stew','bun','snEmber','snMoss','snTide','snSpark','snDusk']),favKnown:false},extra);S.owned[sp]=1;S.seen[sp]=1;return c}
+function newCreature(sp,lv=1,extra={}){const c=Object.assign({id:uid(),sp,name:SP[sp].n,lv,xp:0,belly:80,joy:70,energy:90,bond:5,sleeping:false,born:Date.now(),ev:evNew(),fav:pick(['berry','stew','bun','snEmber','snMoss','snTide','snSpark','snDusk']),favKnown:false},extra);ensureMoves(c);S.owned[sp]=1;S.seen[sp]=1;return c}
+/* learned: every move it knows; moves: the (up to) four it takes into battle. A save without them gets
+   the moves its level would have taught, with its old automatic four equipped. */
+function ensureMoves(c){const all=learnedBy(c.sp,c.lv);if(!Array.isArray(c.learned))c.learned=[];c.learned=c.learned.filter(k=>MV[k]);for(const k of all)if(!c.learned.includes(k))c.learned.push(k);
+  if(!Array.isArray(c.moves))c.moves=bestFour(c.sp,c.lv);c.moves=[...new Set(c.moves)].filter(k=>c.learned.includes(k)).slice(0,4);if(!c.moves.length)c.moves=c.learned.slice(-4);return c}
+/* a newly learned move: equipped at once if a slot is free, otherwise waits for the player (c.newMv) */
+function learnMove(c,k){if(!MV[k]||c.learned.includes(k))return false;c.learned.push(k);if(c.moves.length<4)c.moves.push(k);else c.newMv=[...new Set((c.newMv||[]).concat(k))];return true}
 /* Drain: party members (and a den creature visiting home) drain lighter than the old companion and stop at 20,
    so a workday leaves them hungry but never sulking; den creatures keep their slow rate and floor of 35. */
 const DRAIN={party:{rate:.8,floor:20},den:{rate:.5,floor:35}};
@@ -632,7 +651,7 @@ function moodOf(c){const m=Math.min(c.belly,c.joy,c.energy);
   if(c.energy<25)return {k:'sad',label:'Drowsy',mult:.9};
   if(m>=70)return {k:'happy',label:'Radiant',mult:1.1};
   return {k:'ok',label:'Content',mult:1}}
-function giveXp(c,amt){const out=[];if(c.lv>=MAX_LV)return out;c.xp+=amt;while(c.lv<MAX_LV&&c.xp>=xpNeed(c.lv)){c.xp-=xpNeed(c.lv);c.lv++;out.push('lv');evoLevelled(c);const ml=learnset(c.sp).filter(x=>x[0]===c.lv).map(x=>MV[x[1]].n);if(ml.length)out.push('learn:'+ml.join(', '))}if(c.lv>=MAX_LV)c.xp=0;return out}
+function giveXp(c,amt){const out=[];ensureMoves(c);if(c.lv>=MAX_LV)return out;c.xp+=amt;while(c.lv<MAX_LV&&c.xp>=xpNeed(c.lv)){c.xp-=xpNeed(c.lv);c.lv++;out.push('lv');evoLevelled(c);const ml=learnset(c.sp).filter(x=>x[0]===c.lv&&learnMove(c,x[1])).map(x=>mvName(x[1],c.sp));if(ml.length)out.push('learn:'+ml.join(', '))}if(c.lv>=MAX_LV)c.xp=0;return out}
 function checkMedals(){let n=0;for(const m of MEDALS){if(!S.medals[m.id]&&m.f(S)){S.medals[m.id]=Date.now();toast(m.i+' Medal: '+m.n);n++}}if(n)save()}
 
 /* ============ evolution ============ */
@@ -835,7 +854,7 @@ function playGame(c=act()){if(c.sleeping){toast(c.name+' is asleep.');return}if(
 async function evolve(){const c=act(),from=c.sp,to=SP[from].evo;ac();
   const el=document.createElement('div');el.className='ov';el.innerHTML=`<div class="in center"><h3 id="et">Something is happening.</h3><div class="big-sprite" id="es">${draw(from,'ok')}</div></div>`;$('#layer').appendChild(el);
   SFX.evo();await sleep(700);$('#es',el).classList.add('flash');await sleep(550);
-  c.sp=to;evoReset(c);S.owned[to]=1;S.seen[to]=1;c.name=(c.name===SP[from].n)?SP[to].n:c.name;S.stats.evolves++;c.joy=100;c.belly=Math.max(c.belly,70);c.energy=Math.max(c.energy,60);
+  c.sp=to;ensureMoves(c);evoReset(c);S.owned[to]=1;S.seen[to]=1;c.name=(c.name===SP[from].n)?SP[to].n:c.name;S.stats.evolves++;c.joy=100;c.belly=Math.max(c.belly,70);c.energy=Math.max(c.energy,60);
   $('#es',el).innerHTML=draw(to,'happy');$('#et',el).textContent=`${esc(SP[from].n)} became ${SP[to].n}!`;
   $('.in',el).insertAdjacentHTML('beforeend',`<p>${SP[to].lore}</p><button class="btn pri" id="done">Marvellous</button>`);$('#done',el).onclick=()=>{el.remove();petKey='';paintHome(true);checkMedals()};
   setSilas('Evolved. I took notes. Several were about me.');save()}
@@ -876,7 +895,7 @@ function partyEditor(){let picking=false;const el=openSheet('<div id="pe"></div>
        const sp=SP[c.sp],md=moodOf(c);return `<div class="pslot"><div class="row" style="gap:10px;align-items:center;flex-wrap:nowrap"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':md.k)}</span><span class="grow" style="min-width:0"><span class="slot mono">${i===0?'Lead':'Slot '+(i+1)}</span><div class="nm">${esc(c.name)}</div><div class="row" style="gap:6px">${scTag(sp.sc)}<span class="mt mono">Lv ${c.lv}</span><span class="mt">${md.label}</span></div></span>
          <span class="pctl"><button class="btn sm ghost" data-up="${c.id}" aria-label="Move ${esc(c.name)} up" ${i===0?'disabled':''}>↑</button><button class="btn sm ghost" data-dn="${c.id}" aria-label="Move ${esc(c.name)} down" ${i===ps.length-1?'disabled':''}>↓</button><button class="btn sm ghost" data-rm="${c.id}" aria-label="Remove ${esc(c.name)}" ${ps.length<=1?'disabled':''}>✕</button></span></div>
          <div class="stat4 sm">${KS.map(([k,l])=>{const v=stat(c.sp,c.lv,k);return `<div class="${ps.length>1&&v===best[k]?'top':''}"><b>${v}</b><span>${l}</span></div>`}).join('')}</div>
-         <div class="row" style="gap:5px">${moveset(c.sp,c.lv).map(k=>`<span class="tag" style="background:${MV[k].t==='neutral'?'var(--muted)':SC[sp.sc].c}">${MV[k].n}</span>`).join('')}</div></div>`}).join('')}</div>
+         <div class="row" style="gap:5px">${ensureMoves(c).moves.map(k=>mvTag(k,c)).join('')}</div></div>`}).join('')}</div>
      <div style="height:12px"></div><button class="btn pri" style="width:100%" data-close>Done</button>`}
   el.addEventListener('click',e=>{const t=a=>e.target.closest('['+a+']');let b;
     if(t('data-close')){el.close();return}if(t('data-pick')){picking=true;paint();return}if(t('data-back')){picking=false;paint();return}
@@ -885,12 +904,12 @@ function partyEditor(){let picking=false;const el=openSheet('<div id="pe"></div>
     if(b=t('data-up')){partyMove(b.dataset.up,-1);SFX.tap();save();paint();return}
     if(b=t('data-dn')){partyMove(b.dataset.dn,1);SFX.tap();save();paint()}});
   paint()}
-function denDetail(id){const c=byId(id);if(!c)return;const sp=SP[c.sp],md=moodOf(c);const ms=moveset(c.sp,c.lv),inP=S.party.includes(c.id);
+function denDetail(id){const c=byId(id);if(!c)return;const sp=SP[c.sp],md=moodOf(c);const ms=ensureMoves(c).moves,inP=S.party.includes(c.id);
   const el=openSheet(`<div class="big-sprite" style="width:min(48%,190px)">${draw(c.sp,md.k)}</div><h3 class="center" style="margin-top:6px">${esc(c.name)}</h3><div class="center muted" style="margin-bottom:10px">${sp.n} · Lv ${c.lv} · ${md.label}${inP?' · '+(S.party[0]===c.id?'party lead':'in party'):''}</div>
    <div class="stat4"><div><b>${stat(c.sp,c.lv,'hp')}</b><span>HP</span></div><div><b>${stat(c.sp,c.lv,'atk')}</b><span>Atk</span></div><div><b>${stat(c.sp,c.lv,'def')}</b><span>Def</span></div><div><b>${stat(c.sp,c.lv,'spd')}</b><span>Spd</span></div></div>
    <div class="meters" style="margin:12px 0">${bar('Belly',c.belly)}${bar('Joy',c.joy)}${bar('Energy',c.energy,c.sleeping?'rest':'')}${bar('Bond',c.bond,'bond')}</div>
    <div class="acts" style="margin-bottom:12px"><button class="btn" data-cf>${ICON.feed}Feed</button><button class="btn" data-cp>${ICON.play}Pet</button><button class="btn" data-cr>${ICON.rest}${c.sleeping?'Wake':'Rest'}</button></div>
-   <div class="row" style="gap:6px;margin-bottom:10px">${ms.map(k=>`<span class="tag" style="background:${MV[k].t==='neutral'?'var(--muted)':SC[sp.sc].c}">${MV[k].n}</span>`).join('')}</div>
+   <div class="row" style="gap:6px;margin-bottom:10px;align-items:center">${ms.map(k=>mvTag(k,c)).join('')}<button class="btn sm" data-mvs style="margin-left:auto">Moves ${c.learned.length>4?`(${c.learned.length})`:''}${c.newMv&&c.newMv.length?' · new':''}</button></div>
    ${evoBlock(c)}
    <p class="muted" style="font-size:13px;margin:0 0 6px">${sp.lore}</p><p class="muted" style="font-size:13px;margin:0 0 12px">${c.favKnown?'Favourite food: '+FOOD[c.fav].n+'.':'Favourite food: still a mystery. Try a few.'}</p>
    <div class="row"><button class="btn pri grow" data-pt>${inP?'Remove from party':'Add to party'}</button><button class="btn grow" data-v ${c.id===S.active?'disabled':''}>${c.id===S.active?'At home':'Bring home'}</button><button class="btn" data-rn="${c.id}">Rename</button></div>
@@ -899,6 +918,7 @@ function denDetail(id){const c=byId(id);if(!c)return;const sp=SP[c.sp],md=moodOf
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close();
     if(e.target.closest('[data-cf]')){ac();feedSheet(c,again);return}
     if(e.target.closest('[data-cp]')){ac();if(!petOne(c)){toast('Let it sleep.');return}SFX.pet();save();again();return}
+    if(e.target.closest('[data-mvs]')){ac();el.remove();movePicker(c,()=>denDetail(id));return}
     if(e.target.closest('[data-cr]')){ac();toggleRest(c);again();return}
     if(e.target.closest('[data-pt]')){if(inP?partyRemove(id):partyAdd(id)){SFX.tap();save();again()}return}
     if(e.target.closest('[data-v]')){S.active=id;save();el.close();toast(c.name+(inP?' is home.':' is visiting home.'));route('home');return}
@@ -907,6 +927,22 @@ function denDetail(id){const c=byId(id);if(!c)return;const sp=SP[c.sp],md=moodOf
 function renameDlg(id){const c=byId(id);const el=openSheet(`<h3>Rename</h3><input class="txt" id="rnin" maxlength="14" value="${esc(c.name)}" aria-label="Name"><div class="row" style="margin-top:12px"><button class="btn pri grow" id="rok">Save</button><button class="btn" data-close>Cancel</button></div>`);const i=$('#rnin',el);i.focus();i.select();
   const ok=()=>{const v=i.value.trim().slice(0,14);if(v){c.name=v;save();el.close();if(view==='home')paintHome(true);else if(view==='den')renderDen($('#view'))}};$('#rok',el).onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok()};el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()})}
 
+/* ---- moves: four equipped out of everything learned ---- */
+function mvTag(k,c){const m=MV[k];return `<span class="tag" style="background:${m.t==='neutral'?'var(--muted)':SC[SP[c.sp].sc].c}">${esc(mvName(k,c.sp))}</span>`}
+function mvLine(m){return m.p?`Power ${m.p} · Acc ${m.a}`:esc(m.d||'Utility')}
+function movePicker(c,onClose){ensureMoves(c);const fresh=new Set(c.newMv||[]);delete c.newMv;save();
+  const el=openSheet('<div id="mp"></div>',onClose);
+  const paint=()=>{const eq=c.moves,sc=SP[c.sp].sc;
+    $('#mp',el).innerHTML=`<h3>${esc(c.name)}'s moves</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">Four go into battle. Tap to equip or unequip. ${eq.length}/4 equipped.</p>
+    <div class="list">${c.learned.map(k=>{const m=MV[k],on=eq.includes(k),full=!on&&eq.length>=4;
+      return `<button class="item" data-mk="${k}" ${full?'aria-disabled="true"':''} style="${on?'outline:2px solid var(--accent);':''}${full?'opacity:.55':''}"><span class="ic" style="background:${m.t==='neutral'?'var(--muted)':SC[sc].c};color:#fff;font-weight:700">${on?eq.indexOf(k)+1:''}</span><span class="grow"><div class="nm">${esc(mvName(k,c.sp))}${fresh.has(k)?' <span class="tag" style="background:var(--good)">New</span>':''}</div><div class="ds">${m.t==='neutral'?'Neutral':SC[sc].n} · ${mvLine(m)}</div></span></button>`}).join('')}</div>
+    <p class="muted" id="mpn" style="font-size:12.5px;min-height:1em;margin:8px 0 0"></p>
+    <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn pri" data-close>Done</button></div>`};
+  el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}const b=e.target.closest('[data-mk]');if(!b)return;const k=b.dataset.mk,i=c.moves.indexOf(k);
+    if(i>=0){if(c.moves.length<=1){$('#mpn',el).textContent='Keep at least one move.';return}c.moves.splice(i,1)}
+    else{if(c.moves.length>=4){$('#mpn',el).textContent='Four already. Unequip one first.';return}c.moves.push(k)}
+    SFX.tap();save();paint()});
+  paint();return el}
 /* ============ SHOP ============ */
 function renderShop(m){
   const rows=Object.keys(FOOD).map(k=>{const f=FOOD[k];return `<div class="item"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${f.n}</div><div class="ds">${f.d}</div></span><span class="mono muted">×${S.inv[k]||0}</span><button class="btn sm" data-buy="${k}" ${S.glints<f.price?'disabled':''}><i class="glint"></i>${f.price}</button></div>`}).join('');
@@ -940,7 +976,7 @@ function parseSaveCode(txt){
   if(!txt)return {err:'Paste a save code first.'};
   if(!txt.startsWith(SAVE_TAG))return {err:'That is not a Gloamlings save code.'};
   let r;try{r=JSON.parse(decodeURIComponent(escape(atob(txt.slice(SAVE_TAG.length)))))}catch(e){return {err:'That code is damaged or incomplete. Copy it again in full.'}}
-  if(!r||typeof r!=='object'||(r.v!==1&&r.v!==2)||!Array.isArray(r.crea)||!r.crea.length||!r.onboard||typeof r.glints!=='number'||!r.inv||!r.seen||!r.owned)return {err:'That code is not a usable Gloamlings save.'};
+  if(!r||typeof r!=='object'||![1,2,3].includes(r.v)||!Array.isArray(r.crea)||!r.crea.length||!r.onboard||typeof r.glints!=='number'||!r.inv||!r.seen||!r.owned)return {err:'That code is not a usable Gloamlings save.'};
   return {save:migrate(r)}}
 function exportSave(){
   save();const code=saveCode();
@@ -1062,7 +1098,7 @@ function stWeigh(f,p,v,x){
 
 /* ============ BATTLE ============ */
 let B=null;
-function mkB(spec,isP){const id=spec.sp,L=spec.lv,mood=isP?moodOf(spec).mult:1;const hp=stat(id,L,'hp');return {ref:spec,id:spec.id||uid(),sp:id,name:isP?spec.name:SP[id].n,lv:L,t:SP[id].t,sc:SP[id].sc,maxHp:hp,hp,atk:stat(id,L,'atk'),def:stat(id,L,'def'),spd:stat(id,L,'spd'),st:{atk:0,def:0},guard:false,moves:moveset(id,L),mood,fainted:false,isP,used:false,sts:[],last:null}}
+function mkB(spec,isP){const id=spec.sp,L=spec.lv,mood=isP?moodOf(spec).mult:1;const hp=stat(id,L,'hp');return {ref:spec,id:spec.id||uid(),sp:id,name:isP?spec.name:SP[id].n,lv:L,t:SP[id].t,sc:SP[id].sc,maxHp:hp,hp,atk:stat(id,L,'atk'),def:stat(id,L,'def'),spd:stat(id,L,'spd'),st:{atk:0,def:0},guard:false,moves:isP?ensureMoves(spec).moves.slice():bestFour(id,L),mood,fainted:false,isP,used:false,sts:[],last:null}}
 function beginBattle(cfg){
   const party=S.party.map(byId).filter(Boolean).map(c=>mkB(c,true));
   if(!party.length){toast('Your party is empty.');return}
@@ -1083,7 +1119,7 @@ async function say(t,ms=850){const l=$('#blog');if(!l)return;l.textContent=t;awa
 function mainMenu(){if(B.over)return;const m=$('#bmenu');const wild=B.kind==='wild';
   m.innerHTML=`<div class="menu"><button class="btn pri" data-b="fight">Fight</button><button class="btn" data-b="swap" ${B.party.filter(x=>!x.fainted).length<2||stTrapped(cur())?'disabled':''}>Swap</button><button class="btn" data-b="coax" ${wild&&(S.inv.charm||0)>0?'':'disabled'}>Coax ×${S.inv.charm||0}</button><button class="btn" data-b="flee" ${wild&&!stTrapped(cur())?'':'disabled'}>${wild?'Flee':'No fleeing'}</button></div>`;$('#blog').textContent='What now?';
   m.onclick=e=>{const b=e.target.closest('[data-b]');if(!b||B.busy)return;SFX.tap();({fight:moveMenu,swap:swapMenu,coax:()=>doCoax(),flee:()=>doFlee()})[b.dataset.b]()}}
-function moveMenu(){const p=cur(),m=$('#bmenu');m.innerHTML=`<div class="menu">${p.moves.map(k=>{const v=MV[k],sl=stSealed(p,k);return `<button class="mv" style="border-color:${v.t==='neutral'?'var(--muted)':SC[p.sc].c}" data-mv="${k}" ${sl?'disabled':''}><b>${v.n}</b><small>${sl?'Sealed':v.p?'Power '+v.p:v.d}</small></button>`}).join('')}</div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
+function moveMenu(){const p=cur(),m=$('#bmenu');m.innerHTML=`<div class="menu">${p.moves.map(k=>{const v=MV[k],sl=stSealed(p,k);return `<button class="mv" style="border-color:${v.t==='neutral'?'var(--muted)':SC[p.sc].c}" data-mv="${k}" ${sl?'disabled':''}><b>${mvName(k,p.sp)}</b><small>${sl?'Sealed':v.p?'Power '+v.p:v.d}</small></button>`}).join('')}</div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
   m.onclick=e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return mainMenu();const b=e.target.closest('[data-mv]');if(b&&!b.disabled)round({type:'move',mv:b.dataset.mv})}}
 function swapMenu(forced){const m=$('#bmenu');m.innerHTML=`<div class="list">${B.party.map((p,i)=>`<button class="item" data-sw="${i}" ${p.fainted||i===B.pi?'disabled':''}><span class="ic" style="padding:2px">${draw(p.sp,'ok')}</span><span><div class="nm">${esc(p.name)} <span class="mono muted">Lv${p.lv}</span></div><div class="ds">${p.fainted?'Fainted':p.hp+'/'+p.maxHp+' HP'}</div></span></button>`).join('')}</div>${forced?'':'<button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>'}`;
   m.onclick=async e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return mainMenu();const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;const i=+b.dataset.sw;if(forced){await doSwap(i);B.busy=false;mainMenu()}else round({type:'swap',i})}}
@@ -1112,7 +1148,7 @@ function fx(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;e
 const FX_CLS=['faint','lunge-me','lunge-foe','shake','flash'];function clearFx(el){if(el)el.classList.remove(...FX_CLS)}
 function floatDmg(side,txt){const a=$('.arena');if(!a)return;const t=$(side==='foe'?'#ffoe':'#fme');const r=t.getBoundingClientRect(),ar=a.getBoundingClientRect();const d=document.createElement('div');d.className='dmg';d.textContent=txt;d.style.left=(r.left-ar.left+r.width*.4)+'px';d.style.top=(r.top-ar.top+r.height*.25)+'px';a.appendChild(d);setTimeout(()=>d.remove(),1000)}
 async function doMove(a,d,mk){const m=MV[mk],aSide=a.isP?'me':'foe',dSide=a.isP?'foe':'me';
-  a.last=mk;await say(`${a.name} uses ${m.n}.`,500);fx($(a.isP?'#fme':'#ffoe'),a.isP?'lunge-me':'lunge-foe');
+  a.last=mk;await say(`${a.name} uses ${mvName(mk,a.sp)}.`,500);fx($(a.isP?'#fme':'#ffoe'),a.isP?'lunge-me':'lunge-foe');
   if(Math.random()*100>=m.a*(m.p||(m.st&&!m.st.self)?stMul(a,'acc'):1)){SFX.miss();await say('It missed.',650);return}
   if(!m.p){
     if((m.fx==='guard'||m.fx==='focus')&&stFlag(a,'noBuff')){await say(`${a.name} can't steady itself.`,650)}
@@ -1148,11 +1184,11 @@ async function victory(){B.over=true;$('#bmenu').innerHTML='';SFX.win();await sa
   let gift='';if(B.kind==='boss'&&!S.cleared[B.zone.id]){S.cleared[B.zone.id]=Date.now();if(B.zone.boss.gift&&!S.owned[B.zone.boss.gift]){const g=newCreature(B.zone.boss.gift,8);S.crea.push(g);if(S.party.length<3)S.party.push(g.id);gift=g.id}}
   S.last=Date.now();save();checkMedals();
   const egg=maybeEgg(B.kind,B.zone);if(egg)save();
-  $('#bt').querySelector('.bt').innerHTML=`<div class="card pad center" style="display:grid;gap:10px"><h2>${B.kind==='boss'?'Trial cleared':'Victory'}</h2><p style="margin:0">+${Math.round(gl)} glints · +${B.xp} XP</p>${msgs.length?`<div class="muted">${msgs.map(esc).join('<br>')}</div>`:''}${evo?'<div><b>Someone at home is ready to evolve.</b></div>':''}${egg?`<div class="card pad" style="background:var(--accent-soft)"><b>You found an egg.</b><div class="muted" style="font-size:13px">It will hatch in ${EGG_H[B.kind]} hours. Check the Den.</div></div>`:''}
+  $('#bt').querySelector('.bt').innerHTML=`<div class="card pad center" style="display:grid;gap:10px"><h2>${B.kind==='boss'?'Trial cleared':'Victory'}</h2><p style="margin:0">+${Math.round(gl)} glints · +${B.xp} XP</p>${msgs.length?`<div class="muted">${msgs.map(esc).join('<br>')}</div>`:''}${evo?'<div><b>Someone at home is ready to evolve.</b></div>':''}${B.party.map(bp=>byId(bp.ref.id)).filter(c=>c&&c.newMv&&c.newMv.length).map(c=>`<button class="btn sm" data-mvpick="${c.id}">${esc(c.name)} learned something new: choose moves</button>`).join('')}${egg?`<div class="card pad" style="background:var(--accent-soft)"><b>You found an egg.</b><div class="muted" style="font-size:13px">It will hatch in ${EGG_H[B.kind]} hours. Check the Den.</div></div>`:''}
     ${gift?`<div class="card pad" style="background:var(--accent-soft)"><div class="big-sprite" style="width:min(44%,170px)">${draw('backlink','happy')}</div><b>Silas hands over a Gloamling.</b><p class="muted" style="margin:4px 0 0">"This is Backlink. Don't ask. It's been in the vault a while, quietly connecting things. It's yours now, level 8."</p></div>`:''}
     <div class="row" style="justify-content:center"><button class="btn pri" id="bdone">Back to the fen</button>${B.kind==='wild'?'<button class="btn" id="bagain">Wander on</button>':''}</div></div>`;
   S.silasNote=silasLine('win');
-  $('#bdone').onclick=()=>{endBattle()};const ag=$('#bagain');if(ag)ag.onclick=()=>{const z=B.zone;endBattle();startWild(ZONES.indexOf(z))}}
+  $('#bt').querySelectorAll('[data-mvpick]').forEach(b=>b.onclick=()=>{const c=byId(b.dataset.mvpick);if(c)movePicker(c,()=>{b.remove()})});$('#bdone').onclick=()=>{endBattle()};const ag=$('#bagain');if(ag)ag.onclick=()=>{const z=B.zone;endBattle();startWild(ZONES.indexOf(z))}}
 async function defeat(){B.over=true;$('#bmenu').innerHTML='';await say('Everyone is down.',900);
   for(const bp of B.party){const c=byId(bp.ref.id);if(c){c.joy=Math.max(0,c.joy-8)}}S.last=Date.now();S.silasNote=silasLine('lose');save();
   $('#bt').querySelector('.bt').innerHTML=`<div class="card pad center" style="display:grid;gap:10px"><h2>Not today</h2><p class="muted" style="margin:0">Silas drags you out by the collar. Nothing lost but a little joy. Feed them something, level up, try again.</p><button class="btn pri" id="bdone">Back to the fen</button></div>`;$('#bdone').onclick=endBattle}

@@ -1,5 +1,10 @@
-function learnset(id){const sp=SP[id];if(id==='backlink')return [[1,'wikilink'],[1,'dry'],[8,'headbutt'],[10,'xref'],[16,'shade'],[22,'graph']];const p=POOL[sp.t];return [[1,'nuzzle'],[1,p[0]],[4,p[1]],[7,'headbutt'],[9,p[2]],[14,p[3]],[20,p[4]]]}
-function moveset(id,L){const l=learnset(id).filter(x=>x[0]<=L).map(x=>x[1]);return l.slice(-4)}
+function learnset(id){const sp=SP[id];if(sp.learn)return sp.learn;if(id==='backlink')return [[1,'wikilink'],[1,'dry'],[8,'headbutt'],[10,'xref'],[16,'shade'],[22,'graph']];const sl=SC_LEARN[sp.sc];if(sl&&sl.length)return [[1,'nuzzle']].concat(sl);const p=POOL[sp.t];return [[1,'nuzzle'],[1,p[0]],[4,p[1]],[7,'headbutt'],[9,p[2]],[14,p[3]],[20,p[4]]]}
+function learnedBy(id,L){return [...new Set(learnset(id).filter(x=>x[0]<=L).map(x=>x[1]))].filter(k=>MV[k])}
+/* Best four for wild creatures and bosses: the four most recently learned. Learnsets are ordered
+   weakest to strongest, so this is the strongest set; it is also the pre-2.0 rule, so balance holds. */
+function bestFour(id,L){return learnedBy(id,L).slice(-4)}
+function moveset(id,L){return bestFour(id,L)}
+function mvName(k,spId){const m=MV[k];return (m.var&&m.var[spId])||m.n}
 /* ---- levels: cap, stat growth, XP curve. Starting values; the simulator pass tunes them. ----
    Stats grow by the same factor every level (GROW10 per 10 levels), and battle damage also
    scales with the attacker's growth (lvDmg), so an equal-level fight takes about the same number
