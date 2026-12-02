@@ -18,3 +18,6 @@ Hosted with GitHub Pages from the `main` branch root. After changing files, bump
 The output stays one file because browsers block ES modules opened from `file://`.
 
 Tools can load the data in plain Node with `require('./tools/load-data')`, which returns `SP`, `MV`, `ZONES`, `FOOD`, `MEDALS` and the rest.
+
+### School move files
+Each school's moves live in their own file, `src/data/moves/<school>.js`: moves are added to `MV`, any new statuses to `STATUS`, and the learnset to `SC_LEARN.<school>`. Move ids carry a two-letter school prefix (`or_`, `ch_`, `ru_`, `dr_`, `bl_`, `vo_`, `li_`, `sh_`, `ho_`, `an_`, `wi_`). These files load after `data/statuses.js`, so school files can be edited in parallel without touching shared files.
