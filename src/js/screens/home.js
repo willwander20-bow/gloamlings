@@ -69,7 +69,7 @@ function feedSheet(c=act(),after){if(c.sleeping){toast(c.name+' is asleep. Wake 
   el.addEventListener('click',e=>{const b=e.target.closest('[data-food]');if(b){feed(b.dataset.food,c);el.close();after&&after()}if(e.target.closest('[data-close]'))el.close()})}
 /* feeds one creature from the pantry; returns its line, or null if it was not hungry */
 function feedOne(c,k){const f=FOOD[k];if(c.belly>=96||!(S.inv[k]>0))return null;
-  S.inv[k]--;c.belly=Math.min(100,c.belly+f.belly);c.joy=Math.min(100,c.joy+f.joy);c.bond=Math.min(100,c.bond+.6);let msg='Nom.';
+  S.inv[k]--;evoCared(c);c.belly=Math.min(100,c.belly+f.belly);c.joy=Math.min(100,c.joy+f.joy);c.bond=Math.min(100,c.bond+.6);let msg='Nom.';
   if(f.t&&f.t===SP[c.sp].t){c.joy=Math.min(100,c.joy+10);c.bond=Math.min(100,c.bond+1);msg='Right at home with that one.'}
   if(c.fav===k){c.joy=Math.min(100,c.joy+14);c.bond=Math.min(100,c.bond+2);c.favKnown=true;msg='That is its favourite. It looks personally vindicated.'}
   S.stats.fed++;return msg}
@@ -101,7 +101,7 @@ function playGame(c=act()){if(c.sleeping){toast(c.name+' is asleep.');return}if(
   function spawn(){if(ended)return;const gold=Math.random()<.14,w=document.createElement('button');w.className='wisp'+(gold?' gold':'');w.setAttribute('aria-label','Wisp');w.style.left=(10+Math.random()*80)+'%';w.style.top=(12+Math.random()*76)+'%';let hit=false;
     const down=e=>{e.preventDefault();if(hit)return;hit=true;score+=gold?3:1;$('#ws',el).textContent=score;gold?SFX.gold():SFX.wisp();w.classList.add('pop');setTimeout(()=>w.remove(),250)};w.addEventListener('pointerdown',down);wa.appendChild(w);setTimeout(()=>{if(!hit)w.remove()},900)}
   const sp=setInterval(spawn,520),tm=setInterval(()=>{time--;$('#wt',el).textContent=time+'s';if(time<=0){clearInterval(sp);clearInterval(tm);ended=true;finish()}},1000);spawn();
-  function finish(){const joy=Math.min(45,6+score*3),xp=score*3,gl=score;c.joy=Math.min(100,c.joy+joy);c.energy=Math.max(0,c.energy-14);c.belly=Math.max(0,c.belly-5);c.bond=Math.min(100,c.bond+Math.min(3,score*.4));S.glints+=gl;S.stats.plays++;const r=giveXp(c,xp);save();SFX.win();
+  function finish(){const joy=Math.min(45,6+score*3),xp=score*3,gl=score;c.joy=Math.min(100,c.joy+joy);c.energy=Math.max(0,c.energy-14);c.belly=Math.max(0,c.belly-5);c.bond=Math.min(100,c.bond+Math.min(3,score*.4));S.glints+=gl;S.stats.plays++;evoCared(c);const r=giveXp(c,xp);save();SFX.win();
     $('.in',el).innerHTML=`<div class="center"><h3>${score>=14?'Excellent chaos':score>=7?'Respectable chasing':'A start'}</h3><p>${score} caught. Joy +${joy}, XP +${xp}, ${gl} glints.</p>${r.includes('lv')?`<p><b>${esc(c.name)} reached level ${c.lv}.</b></p>`:''}<div class="big-sprite">${draw(c.sp,'dizzy')}</div><button class="btn pri" id="done" style="margin-top:10px">Back home</button></div>`;
     $('#done',el).onclick=()=>{el.remove();petKey='';paintHome(true);setTemp('dizzy',3200);checkMedals();if(r.includes('lv'))SFX.lvl()}}}
 
@@ -109,7 +109,7 @@ function playGame(c=act()){if(c.sleeping){toast(c.name+' is asleep.');return}if(
 async function evolve(){const c=act(),from=c.sp,to=SP[from].evo;ac();
   const el=document.createElement('div');el.className='ov';el.innerHTML=`<div class="in center"><h3 id="et">Something is happening.</h3><div class="big-sprite" id="es">${draw(from,'ok')}</div></div>`;$('#layer').appendChild(el);
   SFX.evo();await sleep(700);$('#es',el).classList.add('flash');await sleep(550);
-  c.sp=to;S.owned[to]=1;S.seen[to]=1;c.name=(c.name===SP[from].n)?SP[to].n:c.name;S.stats.evolves++;c.joy=100;c.belly=Math.max(c.belly,70);c.energy=Math.max(c.energy,60);
+  c.sp=to;evoReset(c);S.owned[to]=1;S.seen[to]=1;c.name=(c.name===SP[from].n)?SP[to].n:c.name;S.stats.evolves++;c.joy=100;c.belly=Math.max(c.belly,70);c.energy=Math.max(c.energy,60);
   $('#es',el).innerHTML=draw(to,'happy');$('#et',el).textContent=`${esc(SP[from].n)} became ${SP[to].n}!`;
   $('.in',el).insertAdjacentHTML('beforeend',`<p>${SP[to].lore}</p><button class="btn pri" id="done">Marvellous</button>`);$('#done',el).onclick=()=>{el.remove();petKey='';paintHome(true);checkMedals()};
   setSilas('Evolved. I took notes. Several were about me.');save()}

@@ -104,6 +104,7 @@ nav.tabs button .dot{position:absolute;margin:-2px 0 0 18px;width:9px;height:9px
 .acts .btn{flex-direction:column;gap:3px;padding:10px 6px;min-height:62px;font-size:13px}
 .acts .btn svg{width:22px;height:22px}
 .evo{background:linear-gradient(90deg,var(--accent-soft),var(--panel));border:1px solid var(--accent);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.evreq{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;display:grid;gap:6px;font-size:13px}.evreq .eh{font-weight:700;font-size:13.5px}.evreq .er{display:flex;gap:8px;align-items:baseline}.evreq .er .ck{width:14px;color:var(--muted)}.evreq .er.ok .ck{color:var(--good)}.evreq .er.ok .grow{color:var(--muted)}
 .sheet{position:fixed;inset:0;z-index:40;background:rgba(8,16,16,.55);display:flex;align-items:flex-end;justify-content:center;padding:0 max(0px,env(safe-area-inset-left,0px))}
 .sheet .box{background:var(--panel);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:86vh;overflow:auto;border:1px solid var(--line)}
 @media (min-width:700px){.sheet{align-items:center}.sheet .box{border-radius:22px}}
