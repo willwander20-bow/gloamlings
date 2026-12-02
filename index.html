@@ -1036,6 +1036,116 @@ const STATUS={
  entangle:{n:'Entangle',i:'🌿',lbl:'Tangled',bad:true,dur:[3,3],stack:'extend',max:5,immune:['moss'],mod:{spd:.5},txt:{on:'{n} is tangled up.',off:'{n} tears loose.'}},
  frenzy:{n:'Frenzy',i:'🌀',lbl:'Frenzied',bad:true,dur:[2,3],stack:'refresh',ignore:.5,mod:{atk:1.2},txt:{on:'{n} goes wild.',ignore:'{n} ignores you completely.',off:'{n} calms down.'}}
 };
+/* Order school moves. Filled by the ticket "School moves, batch 1".
+   - Moves go into MV below, ids prefixed 'or_' so schools never clash (fields: see data/moves.js).
+   - New statuses for this school go into STATUS below (fields: see data/statuses.js).
+   - SC_LEARN.order is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
+     While it is empty, Order creatures use their old element pool. */
+Object.assign(MV,{
+});
+Object.assign(STATUS,{
+});
+SC_LEARN.order=[];
+/* Chaos school moves. Filled by the ticket "School moves, batch 1".
+   - Moves go into MV below, ids prefixed 'ch_' so schools never clash (fields: see data/moves.js).
+   - New statuses for this school go into STATUS below (fields: see data/statuses.js).
+   - SC_LEARN.chaos is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
+     While it is empty, Chaos creatures use their old element pool. */
+Object.assign(MV,{
+});
+Object.assign(STATUS,{
+});
+SC_LEARN.chaos=[];
+/* Rune school moves. Filled by the ticket "School moves, batch 1".
+   - Moves go into MV below, ids prefixed 'ru_' so schools never clash (fields: see data/moves.js).
+   - New statuses for this school go into STATUS below (fields: see data/statuses.js).
+   - SC_LEARN.rune is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
+     While it is empty, Rune creatures use their old element pool. */
+Object.assign(MV,{
+});
+Object.assign(STATUS,{
+});
+SC_LEARN.rune=[];
+/* Dream school moves. Filled by the ticket "School moves, batch 2".
+   - Moves go into MV below, ids prefixed 'dr_' so schools never clash (fields: see data/moves.js).
+   - New statuses for this school go into STATUS below (fields: see data/statuses.js).
+   - SC_LEARN.dream is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
+     While it is empty, Dream creatures use their old element pool. */
+Object.assign(MV,{
+});
+Object.assign(STATUS,{
+});
+SC_LEARN.dream=[];
+/* Blood school moves. Filled by the ticket "School moves, batch 2".
+   - Moves go into MV below, ids prefixed 'bl_' so schools never clash (fields: see data/moves.js).
+   - New statuses for this school go into STATUS below (fields: see data/statuses.js).
+   - SC_LEARN.blood is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
+     While it is empty, Blood creatures use their old element pool. */
+Object.assign(MV,{
+});
+Object.assign(STATUS,{
+});
+SC_LEARN.blood=[];
+/* Void school moves. Filled by the ticket "School moves, batch 2".
+   - Moves go into MV below, ids prefixed 'vo_' so schools never clash (fields: see data/moves.js).
+   - New statuses for this school go into STATUS below (fields: see data/statuses.js).
+   - SC_LEARN.void is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
+     While it is empty, Void creatures use their old element pool. */
+Object.assign(MV,{
+});
+Object.assign(STATUS,{
+});
+SC_LEARN.void=[];
+/* Light school moves. Filled by the ticket "School moves, batch 3".
+   - Moves go into MV below, ids prefixed 'li_' so schools never clash (fields: see data/moves.js).
+   - New statuses for this school go into STATUS below (fields: see data/statuses.js).
+   - SC_LEARN.light is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
+     While it is empty, Light creatures use their old element pool. */
+Object.assign(MV,{
+});
+Object.assign(STATUS,{
+});
+SC_LEARN.light=[];
+/* Shadow school moves. Filled by the ticket "School moves, batch 3".
+   - Moves go into MV below, ids prefixed 'sh_' so schools never clash (fields: see data/moves.js).
+   - New statuses for this school go into STATUS below (fields: see data/statuses.js).
+   - SC_LEARN.shadow is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
+     While it is empty, Shadow creatures use their old element pool. */
+Object.assign(MV,{
+});
+Object.assign(STATUS,{
+});
+SC_LEARN.shadow=[];
+/* Hollow school moves. Filled by the ticket "School moves, batch 3".
+   - Moves go into MV below, ids prefixed 'ho_' so schools never clash (fields: see data/moves.js).
+   - New statuses for this school go into STATUS below (fields: see data/statuses.js).
+   - SC_LEARN.hollow is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
+     While it is empty, Hollow creatures use their old element pool. */
+Object.assign(MV,{
+});
+Object.assign(STATUS,{
+});
+SC_LEARN.hollow=[];
+/* Ancestral school moves. Filled by the ticket "School moves, batch 4".
+   - Moves go into MV below, ids prefixed 'an_' so schools never clash (fields: see data/moves.js).
+   - New statuses for this school go into STATUS below (fields: see data/statuses.js).
+   - SC_LEARN.ancestral is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
+     While it is empty, Ancestral creatures use their old element pool. */
+Object.assign(MV,{
+});
+Object.assign(STATUS,{
+});
+SC_LEARN.ancestral=[];
+/* Wild school moves. Filled by the ticket "School moves, batch 4".
+   - Moves go into MV below, ids prefixed 'wi_' so schools never clash (fields: see data/moves.js).
+   - New statuses for this school go into STATUS below (fields: see data/statuses.js).
+   - SC_LEARN.wild is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
+     While it is empty, Wild creatures use their old element pool. */
+Object.assign(MV,{
+});
+Object.assign(STATUS,{
+});
+SC_LEARN.wild=[];
 /* ============ status engine ============
    Statuses live on battle fighters (mkB objects) as b.sts=[{id,left,stacks,fresh,mv}], never on saved creatures.
    Moves apply them with st:{id,ch,self} (ch = percent chance, default 100; self targets the user);
