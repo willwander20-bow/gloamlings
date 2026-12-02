@@ -822,7 +822,7 @@ function feed(k,c=act()){if(c.belly>=96){if(onHome(c))setSilas(c.name+' is full.
   const msg=feedOne(c,k);SFX.eat();toast(msg);save();
   if(onHome(c)){hearts(3);hop();setSilas(msg);paintHome();setTemp('eating',2400)}else paintHome();checkMedals()}
 function petOne(c){if(c.sleeping)return false;c.joy=Math.min(100,c.joy+2);c.bond=Math.min(100,c.bond+.25);return true}
-function toggleRest(c=act()){if(c.sleeping){c.sleeping=false;toast(c.name+' woke up, unimpressed.')}else{if(c.energy>=98){toast(c.name+' is wide awake.');if(onHome(c))setSilas('It is not tired. Trying to put it to bed anyway is brave of you.');return}c.sleeping=true;SFX.pet();toast(c.name+' curls up.')}save();petKey='';paintHome(true)}
+function toggleRest(c=act()){if(c.sleeping){c.sleeping=false;c.wokeAt=Date.now();toast(c.name+' woke up, unimpressed.')}else{if(c.energy>=98){toast(c.name+' is wide awake.');if(onHome(c))setSilas('It is not tired. Trying to put it to bed anyway is brave of you.');return}c.sleeping=true;delete c.wokeAt;SFX.pet();toast(c.name+' curls up.')}save();petKey='';paintHome(true)}
 
 /* ---- care for the whole party in one go ---- */
 function careParty(){const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(c=>!c.sleeping),hungry=awake.filter(c=>c.belly<96);
@@ -888,17 +888,18 @@ function partyEditor(){let picking=false;const el=openSheet('<div id="pe"></div>
   const KS=[['hp','HP'],['atk','Atk'],['def','Def'],['spd','Spd']];
   function paint(){const box=$('#pe',el),ps=S.party.map(byId).filter(Boolean);
     if(picking){const pool=S.crea.filter(c=>!S.party.includes(c.id)).sort((a,b)=>b.lv-a.lv);
-      box.innerHTML=`<h3>Add to party</h3>${pool.length?`<div class="list">${pool.map(c=>{const sp=SP[c.sp];return `<button class="item" data-add="${c.id}"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':'ok')}</span><span class="grow"><div class="nm">${esc(c.name)} ${scTag(sp.sc)}</div><div class="ds mono">Lv ${c.lv} · ${KS.map(([k,l])=>l+' '+stat(c.sp,c.lv,k)).join(' · ')}</div></span></button>`}).join('')}</div>`:'<p class="muted">Everyone you have is already in the party.</p>'}<div style="height:12px"></div><button class="btn" style="width:100%" data-back>Back</button>`;return}
+      box.innerHTML=`<h3>Add to party</h3>${pool.length?`<div class="list">${pool.map(c=>{const sp=SP[c.sp];return `<button class="item" data-add="${c.id}"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':'ok')}</span><span class="grow"><div class="nm">${esc(c.name)} ${scTag(sp.sc)}</div><div class="ds mono">${c.sleeping?'Asleep · ':''}Lv ${c.lv} · ${KS.map(([k,l])=>l+' '+stat(c.sp,c.lv,k)).join(' · ')}</div></span></button>`}).join('')}</div>`:'<p class="muted">Everyone you have is already in the party.</p>'}<div style="height:12px"></div><button class="btn" style="width:100%" data-back>Back</button>`;return}
     const best={};for(const[k]of KS)best[k]=Math.max(...ps.map(c=>stat(c.sp,c.lv,k)));
-    box.innerHTML=`<h3>Party</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">Up to three. Slot 1 leads every fight; the rest follow in order. Highest stat in each column is marked.</p>
+    box.innerHTML=`<h3>Party</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">Up to three. Slot 1 leads every fight; the rest follow in order. Highest stat in each column is marked. Sleeping creatures sit fights out; one woken for a fight starts groggy.</p>
      <div class="pslots">${[0,1,2].map(i=>{const c=ps[i];if(!c)return `<div class="pslot empty"><span class="slot mono">Slot ${i+1}</span><button class="btn sm" data-pick ${S.crea.length>ps.length?'':'disabled'}>+ Add</button></div>`;
-       const sp=SP[c.sp],md=moodOf(c);return `<div class="pslot"><div class="row" style="gap:10px;align-items:center;flex-wrap:nowrap"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':md.k)}</span><span class="grow" style="min-width:0"><span class="slot mono">${i===0?'Lead':'Slot '+(i+1)}</span><div class="nm">${esc(c.name)}</div><div class="row" style="gap:6px">${scTag(sp.sc)}<span class="mt mono">Lv ${c.lv}</span><span class="mt">${md.label}</span></div></span>
+       const sp=SP[c.sp],md=moodOf(c);return `<div class="pslot"><div class="row" style="gap:10px;align-items:center;flex-wrap:nowrap"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':md.k)}</span><span class="grow" style="min-width:0"><span class="slot mono">${i===0?'Lead':'Slot '+(i+1)}</span><div class="nm">${esc(c.name)}</div><div class="row" style="gap:6px">${scTag(sp.sc)}<span class="mt mono">Lv ${c.lv}</span><span class="mt">${c.sleeping?'Asleep · sits out fights':md.label}</span>${c.sleeping?`<button class="btn sm" data-wake="${c.id}" aria-label="Wake ${esc(c.name)}">Wake</button>`:''}</div></span>
          <span class="pctl"><button class="btn sm ghost" data-up="${c.id}" aria-label="Move ${esc(c.name)} up" ${i===0?'disabled':''}>↑</button><button class="btn sm ghost" data-dn="${c.id}" aria-label="Move ${esc(c.name)} down" ${i===ps.length-1?'disabled':''}>↓</button><button class="btn sm ghost" data-rm="${c.id}" aria-label="Remove ${esc(c.name)}" ${ps.length<=1?'disabled':''}>✕</button></span></div>
          <div class="stat4 sm">${KS.map(([k,l])=>{const v=stat(c.sp,c.lv,k);return `<div class="${ps.length>1&&v===best[k]?'top':''}"><b>${v}</b><span>${l}</span></div>`}).join('')}</div>
          <div class="row" style="gap:5px">${ensureMoves(c).moves.map(k=>mvTag(k,c)).join('')}</div></div>`}).join('')}</div>
      <div style="height:12px"></div><button class="btn pri" style="width:100%" data-close>Done</button>`}
   el.addEventListener('click',e=>{const t=a=>e.target.closest('['+a+']');let b;
     if(t('data-close')){el.close();return}if(t('data-pick')){picking=true;paint();return}if(t('data-back')){picking=false;paint();return}
+    if(b=t('data-wake')){const c=byId(b.dataset.wake);if(c&&c.sleeping){toggleRest(c);SFX.tap()}paint();return}
     if(b=t('data-add')){if(partyAdd(b.dataset.add)){SFX.tap();save()}picking=false;paint();return}
     if(b=t('data-rm')){if(partyRemove(b.dataset.rm)){SFX.tap();save()}paint();return}
     if(b=t('data-up')){partyMove(b.dataset.up,-1);SFX.tap();save();paint();return}
@@ -1008,9 +1009,28 @@ const isNight=()=>{const p=dayPhase();return p==='dusk'||p==='night'};
 function wildPool(z){return z.sp.concat((isNight()?z.night:z.day)||[])}
 function wildSpec(z){const id=pick(wildPool(z)),sp=SP[id];let lv=rnd(z.lv[0],z.lv[1]);lv=Math.max(lv,Math.min(wildFloor(id),z.lv[1]));/* evolved forms sit no lower than their line evolves, capped at the zone's top until zones move to the 155 scale */return {sp:id,lv:Math.min(lv,MAX_LV)}}
 function legendChance(){const n=S.streak?S.streak.n:0;return Math.min(2.5,.5+.2*Math.max(0,n-1))}
-function startWild(i){const z=ZONES[i];const spec=Math.random()*100<legendChance()?{sp:pick(['ashmere','jaxen']),lv:Math.min(MAX_LV,Math.max(z.lv[1]+4,22))}:wildSpec(z);beginBattle({kind:'wild',zone:z,foes:[spec]})}
+function startWild(i){fightGate('wild',()=>startWildNow(i))}
+function startWildNow(i){const z=ZONES[i];const spec=Math.random()*100<legendChance()?{sp:pick(['ashmere','jaxen']),lv:Math.min(MAX_LV,Math.max(z.lv[1]+4,22))}:wildSpec(z);beginBattle({kind:'wild',zone:z,foes:[spec]})}
 const LEGEND_SILAS={ashmere:'Silas, from somewhere behind you: "Do not move. Do not blink. That is not a wild thing. That is a story, and it has noticed you."',jaxen:'Silas, from somewhere behind you: "Ah. The dark one. Do not offer it anything. It will assume the whole pantry was always its idea."'};
-function startBoss(i){const z=ZONES[i];beginBattle({kind:'boss',zone:z,foes:z.boss.team.map(([sp,lv])=>({sp,lv}))})}
+function startBoss(i){fightGate('boss',()=>startBossNow(i))}
+function startBossNow(i){const z=ZONES[i];beginBattle({kind:'boss',zone:z,foes:z.boss.team.map(([sp,lv])=>({sp,lv}))})}
+/* Pre-fight check for wild fights, sub-bosses and bosses: sleeping members sit out, and care problems
+   (hungry, tired, sulky, groggy; see careOf) get a warning first. A party with nothing wrong goes straight in. */
+const andList=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0]||'';
+function fightGate(kind,go){const ps=S.party.map(byId).filter(Boolean);if(!ps.length)return go();
+  const asleep=ps.filter(c=>c.sleeping),awake=ps.filter(c=>!c.sleeping);
+  const rows=awake.map(c=>({c,ids:careOf(c).filter(id=>STATUS[id].bad)})).filter(r=>r.ids.length);
+  if(awake.length&&!rows.length&&!asleep.length)return go();
+  const verb=kind==='boss'?'Challenge':'Wander',needs=[...new Set(rows.flatMap(r=>r.ids))].map(id=>STATUS[id].lbl.toLowerCase());
+  const head=!awake.length?'Your whole party is asleep.':rows.length?`${rows.length===1?esc(rows[0].c.name):'Your party'} is ${andList(needs)}. ${verb} anyway?`:`${esc(andList(asleep.map(c=>c.name)))} ${asleep.length>1?'are':'is'} asleep and will sit this one out. ${verb} anyway?`;
+  const line=c=>c.sleeping?'Asleep, sits this one out':(careOf(c).filter(id=>STATUS[id].bad).map(id=>STATUS[id].i+' '+STATUS[id].lbl).join(' · ')||'Ready');
+  const el=openSheet(`<h3>Before you go</h3><p style="margin:-2px 0 10px">${head}</p>
+    <div class="list" style="margin-bottom:12px">${ps.map(c=>`<div class="item"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':moodOf(c).k)}</span><span class="grow"><div class="nm">${esc(c.name)} <span class="mono muted" style="font-size:12px">Lv ${c.lv}</span></div><div class="ds">${line(c)}</div></span></div>`).join('')}</div>
+    ${awake.length?'':'<p class="muted" style="font-size:13px;margin:0 0 10px">Nobody fights in their sleep. Wake someone in the party editor; they\'ll start the fight groggy.</p>'}
+    <div class="row">${awake.length?`<button class="btn pri grow" data-go>${verb} anyway</button>`:''}<button class="btn grow" data-ed>Edit party</button><button class="btn" data-close>Not now</button></div>`);
+  el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}
+    if(e.target.closest('[data-ed]')){el.close();partyEditor();return}
+    if(e.target.closest('[data-go]')){el.remove();go()}})}
 /* ============ status effects (battle only, never saved) ============
    Each status is data. Fields:
    n: name, i: icon, lbl: short HUD label, bad: true for afflictions (cleanse removes them), false for boons (strip removes them)
@@ -1023,6 +1043,7 @@ function startBoss(i){const z=ZONES[i];beginBattle({kind:'boss',zone:z,foes:z.bo
    skip: chance to lose the turn; ignore: chance to ignore orders and use a random move
    trap: cannot swap or flee; seal: one move is disabled; noBuff: stat raises and Guard fail
    onApply: 'strip' removes raised stats, Guard and boons when it lands
+   care: a care status, set at the start of a fight from the creature's needs (see CARE below); it lasts the whole fight, shows no turn count, and cleanse and strip leave it alone
    txt: battle log lines, {n} is the creature's name, {mv} the sealed move. on: applied, tick: each round, off: wears off, skip: lost turn, ignore: ignored orders
    Tuning is provisional: the school move tickets and the simulator pass set the real numbers. */
 const STATUS={
@@ -1036,6 +1057,19 @@ const STATUS={
  entangle:{n:'Entangle',i:'🌿',lbl:'Tangled',bad:true,dur:[3,3],stack:'extend',max:5,immune:['moss'],mod:{spd:.5},txt:{on:'{n} is tangled up.',off:'{n} tears loose.'}},
  frenzy:{n:'Frenzy',i:'🌀',lbl:'Frenzied',bad:true,dur:[2,3],stack:'refresh',ignore:.5,mod:{atk:1.2},txt:{on:'{n} goes wild.',ignore:'{n} ignores you completely.',off:'{n} calms down.'}}
 };
+/* ============ care statuses ============
+   Set on party fighters when a fight starts (careApply in js/status.js), from belly, energy and joy at that moment.
+   Groggy is the one with turns: a creature woken within CARE.groggyMin minutes of a fight starts groggy, and it wears off.
+   Thresholds and numbers are provisional; the simulator pass sets the real ones. */
+Object.assign(STATUS,{
+ hungry:{n:'Hungry',i:'🍽️',lbl:'Hungry',bad:true,care:true,mod:{atk:.85},txt:{on:'{n} is running on empty.'}},
+ tired:{n:'Tired',i:'🥱',lbl:'Tired',bad:true,care:true,skip:.12,mod:{spd:.8},txt:{on:'{n} can barely keep its eyes open.',skip:'{n} nods off for a moment.'}},
+ sulky:{n:'Sulky',i:'😤',lbl:'Sulky',bad:true,care:true,ignore:.3,txt:{on:'{n} is in a mood.',ignore:'{n} ignores you. Pointedly.'}},
+ groggy:{n:'Groggy',i:'😪',lbl:'Groggy',bad:true,dur:[2,2],stack:'refresh',skip:.3,mod:{spd:.85},txt:{on:'{n} was asleep a minute ago and wants you to know it.',skip:'{n} is still waking up.',off:'{n} is properly awake now.'}},
+ radiant:{n:'Radiant',i:'✨',lbl:'Radiant',bad:false,care:true,mod:{atk:1.08,spd:1.05},txt:{on:'{n} is fed, rested and smug about it.'}}
+});
+/* When each care status applies. Sulky's ignore chance is cap × (1 − bond/100 × bondCut): about 30% at bond 0, about 9% at bond 100. */
+const CARE={hungry:{belly:30},tired:{energy:25},sulky:{joy:30,cap:.3,bondCut:.7},radiant:{all:70},groggyMin:60};
 /* Order school moves. Filled by the ticket "School moves, batch 1".
    - Moves go into MV below, ids prefixed 'or_' so schools never clash (fields: see data/moves.js).
    - New statuses for this school go into STATUS below (fields: see data/statuses.js).
@@ -1158,11 +1192,11 @@ function stImmune(b,id){const im=STATUS[id].immune||[];return im.includes(b.t)||
 function stMul(b,k){let v=1;for(const s of b.sts){const m=STATUS[s.id].mod;if(m&&m[k])v*=m[k]}return v}
 const stTrapped=b=>stFlag(b,'trap');
 const stSealed=(b,mk)=>b.sts.some(s=>STATUS[s.id].seal&&s.mv===mk);
-const stBad=b=>b.sts.filter(s=>STATUS[s.id].bad);
+const stBad=b=>b.sts.filter(s=>STATUS[s.id].bad&&!STATUS[s.id].care);
 // What applying would do: 'immune', 'ignored' (already on and does not stack further), or 'ok'
 function stWould(b,id){if(b.hp<=0)return 'ignored';if(stImmune(b,id))return 'immune';const d=STATUS[id],s=stHas(b,id);if(!s)return 'ok';
   if(d.stack==='ignore')return 'ignored';if(d.stack==='stack'&&s.stacks>=(d.max||1))return 'ignored';if(d.stack==='extend'&&s.left>=(d.max||d.dur[1]))return 'ignored';return 'ok'}
-function stStrip(b){let n=0;if(b.st.atk>0){b.st.atk=0;n++}if(b.st.def>0){b.st.def=0;n++}if(b.guard){b.guard=false;n++}const keep=b.sts.filter(s=>STATUS[s.id].bad);n+=b.sts.length-keep.length;b.sts=keep;return n}
+function stStrip(b){let n=0;if(b.st.atk>0){b.st.atk=0;n++}if(b.st.def>0){b.st.def=0;n++}if(b.guard){b.guard=false;n++}const keep=b.sts.filter(s=>STATUS[s.id].bad||STATUS[s.id].care);n+=b.sts.length-keep.length;b.sts=keep;return n}
 async function stApply(b,id){const d=STATUS[id];const w=stWould(b,id);
   if(w==='immune'){await say(`${b.name} shrugs off ${d.n}.`,650);return false}
   if(w==='ignored'){await say(`${b.name} is already ${d.lbl.toLowerCase()}.`,600);return false}
@@ -1177,11 +1211,11 @@ async function stApply(b,id){const d=STATUS[id];const w=stWould(b,id);
   if(d.onApply==='strip'){const n=stStrip(b);paintHud();if(n)await say(`${b.name} loses its edge.`,650)}
   return true}
 async function stRemove(b,s){b.sts=b.sts.filter(x=>x!==s);paintHud();const t=stTxt(s,'off',b);if(t)await say(t,650)}
-async function stCleanse(b){const bad=stBad(b);if(!bad.length){await say(`${b.name} had nothing to shake off.`,600);return 0}b.sts=b.sts.filter(s=>!STATUS[s.id].bad);paintHud();SFX.buff();await say(`${b.name} shakes everything off.`,700);return bad.length}
+async function stCleanse(b){const bad=stBad(b);if(!bad.length){await say(`${b.name} had nothing to shake off.`,600);return 0}b.sts=b.sts.filter(s=>!bad.includes(s));paintHud();SFX.buff();await say(`${b.name} shakes everything off.`,700);return bad.length}
 // Before a fighter acts: may lose the turn or ignore orders. Returns {skip} or {mv} (a replacement move) or {}.
 async function stBefore(b,mk){
   for(const s of b.sts){const d=STATUS[s.id];if(d.skip&&Math.random()<d.skip){await say(stTxt(s,'skip',b),750);return {skip:true}}}
-  for(const s of b.sts){const d=STATUS[s.id];if(d.ignore&&Math.random()<d.ignore){const ok=b.moves.filter(k=>k!==mk&&!stSealed(b,k));if(ok.length){await say(stTxt(s,'ignore',b),650);return {mv:pick(ok)}}}}
+  for(const s of b.sts){const d=STATUS[s.id];const ig=s.ig??d.ignore;if(ig&&Math.random()<ig){const ok=b.moves.filter(k=>k!==mk&&!stSealed(b,k));if(ok.length){await say(stTxt(s,'ignore',b),650);return {mv:pick(ok)}}}}
   return {}}
 // End of round for the fighter that is out: damage over time, then turns count down.
 async function stTick(b){if(b.hp<=0)return;
@@ -1189,9 +1223,9 @@ async function stTick(b){if(b.hp<=0)return;
     if(d.tick>0){b.hp=Math.max(0,b.hp-amt);fx($(b.isP?'#fme':'#ffoe'),'shake');floatDmg(b.isP?'me':'foe','-'+amt)}else{b.hp=Math.min(b.maxHp,b.hp+amt);floatDmg(b.isP?'me':'foe','+'+amt)}
     paintHud();await say(stTxt(s,'tick',b)||`${b.name} feels ${d.lbl.toLowerCase()}.`,600)}
   if(b.hp<=0)return;
-  for(const s of b.sts.slice()){if(s.fresh){s.fresh=false;continue}if(--s.left<=0)await stRemove(b,s)}
+  for(const s of b.sts.slice()){if(STATUS[s.id].care)continue;if(s.fresh){s.fresh=false;continue}if(--s.left<=0)await stRemove(b,s)}
   paintHud()}
-function stChips(b){if(!b.sts.length)return '';return `<div class="sts">${b.sts.map(s=>{const d=STATUS[s.id];return `<span class="stc${d.bad?'':' good'}" title="${esc(d.n)}${s.mv?': '+esc(MV[s.mv].n):''}, ${s.left} turn${s.left===1?'':'s'}"><i aria-hidden="true">${d.i}</i>${esc(d.lbl)}${s.stacks>1?' ×'+s.stacks:''}<small class="mono">${s.left}</small></span>`}).join('')}</div>`}
+function stChips(b){if(!b.sts.length)return '';return `<div class="sts">${b.sts.map(s=>{const d=STATUS[s.id];return `<span class="stc${d.bad?'':' good'}" title="${esc(d.n)}${s.mv?': '+esc(MV[s.mv].n):''}${d.care?'':`, ${s.left} turn${s.left===1?'':'s'}`}"><i aria-hidden="true">${d.i}</i>${esc(d.lbl)}${s.stacks>1?' ×'+s.stacks:''}${d.care?'':`<small class="mono">${s.left}</small>`}</span>`}).join('')}</div>`}
 // Debug hook, from the browser console during a battle: dbgStatus('foe','bleed') or dbgStatus('me','sleep')
 async function dbgStatus(side,id){if(!B||!STATUS[id])return 'no battle or unknown status';const b=side==='me'?cur():foe();const busy=B.busy;B.busy=true;const r=await stApply(b,id);paintHud();B.busy=busy;if(!busy)mainMenu();return r}
 // A move's status rider, after it hits (or, for a status-only move, after it lands)
@@ -1205,13 +1239,30 @@ function stWeigh(f,p,v,x){
   let y=v.p?x*(1+.4*(v.st.ch??100)/100):1.2;
   if(sd.onApply==='strip'){const gain=Math.max(0,tg.st.atk)+Math.max(0,tg.st.def)+(tg.guard?1:0)+tg.sts.filter(s=>!STATUS[s.id].bad).length;y*=gain?1+gain:.6}
   return y}
+/* ============ care in battle ============
+   careOf(c) lists the care statuses a saved creature would bring into a fight right now (used by the Trials warning too).
+   careApply(b) puts them on a party fighter at the start of a fight. Numbers live in CARE (data/statuses.js). */
+const groggyDue=c=>!!(c.wokeAt&&!c.sleeping&&Date.now()-c.wokeAt<CARE.groggyMin*6e4);
+function careOf(c){const o=[];if(c.sleeping)return o;
+  if(c.belly<CARE.hungry.belly)o.push('hungry');if(c.energy<CARE.tired.energy)o.push('tired');if(c.joy<CARE.sulky.joy)o.push('sulky');
+  if(!o.length&&Math.min(c.belly,c.joy,c.energy)>=CARE.radiant.all)o.push('radiant');
+  if(groggyDue(c))o.push('groggy');return o}
+const sulkyChance=c=>CARE.sulky.cap*(1-clamp(c.bond,0,100)/100*CARE.sulky.bondCut);
+function careApply(b){const c=b.ref;for(const id of careOf(c)){const d=STATUS[id],s={id,left:0,stacks:1,fresh:false};
+    if(id==='sulky')s.ig=sulkyChance(c);if(!d.care){s.left=rnd(d.dur[0],d.dur[1]);s.fresh=true}b.sts.push(s)}}
+// "Mossbun is hungry and tired." for the battle log; '' when nothing is on
+function careLine(b){const ls=b.sts.filter(s=>STATUS[s.id].care||s.id==='groggy').map(s=>STATUS[s.id].lbl.toLowerCase());if(!ls.length)return '';
+  return `${b.name} is ${ls.length>1?ls.slice(0,-1).join(', ')+' and '+ls[ls.length-1]:ls[0]}.`}
 
 /* ============ BATTLE ============ */
 let B=null;
 function mkB(spec,isP){const id=spec.sp,L=spec.lv,mood=isP?moodOf(spec).mult:1;const hp=stat(id,L,'hp');return {ref:spec,id:spec.id||uid(),sp:id,name:isP?spec.name:SP[id].n,lv:L,t:SP[id].t,sc:SP[id].sc,maxHp:hp,hp,atk:stat(id,L,'atk'),def:stat(id,L,'def'),spd:stat(id,L,'spd'),st:{atk:0,def:0},guard:false,moves:isP?ensureMoves(spec).moves.slice():bestFour(id,L),mood,fainted:false,isP,used:false,sts:[],last:null}}
 function beginBattle(cfg){
-  const party=S.party.map(byId).filter(Boolean).map(c=>mkB(c,true));
-  if(!party.length){toast('Your party is empty.');return}
+  const all=S.party.map(byId).filter(Boolean),awake=all.filter(c=>!c.sleeping);
+  if(!all.length){toast('Your party is empty.');return}
+  if(!awake.length){toast('Your whole party is asleep. Wake someone in the party editor.');return}
+  // Sleeping members sit the fight out. Care is now statuses (careApply), so the old moodOf multiplier is neutral here.
+  const party=awake.map(c=>{const b=mkB(c,true);b.mood=1;careApply(b);delete c.wokeAt;return b});
   B=Object.assign({},cfg,{party,foes:cfg.foes.map(f=>mkB(f,false)),pi:0,fi:0,busy:true,over:false,xpGain:{},seenFoes:{}});
   B.party[0].used=true;B.first=B.foes.map(f=>f.sp).find(id=>SP[id].legend&&!S.seen[id]);B.foes.forEach(f=>{S.seen[f.sp]=1});save();checkMedals();
   const z=cfg.zone,el=document.createElement('div');el.className='ov';el.id='bt';
@@ -1220,7 +1271,7 @@ function beginBattle(cfg){
     <div class="hud foe" id="hfoe"></div><div class="hud me" id="hme"></div></div>
     <div class="log" id="blog" aria-live="polite"></div><div id="bmenu"></div></div>`;
   $('#layer').appendChild(el);paintB();
-  (async()=>{ac();const LG=SP[B.foes[0].sp].legend;await say(cfg.kind==='boss'?`${cfg.zone.boss.n} wants a word. With creatures.`:LG?`A legendary ${B.foes[0].name} steps out of the mist.`:`A wild ${B.foes[0].name} appears.`,LG?1500:850);if(B.first)await say(LEGEND_SILAS[B.first],3000);B.busy=false;mainMenu()})()}
+  (async()=>{ac();const LG=SP[B.foes[0].sp].legend;await say(cfg.kind==='boss'?`${cfg.zone.boss.n} wants a word. With creatures.`:LG?`A legendary ${B.foes[0].name} steps out of the mist.`:`A wild ${B.foes[0].name} appears.`,LG?1500:850);if(B.first)await say(LEGEND_SILAS[B.first],3000);const cl=careLine(cur());if(cl)await say(cl,1000);B.busy=false;mainMenu()})()}
 const cur=()=>B.party[B.pi],foe=()=>B.foes[B.fi];
 function hudHtml(b,showHp){const pct=Math.max(0,b.hp/b.maxHp*100);const stg=[];if(b.st.atk)stg.push('Atk '+(b.st.atk>0?'+':'')+b.st.atk);if(b.st.def)stg.push('Def '+(b.st.def>0?'+':'')+b.st.def);if(b.guard)stg.push('Guarding');return `<div class="n"><span>${esc(b.name)}</span><span class="mono">Lv${b.lv}</span></div><div class="bar ${pct<25?'low':pct<50?'mid':''}"><i style="width:${pct}%"></i></div><div class="hp mono">${showHp?`${Math.max(0,b.hp)}/${b.maxHp}`:''}</div><div class="stg">${stg.join(' · ')}</div>${stChips(b)}`}
 function paintB(){const p=cur(),f=foe();B.pm='ok';B.fm='fierce';clearFx($('#ffoe'));clearFx($('#fme'));$('#ffoe').innerHTML=draw(f.sp,'fierce');$('#fme').innerHTML=draw(p.sp,'ok');$('#hfoe').innerHTML=hudHtml(f,false)+`<div class="stg">${B.kind==='boss'?`Foe ${B.fi+1}/${B.foes.length}`:'Wild'}</div>`;$('#hme').innerHTML=hudHtml(p,true)}
