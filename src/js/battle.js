@@ -3,8 +3,11 @@
 let B=null;
 function mkB(spec,isP){const id=spec.sp,L=spec.lv,mood=isP?moodOf(spec).mult:1;const hp=stat(id,L,'hp');return {ref:spec,id:spec.id||uid(),sp:id,name:isP?spec.name:SP[id].n,lv:L,t:SP[id].t,sc:SP[id].sc,maxHp:hp,hp,atk:stat(id,L,'atk'),def:stat(id,L,'def'),spd:stat(id,L,'spd'),st:{atk:0,def:0},guard:false,moves:isP?ensureMoves(spec).moves.slice():bestFour(id,L),mood,fainted:false,isP,used:false,sts:[],last:null}}
 function beginBattle(cfg){
-  const party=S.party.map(byId).filter(Boolean).map(c=>mkB(c,true));
-  if(!party.length){toast('Your party is empty.');return}
+  const all=S.party.map(byId).filter(Boolean),awake=all.filter(c=>!c.sleeping);
+  if(!all.length){toast('Your party is empty.');return}
+  if(!awake.length){toast('Your whole party is asleep. Wake someone in the party editor.');return}
+  // Sleeping members sit the fight out. Care is now statuses (careApply), so the old moodOf multiplier is neutral here.
+  const party=awake.map(c=>{const b=mkB(c,true);b.mood=1;careApply(b);delete c.wokeAt;return b});
   B=Object.assign({},cfg,{party,foes:cfg.foes.map(f=>mkB(f,false)),pi:0,fi:0,busy:true,over:false,xpGain:{},seenFoes:{}});
   B.party[0].used=true;B.first=B.foes.map(f=>f.sp).find(id=>SP[id].legend&&!S.seen[id]);B.foes.forEach(f=>{S.seen[f.sp]=1});save();checkMedals();
   const z=cfg.zone,el=document.createElement('div');el.className='ov';el.id='bt';
@@ -13,7 +16,7 @@ function beginBattle(cfg){
     <div class="hud foe" id="hfoe"></div><div class="hud me" id="hme"></div></div>
     <div class="log" id="blog" aria-live="polite"></div><div id="bmenu"></div></div>`;
   $('#layer').appendChild(el);paintB();
-  (async()=>{ac();const LG=SP[B.foes[0].sp].legend;await say(cfg.kind==='boss'?`${cfg.zone.boss.n} wants a word. With creatures.`:LG?`A legendary ${B.foes[0].name} steps out of the mist.`:`A wild ${B.foes[0].name} appears.`,LG?1500:850);if(B.first)await say(LEGEND_SILAS[B.first],3000);B.busy=false;mainMenu()})()}
+  (async()=>{ac();const LG=SP[B.foes[0].sp].legend;await say(cfg.kind==='boss'?`${cfg.zone.boss.n} wants a word. With creatures.`:LG?`A legendary ${B.foes[0].name} steps out of the mist.`:`A wild ${B.foes[0].name} appears.`,LG?1500:850);if(B.first)await say(LEGEND_SILAS[B.first],3000);const cl=careLine(cur());if(cl)await say(cl,1000);B.busy=false;mainMenu()})()}
 const cur=()=>B.party[B.pi],foe=()=>B.foes[B.fi];
 function hudHtml(b,showHp){const pct=Math.max(0,b.hp/b.maxHp*100);const stg=[];if(b.st.atk)stg.push('Atk '+(b.st.atk>0?'+':'')+b.st.atk);if(b.st.def)stg.push('Def '+(b.st.def>0?'+':'')+b.st.def);if(b.guard)stg.push('Guarding');return `<div class="n"><span>${esc(b.name)}</span><span class="mono">Lv${b.lv}</span></div><div class="bar ${pct<25?'low':pct<50?'mid':''}"><i style="width:${pct}%"></i></div><div class="hp mono">${showHp?`${Math.max(0,b.hp)}/${b.maxHp}`:''}</div><div class="stg">${stg.join(' · ')}</div>${stChips(b)}`}
 function paintB(){const p=cur(),f=foe();B.pm='ok';B.fm='fierce';clearFx($('#ffoe'));clearFx($('#fme'));$('#ffoe').innerHTML=draw(f.sp,'fierce');$('#fme').innerHTML=draw(p.sp,'ok');$('#hfoe').innerHTML=hudHtml(f,false)+`<div class="stg">${B.kind==='boss'?`Foe ${B.fi+1}/${B.foes.length}`:'Wild'}</div>`;$('#hme').innerHTML=hudHtml(p,true)}

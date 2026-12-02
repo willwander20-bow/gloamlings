@@ -10,6 +10,7 @@
    skip: chance to lose the turn; ignore: chance to ignore orders and use a random move
    trap: cannot swap or flee; seal: one move is disabled; noBuff: stat raises and Guard fail
    onApply: 'strip' removes raised stats, Guard and boons when it lands
+   care: a care status, set at the start of a fight from the creature's needs (see CARE below); it lasts the whole fight, shows no turn count, and cleanse and strip leave it alone
    txt: battle log lines, {n} is the creature's name, {mv} the sealed move. on: applied, tick: each round, off: wears off, skip: lost turn, ignore: ignored orders
    Tuning is provisional: the school move tickets and the simulator pass set the real numbers. */
 const STATUS={
@@ -23,3 +24,16 @@ const STATUS={
  entangle:{n:'Entangle',i:'🌿',lbl:'Tangled',bad:true,dur:[3,3],stack:'extend',max:5,immune:['moss'],mod:{spd:.5},txt:{on:'{n} is tangled up.',off:'{n} tears loose.'}},
  frenzy:{n:'Frenzy',i:'🌀',lbl:'Frenzied',bad:true,dur:[2,3],stack:'refresh',ignore:.5,mod:{atk:1.2},txt:{on:'{n} goes wild.',ignore:'{n} ignores you completely.',off:'{n} calms down.'}}
 };
+/* ============ care statuses ============
+   Set on party fighters when a fight starts (careApply in js/status.js), from belly, energy and joy at that moment.
+   Groggy is the one with turns: a creature woken within CARE.groggyMin minutes of a fight starts groggy, and it wears off.
+   Thresholds and numbers are provisional; the simulator pass sets the real ones. */
+Object.assign(STATUS,{
+ hungry:{n:'Hungry',i:'🍽️',lbl:'Hungry',bad:true,care:true,mod:{atk:.85},txt:{on:'{n} is running on empty.'}},
+ tired:{n:'Tired',i:'🥱',lbl:'Tired',bad:true,care:true,skip:.12,mod:{spd:.8},txt:{on:'{n} can barely keep its eyes open.',skip:'{n} nods off for a moment.'}},
+ sulky:{n:'Sulky',i:'😤',lbl:'Sulky',bad:true,care:true,ignore:.3,txt:{on:'{n} is in a mood.',ignore:'{n} ignores you. Pointedly.'}},
+ groggy:{n:'Groggy',i:'😪',lbl:'Groggy',bad:true,dur:[2,2],stack:'refresh',skip:.3,mod:{spd:.85},txt:{on:'{n} was asleep a minute ago and wants you to know it.',skip:'{n} is still waking up.',off:'{n} is properly awake now.'}},
+ radiant:{n:'Radiant',i:'✨',lbl:'Radiant',bad:false,care:true,mod:{atk:1.08,spd:1.05},txt:{on:'{n} is fed, rested and smug about it.'}}
+});
+/* When each care status applies. Sulky's ignore chance is cap × (1 − bond/100 × bondCut): about 30% at bond 0, about 9% at bond 100. */
+const CARE={hungry:{belly:30},tired:{energy:25},sulky:{joy:30,cap:.3,bondCut:.7},radiant:{all:70},groggyMin:60};
