@@ -624,6 +624,104 @@ Object.assign(SP,{
  cairnold:{n:'Cairnold',t:'dusk',sc:'ancestral',s:3,rar:'Rare',arch:'tank',body:'lumpy',pal:['#7c8377','#c9cbbb','#8d5e34'],feat:['cairn:4','spots','kintsugi'],lore:'Each visitor leaves a stone, and it keeps every one. Very slow, very old, and has outlived three families that each assumed it was theirs.'}
 });
 ORDER.push('whittlin','kinpost','totemarch','hoblet','ingleward','cairnold');
+/* ============ Wild: new creatures (2.0) ============ */
+/* 2 lines, 4 creatures, designs approved by Justin on 2026-12-02.
+   Fields beyond species.js: rar (Common, Uncommon, Rare) and the draw flags float, blank and fade (see art.js).
+   Moves come from SC_LEARN.wild (data/moves/wild.js); evolution conditions from EVO_COND. */
+/* ---- Wild school parts (design stage) ---- */
+if(typeof FX!=='undefined')Object.assign(FX,{ // art parts; skipped when tools load only the data files
+  /* a mushroom cap on the head, spotted, with gills underneath. Arg scales it per stage. */
+  cap(c,a){const k=+a||1,x=c.cx,yb=c.cy-c.ry*.55,W=c.rx*1.08*k,H=c.ry*.6*k+10,col=c.p[2],st=shade(col,-.42),gill=shade(c.p[1],-.22),dot=shade(c.p[1],.35);
+    const top=`M${x-W},${yb} C${x-W*1.02},${yb-H*1.25} ${x+W*1.02},${yb-H*1.25} ${x+W},${yb} Q${x},${yb+5} ${x-W},${yb}Z`;
+    let g='';for(let i=-4;i<=4;i++){const u=i/4.6;g+=`<path d="M${x+u*W*.35},${yb+4} L${x+u*W*.92},${yb+1}" stroke="${shade(gill,-.3)}" stroke-width="1.6" opacity=".6"/>`}
+    let s='';for(const[u,v,r]of[[-.48,.42,7],[.12,.72,8.5],[.55,.38,6],[-.12,.3,4.5],[.36,.62,4]])s+=`<ellipse cx="${x+u*W}" cy="${yb-v*H}" rx="${r*k}" ry="${r*k*.78}" fill="${dot}" opacity=".92"/>`;
+    return ['',`<path d="M${x-W*.96},${yb} Q${x},${yb+13} ${x+W*.96},${yb} Z" fill="${gill}" stroke="${shade(gill,-.35)}" stroke-width="2"/>${g}<path d="${top}" fill="${col}" stroke="${st}" stroke-width="3.5" stroke-linejoin="round"/><path d="M${x-W*.62},${yb-H*.55} Q${x-W*.3},${yb-H*.86} ${x+W*.05},${yb-H*.9}" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".28"/>${s}`]},
+  /* spores puffing up and drifting off */
+  spores(c){const col=shade(c.p[2],.38),n=c.s===3?1:0;let o='';for(const[u,v,r,d]of[[-1.05,-.55,4,3.2],[1.1,-.75,3.2,4.1],[-.8,-1.15,2.6,3.7],[.75,-1.25,3.6,2.9],[1.25,-.15,2.4,4.6],[-1.25,-.05,3,3.9]].concat(n?[[-1.15,-.95,3.4,3.4],[1.2,-1.05,2.8,4.3],[0,-1.5,3,3.1]]:[])){const px=(c.cx+u*c.rx).toFixed(1),py=c.cy+v*c.ry;o+=`<circle cx="${px}" cy="${py.toFixed(1)}" r="${r*1.5}" fill="${col}" stroke="${shade(col,-.35)}" stroke-width="1.5" opacity=".9"><animate attributeName="cy" values="${(py+6).toFixed(1)};${(py-10).toFixed(1)}" dur="${d}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".35;.95;.35" dur="${d}s" repeatCount="indefinite"/></circle>`}return ['',o]},
+  /* antlers: blossom on the left (spring), frost on the right (winter) */
+  antlers(c){const bone=shade(c.p[1],-.18),st=shade(bone,-.42),pet=c.p[2];let o='';
+    for(const s of[-1,1]){const x=c.cx+s*c.rx*.34,y=c.cy-c.ry*.9,tx=x+s*30,ty=y-46;
+      const beam=`M${x},${y} C${x+s*4},${y-22} ${x+s*20},${y-30} ${tx},${ty}`,t1=`M${x+s*8},${y-22} Q${x-s*4},${y-34} ${x-s*2},${y-44}`,t2=`M${x+s*20},${y-31} Q${x+s*34},${y-34} ${x+s*44},${y-28}`;
+      for(const d of[beam,t1,t2])o+=`<path d="${d}" stroke="${st}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${bone}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+      const tips=[[tx,ty],[x-s*2,y-44],[x+s*44,y-28]];
+      for(const[px,py]of tips){if(s<0){for(let i=0;i<5;i++){const a=i*1.2566;o+=`<circle cx="${(px+Math.cos(a)*4.6).toFixed(1)}" cy="${(py+Math.sin(a)*4.6).toFixed(1)}" r="3.8" fill="${pet}" stroke="${shade(pet,-.3)}" stroke-width="1"/>`}o+=`<circle cx="${px}" cy="${py}" r="2.6" fill="#ffe27a"/>`}
+        else o+=`<path d="M${px-5},${py+1} L${px},${py-6} L${px+5},${py+1} L${px},${py+7}Z" fill="#f4fbff" stroke="#9cc3dc" stroke-width="1.5" stroke-linejoin="round"/>`}}
+    return [o,'']},
+  /* a coat in two seasons: leaves drift on the warm side, frost creeps over the cold side */
+  seasons(c){const x=c.cx,t=c.cy-c.ry-4,b=c.cy+c.ry+4,pet=c.p[2];
+    let o=`<g clip-path="url(#${c.id}c)"><path d="M${x+2},${t} Q${x+10},${c.cy-c.ry*.5} ${x},${c.cy} Q${x-10},${c.cy+c.ry*.5} ${x+2},${b} L${x+c.rx+6},${b} L${x+c.rx+6},${t}Z" fill="#eef6ff" opacity=".5"/>`;
+    for(const[u,v,r]of[[.3,-.62,3],[.62,-.3,2.4],[.78,.12,3],[.45,.5,2.2],[.2,.78,2.8],[.7,.6,2]])o+=`<circle cx="${x+u*c.rx}" cy="${c.cy+v*c.ry}" r="${r}" fill="#fff" opacity=".95"/>`;
+    for(const[u,v,r]of[[-.6,-.45,20],[-.75,.3,-30],[-.35,.62,50]]){const px=x+u*c.rx,py=c.cy+v*c.ry;o+=`<path transform="rotate(${r} ${px} ${py})" d="M${px},${py-7} Q${px+6},${py} ${px},${py+7} Q${px-6},${py} ${px},${py-7}Z" fill="${pet}" opacity=".85"/>`}
+    return ['',o+'</g>']}
+});
+Object.assign(SP,{
+ capling:{n:'Capling',t:'dusk',sc:'wild',s:1,evo:'puffgill',evoLv:40,evoBond:30,rar:'Common',arch:'str',body:'tiny',pal:['#e2d3b4','#f6eedc','#b4472f'],feat:['cap:.85','freckles'],lore:'Came up overnight after rain, which is how it does everything. Nobody planted it. It would like that on the record.'},
+ puffgill:{n:'Puffgill',t:'dusk',sc:'wild',s:2,evo:'myconarch',evoLv:118,evoBond:60,rar:'Common',arch:'str',body:'pear',pal:['#d7c4a0','#f3e8d0','#a23a2a'],feat:['pom','cap:1','spores'],lore:'Sneezes when startled and is startled by most things. The sneeze is now its whole personality, and also the cloud you are standing in.'},
+ myconarch:{n:'Myconarch',t:'dusk',sc:'wild',s:3,rar:'Common',arch:'str',body:'big',pal:['#c9b38a','#efe1c4','#8c2f25'],feat:['pom','whiskers','fangs','cap:1.18','spores'],lore:'Most of it is underground and connected to everything else. Knows what the whole wood is doing. Tells you only what it thinks you can handle.'},
+ solstag:{n:'Solstag',t:'moss',sc:'wild',s:2,rar:'Rare',arch:'spd',body:'tall',pal:['#4f9a55','#e8f2d6','#f2a2bf'],feat:['tail','antlers','seasons'],lore:'Blooms on one side, frosts over on the other, and refuses to pick. Runs ahead of the weather and is usually right about it.'}
+});
+ORDER.push('capling','puffgill','myconarch','solstag');
+/* ============ Light: new creatures (2.0) ============ */
+/* 1 lines, 3 creatures, designs approved by Justin on 2026-12-02.
+   Fields beyond species.js: rar (Common, Uncommon, Rare) and the draw flags float, blank and fade (see art.js).
+   Moves come from SC_LEARN.light (data/moves/light.js); evolution conditions from EVO_COND. */
+const GLASS='#d3ecff';
+const SPECTRUM=['#ff7a7a','#ffb35c','#ffe066','#7ddc8a','#62b6ff','#a58bff'];
+if(typeof FX!=='undefined')Object.assign(FX,{ // art parts; skipped when tools load only the data files
+  /* a glass prism grown from the crown, throwing a small fan of colour */
+  prism(c,a){const k=+a||1,x=c.cx,y=c.cy-c.ry+8+8*k,h=34*k,w=17*k,g=GLASS,st=shade(g,-.55),tx=x,ty=y-h;let fan='';const L=30*k;
+    SPECTRUM.forEach((col,i)=>{const a0=(-50+i*7)*Math.PI/180,a1=a0+7.5*Math.PI/180;fan+=`<path d="M${tx},${ty} L${(tx+L*Math.cos(a0)).toFixed(1)},${(ty+L*Math.sin(a0)).toFixed(1)} L${(tx+L*Math.cos(a1)).toFixed(1)},${(ty+L*Math.sin(a1)).toFixed(1)}Z" fill="${col}"/>`});
+    return [`<g opacity=".8">${fan}<animate attributeName="opacity" values=".55;.95;.55" dur="3.4s" repeatCount="indefinite"/></g><path d="M${x-w},${y} L${tx},${ty} L${x+w},${y}Z" fill="${g}" fill-opacity=".85" stroke="${st}" stroke-width="2.5" stroke-linejoin="round"/><path d="M${x-w*.55},${y-1} L${tx},${ty+5} L${x-w*.05},${y-1}Z" fill="#fff" opacity=".8"/><path d="M${tx},${ty+3} L${x+w*.3},${y-1}" stroke="${st}" stroke-width="1.5" opacity=".5"/>`,'']},
+  /* the body catches light in flat planes, like cut glass */
+  facets(c){const P=(x,y)=>`${(c.cx+x*c.rx).toFixed(1)},${(c.cy+y*c.ry).toFixed(1)}`;let o='';
+    for(const[pts,op]of[[[[-1,-.3],[-.62,-.95],[-.66,-.05]],.32],[[[-1,.15],[-.66,-.05],[-.82,.7]],.16],[[[1,.25],[.66,.0],[.84,.75]],.26],[[[.4,-1],[.78,-.62],[.5,-.5]],.22]])o+=`<polygon points="${pts.map(p=>P(...p)).join(' ')}" fill="#fff" opacity="${op}"/>`;
+    o+=`<path d="M${P(-.62,-.95)} L${P(-.66,-.05)} L${P(-.82,.7)} M${P(.66,0)} L${P(.84,.75)}" stroke="#fff" stroke-width="1.6" fill="none" opacity=".55"/>`;
+    return ['',`<g clip-path="url(#${c.id}c)">${o}</g>`]},
+  /* a sun coming up behind it, rays turning slowly */
+  dawn(c){const g=c.p[2],x=c.cx,y=c.cy-c.ry*.25,r=c.rx*1.0,cut=c.cy+c.ry*.92;let rays='';
+    for(let i=0;i<18;i++){const t=i/18*Math.PI*2,u=.075;const q=(a,d)=>`${(x+d*Math.cos(a)).toFixed(1)},${(y+d*Math.sin(a)).toFixed(1)}`;rays+=`<path d="M${q(t-u,r+3)} L${q(t,r+(i%2?13:24))} L${q(t+u,r+3)}Z" fill="${g}"/>`}
+    return [`<clipPath id="${c.id}dk"><rect x="0" y="0" width="200" height="${cut}"/></clipPath><g clip-path="url(#${c.id}dk)"><g opacity=".85">${rays}<animateTransform attributeName="transform" type="rotate" from="0 ${x} ${y}" to="360 ${x} ${y}" dur="80s" repeatCount="indefinite"/></g><circle cx="${x}" cy="${y}" r="${r}" fill="${g}" opacity=".55"><animate attributeName="opacity" values=".42;.68;.42" dur="4.6s" repeatCount="indefinite"/></circle></g>`,'']}
+});
+if(typeof AURA!=='undefined')AURA.push('dawn');
+Object.assign(SP,{
+ prismit:{n:'Prismit',t:'spark',sc:'light',s:1,evo:'candorel',evoLv:38,evoBond:30,rar:'Common',arch:'tank',body:'tiny',pal:['#e9c862','#fff4d2','#ff9f6b'],feat:['prism:.75','freckles'],lore:'Born with a sliver of glass in its head and no talent for lying. Sits in the window all afternoon and leaves rainbows on whatever you were hiding.'},
+ candorel:{n:'Candorel',t:'spark',sc:'light',s:2,evo:'meridawn',evoLv:116,evoBond:60,rar:'Common',arch:'tank',body:'tall',pal:['#d9ad3c','#fbe8b8','#ff9f6b'],feat:['ears','tail','facets','prism:1','freckles'],lore:'Clear all the way through, which makes it a poor keeper of secrets and an excellent window. Tells you the truth about your haircut whether or not you asked.'},
+ meridawn:{n:'Meridawn',t:'spark',sc:'light',s:3,rar:'Common',arch:'tank',body:'chunk',pal:['#c99428','#f7dfa6','#ff8f5e'],feat:['dawn','ears','facets','prism:1.05'],lore:'Stone that has been sitting in the sun since the first morning and has stored up every degree of it. Gets up early. Expects you to as well.'}
+});
+ORDER.push('prismit','candorel','meridawn');
+/* ============ Hollow: new creatures (2.0) ============ */
+/* 3 lines, 6 creatures, designs approved by Justin on 2026-12-02.
+   Fields beyond species.js: rar (Common, Uncommon, Rare) and the draw flags float, blank and fade (see art.js).
+   Moves come from SC_LEARN.hollow (data/moves/hollow.js); evolution conditions from EVO_COND. */
+/* Hollow: four new parts */
+if(typeof FX!=='undefined')Object.assign(FX,{ // art parts; skipped when tools load only the data files
+  /* a ragged hem where the legs should be: for float bodies */
+  tatters(c,a){const k=+a||1,m=shade(c.p[0],-.08),st=shade(c.p[0],-.35),top=c.cy+c.ry*.15,bot=Math.min(c.cy+c.ry+22*k,197),n=5;let d=`M${c.cx-c.rx*.96},${top}`;
+    for(let i=0;i<=n;i++){const u=i/n,x=c.cx-c.rx*.92+u*c.rx*1.84,y=bot-(i%2?0:9*k)-(i===0||i===n?6:0);d+=` L${(x-c.rx*.16).toFixed(1)},${(y-10*k).toFixed(1)} L${x.toFixed(1)},${y.toFixed(1)}`}
+    d+=` L${c.cx+c.rx*.96},${top}Z`;
+    return [`<g><animateTransform attributeName="transform" type="translate" values="0 0;2.5 0;0 0;-2.5 0;0 0" dur="3.6s" repeatCount="indefinite"/><path d="${d}" fill="${m}" stroke="${st}" stroke-width="3" stroke-linejoin="round"/></g>`,'']},
+  /* a seedling that has given up: stem bent over, leaves hanging */
+  wilt(c){const x=c.cx+4,y=c.cy-c.ry+4,st='#6b5a3e',lf=c.p[2],ls=shade(lf,-.35),k=c.s===1?1.15:1.4;
+    return [`<g transform="translate(${x} ${y}) scale(${k})"><path d="M0,0 Q-2,-22 14,-28 Q26,-30 28,-14" stroke="${st}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M28,-14 Q42,-6 36,12 Q22,2 28,-14Z" fill="${lf}" stroke="${ls}" stroke-width="2" stroke-linejoin="round"/><path d="M12,-27 Q0,-12 8,2 Q20,-12 12,-27Z" fill="${shade(lf,.12)}" stroke="${ls}" stroke-width="2" stroke-linejoin="round"/></g>`,'']},
+  /* roots reaching out along the ground and up the body */
+  roots(c){const col=c.p[2],st=shade(col,-.35),g=Math.min(c.cy+c.ry+4,190);let back='',front='';
+    for(const s of[-1,1]){const x0=c.cx+s*c.rx*.55,y0=c.cy+c.ry*.6;
+      back+=`<path d="M${x0},${y0} Q${x0+s*c.rx*.45},${g-6} ${c.cx+s*(c.rx+26)},${g}" stroke="${st}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M${x0},${y0} Q${x0+s*c.rx*.45},${g-6} ${c.cx+s*(c.rx+26)},${g}" stroke="${col}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M${c.cx+s*(c.rx+4)},${g-4} q${s*8},-12 ${s*18},-14" stroke="${col}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+      front+=`<path d="M${c.cx+s*c.rx*.9},${c.cy+c.ry} Q${c.cx+s*c.rx*.75},${c.cy+c.ry*.55} ${c.cx+s*c.rx*.9},${c.cy+c.ry*.15} M${c.cx+s*c.rx*.78},${c.cy+c.ry*.55} q${-s*8},-6 ${-s*10},-16" stroke="${col}" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".85"/>`}
+    return [back,`<g clip-path="url(#${c.id}c)">${front}</g>`]},
+  /* a flame that gives light and no heat */
+  coldflame(c,a){const k=+a||1,x=c.cx,y=c.cy-c.ry+6,g=c.p[2];
+    return [`<g transform="translate(${x} ${y}) scale(${k})"><circle cx="0" cy="-20" r="24" fill="${g}" opacity=".18"><animate attributeName="opacity" values=".12;.28;.12" dur="2.9s" repeatCount="indefinite"/></circle><path d="M-11,4 Q-15,-12 -2,-34 Q0,-24 6,-30 Q15,-14 11,4Z" fill="${g}" stroke="${shade(g,-.35)}" stroke-width="2.2" stroke-linejoin="round"><animateTransform attributeName="transform" type="skewX" values="0;4;-3;0" dur="2.2s" repeatCount="indefinite"/></path><path d="M-5,3 Q-7,-8 0,-18 Q7,-8 5,3Z" fill="#effffb"/></g>`,c.x.wax?`<g clip-path="url(#${c.id}c)">${[[-.55,26],[-.18,14],[.3,34],[.62,18]].map(([dx,h])=>{const wx=c.cx+dx*c.rx,wy=c.cy-c.ry*(1-Math.abs(dx)*.45)-4;return `<path d="M${wx-7},${wy} L${wx-7},${wy+h} a7,7 0 0,0 14,0 L${wx+7},${wy}Z" fill="${shade(c.p[0],.2)}" stroke="${shade(c.p[0],-.25)}" stroke-width="2"/>`}).join('')}</g>`:'']}
+});
+Object.assign(SP,{
+ shivlet:{n:'Shivlet',t:'tide',sc:'hollow',s:1,evo:'rimewraith',evoLv:38,evoBond:30,rar:'Common',arch:'sneak',body:'tiny',float:true,pal:['#a9d3cc','#e8f6f3','#8fdcec'],feat:['tatters:.8'],lore:'Small, chilly, and drawn to anything warm. Takes your seat the moment you stand up, and looks wounded when you want it back.'},
+ rimewraith:{n:'Rimewraith',t:'tide',sc:'hollow',s:2,evo:'hoarmourn',evoLv:114,evoBond:60,rar:'Common',arch:'sneak',body:'tall',float:true,pal:['#7fbcb3','#dcf0ec','#a6e6f2'],feat:['crystals','tatters:1'],lore:'Leaves frost on the inside of windows. Drifts up to fires, sighs at them, and they go out. It only wanted to sit closer.'},
+ hoarmourn:{n:'Hoarmourn',t:'tide',sc:'hollow',s:3,rar:'Common',arch:'sneak',body:'big',float:true,pal:['#4f938a','#c4e3dd','#b4eef6'],iris:['#e6fbff','#e6fbff'],feat:['crystals','floppy','tatters:1.25'],lore:'Grieves loudly, mostly about the temperature. The air goes still and white around it, and the kettle will not boil for a week.'},
+ droopkin:{n:'Droopkin',t:'moss',sc:'hollow',s:1,evo:'barrowroot',evoLv:47,evoBond:35,rar:'Uncommon',arch:'tank',body:'squat',pal:['#9a977a','#d6d2b8','#9c8a5a'],feat:['wilt'],lore:'A seedling that gave up halfway and made it everyone else\'s problem. Plants near it start drooping out of sympathy.'},
+ barrowroot:{n:'Barrowroot',t:'moss',sc:'hollow',s:2,rar:'Uncommon',arch:'tank',body:'lumpy',pal:['#6f7a5e','#b9b79c','#7a6244'],feat:['wilt','roots','hornnub'],lore:'An old burial mound that got up and wandered off. Nothing grows within a stone\'s throw of it. It calls this a lawn.'},
+ gutterglim:{n:'Gutterglim',t:'ember',sc:'hollow',s:2,rar:'Rare',arch:'str',body:'tall',pal:['#e4ddc8','#f8f4e8','#5fd8c0'],x:{wax:1},feat:['coldflame:1.15'],lore:'A candle that burns cold. Gives light and takes heat, which it considers a fair trade. Nobody else was consulted.'}
+});
+ORDER.push('shivlet','rimewraith','hoarmourn','droopkin','barrowroot','gutterglim');
 /* Moves. Fields: n name, t 'neutral' or the old element (flavour only: a typed move is cast in the
    caster's school), p power (0 = utility), a accuracy, fx effect, d effect text, pri priority.
    Room for 2.0: sc school that teaches it, tier 1-5, st status it applies (see statuses.js),
