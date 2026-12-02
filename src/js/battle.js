@@ -1,0 +1,96 @@
+
+/* ============ BATTLE ============ */
+let B=null;
+function mkB(spec,isP){const id=spec.sp,L=spec.lv,mood=isP?moodOf(spec).mult:1;const hp=stat(id,L,'hp');return {ref:spec,id:spec.id||uid(),sp:id,name:isP?spec.name:SP[id].n,lv:L,t:SP[id].t,maxHp:hp,hp,atk:stat(id,L,'atk'),def:stat(id,L,'def'),spd:stat(id,L,'spd'),st:{atk:0,def:0},guard:false,moves:moveset(id,L),mood,fainted:false,isP,used:false}}
+function beginBattle(cfg){
+  const party=S.party.map(byId).filter(Boolean).map(c=>mkB(c,true));
+  if(!party.length){toast('Your party is empty.');return}
+  B=Object.assign({},cfg,{party,foes:cfg.foes.map(f=>mkB(f,false)),pi:0,fi:0,busy:true,over:false,xpGain:{},seenFoes:{}});
+  B.party[0].used=true;B.first=B.foes.map(f=>f.sp).find(id=>SP[id].legend&&!S.seen[id]);B.foes.forEach(f=>{S.seen[f.sp]=1});save();checkMedals();
+  const z=cfg.zone,el=document.createElement('div');el.className='ov';el.id='bt';
+  el.innerHTML=`<div class="bt"><div class="arena"><div class="bg" style="background:linear-gradient(180deg,${z.bg[0]},${z.bg[1]})"></div><div class="gr" style="background:${shade(z.bg[1],-.15)}"></div>
+    <div class="fighter foe" id="ffoe"></div><div class="fighter me" id="fme"></div>
+    <div class="hud foe" id="hfoe"></div><div class="hud me" id="hme"></div></div>
+    <div class="log" id="blog" aria-live="polite"></div><div id="bmenu"></div></div>`;
+  $('#layer').appendChild(el);paintB();
+  (async()=>{ac();const LG=SP[B.foes[0].sp].legend;await say(cfg.kind==='boss'?`${cfg.zone.boss.n} wants a word. With creatures.`:LG?`A legendary ${B.foes[0].name} steps out of the mist.`:`A wild ${B.foes[0].name} appears.`,LG?1500:850);if(B.first)await say(LEGEND_SILAS[B.first],3000);B.busy=false;mainMenu()})()}
+const cur=()=>B.party[B.pi],foe=()=>B.foes[B.fi];
+function hudHtml(b,showHp){const pct=Math.max(0,b.hp/b.maxHp*100);const stg=[];if(b.st.atk)stg.push('Atk '+(b.st.atk>0?'+':'')+b.st.atk);if(b.st.def)stg.push('Def '+(b.st.def>0?'+':'')+b.st.def);if(b.guard)stg.push('Guarding');return `<div class="n"><span>${esc(b.name)}</span><span class="mono">Lv${b.lv}</span></div><div class="bar ${pct<25?'low':pct<50?'mid':''}"><i style="width:${pct}%"></i></div><div class="hp mono">${showHp?`${Math.max(0,b.hp)}/${b.maxHp}`:''}</div><div class="stg">${stg.join(' · ')}</div>`}
+function paintB(){const p=cur(),f=foe();B.pm='ok';B.fm='fierce';clearFx($('#ffoe'));clearFx($('#fme'));$('#ffoe').innerHTML=draw(f.sp,'fierce');$('#fme').innerHTML=draw(p.sp,'ok');$('#hfoe').innerHTML=hudHtml(f,false)+`<div class="stg">${B.kind==='boss'?`Foe ${B.fi+1}/${B.foes.length}`:'Wild'}</div>`;$('#hme').innerHTML=hudHtml(p,true)}
+function paintHud(){const p=cur(),f=foe();const pm=p.hp/p.maxHp<.25?'scared':'ok',fm=f.hp/f.maxHp<.2?'scared':'fierce';if(B.pm!==pm){B.pm=pm;$('#fme').innerHTML=draw(p.sp,pm)}if(B.fm!==fm){B.fm=fm;$('#ffoe').innerHTML=draw(f.sp,fm)}$('#hfoe').innerHTML=hudHtml(f,false)+`<div class="stg">${B.kind==='boss'?`Foe ${B.fi+1}/${B.foes.length}`:'Wild'}</div>`;$('#hme').innerHTML=hudHtml(p,true)}
+async function say(t,ms=850){const l=$('#blog');if(!l)return;l.textContent=t;await sleep(ms)}
+function mainMenu(){if(B.over)return;const m=$('#bmenu');const wild=B.kind==='wild';
+  m.innerHTML=`<div class="menu"><button class="btn pri" data-b="fight">Fight</button><button class="btn" data-b="swap" ${B.party.filter(x=>!x.fainted).length<2?'disabled':''}>Swap</button><button class="btn" data-b="coax" ${wild&&(S.inv.charm||0)>0?'':'disabled'}>Coax ×${S.inv.charm||0}</button><button class="btn" data-b="flee" ${wild?'':'disabled'}>${wild?'Flee':'No fleeing'}</button></div>`;$('#blog').textContent='What now?';
+  m.onclick=e=>{const b=e.target.closest('[data-b]');if(!b||B.busy)return;SFX.tap();({fight:moveMenu,swap:swapMenu,coax:()=>doCoax(),flee:()=>doFlee()})[b.dataset.b]()}}
+function moveMenu(){const p=cur(),m=$('#bmenu');m.innerHTML=`<div class="menu">${p.moves.map(k=>{const v=MV[k];return `<button class="mv ${v.t}" data-mv="${k}"><b>${v.n}</b><small>${v.p?'Power '+v.p:v.d}</small></button>`}).join('')}</div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
+  m.onclick=e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return mainMenu();const b=e.target.closest('[data-mv]');if(b)round({type:'move',mv:b.dataset.mv})}}
+function swapMenu(forced){const m=$('#bmenu');m.innerHTML=`<div class="list">${B.party.map((p,i)=>`<button class="item" data-sw="${i}" ${p.fainted||i===B.pi?'disabled':''}><span class="ic" style="padding:2px">${draw(p.sp,'ok')}</span><span><div class="nm">${esc(p.name)} <span class="mono muted">Lv${p.lv}</span></div><div class="ds">${p.fainted?'Fainted':p.hp+'/'+p.maxHp+' HP'}</div></span></button>`).join('')}</div>${forced?'':'<button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>'}`;
+  m.onclick=async e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return mainMenu();const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;const i=+b.dataset.sw;if(forced){await doSwap(i);B.busy=false;mainMenu()}else round({type:'swap',i})}}
+async function doSwap(i){B.busy=true;$('#bmenu').innerHTML='';const old=cur();await say(`${old.name} steps back.`,500);B.pi=i;cur().used=true;paintB();SFX.pet();await say(`${cur().name}, you're up.`,700)}
+function pickFoeMove(f,p){const ms=f.moves.map(k=>MV[k]);const w=ms.map(v=>{if(!v.p){if(v.fx==='mend')return f.hp<f.maxHp*.5?3:.1;if(v.fx==='guard')return .5;if(v.fx==='focus')return f.st.atk<1?1.1:.1;return .6}return v.p/40*effOf(v.t,p.t)*(v.a/100)});let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<ms.length;i++){r-=w[i];if(r<=0)return f.moves[i]}return f.moves[0]}
+async function round(choice){B.busy=true;$('#bmenu').innerHTML='';
+  const p=cur(),f=foe();
+  if(choice.type==='swap'){await doSwap(choice.i);if(!B.over)await foeTurn(false);return endRound()}
+  const fm=pickFoeMove(f,p),pm=choice.mv;const order=[];
+  const pPri=MV[pm].pri||0,fPri=MV[fm].pri||0;
+  const pFirst=pPri!==fPri?pPri>fPri:(p.spd*p.mood>=f.spd?Math.random()<.9||p.spd>f.spd:false);
+  const seq=pFirst?[[p,f,pm],[f,p,fm]]:[[f,p,fm],[p,f,pm]];
+  for(const [a,d,mk] of seq){if(B.over)break;if(a.hp<=0||a.fainted)continue;if(a.isP&&a!==cur())continue;if(!a.isP&&a!==foe())continue;await doMove(a,d,mk);if(B.over)return;if(foe().hp<=0)return foeDown();if(cur().hp<=0)return playerDown()}
+  endRound()}
+async function foeTurn(){const p=cur(),f=foe();await doMove(f,p,pickFoeMove(f,p));if(B.over)return;if(cur().hp<=0)return playerDown()}
+function endRound(){if(B.over)return;cur().guard=false;foe().guard=false;paintHud();B.busy=false;mainMenu()}
+function fx(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+const FX_CLS=['faint','lunge-me','lunge-foe','shake','flash'];function clearFx(el){if(el)el.classList.remove(...FX_CLS)}
+function floatDmg(side,txt){const a=$('.arena');if(!a)return;const t=$(side==='foe'?'#ffoe':'#fme');const r=t.getBoundingClientRect(),ar=a.getBoundingClientRect();const d=document.createElement('div');d.className='dmg';d.textContent=txt;d.style.left=(r.left-ar.left+r.width*.4)+'px';d.style.top=(r.top-ar.top+r.height*.25)+'px';a.appendChild(d);setTimeout(()=>d.remove(),1000)}
+async function doMove(a,d,mk){const m=MV[mk],aSide=a.isP?'me':'foe',dSide=a.isP?'foe':'me';
+  await say(`${a.name} uses ${m.n}.`,500);fx($(a.isP?'#fme':'#ffoe'),a.isP?'lunge-me':'lunge-foe');
+  if(Math.random()*100>=m.a){SFX.miss();await say('It missed.',650);return}
+  if(!m.p){
+    if(m.fx==='guard'){a.guard=true;SFX.buff();await say(`${a.name} braces.`,650)}
+    else if(m.fx==='focus'){a.st.atk=Math.min(3,a.st.atk+1);SFX.buff();await say(`${a.name}'s attack rises.`,650)}
+    else if(m.fx==='mend'){const h=Math.round(a.maxHp*.35);a.hp=Math.min(a.maxHp,a.hp+h);SFX.buff();floatDmg(aSide,'+'+h);await say(`${a.name} recovers a little.`,650)}
+    paintHud();return}
+  const e=effOf(m.t,d.t),stab=m.t===a.t?1.25:1,am=Math.pow(1.22,a.st.atk),dm=Math.pow(1.22,d.st.def);
+  let dmg=m.p*(a.atk*am)/(d.def*dm)*.55*stab*e*a.mood*(.88+Math.random()*.24);const crit=Math.random()<.06;if(crit)dmg*=1.5;if(d.guard){dmg*=.4;d.guard=false}
+  dmg=Math.max(1,Math.round(dmg));d.hp=Math.max(0,d.hp-dmg);
+  await sleep(120);fx($(a.isP?'#ffoe':'#fme'),'shake');(e>1?SFX.big:e<1?SFX.weak:SFX.hit)();floatDmg(dSide,'-'+dmg);paintHud();
+  if(m.fx==='drain'){const h=Math.round(dmg*.5);a.hp=Math.min(a.maxHp,a.hp+h);floatDmg(aSide,'+'+h)}
+  if(m.fx==='rattle'&&d.hp>0)d.st.def=Math.max(-3,d.st.def-1);
+  if(m.fx==='jinx'&&d.hp>0)d.st.atk=Math.max(-3,d.st.atk-1);
+  paintHud();
+  const note=e>1?'Struck a nerve!':e<1?'It glanced off.':'';await say((crit?'A sharp one! ':'')+note||`${dmg} damage.`,e!==1||crit?900:300);
+  if(m.fx==='rattle'&&d.hp>0)await say(`${d.name}'s defence drops.`,600);if(m.fx==='jinx'&&d.hp>0)await say(`${d.name} feels judged. Attack drops.`,650)}
+async function foeDown(){const f=foe();SFX.faint();fx($('#ffoe'),'faint');await say(`${f.name} is spent.`,900);
+  const xp=Math.round((f.lv*7+8)*(B.kind==='boss'?1.6:1));B.xp=(B.xp||0)+xp;
+  if(B.fi<B.foes.length-1){B.fi++;paintB();await say(`${B.zone.boss.n} sends out ${foe().name}.`,900);B.busy=false;return mainMenu()}
+  return victory()}
+async function playerDown(){const p=cur();p.fainted=true;SFX.faint();fx($('#fme'),'faint');await say(`${p.name} can't go on.`,900);
+  if(B.party.some(x=>!x.fainted)){await say('Choose who goes in.',500);$('#fme').innerHTML='';swapMenu(true);B.busy=false;
+    const m=$('#bmenu');const h=m.onclick;m.onclick=async e=>{if(B.busy)return;const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;B.busy=true;m.innerHTML='';B.pi=+b.dataset.sw;cur().used=true;paintB();await say(`${cur().name}, you're up.`,700);B.busy=false;mainMenu()}}
+  else return defeat()}
+async function victory(){B.over=true;$('#bmenu').innerHTML='';SFX.win();await say('Victory.',900);
+  const gl=B.kind==='boss'?(B.zone.boss.glints*(S.cleared[B.zone.id]?.4:1)):8+B.foes[0].lv*2;S.glints+=Math.round(gl);S.stats.wins++;
+  const msgs=[];let evo=false;
+  for(const bp of B.party){const c=byId(bp.ref.id);if(!c)continue;const amt=bp.used&&!bp.fainted?B.xp:bp.used?Math.round(B.xp*.7):Math.round(B.xp*.4);const r=giveXp(c,amt);c.bond=Math.min(100,c.bond+(bp.used?1.2:.4));c.joy=Math.min(100,c.joy+6);c.energy=Math.max(0,c.energy-6);c.belly=Math.max(0,c.belly-5);if(r.includes('lv'))msgs.push(`${c.name} grew to level ${c.lv}.`);r.filter(x=>x.startsWith('learn:')).forEach(x=>msgs.push(`${c.name} learned ${x.slice(6)}.`));if(canEvolve(c))evo=true}
+  let gift='';if(B.kind==='boss'&&!S.cleared[B.zone.id]){S.cleared[B.zone.id]=Date.now();if(B.zone.boss.gift&&!S.owned[B.zone.boss.gift]){const g=newCreature(B.zone.boss.gift,8);S.crea.push(g);if(S.party.length<3)S.party.push(g.id);gift=g.id}}
+  S.last=Date.now();save();checkMedals();
+  const egg=maybeEgg(B.kind,B.zone);if(egg)save();
+  $('#bt').querySelector('.bt').innerHTML=`<div class="card pad center" style="display:grid;gap:10px"><h2>${B.kind==='boss'?'Trial cleared':'Victory'}</h2><p style="margin:0">+${Math.round(gl)} glints · +${B.xp} XP</p>${msgs.length?`<div class="muted">${msgs.map(esc).join('<br>')}</div>`:''}${evo?'<div><b>Someone at home is ready to evolve.</b></div>':''}${egg?`<div class="card pad" style="background:var(--accent-soft)"><b>You found an egg.</b><div class="muted" style="font-size:13px">It will hatch in ${EGG_H[B.kind]} hours. Check the Den.</div></div>`:''}
+    ${gift?`<div class="card pad" style="background:var(--accent-soft)"><div class="big-sprite" style="width:min(44%,170px)">${draw('backlink','happy')}</div><b>Silas hands over a Gloamling.</b><p class="muted" style="margin:4px 0 0">"This is Backlink. Don't ask. It's been in the vault a while, quietly connecting things. It's yours now, level 8."</p></div>`:''}
+    <div class="row" style="justify-content:center"><button class="btn pri" id="bdone">Back to the fen</button>${B.kind==='wild'?'<button class="btn" id="bagain">Wander on</button>':''}</div></div>`;
+  S.silasNote=silasLine('win');
+  $('#bdone').onclick=()=>{endBattle()};const ag=$('#bagain');if(ag)ag.onclick=()=>{const z=B.zone;endBattle();startWild(ZONES.indexOf(z))}}
+async function defeat(){B.over=true;$('#bmenu').innerHTML='';await say('Everyone is down.',900);
+  for(const bp of B.party){const c=byId(bp.ref.id);if(c){c.joy=Math.max(0,c.joy-8)}}S.last=Date.now();S.silasNote=silasLine('lose');save();
+  $('#bt').querySelector('.bt').innerHTML=`<div class="card pad center" style="display:grid;gap:10px"><h2>Not today</h2><p class="muted" style="margin:0">Silas drags you out by the collar. Nothing lost but a little joy. Feed them something, level up, try again.</p><button class="btn pri" id="bdone">Back to the fen</button></div>`;$('#bdone').onclick=endBattle}
+function endBattle(){const el=$('#bt');if(el)el.remove();B=null;if(view==='trials')renderTrials($('#view'));else route(view);checkMedals()}
+async function doFlee(){B.busy=true;$('#bmenu').innerHTML='';if(Math.random()<.8){await say('You back away. Sensibly.',800);B.over=true;endBattle()}else{await say('It blocks the way.',700);await foeTurn();endRound()}}
+async function doCoax(){const f=foe();if((S.inv.charm||0)<1)return;if(SP[f.sp].legend){B.busy=true;$('#bmenu').innerHTML='';await say(`Doesn't work on ${f.name}, you'll need to use something stronger.`,1600);B.busy=false;return mainMenu()}B.busy=true;$('#bmenu').innerHTML='';S.inv.charm--;
+  await say(`You offer a Coax Charm to ${f.name}.`,800);SFX.coax();
+  const hpMiss=1-f.hp/f.maxHp,p=clamp(.2+hpMiss*.6+(f.lv<=cur().lv?.1:0),.1,.95);
+  if(S.crea.length>=24){await say('Your den is full. Release someone first.',900);S.inv.charm++;B.busy=false;return mainMenu()}
+  if(Math.random()<p){B.over=true;const c=newCreature(f.sp,f.lv);S.crea.push(c);if(S.party.length<3)S.party.push(c.id);save();checkMedals();
+    $('#ffoe').classList.add('flash');await say(`${f.name} trusts you. Welcome aboard.`,1000);
+    $('#bt').querySelector('.bt').innerHTML=`<div class="card pad center" style="display:grid;gap:10px"><h2>New friend</h2><div class="big-sprite" style="width:min(46%,180px)">${draw(c.sp,'excited')}</div><p style="margin:0"><b>${SP[c.sp].n}</b> · Lv ${c.lv}</p><p class="muted" style="margin:0">${SP[c.sp].lore}</p><button class="btn pri" id="bdone">Take it home</button></div>`;$('#bdone').onclick=endBattle}
+  else{SFX.fail();await say(`${f.name} isn't convinced.`,800);await foeTurn();endRound()}}
+
