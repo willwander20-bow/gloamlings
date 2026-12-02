@@ -1,3 +1,7 @@
+/* Moves. Fields: n name, t 'neutral' or the old element (flavour only: a typed move is cast in the
+   caster's school), p power (0 = utility), a accuracy, fx effect, d effect text, pri priority.
+   Room for 2.0: sc school that teaches it, tier 1-5, st status it applies (see statuses.js),
+   var {speciesId: 'Line-specific name'} for one or two flavour variants. */
 const MV={
  nuzzle:{n:'Nuzzle',t:'neutral',p:30,a:100},headbutt:{n:'Headbutt',t:'neutral',p:52,a:95},
  cinder:{n:'Spit Cinder',t:'ember',p:40,a:100},flare:{n:'Flare Rush',t:'ember',p:58,a:95},singe:{n:'Scorch',t:'ember',p:72,a:90},kindle:{n:'Kindle',t:'ember',p:0,a:100,fx:'focus',d:'Raises Attack'},inferno:{n:'Brand Wave',t:'ember',p:98,a:80},
@@ -8,3 +12,6 @@ const MV={
  wikilink:{n:'Wikilink',t:'spark',p:56,a:100},dry:{n:'Dry Remark',t:'dusk',p:20,a:100,fx:'jinx',d:'Lowers Attack'},xref:{n:'Cross-Reference',t:'dusk',p:66,a:95,fx:'drain',d:'Heals half'},graph:{n:'Graph View',t:'spark',p:100,a:85}
 };
 const POOL={ember:['cinder','flare','singe','kindle','inferno'],moss:['leaf','snare','bramble','bask','overgrow'],tide:['splash','jet','drench','tidebrace','deluge'],spark:['nip','zap','jolt','charge','arc'],dusk:['gloam','jinx','bite','shade','pulse']};
+/* Per-school learnsets, [[level, moveId], ...] on the 155 scale. Empty until the school move tickets
+   fill them; a school with no list falls back to its species' old element pool. */
+const SC_LEARN={};
