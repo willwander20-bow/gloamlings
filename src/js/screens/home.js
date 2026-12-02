@@ -109,7 +109,7 @@ function playGame(c=act()){if(c.sleeping){toast(c.name+' is asleep.');return}if(
 async function evolve(){const c=act(),from=c.sp,to=SP[from].evo;ac();
   const el=document.createElement('div');el.className='ov';el.innerHTML=`<div class="in center"><h3 id="et">Something is happening.</h3><div class="big-sprite" id="es">${draw(from,'ok')}</div></div>`;$('#layer').appendChild(el);
   SFX.evo();await sleep(700);$('#es',el).classList.add('flash');await sleep(550);
-  c.sp=to;S.owned[to]=1;S.seen[to]=1;c.name=(c.name===SP[from].n)?SP[to].n:c.name;S.stats.evolves++;c.joy=100;c.belly=Math.max(c.belly,70);c.energy=Math.max(c.energy,60);
+  c.sp=to;ensureMoves(c);S.owned[to]=1;S.seen[to]=1;c.name=(c.name===SP[from].n)?SP[to].n:c.name;S.stats.evolves++;c.joy=100;c.belly=Math.max(c.belly,70);c.energy=Math.max(c.energy,60);
   $('#es',el).innerHTML=draw(to,'happy');$('#et',el).textContent=`${esc(SP[from].n)} became ${SP[to].n}!`;
   $('.in',el).insertAdjacentHTML('beforeend',`<p>${SP[to].lore}</p><button class="btn pri" id="done">Marvellous</button>`);$('#done',el).onclick=()=>{el.remove();petKey='';paintHome(true);checkMedals()};
   setSilas('Evolved. I took notes. Several were about me.');save()}
