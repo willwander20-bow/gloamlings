@@ -22,6 +22,8 @@
   "js/screens/guide.js",
   "js/save-codes.js",
   "js/screens/trials.js",
+  "data/statuses.js",
+  "js/status.js",
   "js/battle.js",
   "js/onboarding.js",
   "js/daily.js",
