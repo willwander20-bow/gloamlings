@@ -15,8 +15,7 @@ function moodOf(c){const m=Math.min(c.belly,c.joy,c.energy);
   if(c.energy<25)return {k:'sad',label:'Drowsy',mult:.9};
   if(m>=70)return {k:'happy',label:'Radiant',mult:1.1};
   return {k:'ok',label:'Content',mult:1}}
-const xpNeed=L=>20+L*14;
-function giveXp(c,amt){const out=[];if(c.lv>=30)return out;c.xp+=amt;while(c.lv<30&&c.xp>=xpNeed(c.lv)){c.xp-=xpNeed(c.lv);c.lv++;out.push('lv');const ml=learnset(c.sp).filter(x=>x[0]===c.lv).map(x=>MV[x[1]].n);if(ml.length)out.push('learn:'+ml.join(', '))}if(c.lv>=30)c.xp=0;return out}
+function giveXp(c,amt){const out=[];if(c.lv>=MAX_LV)return out;c.xp+=amt;while(c.lv<MAX_LV&&c.xp>=xpNeed(c.lv)){c.xp-=xpNeed(c.lv);c.lv++;out.push('lv');const ml=learnset(c.sp).filter(x=>x[0]===c.lv).map(x=>MV[x[1]].n);if(ml.length)out.push('learn:'+ml.join(', '))}if(c.lv>=MAX_LV)c.xp=0;return out}
 function canEvolve(c){const sp=SP[c.sp];return !!(sp.evo&&c.lv>=EVO_LV[sp.s]&&c.bond>=EVO_BOND[sp.s]&&moodOf(c).label!=='Sulking')}
 function evoHint(c){const sp=SP[c.sp];if(!sp.evo)return null;const need=[];if(c.lv<EVO_LV[sp.s])need.push('level '+EVO_LV[sp.s]);if(c.bond<EVO_BOND[sp.s])need.push('bond '+EVO_BOND[sp.s]);return need.length?'Evolves at '+need.join(' and '):'Ready, but it needs to be in a good mood'}
 function checkMedals(){let n=0;for(const m of MEDALS){if(!S.medals[m.id]&&m.f(S)){S.medals[m.id]=Date.now();toast(m.i+' Medal: '+m.n);n++}}if(n)save()}
