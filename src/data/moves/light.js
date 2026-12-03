@@ -1,10 +1,24 @@
-/* Light school moves. Filled by the ticket "School moves, batch 3".
-   - Moves go into MV below, ids prefixed 'li_' so schools never clash (fields: see data/moves.js).
-   - New statuses for this school go into STATUS below (fields: see data/statuses.js).
-   - SC_LEARN.light is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
-     While it is empty, Light creatures use their old element pool. */
+/* Light school moves (batch 3). Signature: cleanse and blind, with Sear burning off what is false.
+   - Moves go into MV below, ids prefixed 'li_' (fields: see data/moves.js).
+   - New statuses go into STATUS below (fields: see data/statuses.js).
+   - SC_LEARN.light is the learnset, [[level, moveId], ...] on the 155 scale, weakest first. */
 Object.assign(MV,{
+ li_glint:{n:'Glint',t:'dusk',p:40,a:100,sc:'light',tier:1,var:{wickle:'Wick Spark'}},
+ li_flash:{n:'Flash',t:'dusk',p:0,a:90,st:{id:'blind'},d:'Blinds the foe',sc:'light',tier:1,var:{moonmoth:'Moonflash'}},
+ li_ray:{n:'Kindled Ray',t:'ember',p:55,a:95,st:{id:'li_sear',ch:20},d:'May sear',sc:'light',tier:2},
+ li_dawnwash:{n:'Dawnwash',t:'ember',p:0,a:100,fx:'cleanse',st:{id:'li_halo',self:true},d:'Cleanses self, raises Defence',sc:'light',tier:2},
+ li_glare:{n:'Glare',t:'dusk',p:62,a:95,st:{id:'blind',ch:30},d:'May blind',sc:'light',tier:2},
+ li_lantern:{n:'Lantern Beam',t:'ember',p:75,a:95,st:{id:'li_sear',ch:30},d:'May sear',sc:'light',tier:3,var:{cindergourd:'Gourd Lantern'}},
+ li_warmth:{n:'Warm Light',t:'ember',p:0,a:100,fx:'mend',d:'Heals 35%',sc:'light',tier:3},
+ li_truth:{n:'Truthsear',t:'ember',p:88,a:90,st:{id:'li_sear',ch:40},d:'May sear',sc:'light',tier:4},
+ li_dawn:{n:'Blinding Dawn',t:'dusk',p:80,a:90,st:{id:'blind',ch:50},d:'Often blinds',sc:'light',tier:4},
+ li_noon:{n:'High Noon',t:'dusk',p:105,a:85,st:{id:'li_halo',self:true,ch:30},d:'May raise own Defence',sc:'light',tier:5},
+ li_sanctify:{n:'Sanctify',t:'ember',p:0,a:100,fx:'cleanse',st:{id:'li_radiant',self:true},d:'Cleanses self, sharpens aim and Attack',sc:'light',tier:5},
+ li_sunfall:{n:'Sunfall',t:'ember',p:130,a:80,st:{id:'li_sear',ch:50},d:'Often sears',sc:'light',tier:6}
 });
 Object.assign(STATUS,{
+ li_sear:{n:'Sear',i:'☀️',lbl:'Seared',bad:true,dur:[3,3],stack:'refresh',tick:.04,mod:{def:.9},txt:{on:'{n} is seared by the light.',tick:'{n} smoulders.',off:'{n} cools off.'}},
+ li_halo:{n:'Halo',i:'😇',lbl:'Haloed',bad:false,dur:[3,3],stack:'refresh',mod:{def:1.3},txt:{on:'A halo settles over {n}.',off:'{n}\'s halo fades.'}},
+ li_radiant:{n:'Radiance',i:'✨',lbl:'Shining',bad:false,dur:[3,3],stack:'refresh',mod:{atk:1.15,acc:1.15},txt:{on:'{n} shines with purpose.',off:'{n}\'s glow dims.'}}
 });
-SC_LEARN.light=[];
+SC_LEARN.light=[[1,'li_glint'],[5,'li_flash'],[9,'headbutt'],[12,'li_ray'],[18,'li_dawnwash'],[24,'li_glare'],[30,'li_lantern'],[40,'li_warmth'],[55,'li_truth'],[70,'li_dawn'],[85,'li_noon'],[100,'li_sanctify'],[125,'li_sunfall']];
