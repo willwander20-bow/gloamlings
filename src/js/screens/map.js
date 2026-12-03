@@ -10,8 +10,7 @@ const mapZi=r=>ZONES.findIndex(z=>z.id===r.id);
 const mapPrev=r=>{const i=REGIONS.indexOf(r);return i>0?REGIONS[i-1]:null};
 const mapRegionOpen=r=>regionOpen(r,S.cleared);
 function mapState(r){return r.locked?'sealed':S.cleared[r.id]?'cleared':mapRegionOpen(r)?'open':'locked'}
-const mapBossOf=r=>(typeof BOSSES!=='undefined'&&BOSSES[r.id]&&BOSSES[r.id].boss)||(mapZone(r)||{}).boss||null;
-const mapSubsOf=r=>(typeof BOSSES!=='undefined'&&BOSSES[r.id]&&BOSSES[r.id].subs)||null;
+const mapBossOf=r=>r&&r.sc?{n:bossName(r)}:null; /* characters: js/bosses.js */
 /* Who lives here, for "discovered": the spawn engine's pool when it exists, else the old zone pool,
    else the region's own school plus its hand tweaks. */
 function mapPool(r){
@@ -96,7 +95,7 @@ function mapRow(r){const st=mapState(r),lbl={open:'Open',cleared:'Cleared',locke
 
 /* ---- region sheet ---- */
 function openRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;
-  const st=mapState(r),z=mapZone(r),zi=mapZi(r),boss=mapBossOf(r),subs=mapSubsOf(r),p=mapPrev(r);
+  const st=mapState(r),z=mapZone(r),zi=mapZi(r),p=mapPrev(r);
   const head=`<div class="mhead" style="background:linear-gradient(135deg,${mapCol(r)}55,transparent 70%)"><div class="row" style="gap:8px;align-items:center"><span class="mnum" style="background:${mapCol(r)}">${r.ord||'?'}</span><h3 style="margin:0">${esc(r.n)}</h3></div>
     <div class="row" style="gap:6px;margin-top:6px">${r.sc?scTag(r.sc):'<span class="tag" style="background:#6b7280">No school</span>'}<span class="mono muted" style="font-size:12.5px">Lv ${r.lv[0]}–${r.lv[1]}</span>${st==='cleared'?'<span class="tag" style="background:var(--good)">Cleared</span>':''}</div>
     <p class="muted" style="margin:8px 0 0">${esc(r.d||'')}</p></div>`;
@@ -108,8 +107,7 @@ function openRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;
     const tw=z&&(isNight()?z.night:z.day);
     body=`<div style="margin:12px 0 4px">${zi>=0?`<button class="btn pri" style="width:100%" data-wander>Wander</button>`:`<button class="btn" style="width:100%" disabled>Wander</button><div class="muted" style="font-size:12.5px;margin-top:4px">Wild creatures arrive here with the region update.</div>`}
       ${tw?`<div class="muted" style="font-size:12.5px;margin-top:6px">${isNight()?'After dark':'By day'}: more ${[...new Set(tw)].map(i=>S.seen[i]?SP[i].n:'???').join(', ')}</div>`:''}</div>
-     <div class="mh">Sub-bosses</div><div class="list">${r.subLv.map((lv,j)=>{const s=subs&&subs[j];return `<div class="item mfoe"><span class="ic">⚔️</span><span class="grow"><div class="nm">${s&&s.n?esc(s.n):'Sub-boss '+(j+1)}</div><div class="ds">Lead Lv ${lv}${s&&s.n?'':' · arrives with the boss update'}</div></span></div>`}).join('')}</div>
-     <div class="mh">Boss</div><div class="list"><div class="item mfoe"><span class="ic">👑</span><span class="grow"><div class="nm">${boss?esc(boss.n):'Region boss'}</div><div class="ds">Lead Lv ${r.lv[1]}${boss?'':' · arrives with the boss update'}</div></span>${boss&&zi>=0?`<button class="btn sm" data-boss>${S.cleared[r.id]?'Rematch':'Challenge'}</button>`:''}</div></div>`}
+     ${bossRowsHtml(r,zi>=0)}`}
   let disc='';
   if(st==='open'||st==='cleared'){const pool=mapPool(r),seen=pool.filter(i=>S.seen[i]);
     disc=`<div class="mh">Discovered here <span class="mono muted" style="font-weight:400">${seen.length}/${pool.length}</span></div>
@@ -117,7 +115,7 @@ function openRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;
   const el=openSheet(head+body+disc+'<div class="row" style="justify-content:center;margin-top:14px"><button class="btn" data-close>Close</button></div>');
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}
     if(e.target.closest('[data-wander]')){el.remove();startWild(zi);return}
-    if(e.target.closest('[data-boss]')){el.remove();startBoss(zi)}})}
+    if(bossRowClick(e,r,el))return})}
 
 /* ---- pan and zoom ---- */
 function mapK0(){return Math.min(MAPV.W/MAP_SVG.w,MAPV.H/MAP_SVG.h)}

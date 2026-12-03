@@ -36,7 +36,7 @@ function beginBattle(cfg){
     <div class="hud foe" id="hfoe"></div><div class="hud me" id="hme"></div></div>
     <div class="log" id="blog" aria-live="polite"></div><div id="bmenu"></div></div>`;
   $('#layer').appendChild(el);paintB();
-  (async()=>{ac();const LG=SP[B.foes[0].sp].legend;await say(cfg.kind==='boss'?`${cfg.zone.boss.n} wants a word. With creatures.`:LG?`A legendary ${B.foes[0].name} steps out of the mist.`:`A wild ${B.foes[0].name} appears.`,LG?1500:850);if(B.first)await say(LEGEND_SILAS[B.first],3000);const cl=careLine(cur());if(cl)await say(cl,1000);B.busy=false;mainMenu()})()}
+  (async()=>{ac();const LG=SP[B.foes[0].sp].legend;await say(cfg.kind==='boss'?`${bossIntro(cfg)}`:LG?`A legendary ${B.foes[0].name} steps out of the mist.`:`A wild ${B.foes[0].name} appears.`,LG?1500:850);if(B.first)await say(LEGEND_SILAS[B.first],3000);const cl=careLine(cur());if(cl)await say(cl,1000);B.busy=false;mainMenu()})()}
 const cur=()=>B.party[B.pi],foe=()=>B.foes[B.fi];
 function hudHtml(b,showHp){const pct=Math.max(0,b.hp/b.maxHp*100);const stg=[];if(b.st.atk)stg.push('Atk '+(b.st.atk>0?'+':'')+b.st.atk);if(b.st.def)stg.push('Def '+(b.st.def>0?'+':'')+b.st.def);if(b.guard)stg.push('Guarding');return `<div class="n"><span>${esc(b.name)}</span><span class="mono">Lv${b.lv}</span></div><div class="bar ${pct<25?'low':pct<50?'mid':''}"><i style="width:${pct}%"></i></div><div class="hp mono">${showHp?`${Math.max(0,b.hp)}/${b.maxHp}`:''}</div><div class="stg">${stg.join(' · ')}</div>${stChips(b)}`}
 function paintB(){const p=cur(),f=foe();B.pm='ok';B.fm='fierce';clearFx($('#ffoe'));clearFx($('#fme'));$('#ffoe').innerHTML=draw(f.sp,'fierce');$('#fme').innerHTML=draw(p.sp,'ok');$('#hfoe').innerHTML=hudHtml(f,false)+`<div class="stg">${B.kind==='boss'?`Foe ${B.fi+1}/${B.foes.length}`:'Wild'}</div>`;$('#hme').innerHTML=hudHtml(p,true)}
@@ -105,18 +105,18 @@ async function doMove(a,d,mk){const m=MV[mk],aSide=a.isP?'me':'foe',dSide=a.isP?
   if(m.st)await stFromMove(a,d,m)}
 async function foeDown(){const f=foe();f.sts=[];SFX.faint();fx($('#ffoe'),'faint');await say(`${f.name} is spent.`,900);
   const xp=Math.round(foeXp(f.lv)*(B.kind==='boss'?1.6:1));B.xp=(B.xp||0)+xp;
-  if(B.fi<B.foes.length-1){B.fi++;paintB();await say(`${B.zone.boss.n} sends out ${foe().name}.`,900);B.busy=false;return mainMenu()}
+  if(B.fi<B.foes.length-1){B.fi++;paintB();await say(`${bossFoeName(B)} sends out ${foe().name}.`,900);B.busy=false;return mainMenu()}
   return victory()}
 async function playerDown(){const p=cur();p.fainted=true;p.sts=[];SFX.faint();fx($('#fme'),'faint');await say(`${p.name} can't go on.`,900);
   if(B.party.some(x=>!x.fainted)){await say('Choose who goes in.',500);$('#fme').innerHTML='';swapMenu(true);B.busy=false;
     const m=$('#bmenu');const h=m.onclick;m.onclick=async e=>{if(B.busy)return;const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;B.busy=true;m.innerHTML='';B.pi=+b.dataset.sw;cur().used=true;paintB();await say(`${cur().name}, you're up.`,700);B.busy=false;mainMenu()}}
   else return defeat()}
 async function victory(){B.over=true;evoBattled(B.party.map(bp=>byId(bp.ref.id)),B.zone&&B.zone.id);$('#bmenu').innerHTML='';SFX.win();await say('Victory.',900);
-  const gl=B.kind==='boss'?(B.zone.boss.glints*(S.cleared[B.zone.id]?.4:1)):8+B.foes[0].lv*2;S.glints+=Math.round(gl);S.stats.wins++;
+  const gl=B.kind==='boss'?bossPay(B):8+B.foes[0].lv*2;S.glints+=Math.round(gl);S.stats.wins++;
   const msgs=[];let evo=false;
   for(const bp of B.party){const c=byId(bp.ref.id);if(!c)continue;const amt=bp.used&&!bp.fainted?B.xp:bp.used?Math.round(B.xp*.7):Math.round(B.xp*.4);if(bp.used)evoWon(c);const r=giveXp(c,amt);c.bond=Math.min(100,c.bond+(bp.used?1.2:.4));c.joy=Math.min(100,c.joy+6);c.energy=Math.max(0,c.energy-6);c.belly=Math.max(0,c.belly-5);if(r.includes('lv'))msgs.push(`${c.name} grew to level ${c.lv}.`);r.filter(x=>x.startsWith('learn:')).forEach(x=>msgs.push(`${c.name} learned ${x.slice(6)}.`));if(canEvolve(c))evo=true}
   if(B.kind==='wild'){const dp=foodDrop(B.zone);if(dp)msgs.push(dp)}/* food rework: local produce (js/food.js) */
-  let gift='';if(B.kind==='boss'&&!S.cleared[B.zone.id]){S.cleared[B.zone.id]=Date.now();if(B.zone.boss.gift&&!S.owned[B.zone.boss.gift]){const g=newCreature(B.zone.boss.gift,8);S.crea.push(g);if(S.party.length<3)S.party.push(g.id);gift=g.id}}
+  let gift=B.kind==='boss'?bossWin(B):'';
   S.last=Date.now();save();checkMedals();
   const egg=maybeEgg(B.kind,B.zone);if(egg)save();
   $('#bt').querySelector('.bt').innerHTML=`<div class="card pad center" style="display:grid;gap:10px"><h2>${B.kind==='boss'?'Trial cleared':'Victory'}</h2><p style="margin:0">+${Math.round(gl)} glints · +${B.xp} XP</p>${msgs.length?`<div class="muted">${msgs.map(esc).join('<br>')}</div>`:''}${evo?'<div><b>Someone at home is ready to evolve.</b></div>':''}${B.party.map(bp=>byId(bp.ref.id)).filter(c=>c&&c.newMv&&c.newMv.length).map(c=>`<button class="btn sm" data-mvpick="${c.id}">${esc(c.name)} learned something new: choose moves</button>`).join('')}${egg?`<div class="card pad" style="background:var(--accent-soft)"><b>You found an egg.</b><div class="muted" style="font-size:13px">It will hatch in ${EGG_H[B.kind]} hours. Check the Den.</div></div>`:''}

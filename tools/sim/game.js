@@ -36,7 +36,7 @@ function load(opts = {}) {
 ;paintHud=()=>{};paintB=()=>{};mainMenu=()=>{};
 var S={party:[],crea:[],seen:{},owned:{},cleared:{},inv:{},stats:{wins:0},medals:{}};
 ({
-  SP,MV,STATUS,CARE,SC,SC_ORDER,SC_BEATS,SC_LEARN,STG,ARCH,ZONES,MAX_LV,ORDER,EVO_WILD_MIN,wildFloor,
+  SP,MV,STATUS,CARE,SC,SC_ORDER,SC_BEATS,SC_LEARN,STG,ARCH,ZONES,BOSSES: typeof BOSSES==='object'?BOSSES:null,MAX_LV,ORDER,EVO_WILD_MIN,wildFloor,
   stat,lvGrow,lvDmg,learnset,learnedBy,bestFour,mvName,moveEff,effSc,
   mkB,takeTurn,doMove,pickFoeMove,stTick,stMul,stFlag,stWeigh,stWould,careApply,
   dmgCalc: typeof dmgCalc==='function'?dmgCalc:null,

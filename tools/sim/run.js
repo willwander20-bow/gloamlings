@@ -145,7 +145,10 @@ const J = { seed: SEED, n: N, policy: POLICY, equal: {}, gap: {}, boss: {}, move
   // 6. Bosses
   say('\n## 6. Bosses (current zones)\n\nThe boss team against a party of three random species at the boss\'s top level. Target: a median of ' + T.bossRounds.join(' to ') + ' rounds.');
   const brows = [];
-  for (const z of G.ZONES) {
+  for (const z0 of G.ZONES) {
+    // 2.0: boss data lives in src/data/bosses/<id>.js; fall back to the old regions.js field
+    const bd = G.BOSSES && G.BOSSES[z0.id] && G.BOSSES[z0.id].boss, z = bd && bd.team && bd.team.length ? Object.assign({}, z0, { boss: bd }) : z0;
+    if (!z.boss || !z.boss.team) continue;
     const top = Math.max(...z.boss.team.map(t => t[1]));
     const P = pool(top);
     const res = await many(Math.max(60, N / 2 | 0), () => [[0, 1, 2].map(() => ({ sp: pickOf(P), lv: top })), z.boss.team.map(([sp, lv]) => ({ sp, lv }))]);
