@@ -93,17 +93,7 @@ function careParty(){const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(
     const b=e.target.closest('[data-feedall]');if(b){const k=b.dataset.feedall;let n=0;for(const c of hungry.slice().sort((a,b)=>a.belly-b.belly))if(feedOne(c,k))n++;
       SFX.eat();if(view==='home'&&hungry.includes(act())){hearts(3);hop()}toast(n?`Fed ${n} with ${FOOD[k].n}.${n<hungry.length?' Ran out before everyone ate.':''}`:'Nobody ate.');save();el.close();paintHome();checkMedals()}})}
 
-/* ---- mini game ---- */
-function playGame(c=act()){if(c.sleeping){toast(c.name+' is asleep.');return}if(c.energy<12){toast(c.name+' is too tired to play. Let it rest.');return}
-  let score=0,time=12,ended=false;
-  const el=document.createElement('div');el.className='ov';el.innerHTML=`<div class="in"><div class="row" style="justify-content:space-between"><h3>Wisp chase</h3><span class="chip mono" id="wt">12s</span><span class="chip mono">Caught <b id="ws">0</b></span></div><p class="muted" style="margin:0">Tap the wisps before they fade. Pale blue ones are worth three.</p><div class="wisparea" id="wa"></div></div>`;$('#layer').appendChild(el);
-  const wa=$('#wa',el);
-  function spawn(){if(ended)return;const gold=Math.random()<.14,w=document.createElement('button');w.className='wisp'+(gold?' gold':'');w.setAttribute('aria-label','Wisp');w.style.left=(10+Math.random()*80)+'%';w.style.top=(12+Math.random()*76)+'%';let hit=false;
-    const down=e=>{e.preventDefault();if(hit)return;hit=true;score+=gold?3:1;$('#ws',el).textContent=score;gold?SFX.gold():SFX.wisp();w.classList.add('pop');setTimeout(()=>w.remove(),250)};w.addEventListener('pointerdown',down);wa.appendChild(w);setTimeout(()=>{if(!hit)w.remove()},900)}
-  const sp=setInterval(spawn,520),tm=setInterval(()=>{time--;$('#wt',el).textContent=time+'s';if(time<=0){clearInterval(sp);clearInterval(tm);ended=true;finish()}},1000);spawn();
-  function finish(){const joy=Math.min(45,6+score*3),xp=score*3,gl=score;c.joy=Math.min(100,c.joy+joy);c.energy=Math.max(0,c.energy-14);c.belly=Math.max(0,c.belly-5);c.bond=Math.min(100,c.bond+Math.min(3,score*.4));S.glints+=gl;S.stats.plays++;evoCared(c);const r=giveXp(c,xp);save();SFX.win();
-    $('.in',el).innerHTML=`<div class="center"><h3>${score>=14?'Excellent chaos':score>=7?'Respectable chasing':'A start'}</h3><p>${score} caught. Joy +${joy}, XP +${xp}, ${gl} glints.</p>${r.includes('lv')?`<p><b>${esc(c.name)} reached level ${c.lv}.</b></p>`:''}<div class="big-sprite">${draw(c.sp,'dizzy')}</div><button class="btn pri" id="done" style="margin-top:10px">Back home</button></div>`;
-    $('#done',el).onclick=()=>{el.remove();petKey='';paintHome(true);setTemp('dizzy',3200);checkMedals();if(r.includes('lv'))SFX.lvl()}}}
+/* ---- mini games: see js/play/registry.js (playGame) ---- */
 
 /* ---- evolution ---- */
 async function evolve(){const c=act(),from=c.sp,to=SP[from].evo;ac();
