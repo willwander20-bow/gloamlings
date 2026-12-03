@@ -16,7 +16,14 @@ const TABS=[['home','Home'],['den','Den'],['trials','Trials'],['shop','Shop'],['
 let view='home';
 function refreshHeader(){$('#glints').textContent=S.glints;$('#sndBtn').innerHTML=S.sound?ICON.snd:ICON.sndoff;$('#sndBtn').setAttribute('aria-pressed',S.sound);$('#musBtn').innerHTML=ICON.mus;$('#musBtn').style.opacity=S.music&&S.sound?1:.45;$('#musBtn').setAttribute('aria-pressed',!!S.music)}
 function buildTabs(){$('#tabs .in').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" ${k===view?'aria-current="page"':''}>${ICON[k==='trials'?'trials':k]}${l}</button>`).join('')}
-function toast(msg,ms=2600){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),ms)}
+/* Toasts stay until tapped (playtest: they vanished before they could be read). A long fallback
+   timer clears forgotten ones, and at most three show at once, newest at the bottom. */
+const TOAST_MS=20000,TOAST_MAX=3;
+function toast(msg){let box=$('#toasts');if(!box){box=document.createElement('div');box.id='toasts';box.setAttribute('role','status');box.setAttribute('aria-live','polite');document.body.appendChild(box);
+    box.addEventListener('click',e=>{const t=e.target.closest('.toast');if(t)t.remove()})}
+  const t=document.createElement('button');t.type='button';t.className='toast';t.setAttribute('aria-label',msg+'. Tap to dismiss.');t.innerHTML=`<span>${esc(msg)}</span><span class="tx" aria-hidden="true">✕</span>`;box.appendChild(t);
+  while(box.children.length>TOAST_MAX)box.firstElementChild.remove();
+  setTimeout(()=>t.remove(),TOAST_MS);return t}
 function route(v){view=v;buildTabs();refreshHeader();const m=$('#view');m.innerHTML='';({home:renderHome,den:renderDen,trials:renderTrials,shop:renderShop,guide:renderGuide})[v](m)}
 function openSheet(html,onClose){const el=document.createElement('div');el.className='sheet';el.innerHTML=`<div class="box" role="dialog" aria-modal="true">${html}</div>`;el.addEventListener('click',e=>{if(e.target===el)close()});function close(){el.remove();onClose&&onClose()}$('#layer').appendChild(el);el.close=close;return el}
 function dayPhase(){const h=new Date().getHours();return h>=5&&h<8?'dawn':h>=8&&h<17?'day':h>=17&&h<20?'dusk':'night'}

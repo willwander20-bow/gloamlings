@@ -141,8 +141,10 @@ nav.tabs button .dot{position:absolute;margin:-2px 0 0 18px;width:9px;height:9px
 .medal{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
 .medal .m{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);font-size:16px;flex:none;filter:grayscale(1);opacity:.5}
 .medal.got .m{filter:none;opacity:1;background:var(--accent-soft)}
-.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:90;max-width:min(92vw,460px);text-align:center;font-size:14px;animation:toast .25s ease-out;box-shadow:var(--shadow)}
-@keyframes toast{from{opacity:0;transform:translate(-50%,10px)}}
+#toasts{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;align-items:center;gap:6px;width:max-content;max-width:min(92vw,460px);pointer-events:none}
+.toast{pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:10px;border:0;font:inherit;background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:12px;font-weight:600;max-width:100%;text-align:left;font-size:14px;animation:toast .25s ease-out;box-shadow:var(--shadow)}
+.toast .tx{opacity:.6;font-size:12px;flex:none}
+@keyframes toast{from{opacity:0;transform:translateY(10px)}}
 /* overlays */
 .ov{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;overflow:auto;
   padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
@@ -1094,7 +1096,14 @@ const TABS=[['home','Home'],['den','Den'],['trials','Trials'],['shop','Shop'],['
 let view='home';
 function refreshHeader(){$('#glints').textContent=S.glints;$('#sndBtn').innerHTML=S.sound?ICON.snd:ICON.sndoff;$('#sndBtn').setAttribute('aria-pressed',S.sound);$('#musBtn').innerHTML=ICON.mus;$('#musBtn').style.opacity=S.music&&S.sound?1:.45;$('#musBtn').setAttribute('aria-pressed',!!S.music)}
 function buildTabs(){$('#tabs .in').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" ${k===view?'aria-current="page"':''}>${ICON[k==='trials'?'trials':k]}${l}</button>`).join('')}
-function toast(msg,ms=2600){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),ms)}
+/* Toasts stay until tapped (playtest: they vanished before they could be read). A long fallback
+   timer clears forgotten ones, and at most three show at once, newest at the bottom. */
+const TOAST_MS=20000,TOAST_MAX=3;
+function toast(msg){let box=$('#toasts');if(!box){box=document.createElement('div');box.id='toasts';box.setAttribute('role','status');box.setAttribute('aria-live','polite');document.body.appendChild(box);
+    box.addEventListener('click',e=>{const t=e.target.closest('.toast');if(t)t.remove()})}
+  const t=document.createElement('button');t.type='button';t.className='toast';t.setAttribute('aria-label',msg+'. Tap to dismiss.');t.innerHTML=`<span>${esc(msg)}</span><span class="tx" aria-hidden="true">✕</span>`;box.appendChild(t);
+  while(box.children.length>TOAST_MAX)box.firstElementChild.remove();
+  setTimeout(()=>t.remove(),TOAST_MS);return t}
 function route(v){view=v;buildTabs();refreshHeader();const m=$('#view');m.innerHTML='';({home:renderHome,den:renderDen,trials:renderTrials,shop:renderShop,guide:renderGuide})[v](m)}
 function openSheet(html,onClose){const el=document.createElement('div');el.className='sheet';el.innerHTML=`<div class="box" role="dialog" aria-modal="true">${html}</div>`;el.addEventListener('click',e=>{if(e.target===el)close()});function close(){el.remove();onClose&&onClose()}$('#layer').appendChild(el);el.close=close;return el}
 function dayPhase(){const h=new Date().getHours();return h>=5&&h<8?'dawn':h>=8&&h<17?'day':h>=17&&h<20?'dusk':'night'}
@@ -1630,26 +1639,60 @@ Object.assign(STATUS,{
  ho_blight:{n:'Blight',i:'🍂',lbl:'Blighted',bad:true,dur:[3,3],stack:'stack',max:3,immune:['hollow'],tick:.025,mod:{def:.85},txt:{on:'Blight creeps over {n}.',tick:'{n} rots a little.',off:'The blight on {n} dries up.'}}
 });
 SC_LEARN.hollow=[[1,'ho_touch'],[5,'ho_wilt'],[9,'headbutt'],[12,'ho_gnaw'],[18,'ho_gravechill'],[24,'ho_siphon'],[30,'ho_blight'],[40,'ho_rot'],[55,'ho_devour'],[70,'ho_frost'],[85,'ho_harrow'],[100,'ho_feast'],[125,'ho_hunger']];
-/* Ancestral school moves. Filled by the ticket "School moves, batch 4".
-   - Moves go into MV below, ids prefixed 'an_' so schools never clash (fields: see data/moves.js).
-   - New statuses for this school go into STATUS below (fields: see data/statuses.js).
-   - SC_LEARN.ancestral is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
-     While it is empty, Ancestral creatures use their old element pool. */
+/* Ancestral school moves (ticket "School moves, batch 4").
+   Signature: ward and regeneration. The line stands behind you: Ward raises Defence for a few turns,
+   Hearthwarm heals a flat share every round for a long time, Honored raises Attack and Defence together.
+   All three are boons (bad:false), so Void's Strip removes them and Cleanse leaves them alone.
+   - Moves go into MV below, ids prefixed 'an_' (fields: see data/moves.js).
+   - New statuses go into STATUS below (fields: see data/statuses.js).
+   - SC_LEARN.ancestral is the learnset, [[level, moveId], ...] on the 155 scale, weakest first. */
 Object.assign(MV,{
+ an_spark:{n:'Hearth Spark',t:'ember',p:40,a:100,sc:'ancestral',tier:1},
+ an_call:{n:'Name Call',t:'neutral',p:0,a:100,st:{id:'an_ward',self:true},sc:'ancestral',tier:1,var:{totemarch:'Totem Call'},d:'Ward: Defence up for 3 turns'},
+ an_heirloom:{n:'Heirloom Strike',t:'neutral',p:62,a:95,sc:'ancestral',tier:2},
+ an_tend:{n:'Tend the Fire',t:'ember',p:0,a:100,st:{id:'an_hearth',self:true},sc:'ancestral',tier:2,var:{ingleward:'Inglenook'},d:'Heals 6% a round for 5 turns'},
+ an_kinblow:{n:'Kinblow',t:'neutral',p:72,a:95,st:{id:'an_ward',ch:30,self:true},sc:'ancestral',tier:3,var:{cinderfox:'Fox-Kin Pounce'},d:'30%: Ward on self'},
+ an_vigil:{n:'Vigil',t:'neutral',p:0,a:100,fx:'guard',pri:1,st:{id:'an_ward',self:true},sc:'ancestral',tier:3,var:{cairnold:'Cairn Vigil'},d:'Blocks most damage, then Ward'},
+ an_ashes:{n:'Ash of Elders',t:'ember',p:80,a:95,st:{id:'an_hearth',ch:40,self:true},sc:'ancestral',tier:4,d:'40%: Hearthwarm on self'},
+ an_rest:{n:'Lay to Rest',t:'neutral',p:76,a:95,fx:'jinx',sc:'ancestral',tier:4,d:'Lowers Attack'},
+ an_lineage:{n:'Long Lineage',t:'neutral',p:100,a:90,sc:'ancestral',tier:5},
+ an_kiln:{n:'Kiln Heart',t:'ember',p:0,a:100,fx:'mend',st:{id:'an_hearth',self:true},sc:'ancestral',tier:5,var:{kilnhound:'Furnace Heart'},d:'Heals 35%, then Hearthwarm'},
+ an_rite:{n:'Rite of Names',t:'neutral',p:0,a:100,st:{id:'an_honor',self:true},sc:'ancestral',tier:6,d:'Honored: Attack and Defence up for 3 turns'},
+ an_pyre:{n:'Ancestor Pyre',t:'ember',p:130,a:85,sc:'ancestral',tier:6,var:{smolt:'Little Pyre'}}
 });
 Object.assign(STATUS,{
+ an_ward:{n:'Ward',i:'🛡️',lbl:'Warded',bad:false,dur:[3,3],stack:'refresh',mod:{def:1.35},txt:{on:'The old names stand behind {n}.',off:'{n}\'s ward fades.'}},
+ an_hearth:{n:'Hearthwarm',i:'🔥',lbl:'Hearth',bad:false,dur:[5,5],stack:'refresh',tick:-.06,txt:{on:'{n} is warmed by the hearth.',tick:'{n} mends by the fire.',off:'{n}\'s hearth burns low.'}},
+ an_honor:{n:'Honored',i:'🏺',lbl:'Honored',bad:false,dur:[3,3],stack:'refresh',mod:{atk:1.25,def:1.25},txt:{on:'Every ancestor of {n} answers at once.',off:'{n}\'s ancestors fall quiet.'}}
 });
-SC_LEARN.ancestral=[];
-/* Wild school moves. Filled by the ticket "School moves, batch 4".
-   - Moves go into MV below, ids prefixed 'wi_' so schools never clash (fields: see data/moves.js).
-   - New statuses for this school go into STATUS below (fields: see data/statuses.js).
-   - SC_LEARN.wild is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
-     While it is empty, Wild creatures use their old element pool. */
+SC_LEARN.ancestral=[[1,'an_spark'],[1,'an_call'],[8,'headbutt'],[12,'an_heirloom'],[14,'an_tend'],[30,'an_kinblow'],[34,'an_vigil'],[55,'an_ashes'],[58,'an_rest'],[85,'an_lineage'],[88,'an_kiln'],[125,'an_rite'],[128,'an_pyre']];
+/* Wild school moves (ticket "School moves, batch 4").
+   Signature: entangle and heal-over-time that grows. Wild ties the foe down with Entangle
+   (shared status, data/statuses.js) and heals the way plants do:
+   Bloom stacks up to 3 times, so tending it keeps growing the heal; Rooted heals more but the user
+   can't swap or flee while it lasts. Both are boons (bad:false), so Void's Strip removes them.
+   - Moves go into MV below, ids prefixed 'wi_' (fields: see data/moves.js).
+   - New statuses go into STATUS below (fields: see data/statuses.js).
+   - SC_LEARN.wild is the learnset, [[level, moveId], ...] on the 155 scale, weakest first. */
 Object.assign(MV,{
+ wi_seed:{n:'Seed Spit',t:'moss',p:40,a:100,sc:'wild',tier:1,var:{pipsprout:'Pip Shot'}},
+ wi_creep:{n:'Creeping Vine',t:'moss',p:22,a:100,st:{id:'entangle'},sc:'wild',tier:1,d:'Entangles'},
+ wi_pounce:{n:'Feral Pounce',t:'neutral',p:64,a:95,sc:'wild',tier:2},
+ wi_bud:{n:'Budding',t:'moss',p:0,a:100,st:{id:'wi_bloom',self:true},sc:'wild',tier:2,var:{sprig:'Photosynthesise',capling:'Spore Puff'},d:'Bloom: heals each round, stacks to 3'},
+ wi_thicket:{n:'Thicket Lash',t:'moss',p:72,a:95,st:{id:'entangle',ch:40},sc:'wild',tier:3,d:'40%: Entangles'},
+ wi_root:{n:'Take Root',t:'moss',p:0,a:100,st:{id:'wi_root',self:true},sc:'wild',tier:3,d:'Heals 8% a round, but no swapping'},
+ wi_sap:{n:'Sapdrink',t:'moss',p:76,a:95,st:{id:'wi_bloom',ch:50,self:true},sc:'wild',tier:4,d:'50%: Bloom on self'},
+ wi_stampede:{n:'Stampede',t:'neutral',p:88,a:85,sc:'wild',tier:4,var:{solstag:'Solstice Charge'}},
+ wi_howl:{n:'Pack Howl',t:'neutral',p:0,a:100,fx:'focus',sc:'wild',tier:5,d:'Raises Attack'},
+ wi_strangle:{n:'Strangler Fig',t:'moss',p:94,a:90,st:{id:'entangle',ch:60},sc:'wild',tier:5,var:{elderbramble:'Elder Bramble'},d:'60%: Entangles'},
+ wi_heartwood:{n:'Heartwood',t:'moss',p:112,a:90,st:{id:'wi_bloom',self:true},sc:'wild',tier:6,d:'Hits, then Bloom on self'},
+ wi_greentide:{n:'Green Tide',t:'moss',p:128,a:85,st:{id:'entangle',ch:50},sc:'wild',tier:6,var:{ashmere:'Grey Tide'},d:'50%: Entangles'}
 });
 Object.assign(STATUS,{
+ wi_bloom:{n:'Bloom',i:'🌸',lbl:'Bloom',bad:false,dur:[3,3],stack:'stack',max:3,tick:-.035,txt:{on:'{n} starts to bloom.',tick:'{n} grows back a little.',off:'{n}\'s bloom wilts.'}},
+ wi_root:{n:'Rooted',i:'🌳',lbl:'Rooted',bad:false,dur:[4,4],stack:'refresh',tick:-.08,trap:true,mod:{spd:.85},txt:{on:'{n} puts down roots.',tick:'{n} drinks from the ground.',off:'{n} pulls up its roots.'}}
 });
-SC_LEARN.wild=[];
+SC_LEARN.wild=[[1,'wi_seed'],[1,'wi_creep'],[8,'headbutt'],[12,'wi_pounce'],[14,'wi_bud'],[30,'wi_thicket'],[34,'wi_root'],[55,'wi_sap'],[58,'wi_stampede'],[85,'wi_howl'],[88,'wi_strangle'],[125,'wi_heartwood'],[128,'wi_greentide']];
 /* ============ status engine ============
    Statuses live on battle fighters (mkB objects) as b.sts=[{id,left,stacks,fresh,mv}], never on saved creatures.
    Moves apply them with st:{id,ch,self} (ch = percent chance, default 100; self targets the user);
@@ -1837,7 +1880,7 @@ async function doCoax(){const f=foe();if((S.inv.charm||0)<1)return;if(SP[f.sp].l
 /* ============ onboarding ============ */
 function onboard(){
   const el=document.createElement('div');el.className='ov';el.id='ob';$('#layer').appendChild(el);
-  el.innerHTML=`<div class="in center"><div style="width:96px;margin:0 auto">${draw('silas','ok')}</div><h2>Gloamlings</h2><p style="margin:0">${silasLine('first')}</p><div class="row" style="justify-content:center;gap:6px;margin-top:6px">${[['ember','smolt'],['moss','sprig'],['tide','drip']].map(([t,s])=>`<button class="egg" data-egg="${s}" aria-label="${SC[SP[s].sc].n} egg">${eggArt(t)}<div class="mono muted" style="font-size:12px">${SC[SP[s].sc].n}</div></button>`).join('')}</div><p class="muted" style="font-size:13px;margin:0">Ember is strong against Moss, Moss against Tide, Tide against Spark, Spark against Dusk, Dusk against Ember. You'll find the rest in the fen.</p></div>`;
+  el.innerHTML=`<div class="in center"><div style="width:96px;margin:0 auto">${draw('silas','ok')}</div><h2>Gloamlings</h2><p style="margin:0">${silasLine('first')}</p><div class="row" style="justify-content:center;gap:6px;margin-top:6px">${[['ember','smolt'],['moss','sprig'],['tide','drip']].map(([t,s])=>`<button class="egg" data-egg="${s}" aria-label="${SC[SP[s].sc].n} egg">${eggArt(t)}<div class="mono muted" style="font-size:12px">${SC[SP[s].sc].n}</div></button>`).join('')}</div><p class="muted" style="font-size:13px;margin:0">Ancestral is strong against Hollow, Hollow against Wild, Wild against Ancestral. There are eleven schools in all; the School web in the Guide has the rest.</p></div>`;
   el.onclick=e=>{const b=e.target.closest('[data-egg]');if(b){ac();SFX.tap();hatch(el,b.dataset.egg)}}}
 function hatch(el,sp){const t=SP[sp].t;let taps=0;
   el.innerHTML=`<div class="in center"><h3>Keep it warm</h3><p class="muted" style="margin:0">Tap the egg. Gently. It can tell.</p><button class="egg" id="eg" style="width:190px;margin:0 auto" aria-label="Tap the egg">${eggArt(t)}</button><div class="mono muted" id="ec">0 / 6</div></div>`;
