@@ -185,8 +185,9 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 @keyframes shake{20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
 .faint{animation:faint .7s forwards}
 @keyframes faint{to{transform:translateY(40px) scale(.8);opacity:0}}
-.dmg{position:absolute;font-family:var(--f-display);font-weight:800;font-size:26px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 10px rgba(0,0,0,.4);animation:dmg 1s ease-out forwards;pointer-events:none}
-@keyframes dmg{0%{opacity:0;transform:translateY(8px) scale(.6)}20%{opacity:1;transform:translateY(-6px) scale(1.15)}100%{opacity:0;transform:translateY(-44px)}}
+.dmg{position:absolute;font-family:var(--f-display);font-weight:800;font-size:26px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 10px rgba(0,0,0,.4);animation:dmg 2.2s ease-out forwards;pointer-events:none}
+/* pop in (~0.2s), hold still and readable (~1.3s), then drift up and fade (~0.7s). Duration matches DMG_MS in battle.js. */
+@keyframes dmg{0%{opacity:0;transform:translateY(8px) scale(.6)}8%{opacity:1;transform:translateY(-6px) scale(1.15)}14%{opacity:1;transform:translateY(-6px) scale(1)}68%{opacity:1;transform:translateY(-8px) scale(1)}100%{opacity:0;transform:translateY(-40px)}}
 .log{min-height:62px;padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-weight:600;display:flex;align-items:center}
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mv{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:10px 12px;border-radius:12px;border:2px solid;background:var(--panel);min-height:56px}
@@ -208,6 +209,8 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .big-sprite{width:min(70%,260px);margin:0 auto}
 .big-sprite svg{width:100%;height:auto;display:block;overflow:visible}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important}}
+/* the global rule above would jump .dmg straight to its faded end frame; show it still instead (JS removes it) */
+@media (prefers-reduced-motion:reduce){.dmg{animation:none!important}}
 /* party strip (home) and party editor */
 .pstrip{display:grid;gap:10px}
 .pst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -1182,9 +1185,9 @@ const REGIONS=[
   day:['zipwing','zapbean'],night:['voltmoth','cinderbun'],d:'Thin air, thick weather.',bg:['#8aa0c8','#3a4a6e'],market:[],map:null,kingdoms:[],landmarks:[],
   sp:['voltmoth','vesperling','cinderfox','mossback','brinefin','kilnhound','tidehollow','thunderveil','umbralisk','elderbramble','murkowl','duskwarden','sailfang','skybeak','geodrake'],
   boss:{n:'Thane Orrin',team:[['skybeak',45],['voltmoth',44],['cinderbun',43]],glints:500}},
- {id:'tallyholm',n:'Tallyholm',sc:'order',ord:5,locked:false,nb:['ridge','gloam','inkfells','lullmere'],lv:[46,58],subLv:[50,54],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+ {id:'tallyholm',n:'Tallyholm',sc:'order',ord:5,locked:false,play:true,nb:['ridge','gloam','inkfells','lullmere'],lv:[46,58],subLv:[50,54],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['hushling','tocklet'],night:['murkowl','shellby'],d:'Hedges cut to the inch. Even the crows queue.',bg:['#8aa6d6','#34598d'],market:[],map:null,kingdoms:[],landmarks:[]},
- {id:'inkfells',n:'The Inkfells',sc:'rune',ord:6,locked:false,nb:['ridge','tallyholm'],lv:[59,72],subLv:[62,66,69],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
+ {id:'inkfells',n:'The Inkfells',sc:'rune',ord:6,locked:false,play:true,nb:['ridge','tallyholm'],lv:[59,72],subLv:[62,66,69],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
   day:['scrivlet','marginalia'],night:['signet','geodrake'],d:'Every stone is written on. Some of it is rude.',bg:['#9a8ad0','#4b348d'],market:[],map:null,kingdoms:[],landmarks:[]},
  {id:'lullmere',n:'Lullmere',sc:'dream',ord:7,locked:false,nb:['tallyholm','heartmoor','nullreach'],lv:[73,88],subLv:[77,81,84],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['lullamb','noodlefin'],night:['fibbit','gloamgem'],d:'A lake that is never quite where you left it.',bg:['#c29ad6','#77348d'],market:[],map:null,kingdoms:[],landmarks:[]},
@@ -1220,46 +1223,104 @@ const regionMix=r=>r.mix||SPAWN_MIX;
    from the region (sub-bosses: the region's pool; boss: its school only) at the design levels, glints 0 uses
    the default pay. Set stub:true while a character is a placeholder. */
 const BOSSES={};
-/* Reedbank (Wild, Lv 2-10). Old Mudge moved here from regions.js and now fields Wild only.
-   Team and sub-boss are placeholders until the regions 1 to 3 batch (C9). */
+/* Reedbank (Wild, Lv 2-10). Boss and sub-boss written in the regions 1 to 3 batch (C9).
+   Old Mudge keeps his name and his Wild team; the sub-boss draws from the Reedbank wild list. */
 BOSSES.reed={
- boss:{n:'Old Mudge',title:'',rank:'',portrait:{seed:0,parts:{}},team:[['sprig',10],['capling',9],['pipsprout',8]],glints:70,line:''},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'Old Mudge',title:'Elder of the Shallows',rank:'Boss of Reedbank',
+  portrait:{seed:'old-mudge',parts:{age:'old',face:'round',hair:'bald',beard:'full',hairCol:'#d6d2ca',head:'hat',cloth:'coat',clothCol:'school',mood:'wry',mark1:'freckles',mark2:'none'}},
+  team:[['sprig',10],['capling',9],['pipsprout',8]],glints:70,
+  line:'Sit down a minute. The reeds have been watching you, and so have I. Let us see what you have grown.'},
+ subs:[
+  {n:'Pell Rushwick',title:'Keeper of the Low Ferry',rank:'Sub-boss',
+   portrait:{seed:'pell-rushwick',parts:{age:'young',hair:'ponytail',beard:'none',cloth:'vest',head:'band',mood:'smirk',mark1:'paint'}},
+   team:[['zipwing',6],['shellby',5]],glints:34,
+   line:'The ferry is free. Getting off it costs a fight. Old Mudge says that is how you learn to swim.'}
+ ]
 };
-/* Cinder Flats (Ancestral, Lv 11-20). Warden Kessel moved here from regions.js, Ancestral only; still gives Backlink once.
-   Team and sub-boss are placeholders until the regions 1 to 3 batch (C9). */
+/* Cinder Flats (Ancestral, Lv 11-20). Boss and sub-boss written in the regions 1 to 3 batch (C9).
+   Warden Kessel keeps his name and his one-time Backlink gift (never on a team). His team is two creatures, not three:
+   Ancestral's Lv 14+ kit (Name Call ward, Tend the Fire heal) made a three-creature team run about 24 rounds in the
+   simulator; two at Lv 20 run about 16 (target 12 to 18). The sub-boss draws from the Cinder Flats wild list. */
 BOSSES.cinder={
- boss:{n:'Warden Kessel',title:'',rank:'',portrait:{seed:0,parts:{}},team:[['smolt',20],['whittlin',19],['hoblet',18]],glints:140,gift:'backlink',line:''},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'Warden Kessel',title:'Keeper of the Long Hearth',rank:'Boss of Cinder Flats',
+  portrait:{seed:'warden-kessel',parts:{age:'prime',face:'square',hair:'crop',beard:'braided',cloth:'armour',clothCol:'school',head:'band',mood:'stern',mark1:'scar',mark2:'none'}},
+  team:[['smolt',20],['whittlin',20]],glints:140,gift:'backlink',
+  line:'Every name on these stones was somebody\'s. Earn yours, and I will hand you something that remembers.'},
+ subs:[
+  {n:'Hollis Vey',title:'Kiln-Tender of the Flats',rank:'Sub-boss',
+   portrait:{seed:'hollis-vey',parts:{age:'prime',hair:'sidepart',beard:'stubble',cloth:'wrap',head:'none',mood:'calm',mark1:'paint',mark2:'none'}},
+   team:[['smolt',16],['zapbean',15]],glints:74,
+   line:'Mind the ground, it is warm. Mind me more. The Warden only sees those who get past the kilns.'}
+ ]
 };
-/* Gloam Marsh (Hollow, Lv 21-32). The Lantern Widow moved here from regions.js, Hollow only.
-   Team and sub-bosses are placeholders until the regions 1 to 3 batch (C9). */
+/* Gloam Marsh (Hollow, Lv 21-32). Boss and sub-bosses written in the regions 1 to 3 batch (C9).
+   The Lantern Widow keeps her name and fields Hollow only. Sub-bosses draw from the Gloam Marsh wild list; at Lv 25 to 28
+   the marsh's evolved forms are not reachable yet, so they field the first forms (the data lists those, not the evolved names). */
 BOSSES.gloam={
- boss:{n:'The Lantern Widow',title:'',rank:'',portrait:{seed:0,parts:{}},team:[['gutterglim',32],['shivlet',31],['drip',30]],glints:240,line:''},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'The Lantern Widow',title:'She Who Keeps the Lights',rank:'Boss of Gloam Marsh',
+  portrait:{seed:'lantern-widow',parts:{age:'old',face:'long',hair:'long',hairCol:'#d6d2ca',beard:'none',cloth:'mantle',clothCol:'school',head:'hood',mood:'calm',mark1:'none',mark2:'none'}},
+  team:[['gutterglim',32],['shivlet',31],['drip',30]],glints:240,
+  line:'Every light on this marsh is someone I am waiting for. You are not one of them. Not yet.'},
+ subs:[
+  {n:'Wren Halloway',title:'Lamplighter of the Causeway',rank:'Sub-boss',
+   portrait:{seed:'wren-halloway',parts:{age:'young',hair:'bob',beard:'none',cloth:'cloak',head:'none',mood:'weary',mark1:'freckles',mark2:'none'}},
+   team:[['gloamlet',25],['drip',24]],glints:110,
+   line:'Somebody has to walk the lanterns out past the causeway. Tonight that is me, and you are in the way.'},
+  {n:'Brother Sallow',title:'Bellkeeper of the Sunken Chapel',rank:'Sub-boss',
+   portrait:{seed:'brother-sallow',parts:{age:'old',hair:'buzz',beard:'none',cloth:'robe',head:'hood',mood:'fierce',mark1:'rune',mark2:'none'}},
+   team:[['zipwing',28],['smolt',27],['gloamlet',26]],glints:122,
+   line:'The bell rings under the water every night. I am the one who answers it. She will not see you until I say so.'}
+ ]
 };
-/* Stormcrown Ridge (Chaos, Lv 33-45). Thane Orrin moved here from regions.js, Chaos only.
-   Team and sub-bosses are placeholders until the regions 4 to 6 batch (C10). */
+/* Stormcrown Ridge (Chaos, Lv 33-45). Regions 4 to 6 batch (C10).
+   Thane Orrin keeps his name and fields Chaos only. Chaos is thin below Lv 90 (Voltmoth and Cinderbun are its only
+   second stages), so he fields two Voltmoth (a third distinct species tested 5 to 7 points softer). Sub-bosses draw from the ridge's wild list. */
 BOSSES.ridge={
- boss:{n:'Thane Orrin',title:'',rank:'',portrait:{seed:0,parts:{}},team:[['voltmoth',45],['cinderbun',44],['zapbean',43]],glints:500,line:''},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'Thane Orrin',title:'Thane of Stormcrown',rank:'Region boss',portrait:{seed:'orrin-thane',parts:{age:'old',hair:'long',hairCol:'#d6d2ca',beard:'braided',cloth:'mantle',head:'circlet',mark1:'scar',mood:'fierce'}},
+  team:[['voltmoth',45],['cinderbun',44],['voltmoth',43]],glints:500,
+  line:'The weather up here doesn\'t take turns. I\'ve always admired that about it.'},
+ subs:[
+  {n:'Kestrel Vane',title:'Keeper of the Lightning Rod',rank:'Sub-boss',portrait:{seed:'kestrel-vane',parts:{age:'young',hair:'swept',hairCol:'frost',beard:'none',cloth:'coat',head:'none',mark1:'paint',mark2:'earring',mood:'smirk'}},
+   team:[['voltmoth',37],['cinderfox',36],['zipwing',35]],glints:158,
+   line:'I stand on the highest rock in every storm. On purpose. Ask me why after.'},
+  {n:'Brannoch Hale',title:'Avalanche Warden',rank:'Sub-boss',portrait:{seed:'brannoch-hale',parts:{age:'prime',hair:'crop',hairCol:'#3a2618',beard:'full',cloth:'armour',head:'hood',mark1:'none',mark2:'none',mood:'stern'}},
+   team:[['cinderfox',41],['murkowl',40],['zipwing',39]],glints:174,
+   line:'Every rock on this ridge is waiting for a reason to fall. Don\'t be the reason.'}
+ ]
 };
-/* Tallyholm (Order, Lv 46-58). Stub: 2 sub-bosses and a boss, filled in by the regions 4 to 6 (C10) batch.
-   Until then the system builds placeholder teams at the design levels. */
+/* Tallyholm (Order, Lv 46-58). Regions 4 to 6 batch (C10). The boss fields Order only; sub-bosses draw from
+   Order and its neighbours' schools (Chaos, Hollow, Rune, Dream). */
 BOSSES.tallyholm={
- boss:{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'Provost Mirela Strand',title:'The Measured Hand',rank:'Region boss',portrait:{seed:'mirela-strand',parts:{age:'prime',hair:'bun',hairCol:'#1b1512',beard:'none',cloth:'robe',head:'circlet',mark1:'specs',mark2:'none',mood:'calm'}},
+  team:[['mainspring',58],['tallywall',57],['murkowl',56]],glints:640,
+  line:'Everything in Tallyholm has its place. I have been looking for yours. It is outside.'},
+ subs:[
+  {n:'Clerk Imbry Fosse',title:'Keeper of the Queue',rank:'Sub-boss',portrait:{seed:'imbry-fosse',parts:{age:'old',hair:'sidepart',beard:'moustache',cloth:'vest',head:'none',mark1:'monocle',mark2:'none',mood:'weary'}},
+   team:[['tallywall',50],['gloamgem',49],['voltmoth',48]],glints:210,
+   line:'Take a number. Yours is four thousand one hundred and twelve. We are serving six.'},
+  {n:'Odile Marchbank',title:'Clockwright of the Third Bell',rank:'Sub-boss',portrait:{seed:'odile-marchbank',parts:{age:'prime',hair:'ponytail',hairCol:'#9c4a24',beard:'none',cloth:'wrap',head:'band',mark1:'freckles',mark2:'none',mood:'wry'}},
+   team:[['mainspring',54],['barrowroot',53],['signet',52]],glints:226,
+   line:'You are eleven seconds late. I can prove it, and I will.'}
+ ]
 };
-/* The Inkfells (Rune, Lv 59-72). Stub: 3 sub-bosses and a boss, filled in by the regions 4 to 6 (C10) batch.
-   Until then the system builds placeholder teams at the design levels. */
+/* The Inkfells (Rune, Lv 59-72). Regions 4 to 6 batch (C10). The boss fields Rune only, never Backlink (that stays
+   Kessel's one-time gift), so Rune's pool below Lv 90 is Scrivlet, Marginalia and Signet. She fields two Marginalia; Scrivlet in that slot tested much softer. Sub-bosses draw from
+   Rune and its neighbours' schools (Chaos, Order). */
 BOSSES.inkfells={
- boss:{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'Archivist Ysolde Thorne',title:'Keeper of the Written Hills',rank:'Region boss',portrait:{seed:'ysolde-thorne',parts:{age:'old',hair:'long',hairCol:'ink',beard:'none',cloth:'stole',head:'hood',mark1:'rune',mark2:'none',mood:'smirk'}},
+  team:[['signet',72],['marginalia',71],['marginalia',70]],glints:790,
+  line:'Every stone here was carved by someone who lost to me. There is a blank one with your name pencilled in.'},
+ subs:[
+  {n:'Wren Ashlock',title:'Taker of Rubbings',rank:'Sub-boss',portrait:{seed:'wren-ashlock',parts:{age:'young',hair:'curly',hairCol:'#5c3b22',beard:'none',cloth:'coat',head:'hat',mark1:'freckles',mark2:'none',mood:'smirk'}},
+   team:[['marginalia',62],['voltmoth',61],['murkowl',60]],glints:258,
+   line:'Hold still. I\'m copying the rude bits first, then you.'},
+  {n:'Brother Cadmus Vell',title:'Monk of the Margins',rank:'Sub-boss',portrait:{seed:'cadmus-vell',parts:{age:'prime',hair:'bald',beard:'goatee',cloth:'robe',head:'none',mark1:'paint',mark2:'none',mood:'calm'}},
+   team:[['signet',66],['tallywall',65],['voltmoth',64]],glints:274,
+   line:'I have annotated your whole party. It is mostly question marks.'},
+  {n:'Sabine Overleaf',title:'Bearer of the Unbroken Seal',rank:'Sub-boss',portrait:{seed:'sabine-overleaf',parts:{age:'prime',hair:'braid',hairCol:'plum',beard:'none',cloth:'cloak',head:'circlet',mark1:'chinmark',mark2:'earring',mood:'stern'}},
+   team:[['marginalia',69],['tallywall',68],['signet',67]],glints:286,
+   line:'My seal has never been broken. I am told yours has a hinge.'}
+ ]
 };
 /* Lullmere (Dream, Lv 73-88). Stub: 3 sub-bosses and a boss, filled in by the regions 7 to 9 (C11) batch.
    Until then the system builds placeholder teams at the design levels. */
@@ -2656,11 +2717,62 @@ playRegister({id:'match-merge',n:'Rune fold',unit:'marks',par:360,sec:30,
   ctx.every(()=>{if(busy||hinted.length||Date.now()-last<4000)return;const i=anyMove();if(i<0)return;hinted=group(i).map(j=>B[j].id);hinted.forEach(id=>EL[id].classList.add('mm-hint'))},500);
   ctx.countdown(30)}});
 })();
-/* ============ play: Memory sequence (stub) ============ */
-/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
-   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
-   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
-playRegister({id:'memory-sequence',n:'Memory sequence',ready:false,how:'Repeat a growing pattern of lights and sounds.'});
+/* ============ play: Echo stones (memory sequence) ============ */
+/* Four hearth stones glow in a sequence; repeat it. Each clean repeat adds one stone.
+   A slip shows the right stone, drops the sequence by one (never below 3) and replays it.
+   Score = stones repeated correctly before the clock runs out. Every stone has its own
+   colour, rune and place, so the game plays fine with sound off; the tones are a bonus. */
+(function(){
+ const STONES=[
+  {k:'ember',f:330,hue:'#e0773a',glow:'#ffb27a',rune:'M24 38 C14 32 16 22 24 10 C32 22 34 32 24 38 Z M24 30 V22'},
+  {k:'moss', f:392,hue:'#4f9a5c',glow:'#a6e3a0',rune:'M24 10 V38 M14 18 L24 26 L34 18'},
+  {k:'river',f:494,hue:'#3f7fc0',glow:'#9fd0ff',rune:'M12 18 Q18 12 24 18 T36 18 M12 30 Q18 24 24 30 T36 30'},
+  {k:'bone', f:587,hue:'#9a7ac8',glow:'#e0cfff',rune:'M24 10 L36 24 L24 38 L12 24 Z M24 18 V30'}];
+ function css(){if(document.getElementById('ms-style'))return;const s=document.createElement('style');s.id='ms-style';s.textContent=`
+.ms-area{background:radial-gradient(circle at 50% 50%,#3a2418,#160f0c 72%);display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;box-sizing:border-box}
+.ms-stone{position:relative;border:0;padding:0;border-radius:46% 54% 50% 50%/52% 46% 54% 48%;background:var(--h);opacity:.42;filter:saturate(.55);color:#fff;
+ box-shadow:inset 0 -8px 0 rgba(0,0,0,.25);transition:opacity .12s,transform .12s,box-shadow .12s,filter .12s;touch-action:none;display:flex;align-items:center;justify-content:center}
+.ms-stone:nth-child(2){border-radius:54% 46% 48% 52%/46% 54% 48% 54%}.ms-stone:nth-child(3){border-radius:50% 50% 46% 54%/54% 48% 52% 46%}.ms-stone:nth-child(4){border-radius:48% 52% 54% 46%/50% 52% 48% 50%}
+.ms-stone svg{width:42%;height:42%;opacity:.55;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.ms-stone.lit{opacity:1;filter:none;transform:scale(1.04);box-shadow:inset 0 -8px 0 rgba(0,0,0,.18),0 0 26px 6px var(--g)}
+.ms-stone.lit svg{opacity:1}
+.ms-stone.hint{opacity:1;filter:none;animation:ms-hint .3s ease-in-out 3 alternate}
+@keyframes ms-hint{from{box-shadow:0 0 0 0 var(--g)}to{box-shadow:0 0 0 7px var(--g)}}
+.ms-area.input .ms-stone{opacity:.7}
+.ms-area.input .ms-stone.lit{opacity:1}
+.ms-hearth{position:absolute;left:50%;top:50%;width:30%;aspect-ratio:1/1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#2b1b12 55%,#160f0c);
+ border:2px solid rgba(255,190,120,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.ms-hearth .ms-sp{width:52%;height:52%}.ms-hearth .ms-sp svg{width:100%;height:100%}
+.ms-lbl{font-weight:700;font-size:12.5px;color:#ffe2c2;letter-spacing:.02em;margin-top:-2px;white-space:nowrap}
+.ms-len{font-size:11px;color:#d9b593;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.ms-stone,.ms-stone.lit{transition:none;transform:none}.ms-stone.hint{animation:none;box-shadow:0 0 0 6px var(--g)}}`;document.head.appendChild(s)}
+
+ playRegister({id:'memory-sequence',n:'Echo stones',unit:'remembered',par:28,sec:40,
+  line:'Old dens keep four echo stones by the fire. Elders tap a rite into them and the young tap it back. The stones remember everything, which makes one of you.',
+  how:'Watch the stones glow, then tap them in the same order. Each clean repeat adds one more.',
+  run(ctx){css();const A=ctx.area;A.classList.add('ms-area');
+   A.innerHTML=STONES.map((s,i)=>`<button class="ms-stone" data-i="${i}" aria-label="${s.k} stone" style="--h:${s.hue};--g:${s.glow}"><svg viewBox="0 0 48 48"><path d="${s.rune}"/></svg></button>`).join('')
+    +`<div class="ms-hearth"><div class="ms-sp">${draw(ctx.c.sp,'ok')}</div><div class="ms-lbl" data-l>Watch</div><div class="ms-len" data-n></div></div>`;
+   const B=[...A.querySelectorAll('.ms-stone')],L=A.querySelector('[data-l]'),N=A.querySelector('[data-n]');
+   let seq=[],idx=0,mode='busy',score=0;
+   const rnd=()=>{let r;do{r=Math.floor(Math.random()*4)}while(seq.length>1&&r===seq[seq.length-1]&&r===seq[seq.length-2]);return r};
+   const label=t=>{L.textContent=t;N.textContent=seq.length+' stones'};
+   function light(i,ms){const b=B[i];b.classList.add('lit');tone(STONES[i].f,Math.min(.45,ms/1000+.08),'triangle',.07);ctx.later(()=>b.classList.remove('lit'),ms)}
+   function show(){mode='busy';A.classList.remove('input');label('Watch');
+    const gap=Math.max(300,560-22*seq.length);
+    seq.forEach((i,k)=>ctx.later(()=>light(i,Math.round(gap*.62)),350+k*gap));
+    ctx.later(()=>{mode='input';idx=0;A.classList.add('input');label('Your turn')},350+seq.length*gap)}
+   function tap(i){if(mode!=='input'||ctx.over())return;
+    if(seq[idx]===i){light(i,180);idx++;score++;ctx.score(score);
+     if(idx===seq.length){mode='busy';A.classList.remove('input');label('Remembered');ctx.later(()=>{seq.push(rnd());show()},480)}}
+    else{mode='busy';A.classList.remove('input');ctx.sfx.fail();label('Not quite');
+     const right=B[seq[idx]];right.classList.add('hint');A.classList.remove('shake');void A.offsetWidth;A.classList.add('shake');
+     ctx.later(()=>{right.classList.remove('hint');seq.length=Math.max(3,seq.length-1);show()},1100)}}
+   B.forEach((b,i)=>{b.addEventListener('pointerdown',e=>{e.preventDefault();tap(i)});
+    b.addEventListener('click',e=>{if(e.detail===0)tap(i)})});   // keyboard (Enter/Space) only; taps use pointerdown
+   for(let k=0;k<3;k++)seq.push(rnd());
+   ctx.countdown(40);show()}});
+})();
 /* ============ play: Rhythm tap (stub) ============ */
 /* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
    set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
@@ -2721,11 +2833,86 @@ playRegister({id:'shell-game',n:'Toadstool shuffle',unit:'found',par:6,sec:40,
    ctx.later(()=>{caps.forEach((b,j)=>{b.classList.remove('good','bad');put(b,slot[j],0,200)})},850);
    ctx.later(()=>{crit.style.opacity=0},1000);ctx.later(trial,1150)}
   ctx.countdown(40);ctx.later(trial,500)}});
-/* ============ play: Stack and balance (stub) ============ */
-/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
-   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
-   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
-playRegister({id:'stack-balance',n:'Stack and balance',ready:false,how:'Stack pieces without toppling the pile.'});
+/* ============ play: Cairn keeping (stack and balance) ============ */
+/* A stone slides back and forth above the cairn; tap anywhere to drop it. Stones are never trimmed:
+   an overhang stays, but if the weight above any stone leaves that stone's footing, everything from
+   there up slides off. Score is the stones still standing when the clock runs out.
+   World units are fractions of the play area's width, y measured up from the plinth top. */
+playRegister({id:'stack-balance',n:'Cairn keeping',unit:'stones',par:16,sec:30,
+ line:'Tallyholm marks every boundary with a cairn. A crooked one is counted as a lie, and Tallyholm does not forgive lies.',
+ how:'Tap to drop each stone. Keep the weight over the stones below, or the top slides off.',
+ run(ctx){const A=ctx.area;A.innerHTML='';
+  const cv=document.createElement('canvas');cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';A.appendChild(cv);
+  const pal=document.createElement('div');pal.style.cssText='position:absolute;left:3%;bottom:2%;width:19%;pointer-events:none;transition:transform .2s';
+  const mood=m=>{try{pal.innerHTML=draw(ctx.c.sp,m)}catch(e){}};mood('happy');A.appendChild(pal);
+  const g=cv.getContext('2d'),css=getComputedStyle(document.documentElement),v=n=>css.getPropertyValue(n).trim();
+  const INK=v('--ink')||'#16302b',MUTED=v('--muted')||'#5a7168',ACC=v('--accent')||'#b9770e',GROUND=v('--ground2')||'#3f7a55';
+  const STONES=['#8f9d92','#a7a183','#8495a3','#9d8fab','#a2958a','#7f9a8a'];
+  const SH=.068,PLINTH={x:.5,w:.34},SNUG=.014,G=7;
+  let W=0,H=0,dpr=1,cam=0,t=0,last=0,score=0,mover=null,falling=null,phase='aim',wait=0;
+  const stack=[],debris=[],pops=[];
+  function fit(){const w=A.clientWidth,h=A.clientHeight;if(w===W&&h===H)return;W=w;H=h;dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const baseY=()=>H*.9,sy=y=>baseY()-(y-cam)*W,topY=()=>stack.length*SH,hoverY=()=>topY()+.19;
+  function next(){const w=.19+Math.random()*.13,dir=Math.random()<.5?1:-1;
+   mover={x:dir>0?w/2+.02:1-w/2-.02,w,dir,col:STONES[Math.floor(Math.random()*STONES.length)]};phase='aim'}
+  const speed=()=>Math.min(1.15,.48+stack.length*.035);
+  function drop(){if(phase!=='aim'||ctx.over())return;falling=Object.assign({},mover,{y:hoverY(),vy:0});mover=null;phase='fall';ctx.sfx.tap()}
+  const sup=k=>k===0?PLINTH:stack[k-1];
+  function com(k){let m=0,s=0;for(let i=k;i<stack.length;i++){m+=stack[i].w;s+=stack[i].x*stack[i].w}return s/m}
+  /* lowest level whose load has left its footing, or -1 */
+  function weakest(){let worst=1;for(let k=0;k<stack.length;k++){const b=sup(k),off=Math.abs(com(k)-b.x)/(b.w/2);if(off>1)return {k,worst:0};worst=Math.min(worst,1-off)}return {k:-1,worst}}
+  function land(s){const top=stack[stack.length-1]||PLINTH;let snug=false;
+   if(Math.abs(s.x-top.x)<SNUG&&stack.length){s.x=top.x;snug=true}
+   stack.push({x:s.x,w:s.w,col:s.col,snug});
+   const r=weakest();
+   if(r.k>=0){const fell=stack.splice(r.k),side=Math.sign(com0(fell)-sup(r.k).x)||1;
+    fell.forEach((f,i)=>debris.push(Object.assign(f,{y:(r.k+i)*SH,vx:side*(.25+i*.05),vy:.4,a:0,va:side*(2+i*.6)})));
+    ctx.sfx.fail();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+    pops.push({x:sup(r.k).x,y:topY()+.06,txt:fell.length>1?'−'+fell.length:'Slipped',col:v('--bad')||'#b8402f',t:0});
+    mood('dizzy');ctx.later(()=>mood('happy'),900);wait=.45}
+   else{if(snug){ctx.sfx.gold();pops.push({x:s.x,y:topY()+.05,txt:'Snug',col:ACC,t:0})}else ctx.sfx.wisp();
+    pal.style.transform='translateY(-6%)';ctx.later(()=>pal.style.transform='',160);wait=.16}
+   score=stack.length;ctx.score(score);falling=null;phase='wait'}
+  function com0(a){let m=0,s=0;a.forEach(f=>{m+=f.w;s+=f.x*f.w});return s/m}
+  function rock(x,y,w,col,snug,ang){const px=x*W,py=sy(y),pw=w*W,ph=SH*W,r=Math.min(ph*.45,8);
+   g.save();g.translate(px,py-ph/2);if(ang)g.rotate(ang);
+   g.beginPath();g.roundRect(-pw/2,-ph/2,pw,ph,r);g.fillStyle=col;g.fill();
+   g.globalAlpha=.18;g.fillStyle='#fff';g.beginPath();g.roundRect(-pw/2+3,-ph/2+2,pw-6,ph*.28,r/2);g.fill();g.globalAlpha=1;
+   g.lineWidth=1.5;g.strokeStyle=INK;g.globalAlpha=.45;g.beginPath();g.roundRect(-pw/2,-ph/2,pw,ph,r);g.stroke();g.globalAlpha=1;
+   if(snug){g.fillStyle=ACC;g.fillRect(-pw*.18,-1.5,pw*.36,3)}g.restore()}
+  function paint(){g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+   /* tally marks every five stones up the right edge */
+   g.font='600 11px '+(v('--f-mono')||'monospace');g.textAlign='right';
+   for(let n=5;n*SH<cam+H/W+.2;n+=5){const y=sy((n+1)*SH);if(y<-10||y>H)continue;
+    g.strokeStyle=MUTED;g.globalAlpha=.35;g.setLineDash([3,5]);g.beginPath();g.moveTo(W*.06,y);g.lineTo(W*.86,y);g.stroke();g.setLineDash([]);
+    g.globalAlpha=.8;g.fillStyle=MUTED;g.fillText(n,W*.96,y+4);g.globalAlpha=1}
+   debris.forEach(d=>rock(d.x,d.y+SH,d.w,d.col,false,d.a));
+   /* plinth and ground (drawn over fallen stones) */
+   const gy=sy(0);g.fillStyle=GROUND;g.globalAlpha=.9;g.fillRect(0,gy,W,H);g.globalAlpha=1;
+   rock(PLINTH.x,0,PLINTH.w,GROUND,false,0);
+   /* sway: the closer the load sits to an edge, the more the cairn trembles */
+   const r=stack.length?weakest():{worst:1},sw=r.worst<.3?Math.sin(t*9)*(.3-r.worst)*.05:0;
+   g.save();g.translate(PLINTH.x*W,gy);g.rotate(sw);g.translate(-PLINTH.x*W,-gy);
+   stack.forEach((s,i)=>rock(s.x,(i+1)*SH,s.w,s.col,s.snug,0));g.restore();
+   if(falling)rock(falling.x,falling.y,falling.w,falling.col,false,0);
+   if(mover){const top=stack[stack.length-1]||PLINTH;
+    g.strokeStyle=ACC;g.globalAlpha=.5;g.setLineDash([2,4]);g.beginPath();g.moveTo(mover.x*W,sy(hoverY())+2);g.lineTo(mover.x*W,sy(topY())-2);g.stroke();g.setLineDash([]);g.globalAlpha=1;
+    rock(mover.x,hoverY(),mover.w,mover.col,false,0);
+    if(Math.abs(mover.x-top.x)<SNUG&&stack.length){g.fillStyle=ACC;g.beginPath();g.arc(mover.x*W,sy(hoverY())-SH*W-8,3,0,7);g.fill()}}
+   g.textAlign='center';g.font='700 15px '+(v('--f-display')||'sans-serif');
+   pops.forEach(p=>{g.globalAlpha=Math.max(0,1-p.t/.8);g.fillStyle=p.col;g.fillText(p.txt,p.x*W,sy(p.y+p.t*.12)-SH*W);g.globalAlpha=1})}
+  function step(now){if(ctx.over()||!A.isConnected)return;requestAnimationFrame(step);
+   const dt=Math.min(.05,(now-(last||now))/1000);last=now;t+=dt;fit();if(!W)return;
+   if(mover){mover.x+=mover.dir*speed()*dt;const lo=mover.w/2+.02,hi=1-mover.w/2-.02;
+    if(mover.x>hi){mover.x=hi;mover.dir=-1}if(mover.x<lo){mover.x=lo;mover.dir=1}}
+   if(falling){falling.vy+=G*dt;falling.y-=falling.vy*dt;if(falling.y<=topY()+SH)land(falling)}
+   if(phase==='wait'&&(wait-=dt)<=0)next();
+   for(let i=debris.length-1;i>=0;i--){const d=debris[i];d.vy-=G*.6*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.a+=d.va*dt;if(sy(d.y)>H+80)debris.splice(i,1)}
+   for(let i=pops.length-1;i>=0;i--)if((pops[i].t+=dt)>.8)pops.splice(i,1);
+   const visH=(baseY())/W,want=Math.max(0,hoverY()+SH-visH*.8);cam+=(want-cam)*Math.min(1,dt*4);
+   paint()}
+  A.addEventListener('pointerdown',e=>{e.preventDefault();drop()});
+  next();ctx.score(0);ctx.countdown(30);requestAnimationFrame(step)}});
 /* ============ play: Lamp watch (timing stop) ============ */
 /* A lighthouse beam sweeps the bay. Tap anywhere to stop it; if it stops on the boat's lit lane
    the boat gets home. Dead centre (the bright inner lane) is worth 3, the rest of the lane 1.
@@ -2775,11 +2962,91 @@ playRegister({id:'timing-stop',n:'Lamp watch',unit:'points',par:38,sec:30,
   function key(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();stop()}}
   pa.addEventListener('pointerdown',e=>{e.preventDefault();stop()});document.addEventListener('keydown',key);
   place();requestAnimationFrame(frame);ctx.countdown(30)}});
-/* ============ play: Toss and aim (stub) ============ */
-/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
-   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
-   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
-playRegister({id:'toss-aim',n:'Toss and aim',ready:false,how:'Aim and toss into the target.'});
+/* ============ play: Gloamstone toss (Toss and aim) ============ */
+/* Drag up from anywhere in the pond and let go: the stone flies the way you dragged, and the
+   longer the drag, the farther it goes (the dotted line shows where it lands in still air).
+   Three lily pads drift across the pond at near, middle and far distances. A stone that lands
+   on a pad scores; landing on its glowing heart scores more, and farther pads pay more.
+   The wind (shown top left) pushes the stone sideways after release and changes every few
+   seconds, and the pads keep drifting while the stone is in the air, so you lead them.
+   Positions are fractions of the play area (it may not be square at short viewports);
+   hit tests run in pixels against the area's current size. */
+playRegister({id:'toss-aim',n:'Gloamstone toss',unit:'points',par:30,sec:30,
+ line:'At dusk the marsh keeps whatever you throw it. Land a gloamstone on a lily pad and it glows there till morning. Miss, and the water has it forever. It doesn’t give things back.',
+ how:'Drag up and let go to throw. Lead the drifting pads and mind the wind. Far pads and glowing hearts score most.',
+ run(ctx){const A=ctx.area;let score=0,wind=0,busy=false,drag=null,throws=0,hits=0;
+  A.style.background='radial-gradient(ellipse at 50% 0%,#3b4f7d 0,#1d2b4b 45%,#0f1a30 100%)';A.style.cursor='crosshair';
+  const ORG={x:.5,y:.88},RANGE=.84,MAXPULL=.42; // stone start; flight length at full power (of area height); drag for full power (of area width)
+  const mk=(tag,css,html)=>{const e=document.createElement(tag);e.style.cssText='position:absolute;pointer-events:none;'+css;if(html!=null)e.innerHTML=html;A.appendChild(e);return e};
+  const R=()=>A.getBoundingClientRect();
+
+  /* scenery: reeds at the sides, the thrower on the bank */
+  mk('div','left:0;right:0;bottom:0;height:16%;background:linear-gradient(#2c4a35,#1d3326);border-top:2px solid #3f6b4a');
+  mk('div','left:3%;bottom:2%;width:20%;max-width:96px;aspect-ratio:1/1;opacity:.95',draw(ctx.c.sp,'happy'));
+  const windEl=mk('div','left:10px;top:10px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.35);color:#e8f0ff;font:600 13px/1.3 ui-monospace,monospace');
+  const tip=mk('div','left:0;right:0;top:44%;text-align:center;color:#e8f0ff;font:600 15px/1.3 system-ui,sans-serif;opacity:.85;transition:opacity .4s','Drag up and let go');
+
+  /* lily pads: lane y, radius (of min side), pad and heart points, drift speed (fraction per second) */
+  const PADS=[{y:.62,r:.095,pt:1,hp:2,v:.16},{y:.42,r:.08,pt:2,hp:3,v:.22},{y:.21,r:.066,pt:3,hp:5,v:.28}].map((p,i)=>{
+    p.x=.2+Math.random()*.6;p.dir=Math.random()<.5?-1:1;
+    p.el=mk('div','border-radius:50%;background:radial-gradient(circle,#ffe7a0 0,#f3c255 22%,#4f9a5a 24%,#3d8048 70%,#2f6a3b 100%);box-shadow:0 2px 0 rgba(0,0,0,.35);transition:transform .15s');
+    return p});
+  function placePads(){const r=R(),m=Math.min(r.width,r.height);PADS.forEach(p=>{const d=2*p.r*m;Object.assign(p.el.style,{width:d+'px',height:d+'px',left:(p.x*r.width-d/2)+'px',top:(p.y*r.height-d/2)+'px'})})}
+
+  /* the stone waiting on the bank, the aim line and the landing ghost */
+  const stone=mk('div','width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0,#b9d4ff 35%,#5d7fc4 100%);box-shadow:0 0 12px #9ec2ff;left:'+ORG.x*100+'%;top:'+ORG.y*100+'%');
+  const svgNS='http://www.w3.org/2000/svg',aim=document.createElementNS(svgNS,'svg');aim.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible';
+  const line=document.createElementNS(svgNS,'line');line.setAttribute('stroke','#e8f0ff');line.setAttribute('stroke-width','3');line.setAttribute('stroke-dasharray','2 9');line.setAttribute('stroke-linecap','round');
+  const ghost=document.createElementNS(svgNS,'circle');ghost.setAttribute('r','10');ghost.setAttribute('fill','none');ghost.setAttribute('stroke','#e8f0ff');ghost.setAttribute('stroke-width','2');
+  aim.append(line,ghost);aim.style.display='none';A.appendChild(aim);
+
+  function setWind(){wind=Math.round((Math.random()*2-1)*3);const a=Math.abs(wind);windEl.textContent=a?'Wind '+(wind<0?'←':'→').repeat(a):'Wind still'}
+  setWind();ctx.every(setWind,7000);
+
+  /* drag maths: returns the landing point (still air) or null if too short or not upward */
+  function target(e){const r=R(),dx=(e.clientX-drag.x)/r.width,dy=(e.clientY-drag.y)/r.width,len=Math.hypot(dx,dy);
+    if(len<.04||dy>-.02)return null;const pow=Math.min(1,len/MAXPULL),ux=dx/len,uy=dy/len;
+    return {x:ORG.x+ux*pow*RANGE*r.height/r.width,y:ORG.y+uy*pow*RANGE,pow}}
+  function showAim(t){if(!t){aim.style.display='none';return}const r=R();aim.style.display='';
+    line.setAttribute('x1',ORG.x*r.width);line.setAttribute('y1',ORG.y*r.height);line.setAttribute('x2',t.x*r.width);line.setAttribute('y2',t.y*r.height);
+    ghost.setAttribute('cx',t.x*r.width);ghost.setAttribute('cy',t.y*r.height)}
+
+  A.addEventListener('pointerdown',e=>{if(ctx.over()||busy)return;e.preventDefault();ac();try{A.setPointerCapture(e.pointerId)}catch(_){};drag={x:e.clientX,y:e.clientY,id:e.pointerId}});
+  A.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;e.preventDefault();showAim(target(e))});
+  const release=e=>{if(!drag||e.pointerId!==drag.id)return;const t=e.type==='pointerup'?target(e):null;drag=null;showAim(null);if(t&&!ctx.over())toss(t)};
+  A.addEventListener('pointerup',release);A.addEventListener('pointercancel',release);
+
+  /* flight: the stone arcs to the landing point while wind pushes it and the pads keep moving */
+  function toss(t){busy=true;throws++;tip.style.opacity=0;ctx.sfx.tap();
+    const land={x:t.x+wind*.035*t.pow,y:t.y},dur=380+t.pow*260,t0=performance.now();stone.style.left=ORG.x*100+'%';
+    const fly=now=>{if(ctx.over())return;const k=Math.min(1,(now-t0)/dur),x=ORG.x+(land.x-ORG.x)*k,y=ORG.y+(land.y-ORG.y)*k,s=1+Math.sin(k*Math.PI)*.9*t.pow;
+      stone.style.left=x*100+'%';stone.style.top=y*100+'%';stone.style.transform='scale('+s.toFixed(2)+')';
+      if(k<1)requestAnimationFrame(fly);else landed(land)};
+    requestAnimationFrame(fly)}
+
+  function landed(p){const r=R(),m=Math.min(r.width,r.height);let got=0,heart=false,pad=null;
+    for(const q of PADS){const d=Math.hypot((p.x-q.x)*r.width,(p.y-q.y)*r.height),rad=q.r*m;
+      if(d<=rad){pad=q;heart=d<=rad*.3;got=heart?q.hp:q.pt;break}}
+    const fx=p.x*100+'%',fy=p.y*100+'%';
+    if(pad){hits++;score+=got;ctx.score(score);heart?ctx.sfx.gold():ctx.sfx.wisp();
+      pad.el.style.transform='scale(1.12)';ctx.later(()=>pad.el.style.transform='',160);
+      const pop=mk('div','left:'+fx+';top:'+fy+';transform:translate(-50%,-120%);color:'+(heart?'#ffe7a0':'#e8f0ff')+';font:800 '+(heart?22:18)+'px/1 system-ui,sans-serif;text-shadow:0 1px 3px #000;transition:transform .6s,opacity .6s','+'+got);
+      requestAnimationFrame(()=>{pop.style.transform='translate(-50%,-220%)';pop.style.opacity=0});setTimeout(()=>pop.remove(),650)}
+    else{ctx.sfx.miss();const ring=mk('div','left:'+fx+';top:'+fy+';width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #b9d4ff;transition:transform .55s ease-out,opacity .55s');
+      requestAnimationFrame(()=>{ring.style.transform='scale(4)';ring.style.opacity=0});setTimeout(()=>ring.remove(),600)}
+    stone.style.opacity=0;
+    ctx.later(()=>{stone.style.transform='';stone.style.left=ORG.x*100+'%';stone.style.top=ORG.y*100+'%';stone.style.opacity=1;busy=false},pad?320:420)}
+
+  /* pads drift and bounce off the pond edges */
+  let last=performance.now();
+  const tick=now=>{if(ctx.over()||!A.isConnected)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+    PADS.forEach(p=>{const lo=p.r+.04,hi=1-p.r-.04;p.x+=p.dir*p.v*dt;if(p.x<lo){p.x=lo;p.dir=1}if(p.x>hi){p.x=hi;p.dir=-1}});
+    placePads();requestAnimationFrame(tick)};
+  placePads();requestAnimationFrame(tick);
+  ctx.countdown(30);
+  /* debug hook for automated tests: where each pad is and how the round is going */
+  A._toss={pads:()=>PADS.map(p=>({x:p.x,y:p.y,r:p.r,v:p.v*p.dir})),wind:()=>wind,stats:()=>({score,throws,hits}),busy:()=>busy};
+ }});
 /* ============ status effects (battle only, never saved) ============
    Each status is data. Fields:
    n: name, i: icon, lbl: short HUD label, bad: true for afflictions (cleanse removes them), false for boons.
@@ -3251,7 +3518,14 @@ async function endRound(){if(B.over)return;cur().guard=false;foe().guard=false;
   paintHud();B.busy=false;mainMenu()}
 function fx(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
 const FX_CLS=['faint','lunge-me','lunge-foe','shake','flash'];function clearFx(el){if(el)el.classList.remove(...FX_CLS)}
-function floatDmg(side,txt){const a=$('.arena');if(!a)return;const t=$(side==='foe'?'#ffoe':'#fme');const r=t.getBoundingClientRect(),ar=a.getBoundingClientRect();const d=document.createElement('div');d.className='dmg';d.textContent=txt;d.style.left=(r.left-ar.left+r.width*.4)+'px';d.style.top=(r.top-ar.top+r.height*.25)+'px';a.appendChild(d);setTimeout(()=>d.remove(),1000)}
+/* Damage/heal numbers pop, hold long enough to read, then drift up and fade (playtest: 1s was too quick).
+   DMG_MS must match the .dmg animation in style.css. A new number on the same side stacks above the ones
+   still showing instead of on top of them; at most DMG_MAX per side. */
+const DMG_MS=2200,DMG_MAX=3;
+function floatDmg(side,txt){const a=$('.arena');if(!a)return;const t=$(side==='foe'?'#ffoe':'#fme');const r=t.getBoundingClientRect(),ar=a.getBoundingClientRect();
+  const live=[...a.querySelectorAll('.dmg')].filter(x=>x.dataset.side===side);while(live.length>=DMG_MAX)live.shift().remove();
+  const used=live.map(x=>+x.dataset.slot);let slot=0;while(used.includes(slot))slot++;
+  const d=document.createElement('div');d.className='dmg';d.dataset.side=side;d.dataset.slot=slot;d.textContent=txt;d.style.left=(r.left-ar.left+r.width*.4)+'px';d.style.top=(r.top-ar.top+r.height*.25-slot*30)+'px';a.appendChild(d);setTimeout(()=>d.remove(),DMG_MS)}
 /* One move. Order: name it, then
    - utility moves (p 0): self effects (Guard, focus, mend, cleanse, a self status) always happen; a status aimed at the foe
      then needs its own accuracy and chance roll, so Unbending Law keeps its Guard when the shackle misses;
