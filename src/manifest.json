@@ -50,6 +50,7 @@
   "js/screens/home.js",
   "js/screens/den.js",
   "js/screens/shop.js",
+  "data/guide-pages.js",
   "js/screens/guide.js",
   "js/save-codes.js",
   "js/spawn.js",
