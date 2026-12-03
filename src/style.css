@@ -226,3 +226,9 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .pctl{display:flex;gap:4px;flex:none}.pctl .btn{min-width:36px;padding:6px 8px}
 .stat4.sm{gap:6px}.stat4.sm div{padding:5px 2px;background:var(--panel)}.stat4.sm b{font-size:15px}
 .stat4 .top{box-shadow:inset 0 0 0 2px var(--accent)}
+/* food rework: group headings in food lists, taste chips */
+.fgh{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 4px 2px}
+.list .fgh:first-child{padding-top:0}
+.chip.taste{padding:1px 7px;font-size:11.5px;font-weight:600;vertical-align:1px;gap:3px}
+.chip.taste.love{border-color:#e07a9a}.chip.taste.dislike{border-color:#c08a3a}.chip.taste.poison{border-color:#c0443a;color:#e06a5e}
+.taste-warn{color:#d08a3a}

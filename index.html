@@ -230,6 +230,12 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .pctl{display:flex;gap:4px;flex:none}.pctl .btn{min-width:36px;padding:6px 8px}
 .stat4.sm{gap:6px}.stat4.sm div{padding:5px 2px;background:var(--panel)}.stat4.sm b{font-size:15px}
 .stat4 .top{box-shadow:inset 0 0 0 2px var(--accent)}
+/* food rework: group headings in food lists, taste chips */
+.fgh{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 4px 2px}
+.list .fgh:first-child{padding-top:0}
+.chip.taste{padding:1px 7px;font-size:11.5px;font-weight:600;vertical-align:1px;gap:3px}
+.chip.taste.love{border-color:#e07a9a}.chip.taste.dislike{border-color:#c08a3a}.chip.taste.poison{border-color:#c0443a;color:#e06a5e}
+.taste-warn{color:#d08a3a}
 </style></head><body>
 
 <div id="app">
@@ -1127,15 +1133,143 @@ function stat(id,L,k){const sp=SP[id];let v=STG[sp.s][k]*ARCH[sp.arch][k]*lvGrow
 const foeXp=L=>7*L+8;
 const winsPerLv=L=>2.5+.1*L;
 const xpNeed=L=>Math.round(winsPerLv(L)*foeXp(L));
+/* ============ foods (2.0) ============ */
+/* Three staples sold everywhere, then two foods per region: a hearty one (mostly belly) and a delicacy (mostly joy).
+   r: the region that grows it (its market sells it once the region is open; wild fights there can drop it).
+   k: 'staple', 'hearty' or 'treat'. Prices and meter values are placeholders for the final number pass.
+   Who likes what lives in data/tastes.js. */
 const FOOD={
- berry:{n:'Fenberry',i:'🫐',belly:22,joy:2,price:6,d:'Plain, reliable, slightly tart.'},
- stew:{n:'Hearty Stew',i:'🍲',belly:44,joy:4,price:18,d:'Fills the belly and the silence.'},
- bun:{n:'Honey Bun',i:'🥮',belly:10,joy:18,price:12,d:'Mostly a mood.'},
- snEmber:{n:'Cinder Pepper',i:'🌶️',t:'ember',belly:18,joy:6,price:10,d:'Ember kin find it hilarious.'},
- snMoss:{n:'Moss Cake',i:'🍰',t:'moss',belly:18,joy:6,price:10,d:'Moss kin approve.'},
- snTide:{n:'Brine Crisp',i:'🥨',t:'tide',belly:18,joy:6,price:10,d:'Salt. Tide kin adore it.'},
- snSpark:{n:'Zing Drop',i:'🍬',t:'spark',belly:18,joy:6,price:10,d:'Fizzes. Spark kin vibrate.'},
- snDusk:{n:'Gloam Plum',i:'🍇',t:'dusk',belly:18,joy:6,price:10,d:'Best eaten after dark.'}
+ berry:{n:'Fenberry',i:'🫐',k:'staple',belly:22,joy:2,price:6,d:'Plain, reliable, slightly tart.'},
+ stew:{n:'Hearty Stew',i:'🍲',k:'staple',belly:44,joy:4,price:18,d:'Fills the belly and the silence.'},
+ bun:{n:'Honey Bun',i:'🥮',k:'staple',belly:10,joy:18,price:12,d:'Mostly a mood.'},
+ reedLoaf:{n:'Cattail Loaf',i:'🍞',r:'reed',k:'hearty',belly:36,joy:5,price:12,d:'Baked from reeds. Tastes like a riverbank, in a good way.'},
+ reedComb:{n:'Wild Honeycomb',i:'🍯',r:'reed',k:'treat',belly:14,joy:18,price:16,d:'Wild bees, wild prices, wilder looks from the bees.'},
+ cinderBake:{n:'Hearthstone Bake',i:'🥧',r:'cinder',k:'hearty',belly:38,joy:5,price:14,d:'Cooked on a stone that has been warm for nine hundred years.'},
+ cinderPepper:{n:'Ember Pepper',i:'🌶️',r:'cinder',k:'treat',belly:14,joy:19,price:18,d:'An old family recipe. The family were mostly volcanoes.'},
+ gloamBroth:{n:'Marsh Broth',i:'🥣',r:'gloam',k:'hearty',belly:40,joy:5,price:16,d:'Thick, grey, and better than it looks. It would have to be.'},
+ gloamPlum:{n:'Gloam Plum',i:'🍇',r:'gloam',k:'treat',belly:15,joy:20,price:20,d:'Ripens by lantern light. Best eaten after dark.'},
+ ridgeJerky:{n:'Stormcrown Jerky',i:'🥓',r:'ridge',k:'hearty',belly:40,joy:6,price:18,d:'Dried by lightning. Chewy in an exciting way.'},
+ ridgeZing:{n:'Zing Drop',i:'🍬',r:'ridge',k:'treat',belly:15,joy:21,price:22,d:'Fizzes, then changes flavour halfway through. Nobody is sure to what.'},
+ tallyBread:{n:'Tally Flatbread',i:'🫓',r:'tallyholm',k:'hearty',belly:42,joy:6,price:20,d:'Scored into exact squares. Breaking it unevenly is frowned upon.'},
+ tallyBiscuit:{n:'Ledger Biscuit',i:'🍪',r:'tallyholm',k:'treat',belly:15,joy:22,price:25,d:'Twelve crumbs exactly. Somebody counted.'},
+ inkMash:{n:'Inkroot Mash',i:'🍠',r:'inkfells',k:'hearty',belly:42,joy:6,price:22,d:'Stains the tongue a scholarly blue.'},
+ inkCandy:{n:'Glyph Candy',i:'🍭',r:'inkfells',k:'treat',belly:15,joy:22,price:28,d:'Each one spells a word. Most of the words are rude.'},
+ lullDumpling:{n:'Drowsy Dumplings',i:'🥟',r:'lullmere',k:'hearty',belly:44,joy:6,price:24,d:'Eat three and wake up somewhere comfortable.'},
+ lullPudding:{n:'Moonmilk Pudding',i:'🍮',r:'lullmere',k:'treat',belly:16,joy:23,price:30,d:'Tastes of whatever you dreamt last night. Results vary.'},
+ heartRoast:{n:'Moorbeet Roast',i:'🥩',r:'heartmoor',k:'hearty',belly:44,joy:7,price:26,d:'Red all the way through. The moor approves.'},
+ heartCherry:{n:'Pulse Cherry',i:'🍒',r:'heartmoor',k:'treat',belly:16,joy:23,price:32,d:'Beats faintly. Eat it before it gets attached.'},
+ nullBowl:{n:'Nullgrain Bowl',i:'🍚',r:'nullreach',k:'hearty',belly:46,joy:7,price:28,d:'Tastes of nothing at all and fills you right up.'},
+ nullCream:{n:'Quiet Cream',i:'🍦',r:'nullreach',k:'treat',belly:16,joy:24,price:34,d:'A cone of nothing in particular. Somehow the best thing all week.'},
+ candleFish:{n:'Sun-Crisp Fish',i:'🐟',r:'candlecoast',k:'hearty',belly:46,joy:7,price:30,d:'Cooked by the late sun, which took its time.'},
+ candleMelon:{n:'Glowmelon Slice',i:'🍉',r:'candlecoast',k:'treat',belly:16,joy:24,price:36,d:'Glows faintly. So will you, briefly.'},
+ veilMush:{n:'Veilcap Mushrooms',i:'🍄',r:'veilwood',k:'hearty',belly:48,joy:7,price:32,d:'Picked in the dark by someone you never saw.'},
+ veilTruffle:{n:'Nightshade Truffle',i:'🍫',r:'veilwood',k:'treat',belly:16,joy:25,price:38,d:'Nobody admits to selling it. Everyone admits to buying it.'}
+};
+/* Region names for shop and feed-sheet headings; REGIONS (data/regions.js) wins where it has the region. */
+const FOOD_REGION_N={reed:'Reedbank',cinder:'Cinder Flats',gloam:'Gloam Marsh',ridge:'Stormcrown Ridge',tallyholm:'Tallyholm',inkfells:'The Inkfells',lullmere:'Lullmere',heartmoor:'Heartmoor',nullreach:'The Nullreach',candlecoast:'Candlecoast',veilwood:'Veilwood'};
+/* The five 1.x snacks, converted on load to the nearest new food of their old element's school, keeping the name where
+   a new food has it: Ember to Ancestral (Ember Pepper), Moss to Wild (Wild Honeycomb), Tide to Hollow (Marsh Broth),
+   Spark to Chaos (Zing Drop, same name), and Gloam Plum stays Gloam Plum (its name outranks Dusk's move to Shadow). */
+const OLD_SNACK={snEmber:'cinderPepper',snMoss:'reedComb',snTide:'gloamBroth',snSpark:'ridgeZing',snDusk:'gloamPlum'};
+/* What each reaction does on top of the food's own belly and joy (dislike and poison give none of the food's joy). Floors stop a bad meal from pushing a meter below a
+   recoverable level (it never lifts a value already below the floor). Poison fills only `belly`, not the food's own value. */
+const TASTE_FX={
+ love:{joy:14,bond:3,lbl:'Loves',i:'💗'},
+ like:{joy:6,bond:1,lbl:'Likes',i:'🙂'},
+ neutral:{joy:0,bond:.6,lbl:'Neutral',i:'·'},
+ dislike:{joy:-10,bond:-1,floor:20,lbl:'Dislikes',i:'😖'},
+ poison:{belly:5,joy:-15,energy:-15,bond:-4,floor:20,lbl:'Poison',i:'☠️'}
+};
+const FOOD_DROP=.25;/* chance a won wild fight drops one of the region's foods */
+/* ============ tastes (2.0) ============ */
+/* Per species: love (favourite: fills belly, big joy, bond +3), dislike (fills belly, drains joy, bond -1) and poison
+   (a little belly, drains joy and energy, bond -4). Foods from the species' home region that it doesn't love are 'like';
+   everything else is neutral. Seeded by tools/gen-tastes.js from school and region (see its header), then hand-edited:
+   edit this table freely. A species missing here gets the reed-region default from tasteOf(). */
+const TASTE={
+ smolt:{love:'cinderPepper',dislike:['veilMush','reedLoaf'],poison:'veilTruffle'},
+ cinderfox:{love:'cinderPepper',dislike:['veilMush','reedLoaf'],poison:'veilTruffle'},
+ kilnhound:{love:'cinderPepper',dislike:['veilMush','reedLoaf'],poison:'veilTruffle'},
+ sprig:{love:'reedComb',dislike:['gloamBroth','tallyBread'],poison:'gloamPlum'},
+ mossback:{love:'reedComb',dislike:['gloamBroth','tallyBread'],poison:'gloamPlum'},
+ elderbramble:{love:'reedComb',dislike:['gloamBroth','tallyBread'],poison:'gloamPlum'},
+ drip:{love:'gloamPlum',dislike:['veilMush','cinderPepper'],poison:'veilTruffle'},
+ brinefin:{love:'gloamPlum',dislike:['veilMush','cinderPepper'],poison:'veilTruffle'},
+ tidehollow:{love:'gloamPlum',dislike:['veilMush','cinderPepper'],poison:'veilTruffle'},
+ zipwing:{love:'ridgeZing',dislike:['cinderPepper','tallyBread'],poison:'cinderBake'},
+ voltmoth:{love:'ridgeZing',dislike:['cinderPepper','tallyBread'],poison:'cinderBake'},
+ thunderveil:{love:'ridgeZing',dislike:['cinderPepper','tallyBread'],poison:'cinderBake'},
+ gloamlet:{love:'veilTruffle',dislike:['heartCherry','candleMelon'],poison:'heartRoast'},
+ vesperling:{love:'veilTruffle',dislike:['heartCherry','candleMelon'],poison:'heartRoast'},
+ umbralisk:{love:'veilTruffle',dislike:['heartCherry','candleMelon'],poison:'heartRoast'},
+ hushling:{love:'tallyBiscuit',dislike:['lullDumpling','inkMash'],poison:'lullPudding'},
+ murkowl:{love:'tallyBiscuit',dislike:['lullDumpling','inkMash'],poison:'lullPudding'},
+ duskwarden:{love:'tallyBiscuit',dislike:['lullDumpling','inkMash'],poison:'lullPudding'},
+ backlink:{love:'inkCandy',dislike:['ridgeJerky','reedComb'],poison:'ridgeZing'},
+ noodlefin:{love:'lullPudding',dislike:['candleFish','nullCream'],poison:'candleMelon'},
+ pipsprout:{love:'cinderPepper',dislike:['tallyBiscuit','gloamBroth'],poison:'tallyBread'},
+ zapbean:{love:'inkMash',dislike:['cinderBake','tallyBiscuit'],poison:'cinderPepper'},
+ shellby:{love:'gloamBroth',dislike:['inkCandy','lullDumpling'],poison:'inkMash'},
+ cindergourd:{love:'candleMelon',dislike:['nullBowl','gloamPlum'],poison:'nullCream'},
+ cinderbun:{love:'ridgeJerky',dislike:['cinderBake','tallyBiscuit'],poison:'cinderPepper'},
+ gloamgem:{love:'heartRoast',dislike:['nullBowl','candleMelon'],poison:'nullCream'},
+ wickle:{love:'veilMush',dislike:['gloamBroth','nullCream'],poison:'gloamPlum'},
+ moonmoth:{love:'candleFish',dislike:['nullCream','gloamPlum'],poison:'nullBowl'},
+ sailfang:{love:'heartCherry',dislike:['lullPudding','ridgeZing'],poison:'lullDumpling'},
+ skybeak:{love:'nullCream',dislike:['cinderBake','tallyBiscuit'],poison:'cinderPepper'},
+ geodrake:{love:'tallyBiscuit',dislike:['reedComb','ridgeZing'],poison:'reedLoaf'},
+ ashmere:{love:'reedLoaf',dislike:['tallyBread','gloamBroth'],poison:'tallyBiscuit'},
+ jaxen:{love:'ridgeZing',dislike:['cinderPepper','tallyBread'],poison:'cinderBake'},
+ nought:{love:'nullCream',dislike:['heartCherry','inkCandy'],poison:'heartRoast'},
+ lacuna:{love:'nullCream',dislike:['heartCherry','inkCandy'],poison:'heartRoast'},
+ nadirax:{love:'nullCream',dislike:['heartCherry','inkCandy'],poison:'heartRoast'},
+ mawkin:{love:'veilMush',dislike:['inkCandy','heartCherry'],poison:'inkMash'},
+ gulfmaw:{love:'veilMush',dislike:['inkCandy','heartCherry'],poison:'inkMash'},
+ blank:{love:'nullBowl',dislike:['heartCherry','inkMash'],poison:'heartRoast'},
+ erasure:{love:'nullBowl',dislike:['heartCherry','inkMash'],poison:'heartRoast'},
+ absentee:{love:'gloamBroth',dislike:['inkCandy','heartRoast'],poison:'inkMash'},
+ penumbit:{love:'nullCream',dislike:['candleMelon','heartRoast'],poison:'candleFish'},
+ furtivore:{love:'nullCream',dislike:['candleMelon','heartRoast'],poison:'candleFish'},
+ ambushade:{love:'nullCream',dislike:['candleMelon','heartRoast'],poison:'candleFish'},
+ mimmock:{love:'veilMush',dislike:['heartCherry','candleFish'],poison:'heartRoast'},
+ fauxlith:{love:'veilMush',dislike:['heartCherry','candleFish'],poison:'heartRoast'},
+ glimpsel:{love:'tallyBread',dislike:['candleMelon','heartRoast'],poison:'candleFish'},
+ whittlin:{love:'ridgeJerky',dislike:['veilTruffle','reedLoaf'],poison:'veilMush'},
+ kinpost:{love:'ridgeJerky',dislike:['veilTruffle','reedLoaf'],poison:'veilMush'},
+ totemarch:{love:'ridgeJerky',dislike:['veilTruffle','reedLoaf'],poison:'veilMush'},
+ hoblet:{love:'cinderBake',dislike:['veilTruffle','reedLoaf'],poison:'veilMush'},
+ ingleward:{love:'cinderBake',dislike:['veilTruffle','reedLoaf'],poison:'veilMush'},
+ cairnold:{love:'gloamPlum',dislike:['veilMush','reedComb'],poison:'veilTruffle'},
+ capling:{love:'ridgeZing',dislike:['gloamBroth','tallyBread'],poison:'gloamPlum'},
+ puffgill:{love:'ridgeZing',dislike:['gloamBroth','tallyBread'],poison:'gloamPlum'},
+ myconarch:{love:'ridgeZing',dislike:['gloamBroth','tallyBread'],poison:'gloamPlum'},
+ solstag:{love:'reedComb',dislike:['tallyBiscuit','gloamBroth'],poison:'tallyBread'},
+ prismit:{love:'heartCherry',dislike:['nullBowl','gloamPlum'],poison:'nullCream'},
+ candorel:{love:'heartCherry',dislike:['nullBowl','gloamPlum'],poison:'nullCream'},
+ meridawn:{love:'heartCherry',dislike:['nullBowl','gloamPlum'],poison:'nullCream'},
+ shivlet:{love:'candleFish',dislike:['cinderBake','veilTruffle'],poison:'cinderPepper'},
+ rimewraith:{love:'candleFish',dislike:['cinderBake','veilTruffle'],poison:'cinderPepper'},
+ hoarmourn:{love:'candleFish',dislike:['cinderBake','veilTruffle'],poison:'cinderPepper'},
+ droopkin:{love:'gloamBroth',dislike:['cinderPepper','veilTruffle'],poison:'cinderBake'},
+ barrowroot:{love:'gloamBroth',dislike:['cinderPepper','veilTruffle'],poison:'cinderBake'},
+ gutterglim:{love:'ridgeZing',dislike:['cinderPepper','veilTruffle'],poison:'cinderBake'},
+ lubdub:{love:'nullCream',dislike:['lullPudding','ridgeZing'],poison:'lullDumpling'},
+ thrummox:{love:'nullCream',dislike:['lullPudding','ridgeZing'],poison:'lullDumpling'},
+ cardiarch:{love:'nullCream',dislike:['lullPudding','ridgeZing'],poison:'lullDumpling'},
+ swornet:{love:'heartRoast',dislike:['lullDumpling','ridgeZing'],poison:'lullPudding'},
+ tithewing:{love:'heartRoast',dislike:['lullDumpling','ridgeZing'],poison:'lullPudding'},
+ ichorn:{love:'nullBowl',dislike:['lullPudding','ridgeJerky'],poison:'lullDumpling'},
+ scrivlet:{love:'inkMash',dislike:['reedLoaf','ridgeJerky'],poison:'reedComb'},
+ marginalia:{love:'inkMash',dislike:['reedLoaf','ridgeJerky'],poison:'reedComb'},
+ signet:{love:'cinderBake',dislike:['reedComb','ridgeJerky'],poison:'reedLoaf'},
+ tocklet:{love:'tallyBread',dislike:['inkCandy','lullPudding'],poison:'inkMash'},
+ mainspring:{love:'tallyBread',dislike:['inkCandy','lullPudding'],poison:'inkMash'},
+ tallywall:{love:'nullBowl',dislike:['lullDumpling','inkMash'],poison:'lullPudding'},
+ lullamb:{love:'lullDumpling',dislike:['nullCream','candleFish'],poison:'nullBowl'},
+ nodwool:{love:'lullDumpling',dislike:['nullCream','candleFish'],poison:'nullBowl'},
+ reverram:{love:'lullDumpling',dislike:['nullCream','candleFish'],poison:'nullBowl'},
+ fibbit:{love:'ridgeJerky',dislike:['nullCream','candleFish'],poison:'nullBowl'},
+ mirajack:{love:'ridgeJerky',dislike:['nullCream','candleFish'],poison:'nullBowl'}
 };
 /* Interim 2.0 rescale (A6): bands and boss levels stretched so playtests reach first evolutions (Lv 30-36).
    The region model (B1) replaces these with the final 155-scale numbers. */
@@ -1225,6 +1359,7 @@ function migrate(s){if(!s||typeof s!=='object')return s;const v=s.v||1;if(v>SAVE
   if(v<4){s.play=s.play||{hi:{},gl:0,glDay:'',loved:{}}}
   /* evolution progress (no version bump: it only fills in creatures that lack it, so it composes with other steps) */
   for(const c of s.crea||[])if(c&&SP[c.sp])evT(c);
+  foodMigrate(s);/* food rework: old snacks and favourites (js/food.js), same no-bump pattern */
   s.v=SAVE_V;return s}
 let S=null;
 function fresh(){return {v:SAVE_V,glints:30,inv:{berry:4,bun:1,charm:2},crea:[],active:null,party:[],seen:{},owned:{},cleared:{},stats:{wins:0,hatched:0,evolves:0,plays:0,fed:0},day:'',streak:null,errand:null,eggs:[],bed:false,last:Date.now(),sound:true,music:false,onboard:false,medals:{},saved:0,silasNote:'',play:{hi:{},gl:0,glDay:'',loved:{}}}}
@@ -1236,7 +1371,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S&&S.on
 /* ============ creature logic ============ */
 const byId=id=>S.crea.find(c=>c.id===id);
 const act=()=>byId(S.active);
-function newCreature(sp,lv=1,extra={}){const c=Object.assign({id:uid(),sp,name:SP[sp].n,lv,xp:0,belly:80,joy:70,energy:90,bond:5,sleeping:false,born:Date.now(),ev:evNew(),fav:pick(['berry','stew','bun','snEmber','snMoss','snTide','snSpark','snDusk']),favKnown:false},extra);ensureMoves(c);S.owned[sp]=1;S.seen[sp]=1;return c}
+function newCreature(sp,lv=1,extra={}){const c=Object.assign({id:uid(),sp,name:SP[sp].n,lv,xp:0,belly:80,joy:70,energy:90,bond:5,sleeping:false,born:Date.now(),ev:evNew(),fav:tasteOf(sp).love,favKnown:false},extra);ensureMoves(c);S.owned[sp]=1;S.seen[sp]=1;return c}
 /* learned: every move it knows; moves: the (up to) four it takes into battle. A save without them gets
    the moves its level would have taught, with its old automatic four equipped. */
 function ensureMoves(c){const all=learnedBy(c.sp,c.lv);if(!Array.isArray(c.learned))c.learned=[];c.learned=c.learned.filter(k=>MV[k]);for(const k of all)if(!c.learned.includes(k))c.learned.push(k);
@@ -1263,6 +1398,66 @@ function moodOf(c){const m=Math.min(c.belly,c.joy,c.energy);
 function giveXp(c,amt){const out=[];ensureMoves(c);if(c.lv>=MAX_LV)return out;c.xp+=amt;while(c.lv<MAX_LV&&c.xp>=xpNeed(c.lv)){c.xp-=xpNeed(c.lv);c.lv++;out.push('lv');evoLevelled(c);const ml=learnset(c.sp).filter(x=>x[0]===c.lv&&learnMove(c,x[1])).map(x=>mvName(x[1],c.sp));if(ml.length)out.push('learn:'+ml.join(', '))}if(c.lv>=MAX_LV)c.xp=0;return out}
 function checkMedals(){let n=0;for(const m of MEDALS){if(!S.medals[m.id]&&m.f(S)){S.medals[m.id]=Date.now();toast(m.i+' Medal: '+m.n);n++}}if(n)save()}
 
+/* ============ food: tastes, feeding, markets, drops (2.0) ============ */
+/* Data: FOOD, TASTE_FX, OLD_SNACK (data/foods.js) and TASTE (data/tastes.js).
+   The Field Guide keeps what you've learned per species in S.tastes[species][food] = reaction. */
+const foodRegions=()=>typeof REGIONS!=='undefined'?REGIONS:ZONES;
+const foodRegionN=id=>{const r=foodRegions().find(z=>z.id===id);return r?r.n:FOOD_REGION_N[id]||id};
+/* region order for grouping: the chain, then any food region not in it yet */
+const foodRegionOrder=()=>[...new Set(foodRegions().map(z=>z.id).concat(Object.keys(FOOD_REGION_N)))];
+function tasteOf(sp){return TASTE[sp]||{love:'reedComb',dislike:[],poison:null}}
+function homeRegionOf(sp){const s=SP[sp];const r=s&&foodRegions().find(z=>z.sc===s.sc);return r?r.id:null}
+function reactionOf(sp,k){const t=tasteOf(sp);if(t.love===k)return 'love';if(t.poison===k)return 'poison';if(t.dislike.includes(k))return 'dislike';
+  if(FOOD[k]&&FOOD[k].r&&FOOD[k].r===(homeRegionOf(sp)||FOOD_HOME[SP[sp]&&SP[sp].sc]))return 'like';return 'neutral'}
+/* school -> region id, for when REGIONS isn't in data yet (the approved page's chain) */
+const FOOD_HOME={wild:'reed',ancestral:'cinder',hollow:'gloam',chaos:'ridge',order:'tallyholm',rune:'inkfells',dream:'lullmere',blood:'heartmoor',void:'nullreach',light:'candlecoast',shadow:'veilwood'};
+const tasteBook=()=>S.tastes||(S.tastes={});
+const knownTaste=(sp,k)=>(tasteBook()[sp]||{})[k]||null;
+function learnTaste(sp,k,r){const b=tasteBook();(b[sp]=b[sp]||{})[k]=r;
+  if(r==='love')for(const c of S.crea)if(c.sp===sp)c.favKnown=true}
+const tasteChip=r=>r?`<span class="chip taste ${r}">${TASTE_FX[r].i} ${TASTE_FX[r].lbl}</span>`:'';
+/* feeds one creature from the pantry; returns its line, or null if it was not hungry */
+function feedOne(c,k){const f=FOOD[k];if(!f||c.belly>=96||!(S.inv[k]>0))return null;
+  S.inv[k]--;evoCared(c);c.fav=tasteOf(c.sp).love;const r=reactionOf(c.sp,k),x=TASTE_FX[r];
+  const dn=(v,amt)=>Math.max(Math.min(x.floor,v),v+amt);/* a bad meal stops at the floor, never lifts a value under it */
+  c.belly=Math.min(100,c.belly+(x.belly!=null?x.belly:f.belly));
+  if(x.joy<0)c.joy=dn(c.joy,x.joy);else c.joy=Math.min(100,c.joy+f.joy+x.joy);/* disliked food gives none of its own joy */
+  if(x.energy)c.energy=dn(c.energy,x.energy);
+  c.bond=clamp(c.bond+x.bond,0,100);learnTaste(c.sp,k,r);S.stats.fed++;
+  return pick(FEED_LINE[r])}
+const FEED_LINE={
+ love:['That is its favourite. It looks personally vindicated.','Its favourite. It ate the crumbs, then the plate, then looked at you.'],
+ like:['A taste of home. It approves.','Right at home with that one.'],
+ neutral:['Nom.','Eaten. No review given.'],
+ dislike:['It ate it, but it wants you to know it ate it under protest.','A full belly and a long look. Not that one again.'],
+ poison:['That did not agree with it. At all. It needs a lie down.','It went a funny colour. Noted: never that again.']
+};
+/* pantry foods grouped for a sheet: staples, then each region in chain order */
+function foodGroups(keys){const g=[],st=keys.filter(k=>!FOOD[k].r);if(st.length)g.push(['Staples',st]);
+  for(const id of foodRegionOrder()){const ks=keys.filter(k=>FOOD[k].r===id);if(ks.length)g.push([foodRegionN(id),ks])}return g}
+const foodGroupHtml=(keys,row)=>foodGroups(keys).map(([h,ks])=>`<div class="fgh">${esc(h)}</div>${ks.map(row).join('')}`).join('');
+/* a region's market: its REGIONS `market` list if filled in, else every food grown there */
+function marketOf(id){const r=foodRegions().find(z=>z.id===id);return r&&Array.isArray(r.market)&&r.market.length?r.market.filter(k=>FOOD[k]):Object.keys(FOOD).filter(k=>FOOD[k].r===id)}
+function regionOpenById(id){const R=foodRegions(),i=R.findIndex(z=>z.id===id);return i===0||(i>0&&!R[i].locked&&!!S.cleared[R[i-1].id])}
+/* one of the region's foods after a won wild fight, hearty more often; returns a line for the victory card */
+function foodDrop(z){if(!z||Math.random()>=FOOD_DROP)return '';const ks=marketOf(z.id);if(!ks.length)return '';
+  const k=Math.random()<.65?(ks.find(x=>FOOD[x].k==='hearty')||ks[0]):pick(ks);S.inv[k]=(S.inv[k]||0)+1;return `Found some local produce: ${FOOD[k].i} ${FOOD[k].n}.`}
+/* Field Guide: what you've learned about a species' tastes */
+function tasteNote(sp){const b=tasteBook()[sp]||{},ks=Object.keys(b).filter(k=>FOOD[k]);
+  if(!ks.length)return '<p class="center muted" style="font-size:13px">Tastes: nothing learned yet. Feed one and find out.</p>';
+  const order=['love','like','neutral','dislike','poison'];ks.sort((a,c)=>order.indexOf(b[a])-order.indexOf(b[c]));
+  return `<div class="center" style="font-size:13px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0">${ks.map(k=>`<span class="chip taste ${b[k]}">${FOOD[k].i} ${FOOD[k].n}: ${TASTE_FX[b[k]].lbl}</span>`).join('')}</div>`}
+/* Old saves: snacks convert to the nearest school food, and every creature takes its species' favourite.
+   No version bump: it only rewrites keys that are no longer foods, so it composes with any migrate step.
+   A creature that had found its old favourite keeps favKnown (Light evolution progress), and the guide learns the new one. */
+function foodMigrate(s){if(!s||typeof s!=='object')return s;const inv=s.inv||(s.inv={});
+  for(const o in OLD_SNACK)if(inv[o]){inv[OLD_SNACK[o]]=(inv[OLD_SNACK[o]]||0)+inv[o];delete inv[o]}else if(o in inv)delete inv[o];
+  const book=s.tastes||(s.tastes={});
+  for(const c of s.crea||[]){if(!c||!SP[c.sp])continue;const love=tasteOf(c.sp).love;
+    if(c.fav!==love){c.fav=love;if(c.favKnown)(book[c.sp]=book[c.sp]||{})[love]='love'}
+    else if(c.favKnown&&!(book[c.sp]||{})[love])(book[c.sp]=book[c.sp]||{})[love]='love';
+    if((book[c.sp]||{})[love]==='love')c.favKnown=true}
+  return s}
 /* ============ evolution ============ */
 /* Requirements per species (evoLv, evoBond) plus the school's condition from EVO_COND.
    Progress sits on the creature as c.ev and is reset when it evolves. */
@@ -1445,14 +1640,9 @@ function petIt(){const c=act();petCool=Date.now();ac();if(c.sleeping){setSilas('
 const onHome=c=>view==='home'&&c===act()&&!!$('#pet');
 function feedSheet(c=act(),after){if(c.sleeping){toast(c.name+' is asleep. Wake it first.');return}
   const items=Object.keys(FOOD).filter(k=>(S.inv[k]||0)>0);
-  const el=openSheet(`<h3>Feed ${esc(c.name)}</h3>${items.length?`<div class="list">${items.map(k=>{const f=FOOD[k];return `<button class="item" data-food="${k}"><span class="ic">${f.i}</span><span><div class="nm">${f.n}</div><div class="ds">${f.d}${c.favKnown&&c.fav===k?' <b>Its favourite.</b>':''}</div></span><span class="ct">×${S.inv[k]}</span></button>`}).join('')}</div>`:`<p class="muted">The pantry is empty. The Shop sells food. Sorry.</p>`}<div style="height:12px"></div><button class="btn grow" style="width:100%" data-close>Close</button>`);
+  const el=openSheet(`<h3>Feed ${esc(c.name)}</h3>${items.length?`<div class="list">${foodGroupHtml(items,k=>{const f=FOOD[k];return `<button class="item" data-food="${k}"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${f.n} ${tasteChip(knownTaste(c.sp,k))}</div><div class="ds">${f.d}</div></span><span class="ct">×${S.inv[k]}</span></button>`})}</div>`:`<p class="muted">The pantry is empty. The Shop sells food. Sorry.</p>`}<div style="height:12px"></div><button class="btn grow" style="width:100%" data-close>Close</button>`);
   el.addEventListener('click',e=>{const b=e.target.closest('[data-food]');if(b){feed(b.dataset.food,c);el.close();after&&after()}if(e.target.closest('[data-close]'))el.close()})}
-/* feeds one creature from the pantry; returns its line, or null if it was not hungry */
-function feedOne(c,k){const f=FOOD[k];if(c.belly>=96||!(S.inv[k]>0))return null;
-  S.inv[k]--;evoCared(c);c.belly=Math.min(100,c.belly+f.belly);c.joy=Math.min(100,c.joy+f.joy);c.bond=Math.min(100,c.bond+.6);let msg='Nom.';
-  if(f.t&&f.t===SP[c.sp].t){c.joy=Math.min(100,c.joy+10);c.bond=Math.min(100,c.bond+1);msg='Right at home with that one.'}
-  if(c.fav===k){c.joy=Math.min(100,c.joy+14);c.bond=Math.min(100,c.bond+2);c.favKnown=true;msg='That is its favourite. It looks personally vindicated.'}
-  S.stats.fed++;return msg}
+/* feedOne (one creature, one food, its taste reaction) lives in js/food.js */
 function feed(k,c=act()){if(c.belly>=96){if(onHome(c))setSilas(c.name+' is full. Forcing food on it is how rumours start.');toast('Not hungry right now.');return}
   const msg=feedOne(c,k);SFX.eat();toast(msg);save();
   if(onHome(c)){hearts(3);hop();setSilas(msg);paintHome();setTemp('eating',2400)}else paintHome();checkMedals()}
@@ -1466,7 +1656,7 @@ function careParty(){const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(
    <div class="list" style="margin-bottom:12px">${ps.map(c=>{const w=careState(c);return `<div class="item"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':moodOf(c).k)}</span><span class="grow"><div class="nm">${esc(c.name)} <span class="pw ${w.k}" style="font-size:12px">${w.i?w.i+' ':''}${w.l}</span></div><div class="ds mono">Belly ${Math.round(c.belly)} · Joy ${Math.round(c.joy)} · Energy ${Math.round(c.energy)}</div></span></div>`}).join('')}</div>
    <button class="btn pri" style="width:100%" data-petall ${awake.length?'':'disabled'}>${ICON.play}Pet everyone awake (${awake.length})</button>
    <h3 style="font-size:16px;margin:14px 0 8px">Feed everyone</h3>
-   ${!hungry.length?`<p class="muted">Nobody awake is hungry.</p>`:items.length?`<p class="muted" style="margin:0 0 8px;font-size:13px">One each for the ${hungry.length} hungry, hungriest first.</p><div class="list">${items.map(k=>{const f=FOOD[k],n=Math.min(S.inv[k],hungry.length);return `<button class="item" data-feedall="${k}"><span class="ic">${f.i}</span><span><div class="nm">${f.n}</div><div class="ds">Feeds ${n} of ${hungry.length}</div></span><span class="ct">×${S.inv[k]}</span></button>`}).join('')}</div>`:`<p class="muted">The pantry is empty. The Shop sells food.</p>`}
+   ${!hungry.length?`<p class="muted">Nobody awake is hungry.</p>`:items.length?`<p class="muted" style="margin:0 0 8px;font-size:13px">One each for the ${hungry.length} hungry, hungriest first.</p><div class="list">${foodGroupHtml(items,k=>{const f=FOOD[k],n=Math.min(S.inv[k],hungry.length),bad=hungry.filter(c=>['dislike','poison'].includes(knownTaste(c.sp,k))).length;return `<button class="item" data-feedall="${k}"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${f.n}</div><div class="ds">Feeds ${n} of ${hungry.length}${bad?` · <span class="taste-warn">${bad} won’t like it</span>`:''}</div></span><span class="ct">×${S.inv[k]}</span></button>`})}</div>`:`<p class="muted">The pantry is empty. The Shop sells food.</p>`}
    <div style="height:12px"></div><button class="btn" style="width:100%" data-close>Close</button>`);
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}
     if(e.target.closest('[data-petall]')){const n=ps.filter(petOne).length;SFX.pet();if(view==='home'&&act()&&!act().sleeping){hearts(2);hop()}toast(n===1?'Petted.':`Petted all ${n}. Nobody was left out.`);save();el.close();paintHome();return}
@@ -1571,7 +1761,10 @@ function movePicker(c,onClose){ensureMoves(c);const fresh=new Set(c.newMv||[]);d
   paint();return el}
 /* ============ SHOP ============ */
 function renderShop(m){
-  const rows=Object.keys(FOOD).map(k=>{const f=FOOD[k];return `<div class="item"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${f.n}</div><div class="ds">${f.d}</div></span><span class="mono muted">×${S.inv[k]||0}</span><button class="btn sm" data-buy="${k}" ${S.glints<f.price?'disabled':''}><i class="glint"></i>${f.price}</button></div>`}).join('');
+  const row=k=>{const f=FOOD[k];return `<div class="item"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${f.n}</div><div class="ds">${f.d}</div></span><span class="mono muted">×${S.inv[k]||0}</span><button class="btn sm" data-buy="${k}" ${S.glints<f.price?'disabled':''}><i class="glint"></i>${f.price}</button></div>`};
+  /* staples everywhere, then each open region's market (per region, so a city market can slot in later) */
+  const markets=foodRegionOrder().filter(regionOpenById).map(id=>[foodRegionN(id),marketOf(id)]).filter(x=>x[1].length);
+  const rows=`<div class="fgh">Staples</div>${Object.keys(FOOD).filter(k=>!FOOD[k].r).map(row).join('')}${markets.map(([n,ks])=>`<div class="fgh">${esc(n)} market</div>${ks.map(row).join('')}`).join('')}<div class="fgh">Supplies</div>`;
   m.innerHTML=`<div class="sectionh"><h2>Shop</h2><span class="muted">The stall keeper is a heron. It sighs a lot.</span></div>
    <div class="list">${rows}
    <div class="item"><span class="ic">🧿</span><span class="grow"><div class="nm">Coax Charm</div><div class="ds">Used in a wild encounter. Works best on tired creatures.</div></span><span class="mono muted">×${S.inv.charm||0}</span><button class="btn sm" data-buy="charm" ${S.glints<25?'disabled':''}><i class="glint"></i>25</button></div>
@@ -1592,7 +1785,7 @@ function renderGuide(m){
    <div class="row" style="gap:8px"><button class="btn sm" id="expSave">Export save</button><button class="btn sm" id="impSave">Import save</button></div>
    <div style="margin-top:18px"><button class="btn sm ghost" id="reset">Start over</button></div>`;
   $('#expSave').onclick=exportSave;$('#impSave').onclick=importSave;
-  $('#tcG').onclick=()=>showSchools();$('#gg').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const sp=SP[b.dataset.g];openSheetSimple(`<div class="big-sprite" style="width:min(50%,200px)">${draw(b.dataset.g,'ok')}</div><h3 class="center">${sp.n}</h3><div class="center" style="margin:6px 0">${scTag(sp.sc)} <span class="muted" style="font-size:12.5px">${TNAME[sp.t]}-touched${sp.rar?' · '+sp.rar:''}</span></div><p class="center muted">${sp.lore}</p>${sp.legend?'<p class="center" style="font-size:13px;color:#e8c36a"><b>Legendary.</b> Does not evolve. Coax Charms do not work on it.</p>':''}<p class="center muted" style="font-size:13px">${sp.evo?'Evolves into '+(S.seen[sp.evo]?SP[sp.evo].n:'something you haven’t met')+'.':'Final form.'}</p>`)};
+  $('#tcG').onclick=()=>showSchools();$('#gg').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const sp=SP[b.dataset.g];openSheetSimple(`<div class="big-sprite" style="width:min(50%,200px)">${draw(b.dataset.g,'ok')}</div><h3 class="center">${sp.n}</h3><div class="center" style="margin:6px 0">${scTag(sp.sc)} <span class="muted" style="font-size:12.5px">${TNAME[sp.t]}-touched${sp.rar?' · '+sp.rar:''}</span></div><p class="center muted">${sp.lore}</p>${tasteNote(b.dataset.g)}${sp.legend?'<p class="center" style="font-size:13px;color:#e8c36a"><b>Legendary.</b> Does not evolve. Coax Charms do not work on it.</p>':''}<p class="center muted" style="font-size:13px">${sp.evo?'Evolves into '+(S.seen[sp.evo]?SP[sp.evo].n:'something you haven’t met')+'.':'Final form.'}</p>`)};
   $('#reset').onclick=function(){if(this.dataset.s){try{localStorage.removeItem(KEY)}catch(e){}S=fresh();save();location.reload()}else{this.dataset.s=1;this.textContent='Tap again. This erases everything.';this.classList.remove('ghost')}}}
 /* ---- move a save between devices (no backend): copy a code, paste it elsewhere ---- */
 const SAVE_TAG='GLOAM1:';  // code format marker, not the save version; codes hold v1 or v2 saves
@@ -2245,6 +2438,7 @@ async function victory(){B.over=true;$('#bmenu').innerHTML='';SFX.win();await sa
   const gl=B.kind==='boss'?(B.zone.boss.glints*(S.cleared[B.zone.id]?.4:1)):8+B.foes[0].lv*2;S.glints+=Math.round(gl);S.stats.wins++;
   const msgs=[];let evo=false;
   for(const bp of B.party){const c=byId(bp.ref.id);if(!c)continue;const amt=bp.used&&!bp.fainted?B.xp:bp.used?Math.round(B.xp*.7):Math.round(B.xp*.4);if(bp.used)evoWon(c);const r=giveXp(c,amt);c.bond=Math.min(100,c.bond+(bp.used?1.2:.4));c.joy=Math.min(100,c.joy+6);c.energy=Math.max(0,c.energy-6);c.belly=Math.max(0,c.belly-5);if(r.includes('lv'))msgs.push(`${c.name} grew to level ${c.lv}.`);r.filter(x=>x.startsWith('learn:')).forEach(x=>msgs.push(`${c.name} learned ${x.slice(6)}.`));if(canEvolve(c))evo=true}
+  if(B.kind==='wild'){const dp=foodDrop(B.zone);if(dp)msgs.push(dp)}/* food rework: local produce (js/food.js) */
   let gift='';if(B.kind==='boss'&&!S.cleared[B.zone.id]){S.cleared[B.zone.id]=Date.now();if(B.zone.boss.gift&&!S.owned[B.zone.boss.gift]){const g=newCreature(B.zone.boss.gift,8);S.crea.push(g);if(S.party.length<3)S.party.push(g.id);gift=g.id}}
   S.last=Date.now();save();checkMedals();
   const egg=maybeEgg(B.kind,B.zone);if(egg)save();
