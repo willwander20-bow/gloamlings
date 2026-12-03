@@ -1200,10 +1200,11 @@ const REGIONS=[
   day:[],night:[],d:'A cloud plateau above Stormcrown where the legendaries roost. Nobody has a map of it. That is the point.',bg:['#c8d0e0','#5a6478'],market:[],map:null,kingdoms:[],landmarks:[]}
 ];
 const REGION=Object.fromEntries(REGIONS.map(r=>[r.id,r]));
-/* Transitional: the 1.x call sites (Trials list, wild and boss starts, simulator) index ZONES and read z.boss and z.sp,
-   so the alias holds the regions that are playable today. It becomes `ZONES=REGIONS` once the boss system and
-   spawn engine land and those call sites read REGIONS. */
-const ZONES=REGIONS.filter(r=>r.boss&&r.sp);
+/* The playable regions. The four 1.x regions (they carry sp and boss) plus any region whose boss batch has landed
+   and set play:true on it above. Spawn, bosses and the map all work without sp or boss, so a boss batch
+   (C9 to C12) opens its regions by adding play:true to their lines here and nothing else in this file.
+   It becomes `ZONES=REGIONS.filter(r=>!r.locked)` once all eleven are open. */
+const ZONES=REGIONS.filter(r=>!r.locked&&(r.play||(r.boss&&r.sp)));
 
 /* A region opens when it isn't locked and the region before it in the chain is cleared (the first is always open). */
 const regionOpen=(r,cleared)=>{if(!r||r.locked)return false;if(r.ord===1)return true;const prev=REGIONS.find(x=>x.ord===r.ord-1);return !!(prev&&cleared&&cleared[prev.id])};
