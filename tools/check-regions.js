@@ -34,7 +34,9 @@ for (const [id, s] of Object.entries(SP)) if (s.evoLv) ok(CHAIN.some(c => s.evoL
 // rarity
 for (const [id, s] of Object.entries(SP)) ok(s.legend ? s.rar === 'Legendary' : RARITY[s.rar] > 0, `${id}: rarity ${s.rar}`);
 // progress carry-over
-ok(ZONES.map(z => z.id).join() === 'reed,cinder,gloam,ridge', 'ZONES alias should hold the four playable regions');
+// ZONES = the playable regions: the four 1.x regions plus any a boss batch opened with play:true, in chain order, never a locked one
+const playIds = REGIONS.filter(r => !r.locked && (r.play || (r.boss && r.sp))).map(r => r.id);
+ok(ZONES.map(z => z.id).join() === playIds.join() && ['reed', 'cinder', 'gloam', 'ridge'].every(id => playIds.includes(id)), 'ZONES should hold the four 1.x regions plus the play:true regions');
 ok(REGION.cinder.boss.gift === 'backlink', 'Backlink gift lost');
 const c = { reed: 1, cinder: 1, gloam: 1, ridge: 1 };
 ok(regionOpen(REGION.reed, {}) && !regionOpen(REGION.cinder, {}) && regionOpen(REGION.tallyholm, c) && !regionOpen(REGION.inkfells, c) && !regionOpen(REGION.sealed, c), 'regionOpen chain order wrong');
