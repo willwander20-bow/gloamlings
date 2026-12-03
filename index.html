@@ -1192,9 +1192,9 @@ const REGIONS=[
   day:['lubdub','thrummox'],night:['swornet','tithewing'],d:'The ground has a pulse. Try not to count along.',bg:['#d68a80','#8d3c34'],market:[],map:null,kingdoms:[],landmarks:[]},
  {id:'nullreach',n:'The Nullreach',sc:'void',ord:9,locked:false,nb:['lullmere','heartmoor','gloam','candlecoast','veilwood'],lv:[105,120],subLv:[108,111,114,117],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['nought','lacuna'],night:['mawkin','blank'],d:'Nothing for miles, and it is listening.',bg:['#9a9ab4','#55556d'],market:[],map:null,kingdoms:[],landmarks:[]},
- {id:'candlecoast',n:'Candlecoast',sc:'light',ord:10,locked:false,nb:['gloam','nullreach','veilwood'],lv:[121,135],subLv:[124,127,129,132],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
+ {id:'candlecoast',n:'Candlecoast',sc:'light',ord:10,locked:false,play:true,nb:['gloam','nullreach','veilwood'],lv:[121,135],subLv:[124,127,129,132],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
   day:['prismit','candorel'],night:['wickle','moonmoth'],d:'The sun sets late here and will not apologise.',bg:['#e6d27a','#aa8d18'],market:[],map:null,kingdoms:[],landmarks:[]},
- {id:'veilwood',n:'Veilwood',sc:'shadow',ord:11,locked:false,nb:['candlecoast','nullreach'],lv:[136,150],subLv:[139,142,144,147],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+ {id:'veilwood',n:'Veilwood',sc:'shadow',ord:11,locked:false,play:true,nb:['candlecoast','nullreach'],lv:[136,150],subLv:[139,142,144,147],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['penumbit','mimmock'],night:['gloamlet','furtivore'],d:'You were followed in. You will be followed out.',bg:['#9298b8','#4f5572'],market:[],map:null,kingdoms:[],landmarks:[]},
  {id:'sealed',n:'The Sealed Reach',sc:null,ord:null,locked:true,nb:['ridge'],lv:[151,155],subLv:[],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:[],night:[],d:'A cloud plateau above Stormcrown where the legendaries roost. Nobody has a map of it. That is the point.',bg:['#c8d0e0','#5a6478'],market:[],map:null,kingdoms:[],landmarks:[]}
@@ -1286,23 +1286,71 @@ BOSSES.nullreach={
        {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
        {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
 };
-/* Candlecoast (Light, Lv 121-135). Stub: 4 sub-bosses and a boss, filled in by the regions 10 and 11 (C12) batch.
-   Until then the system builds placeholder teams at the design levels. */
+/* Candlecoast (Light, Lv 121-135). Regions 10 and 11 batch (C12). The coast where the sun sets late: lighthouses,
+   customs houses and a sundial chapel, run by people who cannot abide a lie. The boss fields Light only;
+   sub-bosses draw from the region pool (Light plus Hollow, Void and Shadow guests). lore is the character's
+   short background line; the screens show line (first meeting), not lore. */
 BOSSES.candlecoast={
- boss:{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'Solenne Vey',title:'The Lamplighter',rank:'Warden of Candlecoast',
+  portrait:{seed:'candlecoast-solenne',parts:{age:'prime',hair:'long',hairCol:'#c9a25e',head:'circlet',cloth:'mantle',clothCol:'school',mood:'calm',beard:'none',mark1:'none',mark2:'earring'}},
+  team:[['meridawn',135],['cindergourd',134],['moonmoth',133]],glints:1490,
+  line:'Nothing stays hidden here for long. Let us see what you really are.',
+  lore:'Lights every lamp on the coast at dusk, which here is very late. Can tell a lie by the shadow it throws.'},
+ subs:[
+  {n:'Pell Marrow',title:'Keeper of the Low Light',rank:'Candlecoast sub-boss',
+   portrait:{seed:'candlecoast-pell',parts:{age:'old',beard:'full',head:'hat',cloth:'coat',mood:'weary',mark1:'none',mark2:'none'}},
+   team:[['tidehollow',124],['candorel',123],['moonmoth',122]],glints:510,
+   line:'Lamp\'s been lit since four. Sun\'s still up. Neither of us is going home.',
+   lore:'Has kept the Low Light for forty years. It has never once been dark when he lit it.'},
+  {n:'Odile Fenn',title:'Assessor of the Salt House',rank:'Candlecoast sub-boss',
+   portrait:{seed:'candlecoast-odile',parts:{age:'prime',hair:'bun',cloth:'vest',mood:'stern',beard:'none',mark1:'specs',mark2:'none'}},
+   team:[['meridawn',127],['gulfmaw',126],['nadirax',125]],glints:520,
+   line:'Declare everything. I will know if you don\'t, and so will the window.',
+   lore:'Weighs every cargo that lands on the coast, and every excuse that comes with it. The excuses come out lighter.'},
+  {n:'Brother Ansel Day',title:'Of the Long Afternoon',rank:'Candlecoast sub-boss',
+   portrait:{seed:'candlecoast-ansel',parts:{age:'prime',hair:'bald',cloth:'robe',head:'none',mood:'calm',beard:'stubble',mark1:'none',mark2:'none'}},
+   team:[['umbralisk',129],['cindergourd',128],['wickle',127]],glints:530,
+   line:'The dial says it is still noon. It has said so since Tuesday. Shall we?',
+   lore:'Tends the sundial chapel on the point, where the shadow of the gnomon has not moved in living memory.'},
+  {n:'Captain Isaut Brack',title:'Pilot of the Glasswater',rank:'Candlecoast sub-boss',
+   portrait:{seed:'candlecoast-isaut',parts:{age:'prime',hair:'braid',head:'hat',cloth:'coat',clothCol:'#3a3f5c',mood:'smirk',beard:'none',mark1:'scar',mark2:'earring'}},
+   team:[['nadirax',132],['hoarmourn',131],['meridawn',130]],glints:540,
+   line:'I have never lied to a ship. I only never told one where the rocks were.',
+   lore:'Guides ships through the Glasswater shallows by lamplight, for a fee. Has a reputation, and calls it accurate.'}
+ ]
 };
-/* Veilwood (Shadow, Lv 136-150). Stub: 4 sub-bosses and a boss, filled in by the regions 10 and 11 (C12) batch.
-   Until then the system builds placeholder teams at the design levels. */
+/* Veilwood (Shadow, Lv 136-150). Regions 10 and 11 batch (C12). The last wood before the edge of the map:
+   you were followed in and you will be followed out. Its people hide, mislead and stand in for each other.
+   The boss fields Shadow only; sub-bosses draw from the region pool (Shadow plus Light and Void guests).
+   lore is the character's short background line; the screens show line (first meeting), not lore. */
 BOSSES.veilwood={
- boss:{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'Corin Vesh',title:'The Understudy',rank:'Warden of Veilwood',
+  portrait:{seed:'veilwood-corin',parts:{age:'prime',hair:'sidepart',hairCol:'#1b1512',cloth:'cloak',clothCol:'school',head:'none',mood:'wry',beard:'moustache',mark1:'none',mark2:'none'}},
+  team:[['umbralisk',150],['ambushade',149],['fauxlith',148]],glints:1650,
+  line:'The master of Veilwood could not make it. I will be standing in. I always am.',
+  lore:'Nobody has met the true master of Veilwood. Corin has stood in for them for thirty years, and is starting to suspect there is no one to stand in for.'},
+ subs:[
+  {n:'Wren Ashby',title:'The Second Footstep',rank:'Veilwood sub-boss',
+   portrait:{seed:'veilwood-wren',parts:{age:'young',head:'hood',cloth:'cloak',mood:'smirk',beard:'none',mark1:'freckles',mark2:'none'}},
+   team:[['fauxlith',139],['nadirax',138],['wickle',137]],glints:570,
+   line:'You heard me an hour ago. You decided it was your own echo.',
+   lore:'Follows travellers in from the coast one step behind, matching every stride. Most never turn round.'},
+  {n:'Mother Corvel',title:'Keeper of Lost Things',rank:'Veilwood sub-boss',
+   portrait:{seed:'veilwood-corvel',parts:{age:'old',head:'hood',cloth:'stole',mood:'calm',beard:'none',mark1:'mole',mark2:'none'}},
+   team:[['ambushade',142],['erasure',141],['candorel',140]],glints:580,
+   line:'Everything that goes missing in the wood ends up with me. You will be no different.',
+   lore:'Keeps a cottage full of lost gloves, lost keys and lost travellers. Gives back the gloves.'},
+  {n:'Silvan Hatch',title:'The Signpost Man',rank:'Veilwood sub-boss',
+   portrait:{seed:'veilwood-silvan',parts:{age:'old',hair:'curly',cloth:'vest',head:'hat',mood:'wry',beard:'goatee',mark1:'none',mark2:'none'}},
+   team:[['umbralisk',144],['gulfmaw',143],['glimpsel',142]],glints:590,
+   line:'This way. No, the other way. No, I was right the first time.',
+   lore:'Repaints the Veilwood signposts every night. No two of them have ever pointed the same way twice.'},
+  {n:'Dame Ysolde Marr',title:'Of the Unlit Hall',rank:'Veilwood sub-boss',
+   portrait:{seed:'veilwood-ysolde',parts:{age:'prime',hair:'ponytail',cloth:'armour',head:'band',mood:'stern',beard:'none',mark1:'scar',mark2:'none'}},
+   team:[['nadirax',147],['umbralisk',146],['meridawn',145]],glints:600,
+   line:'Few reach the Hall. Fewer leave it remembering the way.',
+   lore:'Guards the last road to the Understudy\'s hall. Has never seen its master either, and has stopped asking.'}
+ ]
 };
 /* ============ spawn engine tuning (B3) ============ */
 /* Starting values for the simulator and final number passes. The engine is src/js/spawn.js.
