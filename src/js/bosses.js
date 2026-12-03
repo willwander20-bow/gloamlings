@@ -52,15 +52,19 @@ function bossWin(b){const z=b.zone,w=b.who||bossChar(z,-1);
   if(w.gift&&!S.owned[w.gift]){const g=newCreature(w.gift,8);S.crea.push(g);if(S.party.length<3)S.party.push(g.id);return g.id}return ''}
 
 /* ---- screens ---- */
-function bossFight(i,k){const z=ZONES[i],w=bossChar(z,k);beginBattle({kind:'boss',zone:z,who:w,foes:w.team.map(([sp,lv])=>({sp,lv}))})}
+const bossRegion=id=>bossRegions().find(r=>r.id===id);
+function bossFight(id,k){const z=bossRegion(id),w=bossChar(z,k);beginBattle({kind:'boss',zone:z,who:w,foes:w.team.map(([sp,lv])=>({sp,lv}))})}
 function bossStatus(z,k){if(bossBeaten(z,k))return {t:'Beaten · rematch',ok:true};if(k<0&&subsLeft(z).length)return {t:`Beat ${subsLeft(z).length===1?'the sub-boss':'all sub-bosses'} first`,ok:false};return {t:'Ready',ok:true}}
-/* Region board: every sub-boss, then the boss */
-function bossBoard(i){const z=ZONES[i],ks=[...Array.from({length:bossSubCount(z)},(_,k)=>k),-1];ptCSS();
-  const row=k=>{const w=bossChar(z,k),st=bossStatus(z,k);return `<button class="item" data-bk="${k}" ${st.ok?'':'disabled'} style="text-align:left"><span class="ic" style="width:48px;height:58px;padding:0;overflow:hidden;border-radius:8px">${portrait(w)}</span><span class="grow"><div class="ds" style="text-transform:uppercase;letter-spacing:.06em;font-size:11px">${esc(w.rank)}</div><div class="nm">${esc(w.n)} <span class="mono muted" style="font-size:12px">Lv ${w.lead}</span></div><div class="ds">${bossBeaten(z,k)?'✓ ':''}${st.t}</div></span></button>`};
-  const el=openSheet(`<h3>${esc(z.n)}: challengers</h3><p class="muted" style="margin:-2px 0 10px">Beat every sub-boss to reach the boss. Beating the boss opens the next region. Rematches pay ${Math.round(BOSS_REMATCH*100)} percent.</p><div class="list" style="margin-bottom:12px">${ks.map(row).join('')}</div><div class="row"><button class="btn grow" data-close>Close</button></div>`);
-  el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}const b=e.target.closest('[data-bk]');if(!b||b.disabled)return;el.remove();bossChallenge(i,+b.dataset.bk)})}
+/* Sub-boss and boss rows for the region sheet on the map (screens/map.js). playable: the region can be fought in today
+   (it has wild creatures); otherwise the rows show without buttons. Tapping a row opens the challenge screen. */
+function bossRowsHtml(z,playable){ptCSS();const n=bossSubCount(z);
+  const row=k=>{const w=bossChar(z,k),st=bossStatus(z,k),can=playable&&st.ok;return `<button class="item mfoe" data-bk="${k}" ${can?'':'disabled'} style="text-align:left;width:100%"><span class="ic" style="width:46px;height:55px;padding:0;overflow:hidden;border-radius:8px;flex:none">${portrait(w)}</span><span class="grow"><div class="ds" style="text-transform:uppercase;letter-spacing:.06em;font-size:11px">${esc(w.rank)}</div><div class="nm">${esc(w.n)} <span class="mono muted" style="font-size:12px">Lv ${w.lead}</span></div><div class="ds">${bossBeaten(z,k)?'✓ ':''}${playable?st.t:'Opens with the region'}</div></span></button>`};
+  return `<div class="mh">Sub-boss${n>1?'es':''} <span class="mono muted" style="font-weight:400">${n-subsLeft(z).length}/${n}</span></div><div class="list">${Array.from({length:n},(_,k)=>row(k)).join('')}</div>
+    <div class="mh">Boss</div><div class="list">${row(-1)}</div><p class="muted" style="font-size:12.5px;margin:6px 0 0">Beat every sub-boss to reach the boss. Rematches pay ${Math.round(BOSS_REMATCH*100)} percent.</p>`}
+/* Click handler for those rows; returns true when it handled the click */
+function bossRowClick(e,z,sheet){const b=e.target.closest('[data-bk]');if(!b)return false;if(!b.disabled){sheet.remove();bossChallenge(z.id,+b.dataset.bk)}return true}
 /* Challenge screen: portrait, name, title, rank, their team, the pay, and the party's care warnings */
-function bossChallenge(i,k){const z=ZONES[i],w=bossChar(z,k),again=bossBeaten(z,k),pay=Math.round(w.glints*(again?BOSS_REMATCH:1));
+function bossChallenge(id,k){const z=bossRegion(id),w=bossChar(z,k),again=bossBeaten(z,k),pay=Math.round(w.glints*(again?BOSS_REMATCH:1));
   const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(c=>!c.sleeping);
   const warn=c=>c.sleeping?'Asleep, sits this one out':(careOf(c).filter(id=>STATUS[id].bad).map(id=>STATUS[id].i+' '+STATUS[id].lbl).join(' · ')||'Ready');
   const bad=ps.filter(c=>c.sleeping||careOf(c).some(id=>STATUS[id].bad)).length;
@@ -74,4 +78,4 @@ function bossChallenge(i,k){const z=ZONES[i],w=bossChar(z,k),again=bossBeaten(z,
     <div class="row">${awake.length?`<button class="btn pri grow" data-go>${bad?'Challenge anyway':'Challenge'}</button>`:''}<button class="btn grow" data-ed>Edit party</button><button class="btn" data-close>Not now</button></div>`);
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}
     if(e.target.closest('[data-ed]')){el.close();partyEditor();return}
-    if(e.target.closest('[data-go]')){el.remove();bossFight(i,k)}})}
+    if(e.target.closest('[data-go]')){el.remove();bossFight(id,k)}})}
