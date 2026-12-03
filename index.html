@@ -30,11 +30,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
 .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 #app{max-width:1020px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding-bottom:84px}
-header.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 10px}
+header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 10px}
 .brand{display:flex;align-items:baseline;gap:10px}
 .brand h1{font-size:24px;font-weight:800}
 .brand span{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
-.chips{display:flex;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:600;font-size:14px}
 .chip.btn:hover{border-color:var(--accent)}
 .chip svg{width:14px;height:14px}
@@ -280,7 +280,7 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 
 <div id="app">
   <header class="top">
-    <div class="brand"><h1>Gloamlings</h1><span>field notes · v1.7.1</span></div>
+    <div class="brand"><h1>Gloamlings</h1><span>field notes · v2.0</span></div>
     <div class="chips">
       <span class="chip mono" title="Glints"><i class="glint"></i><b id="glints">0</b></span>
       <button class="chip btn" id="sndBtn" aria-label="Toggle sound" title="Sound"></button>
@@ -531,7 +531,7 @@ function draw(spId,mood='ok'){
   ${bodyEl(c,B,`fill="none" stroke="${stroke}" stroke-width="3.5"${dash}`)}
   ${front}${sp.blank?'':`<circle cx="${c.cx-c.rx*.62}" cy="${c.cy+c.ry*.16}" r="8" fill="#ff8fa0" opacity=".38"/><circle cx="${c.cx+c.rx*.62}" cy="${c.cy+c.ry*.16}" r="8" fill="#ff8fa0" opacity=".38"/>`}
   ${eyes(c,mood)}${noMouth?'':mouth(c,mood)}${zs}</g></svg>`}
-function eggArt(t,hot){const col=TCOL[t],id='e'+(++GID);return `<svg viewBox="0 0 120 150" role="img" aria-label="${TNAME[t]} egg"><defs><radialGradient id="${id}" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fffdf3"/><stop offset="1" stop-color="${shade('#e8e0c8',-.1)}"/></radialGradient><clipPath id="${id}c"><path d="M60,8 C96,8 112,64 112,94 C112,126 88,144 60,144 C32,144 8,126 8,94 C8,64 24,8 60,8Z"/></clipPath></defs><ellipse cx="60" cy="146" rx="42" ry="5" fill="rgba(0,0,0,.2)"/><path d="M60,8 C96,8 112,64 112,94 C112,126 88,144 60,144 C32,144 8,126 8,94 C8,64 24,8 60,8Z" fill="url(#${id})" stroke="${shade('#e8e0c8',-.4)}" stroke-width="3"/><g clip-path="url(#${id}c)"><circle cx="38" cy="58" r="11" fill="${col}"/><circle cx="82" cy="84" r="14" fill="${col}"/><circle cx="46" cy="112" r="9" fill="${col}"/><circle cx="78" cy="38" r="6" fill="${col}"/><circle cx="26" cy="92" r="5" fill="${col}"/>${hot?`<path d="M10,70 L30,62 L40,76 L58,64 L74,78 L92,66 L112,76" stroke="#3a2a18" stroke-width="3" fill="none"/>`:''}</g></svg>`}
+function eggArt(t,hot,c){const col=c||TCOL[t],id='e'+(++GID);return `<svg viewBox="0 0 120 150" role="img" aria-label="${TNAME[t]} egg"><defs><radialGradient id="${id}" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fffdf3"/><stop offset="1" stop-color="${shade('#e8e0c8',-.1)}"/></radialGradient><clipPath id="${id}c"><path d="M60,8 C96,8 112,64 112,94 C112,126 88,144 60,144 C32,144 8,126 8,94 C8,64 24,8 60,8Z"/></clipPath></defs><ellipse cx="60" cy="146" rx="42" ry="5" fill="rgba(0,0,0,.2)"/><path d="M60,8 C96,8 112,64 112,94 C112,126 88,144 60,144 C32,144 8,126 8,94 C8,64 24,8 60,8Z" fill="url(#${id})" stroke="${shade('#e8e0c8',-.4)}" stroke-width="3"/><g clip-path="url(#${id}c)"><circle cx="38" cy="58" r="11" fill="${col}"/><circle cx="82" cy="84" r="14" fill="${col}"/><circle cx="46" cy="112" r="9" fill="${col}"/><circle cx="78" cy="38" r="6" fill="${col}"/><circle cx="26" cy="92" r="5" fill="${col}"/>${hot?`<path d="M10,70 L30,62 L40,76 L58,64 L74,78 L92,66 L112,76" stroke="#3a2a18" stroke-width="3" fill="none"/>`:''}</g></svg>`}
 
 /* ============ portrait parts ============ */
 /* Parts for the human portraits of bosses and sub-bosses (2.0). portrait.js draws them.
@@ -1164,8 +1164,7 @@ const SC_LEARN={};
    lv wild band (boss leads at lv[1]), subLv sub-boss lead levels (length = sub-boss count), legend {add,min},
    mix spawn-odds override (null = SPAWN_MIX), extra/ban hand tweaks for the spawn engine, day/night extras,
    d lore line, bg colours, market food ids (food rework fills), map (map ticket fills), kingdoms/landmarks (empty).
-   Boss and sub-boss characters live in src/data/bosses/<id>.js (boss system ticket). Until that lands, the four
-   1.x regions keep a transitional `boss` and `sp` pool so today's Trials screen and wild call site still work. */
+   Boss and sub-boss characters live in src/data/bosses/<id>.js (boss system ticket). */
 const LV_CAP=155;
 const SPAWN_MIX={dom:.55,nb:.30,far:.15};
 const THIN_MIX={dom:.45,nb:.35,far:.20};             // schools with few creatures today: Chaos, Rune, Light
@@ -1173,22 +1172,14 @@ const THIN_MIX={dom:.45,nb:.35,far:.20};             // schools with few creatur
 const RARITY={Common:60,Uncommon:28,Rare:10,'Very Rare':2};
 
 const REGIONS=[
- {id:'reed',n:'Reedbank',sc:'wild',ord:1,locked:false,nb:['cinder','gloam'],lv:[2,10],subLv:[6],legend:{add:4,min:22},mix:null,extra:[],ban:[],
-  day:['zipwing','sprig'],night:['gloamlet','hushling'],d:'Shallow water, cattails, mild opinions.',bg:['#7cc0b0','#2f6b58'],market:[],map:null,kingdoms:[],landmarks:[],
-  sp:['sprig','drip','zipwing','smolt','gloamlet','hushling','noodlefin','pipsprout','zapbean','shellby'],
-  boss:{n:'Old Mudge',team:[['sprig',10],['capling',9],['pipsprout',8]],glints:70}},
- {id:'cinder',n:'Cinder Flats',sc:'ancestral',ord:2,locked:false,nb:['reed','gloam','ridge'],lv:[11,20],subLv:[16],legend:{add:4,min:22},mix:null,extra:[],ban:[],
-  day:['smolt','cinderfox'],night:['gloamlet','voltmoth'],d:'Warm ground. Do not lie down.',bg:['#e9a470','#8a4a35'],market:[],map:null,kingdoms:[],landmarks:[],
-  sp:['smolt','cinderfox','gloamlet','zipwing','voltmoth','sprig','hushling','cindergourd','cinderbun','zapbean'],
-  boss:{n:'Warden Kessel',team:[['smolt',20],['whittlin',19],['hoblet',18]],glints:140,gift:'backlink'}},
- {id:'gloam',n:'Gloam Marsh',sc:'hollow',ord:3,locked:false,nb:['reed','cinder','ridge','tallyholm','nullreach','candlecoast'],lv:[21,32],subLv:[25,28],legend:{add:4,min:22},mix:null,extra:[],ban:[],
-  day:['mossback','brinefin'],night:['vesperling','murkowl'],d:'Mist, lanterns, one very old frog.',bg:['#6c60a8','#2a2655'],market:[],map:null,kingdoms:[],landmarks:[],
-  sp:['gloamlet','vesperling','mossback','brinefin','voltmoth','cinderfox','murkowl','gloamgem','wickle','moonmoth'],
-  boss:{n:'The Lantern Widow',team:[['gutterglim',32],['drip',31],['shivlet',30]],glints:240}},
- {id:'ridge',n:'Stormcrown Ridge',sc:'chaos',ord:4,locked:false,nb:['cinder','gloam','tallyholm','inkfells','sealed'],lv:[33,45],subLv:[37,41],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
-  day:['zipwing','zapbean'],night:['voltmoth','cinderbun'],d:'Thin air, thick weather.',bg:['#8aa0c8','#3a4a6e'],market:[],map:null,kingdoms:[],landmarks:[],
-  sp:['voltmoth','vesperling','cinderfox','mossback','brinefin','kilnhound','tidehollow','thunderveil','umbralisk','elderbramble','murkowl','duskwarden','sailfang','skybeak','geodrake'],
-  boss:{n:'Thane Orrin',team:[['skybeak',45],['voltmoth',44],['cinderbun',43]],glints:500}},
+ {id:'reed',n:'Reedbank',sc:'wild',ord:1,locked:false,play:true,nb:['cinder','gloam'],lv:[2,10],subLv:[6],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['zipwing','sprig'],night:['gloamlet','hushling'],d:'Shallow water, cattails, mild opinions.',bg:['#7cc0b0','#2f6b58'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'cinder',n:'Cinder Flats',sc:'ancestral',ord:2,locked:false,play:true,nb:['reed','gloam','ridge'],lv:[11,20],subLv:[16],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['smolt','cinderfox'],night:['gloamlet','voltmoth'],d:'Warm ground. Do not lie down.',bg:['#e9a470','#8a4a35'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'gloam',n:'Gloam Marsh',sc:'hollow',ord:3,locked:false,play:true,nb:['reed','cinder','ridge','tallyholm','nullreach','candlecoast'],lv:[21,32],subLv:[25,28],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['mossback','brinefin'],night:['vesperling','murkowl'],d:'Mist, lanterns, one very old frog.',bg:['#6c60a8','#2a2655'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'ridge',n:'Stormcrown Ridge',sc:'chaos',ord:4,locked:false,play:true,nb:['cinder','gloam','tallyholm','inkfells','sealed'],lv:[33,45],subLv:[37,41],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
+  day:['zipwing','zapbean'],night:['voltmoth','cinderbun'],d:'Thin air, thick weather.',bg:['#8aa0c8','#3a4a6e'],market:[],map:null,kingdoms:[],landmarks:[]},
  {id:'tallyholm',n:'Tallyholm',sc:'order',ord:5,locked:false,play:true,nb:['ridge','gloam','inkfells','lullmere'],lv:[46,58],subLv:[50,54],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['hushling','tocklet'],night:['murkowl','shellby'],d:'Hedges cut to the inch. Even the crows queue.',bg:['#8aa6d6','#34598d'],market:[],map:null,kingdoms:[],landmarks:[]},
  {id:'inkfells',n:'The Inkfells',sc:'rune',ord:6,locked:false,play:true,nb:['ridge','tallyholm'],lv:[59,72],subLv:[62,66,69],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
@@ -1207,11 +1198,10 @@ const REGIONS=[
   day:[],night:[],d:'A cloud plateau above Stormcrown where the legendaries roost. Nobody has a map of it. That is the point.',bg:['#c8d0e0','#5a6478'],market:[],map:null,kingdoms:[],landmarks:[]}
 ];
 const REGION=Object.fromEntries(REGIONS.map(r=>[r.id,r]));
-/* The playable regions. The four 1.x regions (they carry sp and boss) plus any region whose boss batch has landed
-   and set play:true on it above. Spawn, bosses and the map all work without sp or boss, so a boss batch
+/* The playable regions: those with play:true above. Spawn, bosses and the map all work without sp or boss, so a boss batch
    (C9 to C12) opens its regions by adding play:true to their lines here and nothing else in this file.
    It becomes `ZONES=REGIONS.filter(r=>!r.locked)` once all eleven are open. */
-const ZONES=REGIONS.filter(r=>!r.locked&&(r.play||(r.boss&&r.sp)));
+const ZONES=REGIONS.filter(r=>!r.locked&&r.play);
 
 /* A region opens when it isn't locked and the region before it in the chain is cleared (the first is always open). */
 const regionOpen=(r,cleared)=>{if(!r||r.locked)return false;if(r.ord===1)return true;const prev=REGIONS.find(x=>x.ord===r.ord-1);return !!(prev&&cleared&&cleared[prev.id])};
@@ -1767,6 +1757,7 @@ const ITEM_DROP=.1;   // chance a wild win also drops a Fen Salve
 const GILDED={base:.55,hp:.4,min:.5,max:.98};
 /* ============ state ============ */
 const KEY='gloamlings.v1';  // storage key stays put; the save's own version is S.v
+const BAK=KEY+'.pre2';  // raw copy of the save as it was before the first migration to a newer version
 const SAVE_V=5;
 /* v1: level cap 30. v2: level cap 155 (levels carry over unchanged). v3: learned moves and an equipped four. v4: play state (per-game high scores, daily glint cap, favourites found). v5: 2.0 regions (Wave B step: cleared flags normalised; the food rework adds its snack conversion here). A save from a newer game is left as it is. */
 function migrate(s){if(!s||typeof s!=='object')return s;const v=s.v||1;if(v>SAVE_V)return s;
@@ -1782,9 +1773,21 @@ function migrate(s){if(!s||typeof s!=='object')return s;const v=s.v||1;if(v>SAVE
   s.v=SAVE_V;return s}
 let S=null;
 function fresh(){return {v:SAVE_V,glints:30,inv:{berry:4,bun:1,charm:2},crea:[],active:null,party:[],seen:{},owned:{},cleared:{},stats:{wins:0,hatched:0,evolves:0,plays:0,fed:0},day:'',streak:null,errand:null,eggs:[],bed:false,last:Date.now(),sound:true,music:false,onboard:false,medals:{},saved:0,silasNote:'',play:{hi:{},gl:0,glDay:'',loved:{}}}}
-function loadLocal(){try{const j=localStorage.getItem(KEY);return j?migrate(JSON.parse(j)):null}catch(e){return null}}
-function save(){S.saved=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-window.addEventListener('pagehide',()=>{if(S){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}});
+/* A stored save that cannot be read or migrated is left alone: SAVE_LOCKED stops every write until the page is reloaded or a save is imported. */
+let SAVE_LOCKED=false,lastSaveWarn=0;
+function loadLocal(){let j=null;
+  try{j=localStorage.getItem(KEY)}catch(e){return null}
+  if(!j)return null;
+  try{const raw=JSON.parse(j);
+    if(raw&&(raw.v||1)<SAVE_V){try{if(!localStorage.getItem(BAK))localStorage.setItem(BAK,j)}catch(e){}}/* the way back: 1.x code cannot read a v5 save */
+    return migrate(raw)}
+  catch(e){SAVE_LOCKED=true;return null}}
+/* The one place the save is written. Warns (at most once a minute) when storage is full or blocked. */
+function put(){if(SAVE_LOCKED||!S)return;
+  try{localStorage.setItem(KEY,JSON.stringify(S))}
+  catch(e){const t=Date.now();if(t-lastSaveWarn>6e4){lastSaveWarn=t;if(typeof toast==='function')toast('Could not save. Export your save from the Guide so you do not lose progress.')}}}
+function save(){if(!S)return;S.saved=Date.now();put()}
+window.addEventListener('pagehide',put);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S&&S.onboard)save()}else if(S&&S.onboard){catchUp();dailyBasket();paintHome();refreshHeader()}});
 
 /* ============ creature logic ============ */
@@ -1893,7 +1896,7 @@ const atHome=c=>S.party.includes(c.id)||c.id===S.active;
 function awayDays(c){const t=evT(c);return Math.max(t.awayBest,(Date.now()-t.home)/864e5)}
 const isDaylight=()=>dayPhase()==='day';
 /* regions: the region list is REGIONS once the region data model lands, ZONES until then */
-const evRegions=()=>typeof REGIONS!=='undefined'?REGIONS:ZONES;
+const evRegions=()=>REGIONS;
 /* home region of a school: the region whose sc matches it, else the approved page's mapping */
 function homeRegion(sc){const r=evRegions().find(z=>z.sc===sc);return r?r.id:(EVO_HOME[sc]||[])[0]||null}
 function regionName(id){const r=evRegions().find(z=>z.id===id);return r?r.n:(Object.values(EVO_HOME).find(h=>h[0]===id)||[,id])[1]}
@@ -2159,7 +2162,7 @@ async function evolve(){const c=act(),from=c.sp,to=SP[from].evo;ac();
   const el=document.createElement('div');el.className='ov';el.innerHTML=`<div class="in center"><h3 id="et">Something is happening.</h3><div class="big-sprite" id="es">${draw(from,'ok')}</div></div>`;$('#layer').appendChild(el);
   SFX.evo();await sleep(700);$('#es',el).classList.add('flash');await sleep(550);
   c.sp=to;ensureMoves(c);evoReset(c);S.owned[to]=1;S.seen[to]=1;c.name=(c.name===SP[from].n)?SP[to].n:c.name;S.stats.evolves++;c.hpf=1;delete c.worn;c.joy=100;c.belly=Math.max(c.belly,70);c.energy=Math.max(c.energy,60);
-  $('#es',el).innerHTML=draw(to,'happy');$('#et',el).textContent=`${esc(SP[from].n)} became ${SP[to].n}!`;
+  $('#es',el).innerHTML=draw(to,'happy');$('#et',el).textContent=`${SP[from].n} became ${SP[to].n}!`;
   $('.in',el).insertAdjacentHTML('beforeend',`<p>${SP[to].lore}</p><button class="btn pri" id="done">Marvellous</button>`);$('#done',el).onclick=()=>{el.remove();petKey='';paintHome(true);checkMedals()};
   setSilas('Evolved. I took notes. Several were about me.');save()}
 
@@ -2442,13 +2445,13 @@ function gSchools(){const ks=SC_ORDER.filter(k=>(!GD.sc||k===GD.sc)&&gHit(SC[k].
     return `<button class="gcard" data-gx="web:${k}"><div class="row" style="gap:8px">${scTag(k)}<span class="gsub">${s.g}</span></div><div style="font-size:13.5px">${s.d}</div><div class="gsub"><b>Strong against</b> ${w.join(', ')} · <b>Weak to</b> ${l.join(', ')}</div></button>`}).join('')||gEmpty('No school matches that.')}</div>`}
 
 /* ---- regions ---- */
-function gRegionState(r){if(r.locked)return 'Sealed';if(S.cleared[r.id])return 'Cleared';if(!ZONES.includes(r))return 'Not open in this version';
+function gRegionState(r){if(r.locked)return 'Sealed';if(S.cleared[r.id])return 'Cleared';
   if(regionOpen(r,S.cleared))return 'Open';const p=REGIONS.find(x=>x.ord===r.ord-1);return p?'Beat '+gRegionN(p.id)+' first':'Locked'}
 function gRegions(){const rs=REGIONS.filter(r=>(!GD.sc||r.sc===GD.sc)&&gHit(r.n,r.d,r.sc&&SC[r.sc].n));
   return `<button class="btn sm" data-gx="page:regions" style="margin-bottom:10px">How regions and bosses work</button><div class="glist">${rs.map(r=>`<button class="gcard" data-gx="rg:${r.id}"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(r.n)}</b><span class="mono muted" style="font-size:12px">${r.locked?'Lv ???':'Lv '+r.lv[0]+'–'+r.lv[1]}</span></div><div class="row" style="gap:8px">${r.sc?scTag(r.sc):''}<span class="gsub">${gRegionState(r)}</span></div><div class="gsub">${esc(r.d)}</div></button>`).join('')||gEmpty('No region matches that.')}</div>`}
-function gRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;const open=!r.locked&&ZONES.includes(r)&&(regionOpen(r,S.cleared)||S.cleared[r.id]);
+function gRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;const open=!r.locked&&(regionOpen(r,S.cleared)||S.cleared[r.id]);
   const met=guideBook().met,here=ORDER.filter(k=>met[k]&&met[k][id]),foods=marketOf(id);
-  let boss='';if(!r.locked&&typeof bossChar==='function'){const n=bossSubCount(r),who=k=>{const c=bossChar(r,k);return open?`<span>${k<0?'<b>Boss</b>':'Sub-boss'}: ${esc(c.n)}${c.title?' <span class="muted">· '+esc(c.title)+'</span>':''}${bossBeaten(r,k)?' ✓':''}</span>`:`<span class="muted">${k<0?'Boss':'Sub-boss'}: ???</span>`};
+  let boss='';if(!r.locked){const n=bossSubCount(r),who=k=>{const c=bossChar(r,k);return open?`<span>${k<0?'<b>Boss</b>':'Sub-boss'}: ${esc(c.n)}${c.title?' <span class="muted">· '+esc(c.title)+'</span>':''}${bossBeaten(r,k)?' ✓':''}</span>`:`<span class="muted">${k<0?'Boss':'Sub-boss'}: ???</span>`};
     boss=`<div class="gsec"><b>Bosses</b>${Array.from({length:n},(_,k)=>who(k)).join('')}${who(-1)}${n?'<span class="muted" style="font-size:12.5px">Beat every sub-boss before the boss.</span>':''}</div>`}
   openSheetSimple(`<h3>${esc(r.n)}</h3><div class="row" style="gap:8px;margin-bottom:6px">${r.sc?scTag(r.sc):''}<span class="gsub">${gRegionState(r)}${r.locked?'':' · Lv '+r.lv[0]+'–'+r.lv[1]}</span></div><p class="muted" style="margin:4px 0 8px">${esc(r.d)}</p>
    ${r.locked?'':`<div class="gsec"><b>Borders</b><span>${r.nb.map(gRegionN).map(esc).join(', ')}</span></div>`}
@@ -2522,6 +2525,7 @@ function guideSettings(){const el=openSheet(`<h3>Settings</h3><div class="list" 
     else if(k==='exp')exportSave();else if(k==='imp')importSave();
     else if(k==='reset'){if(b.dataset.ok){try{localStorage.removeItem(KEY)}catch(e){}S=fresh();save();location.reload()}else{b.dataset.ok=1;b.textContent='Tap again. This erases everything.';b.classList.remove('ghost')}}})}
 /* ---- move a save between devices (no backend): copy a code, paste it elsewhere ---- */
+const BAD_CODE='That code is not a usable Gloamlings save.';
 const SAVE_TAG='GLOAM1:';  // code format marker, not the save version; codes hold any save from v1 up to SAVE_V
 function saveCode(){return SAVE_TAG+btoa(unescape(encodeURIComponent(JSON.stringify(S))))}
 function parseSaveCode(txt){
@@ -2529,8 +2533,10 @@ function parseSaveCode(txt){
   if(!txt)return {err:'Paste a save code first.'};
   if(!txt.startsWith(SAVE_TAG))return {err:'That is not a Gloamlings save code.'};
   let r;try{r=JSON.parse(decodeURIComponent(escape(atob(txt.slice(SAVE_TAG.length)))))}catch(e){return {err:'That code is damaged or incomplete. Copy it again in full.'}}
-  if(!r||typeof r!=='object'||!(Number.isInteger(r.v)&&r.v>=1&&r.v<=SAVE_V)||!Array.isArray(r.crea)||!r.crea.length||!r.onboard||typeof r.glints!=='number'||!r.inv||!r.seen||!r.owned)return {err:'That code is not a usable Gloamlings save.'};
-  return {save:migrate(r)}}
+  if(!r||typeof r!=='object'||!(Number.isInteger(r.v)&&r.v>=1&&r.v<=SAVE_V)||!Array.isArray(r.crea)||!r.crea.length||!r.onboard||typeof r.glints!=='number'||!r.inv||!r.seen||!r.owned)return {err:BAD_CODE};
+  /* every creature must be a known species with a numeric level, and the Den holds 24 at most */
+  if(r.crea.length>24||r.crea.some(c=>!c||typeof c!=='object'||!SP[c.sp]||!Number.isFinite(+c.lv)))return {err:BAD_CODE};
+  try{return {save:migrate(r)}}catch(e){return {err:BAD_CODE}}}
 function exportSave(){
   save();const code=saveCode();
   const el=openSheet(`<h3>Export save</h3><p class="muted" style="font-size:13px">Copy this code, then use Import save on your other device. It holds everything: creatures, items, medals.</p><textarea id="codeOut" readonly rows="5" style="width:100%;font:12px monospace;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:inherit;padding:8px">${code}</textarea><div class="row" style="justify-content:center;gap:8px;margin-top:10px"><button class="btn pri" id="cpy">Copy code</button><button class="btn" data-close>Close</button></div>`);
@@ -2544,7 +2550,8 @@ function importSave(){
     if(e.target.closest('[data-close]'))el.close();
     if(e.target.closest('#doImp')){const p=parseSaveCode(ta.value);if(p.err){er.textContent=p.err;armed=false;go.textContent='Replace my save';return}
       if(!armed){armed=true;go.textContent='Tap again to replace';er.textContent='Found '+p.save.crea.length+' Gloamling'+(p.save.crea.length===1?'':'s')+' and '+p.save.glints+' glints. Your current save will be lost.';return}
-      S=Object.assign(fresh(),p.save);S.saved=Date.now();catchUp();save();el.close();route('home');toast('Save imported.')}})}
+      try{if(S&&S.onboard)localStorage.setItem(KEY+'.bak',JSON.stringify(S))}catch(x){}/* the save being replaced, in case the code was a mistake */
+      S=Object.assign(fresh(),p.save);SAVE_LOCKED=false;S.saved=Date.now();catchUp();save();el.close();route('home');toast('Save imported.')}})}
 function openSheetSimple(h){const el=openSheet(h+'<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-close>Close</button></div>');el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()})}
 
 /* ============ spawn engine (B3) ============ */
@@ -2617,7 +2624,7 @@ const isNight=()=>{const p=dayPhase();return p==='dusk'||p==='night'};
 function wildSpec(z){return spawnWild(z,{time:new Date(),cleared:S.cleared})} /* odds, gates and levels: js/spawn.js */
 function legendChance(){const n=S.streak?S.streak.n:0;return Math.min(2.5,.5+.2*Math.max(0,n-1))}
 function startWild(i){fightGate('wild',()=>startWildNow(i))}
-function startWildNow(i){const z=ZONES[i];const spec=Math.random()*100<legendChance()?{sp:pick(['ashmere','jaxen']),lv:Math.min(MAX_LV,Math.max(z.lv[1]+4,22))}:wildSpec(z);beginBattle({kind:'wild',zone:z,foes:[spec]})}
+function startWildNow(i){const z=ZONES[i];const spec=Math.random()*100<legendChance()?{sp:pick(['ashmere','jaxen']),lv:legendLv(z)}:wildSpec(z);beginBattle({kind:'wild',zone:z,foes:[spec]})}
 const LEGEND_SILAS={ashmere:'Silas, from somewhere behind you: "Do not move. Do not blink. That is not a wild thing. That is a story, and it has noticed you."',jaxen:'Silas, from somewhere behind you: "Ah. The dark one. Do not offer it anything. It will assume the whole pantry was always its idea."'};
 function startBoss(i){bossChallenge(ZONES[i].id,-1)} /* bosses and sub-bosses: js/bosses.js */
 /* Pre-fight check for wild fights, sub-bosses and bosses: sleeping members sit out, and care problems
@@ -2644,16 +2651,15 @@ function fightGate(kind,go){const ps=S.party.map(byId).filter(Boolean);if(!ps.le
    (the spawn engine reads the same map). Sub-boss wins live in S.subWins[region id][index]; that field is filled
    in lazily, so it needs no save step, and a region cleared before sub-bosses existed counts them all as beaten. */
 const BOSS_REMATCH=.4;
-const bossRegions=()=>typeof REGIONS!=='undefined'?REGIONS:ZONES;
-const bossData=z=>BOSSES[z.id]||{boss:z.boss||{},subs:[]};
+const bossRegions=()=>REGIONS;
+const bossData=z=>BOSSES[z.id]||{boss:{},subs:[]};
 const bossSubCount=z=>(bossData(z).subs||[]).length;
 /* Sub-boss lead levels: the region's subLv when the region model provides it, else spread evenly through the band */
 function bossSubLv(z,k){if(z.subLv&&z.subLv[k]!=null)return z.subLv[k];const n=bossSubCount(z);return z.lv[0]+Math.round((z.lv[1]-z.lv[0])*(k+1)/(n+1))}
 /* Pool a team is drawn from. Boss: its region's school only. Sub-boss: the region's wild list, or its school and its neighbours' schools. */
-const bossSchool=z=>{if(z.sc)return z.sc;const t=bossData(z).boss.team;return t&&t[0]&&SP[t[0][0]]?SP[t[0][0]].sc:null};/* until the region model adds sc */
+const bossSchool=z=>z.sc||null;
 function bossPool(z,isBoss){const sc=bossSchool(z);
   if(isBoss)return ORDER.filter(id=>SP[id].sc===sc&&!SP[id].legend);
-  if(z.sp&&z.sp.length)return z.sp.filter(id=>SP[id]&&!SP[id].legend);
   const nbSc=(z.nb||[]).map(id=>(bossRegions().find(r=>r.id===id)||{}).sc).filter(Boolean),scs=new Set([sc,...nbSc]);
   return ORDER.filter(id=>scs.has(SP[id].sc)&&!SP[id].legend)}
 /* A creature never sits below the level its line evolves into it: an evolved form under that level steps back to its earlier form.
@@ -2677,8 +2683,6 @@ function subBeaten(z,k){return !!(S.cleared[z.id]||(S.subWins&&S.subWins[z.id]&&
 const subsLeft=z=>Array.from({length:bossSubCount(z)},(_,k)=>k).filter(k=>!subBeaten(z,k));
 const bossBeaten=(z,k)=>k<0?!!S.cleared[z.id]:subBeaten(z,k);
 const bossName=z=>bossChar(z,-1).n;
-/* Is the evolution gate for a creature that evolves at level L open? Gate = the boss of the region whose band holds L. */
-function evoGateOpen(L){const r=bossRegions().find(r=>!r.locked&&r.lv[0]<=L&&L<=r.lv[1]);return !r||!!S.cleared[r.id]}
 
 /* ---- battle hooks (one line each in battle.js) ---- */
 const bossIntro=cfg=>cfg.who?`${cfg.who.n} wants a word. With creatures.`:`${bossName(cfg.zone)} wants a word. With creatures.`;
@@ -2692,7 +2696,9 @@ function bossWin(b){const z=b.zone,w=b.who||bossChar(z,-1);
 
 /* ---- screens ---- */
 const bossRegion=id=>bossRegions().find(r=>r.id===id);
-function bossFight(id,k){const z=bossRegion(id),w=bossChar(z,k);beginBattle({kind:'boss',zone:z,who:w,foes:w.team.map(([sp,lv])=>({sp,lv,edge:w.edge}))})}
+function bossFight(id,k){const z=bossRegion(id),w=bossChar(z,k);
+  if(w.gift&&!S.cleared[z.id]&&!S.owned[w.gift]&&S.crea.length>=24){toast('Your Den is full. Make room first: '+w.n+' has a gift for you.');return}
+  beginBattle({kind:'boss',zone:z,who:w,foes:w.team.map(([sp,lv])=>({sp,lv,edge:w.edge}))})}
 function bossStatus(z,k){if(bossBeaten(z,k))return {t:'Beaten · rematch',ok:true};if(k<0&&subsLeft(z).length)return {t:`Beat ${subsLeft(z).length===1?'the sub-boss':'all sub-bosses'} first`,ok:false};return {t:'Ready',ok:true}}
 /* Sub-boss and boss rows for the region sheet on the map (screens/map.js). playable: the region can be fought in today
    (it has wild creatures); otherwise the rows show without buttons. Tapping a row opens the challenge screen. */
@@ -2760,13 +2766,9 @@ const mapPrev=r=>{const i=REGIONS.indexOf(r);return i>0?REGIONS[i-1]:null};
 const mapRegionOpen=r=>regionOpen(r,S.cleared);
 function mapState(r){return r.locked?'sealed':S.cleared[r.id]?'cleared':mapRegionOpen(r)?'open':'locked'}
 const mapBossOf=r=>r&&r.sc?{n:bossName(r)}:null; /* characters: js/bosses.js */
-/* Who lives here, for "discovered": the spawn engine's pool when it exists, else the old zone pool,
-   else the region's own school plus its hand tweaks. */
-function mapPool(r){
-  if(typeof spawnPool==='function')return spawnPool(r);
-  const z=mapZone(r);if(z&&z.sp)return [...new Set(z.sp.concat(z.day||[],z.night||[]))];
-  if(!r.sc)return [];
-  const ban=new Set(r.ban||[]);return [...new Set(Object.keys(SP).filter(id=>SP[id].sc===r.sc&&!SP[id].legend).concat(r.extra||[]))].filter(id=>!ban.has(id))}
+/* Who can ever turn up here, for "discovered": the spawn engine's odds with every boss counted as beaten, day and night. */
+function mapPool(r){const all={};for(const x of REGIONS)all[x.id]=1;
+  return [...new Set(['day','night'].flatMap(time=>spawnOdds(r,{time,cleared:all}).map(x=>x.id)))]}
 const mapCol=r=>r.sc?SC[r.sc].c:'#8a93a6';
 
 /* ---- view state survives leaving and coming back to the tab ---- */
@@ -4098,6 +4100,9 @@ async function playerDown(){const p=cur();p.fainted=true;p.sts=[];SFX.faint();fx
   if(B.party.some(x=>!x.fainted)){await say('Choose who goes in.',500);$('#fme').innerHTML='';swapMenu(true);B.busy=false;
     const m=$('#bmenu');const h=m.onclick;m.onclick=async e=>{if(B.busy)return;const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;B.busy=true;m.innerHTML='';B.pi=+b.dataset.sw;cur().used=true;paintB();await say(`${cur().name}, you're up.`,700);B.busy=false;mainMenu()}}
   else return defeat()}
+/* The card for a boss gift: its own art and name; Backlink keeps Silas's line. */
+function giftCard(sp){const n=SP[sp].n,say=sp==='backlink'?"This is Backlink. Don't ask. It's been in the vault a while, quietly connecting things. It's yours now, level 8.":"This is "+n+". It's yours now, level 8.";
+  return `<div class="card pad" style="background:var(--accent-soft)"><div class="big-sprite" style="width:min(44%,170px)">${draw(sp,'happy')}</div><b>Silas hands over a Gloamling.</b><p class="muted" style="margin:4px 0 0">"${esc(say)}"</p></div>`}
 async function victory(){B.over=true;stakesEnd();evoBattled(B.party.map(bp=>byId(bp.ref.id)),B.zone&&B.zone.id);$('#bmenu').innerHTML='';SFX.win();await say('Victory.',900);
   const gl=B.kind==='boss'?bossPay(B):8+B.foes[0].lv*2;S.glints+=Math.round(gl);S.stats.wins++;
   const msgs=[];let evo=false;
@@ -4107,7 +4112,7 @@ async function victory(){B.over=true;stakesEnd();evoBattled(B.party.map(bp=>byId
   S.last=Date.now();save();checkMedals();
   const egg=maybeEgg(B.kind,B.zone);if(egg)save();
   $('#bt').querySelector('.bt').innerHTML=`<div class="card pad center" style="display:grid;gap:10px"><h2>${B.kind==='boss'?'Trial cleared':'Victory'}</h2><p style="margin:0">+${Math.round(gl)} glints · +${B.xp} XP</p>${msgs.length?`<div class="muted">${msgs.map(esc).join('<br>')}</div>`:''}${evo?'<div><b>Someone at home is ready to evolve.</b></div>':''}${B.party.map(bp=>byId(bp.ref.id)).filter(c=>c&&c.newMv&&c.newMv.length).map(c=>`<button class="btn sm" data-mvpick="${c.id}">${esc(c.name)} learned something new: choose moves</button>`).join('')}${egg?`<div class="card pad" style="background:var(--accent-soft)"><b>You found an egg.</b><div class="muted" style="font-size:13px">It will hatch in ${EGG_H[B.kind]} hours. Check the Den.</div></div>`:''}
-    ${gift?`<div class="card pad" style="background:var(--accent-soft)"><div class="big-sprite" style="width:min(44%,170px)">${draw('backlink','happy')}</div><b>Silas hands over a Gloamling.</b><p class="muted" style="margin:4px 0 0">"This is Backlink. Don't ask. It's been in the vault a while, quietly connecting things. It's yours now, level 8."</p></div>`:''}
+    ${gift?giftCard(byId(gift).sp):''}
     <div class="row" style="justify-content:center"><button class="btn pri" id="bdone">Back to the fen</button>${B.kind==='wild'?'<button class="btn" id="bagain">Wander on</button>':''}</div></div>`;
   S.silasNote=silasLine('win');
   $('#bt').querySelectorAll('[data-mvpick]').forEach(b=>b.onclick=()=>{const c=byId(b.dataset.mvpick);if(c)movePicker(c,()=>{b.remove()})});$('#bdone').onclick=()=>{endBattle()};const ag=$('#bagain');if(ag)ag.onclick=()=>{const z=B.zone;endBattle();startWild(ZONES.indexOf(z))}}
@@ -4135,12 +4140,12 @@ async function doCoax(kind='charm'){const f=foe(),gold=kind==='gilded';if((S.inv
 /* ============ onboarding ============ */
 function onboard(){
   const el=document.createElement('div');el.className='ov';el.id='ob';$('#layer').appendChild(el);
-  el.innerHTML=`<div class="in center"><div style="width:96px;margin:0 auto">${draw('silas','ok')}</div><h2>Gloamlings</h2><p style="margin:0">${silasLine('first')}</p><div class="row" style="justify-content:center;gap:6px;margin-top:6px">${[['ember','smolt'],['moss','sprig'],['tide','drip']].map(([t,s])=>`<button class="egg" data-egg="${s}" aria-label="${SC[SP[s].sc].n} egg">${eggArt(t)}<div class="mono muted" style="font-size:12px">${SC[SP[s].sc].n}</div></button>`).join('')}</div><p class="muted" style="font-size:13px;margin:0">Ancestral is strong against Hollow, Hollow against Wild, Wild against Ancestral. There are eleven schools in all; the School web in the Guide has the rest.</p></div>`;
+  el.innerHTML=`<div class="in center"><div style="width:96px;margin:0 auto">${draw('silas','ok')}</div><h2>Gloamlings</h2><p style="margin:0">${silasLine('first')}</p><div class="row" style="justify-content:center;gap:6px;margin-top:6px">${[['ember','smolt'],['moss','sprig'],['tide','drip']].map(([t,s])=>`<button class="egg" data-egg="${s}" aria-label="${SC[SP[s].sc].n} egg">${eggArt(t,false,SC[SP[s].sc].c)}<div class="mono muted" style="font-size:12px">${SC[SP[s].sc].n}</div></button>`).join('')}</div><p class="muted" style="font-size:13px;margin:0">Ancestral is strong against Hollow, Hollow against Wild, Wild against Ancestral. There are eleven schools in all; the School web in the Guide has the rest.</p></div>`;
   el.onclick=e=>{const b=e.target.closest('[data-egg]');if(b){ac();SFX.tap();hatch(el,b.dataset.egg)}}}
-function hatch(el,sp){const t=SP[sp].t;let taps=0;
-  el.innerHTML=`<div class="in center"><h3>Keep it warm</h3><p class="muted" style="margin:0">Tap the egg. Gently. It can tell.</p><button class="egg" id="eg" style="width:190px;margin:0 auto" aria-label="Tap the egg">${eggArt(t)}</button><div class="mono muted" id="ec">0 / 6</div></div>`;
+function hatch(el,sp){const t=SP[sp].t,hc=SC[SP[sp].sc].c;let taps=0;
+  el.innerHTML=`<div class="in center"><h3>Keep it warm</h3><p class="muted" style="margin:0">Tap the egg. Gently. It can tell.</p><button class="egg" id="eg" style="width:190px;margin:0 auto" aria-label="Tap the egg">${eggArt(t,false,hc)}</button><div class="mono muted" id="ec">0 / 6</div></div>`;
   const eg=$('#eg',el);eg.onclick=async()=>{taps++;$('#ec',el).textContent=taps+' / 6';fx(eg,'wob');SFX.tap();tone(300+taps*60,.12,'triangle',.06);
-    if(taps>=6){eg.onclick=null;eg.innerHTML=eggArt(t,true);await sleep(500);SFX.hatch();eg.classList.add('flash');await sleep(700);
+    if(taps>=6){eg.onclick=null;eg.innerHTML=eggArt(t,true,hc);await sleep(500);SFX.hatch();eg.classList.add('flash');await sleep(700);
       el.innerHTML=`<div class="in center"><div class="big-sprite">${draw(sp,'happy')}</div><h3>It's a ${SP[sp].n}.</h3><p class="muted" style="margin:0">${SP[sp].lore}</p><input class="txt" id="nin" maxlength="14" value="${SP[sp].n}" aria-label="Give it a name"><button class="btn pri" id="go">Begin</button></div>`;
       $('#nin',el).select();const go=()=>{const nm=$('#nin',el).value.trim().slice(0,14)||SP[sp].n;const c=newCreature(sp,1,{name:nm,bond:10});S.crea=[c];S.active=c.id;S.party=[c.id];S.stats.hatched=1;S.onboard=true;S.last=Date.now();S.day=todayKey();S.silasNote='';save();el.remove();checkMedals();start()};$('#go',el).onclick=go;$('#nin',el).onkeydown=e=>{if(e.key==='Enter')go()}}}}
 function todayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
@@ -4207,7 +4212,7 @@ function debugOdds(r=0,time,clr='save'){const regs=spRegions().filter(x=>x.ord&&
 /* ============ boot ============ */
 function start(){route('home');setMusic();dailyBasket();checkMedals()}
 function boot(){
-  S=Object.assign(fresh(),loadLocal()||{});
+  S=Object.assign(fresh(),loadLocal()||{});if(SAVE_LOCKED)toast("Your saved game could not be read, so it was left untouched. Nothing will be saved this visit. Reload to try again.");
   $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b&&S.onboard){SFX.tap();route(b.dataset.tab)}});
   $('#sndBtn').onclick=()=>{S.sound=!S.sound;if(S.sound)ac();setMusic();save();refreshHeader()};
   $('#musBtn').onclick=()=>{S.music=!S.music;if(S.music){S.sound=true;ac()}setMusic();save();refreshHeader()};
@@ -4215,7 +4220,7 @@ function boot(){
   refreshHeader();buildTabs();
   if(!S.onboard||!S.crea.length){S.onboard=false;$('#tabs').style.display='none';onboard();const o=setInterval(()=>{if(S.onboard){clearInterval(o);$('#tabs').style.display='';}},400)}
   else{catchUp();start()}
-  setInterval(()=>{if(!S||!S.onboard||B)return;const now=Date.now(),dt=(now-S.last)/3.6e6;for(const c of S.crea)tick(c,dt,c.id===S.active);S.last=now;for(const g of S.eggs||[])if(!g.ping&&g.at<=now){g.ping=true;toast('An egg in your Den is ready to hatch.')}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}paintHome();paintEggs()},20000);
+  setInterval(()=>{if(!S||!S.onboard||B)return;const now=Date.now(),dt=(now-S.last)/3.6e6;for(const c of S.crea)tick(c,dt,c.id===S.active);S.last=now;for(const g of S.eggs||[])if(!g.ping&&g.at<=now){g.ping=true;toast('An egg in your Den is ready to hatch.')}put();paintHome();paintEggs()},20000);
   setInterval(()=>{if(view==='home'&&S&&S.onboard&&!B){const c=act();if(c&&c.sleeping)paintMeters(c)}},1000);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})}
 boot();

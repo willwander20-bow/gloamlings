@@ -17,10 +17,6 @@ CHAIN.forEach(([id, sc, lo, hi, subs], i) => {
   ok(JSON.stringify(r.subLv) === JSON.stringify(want), `${id}: subLv ${r.subLv} should be ${want}`);
   ok(THIN.includes(id) ? r.mix && r.mix.dom === .45 && r.mix.nb === .35 && r.mix.far === .2 : r.mix === null, `${id}: mix override wrong`);
   ok(legendLv(r) === Math.min(155, Math.max(hi + 4, 22)), `${id}: legendary level wrong`);
-  if (r.boss) {
-    ok(Math.max(...r.boss.team.map(t => t[1])) === hi && r.boss.team[0][1] === hi, `${id}: boss lead should be Lv ${hi}`);
-    for (const [s] of r.boss.team) ok(SP[s] && SP[s].sc === sc && !SP[s].legend, `${id}: boss creature ${s} is not ${sc}`);
-  }
 });
 const sealed = REGIONS[11];
 ok(sealed.id === 'sealed' && sealed.sc === null && sealed.locked === true && sealed.ord === null && JSON.stringify(sealed.nb) === '["ridge"]' && sealed.lv[0] === 151 && sealed.lv[1] === 155, 'sealed region wrong');
@@ -34,10 +30,10 @@ for (const [id, s] of Object.entries(SP)) if (s.evoLv) ok(CHAIN.some(c => s.evoL
 // rarity
 for (const [id, s] of Object.entries(SP)) ok(s.legend ? s.rar === 'Legendary' : RARITY[s.rar] > 0, `${id}: rarity ${s.rar}`);
 // progress carry-over
-// ZONES = the playable regions: the four 1.x regions plus any a boss batch opened with play:true, in chain order, never a locked one
-const playIds = REGIONS.filter(r => !r.locked && (r.play || (r.boss && r.sp))).map(r => r.id);
-ok(ZONES.map(z => z.id).join() === playIds.join() && ['reed', 'cinder', 'gloam', 'ridge'].every(id => playIds.includes(id)), 'ZONES should hold the four 1.x regions plus the play:true regions');
-ok(REGION.cinder.boss.gift === 'backlink', 'Backlink gift lost');
+// ZONES = the playable regions (play:true), in chain order, never a locked one
+const playIds = REGIONS.filter(r => !r.locked && r.play).map(r => r.id);
+ok(ZONES.map(z => z.id).join() === playIds.join() && ['reed', 'cinder', 'gloam', 'ridge'].every(id => playIds.includes(id)), 'ZONES should hold the play:true regions, and the four 1.x regions must be among them');
+ok(D.BOSSES.cinder.boss.gift === 'backlink', 'Backlink gift lost');
 const c = { reed: 1, cinder: 1, gloam: 1, ridge: 1 };
 ok(regionOpen(REGION.reed, {}) && !regionOpen(REGION.cinder, {}) && regionOpen(REGION.tallyholm, c) && !regionOpen(REGION.inkfells, c) && !regionOpen(REGION.sealed, c), 'regionOpen chain order wrong');
 if (errs.length) { console.log(errs.join('\n')); process.exit(1); }

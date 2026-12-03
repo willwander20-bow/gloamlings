@@ -113,13 +113,13 @@ function gSchools(){const ks=SC_ORDER.filter(k=>(!GD.sc||k===GD.sc)&&gHit(SC[k].
     return `<button class="gcard" data-gx="web:${k}"><div class="row" style="gap:8px">${scTag(k)}<span class="gsub">${s.g}</span></div><div style="font-size:13.5px">${s.d}</div><div class="gsub"><b>Strong against</b> ${w.join(', ')} · <b>Weak to</b> ${l.join(', ')}</div></button>`}).join('')||gEmpty('No school matches that.')}</div>`}
 
 /* ---- regions ---- */
-function gRegionState(r){if(r.locked)return 'Sealed';if(S.cleared[r.id])return 'Cleared';if(!ZONES.includes(r))return 'Not open in this version';
+function gRegionState(r){if(r.locked)return 'Sealed';if(S.cleared[r.id])return 'Cleared';
   if(regionOpen(r,S.cleared))return 'Open';const p=REGIONS.find(x=>x.ord===r.ord-1);return p?'Beat '+gRegionN(p.id)+' first':'Locked'}
 function gRegions(){const rs=REGIONS.filter(r=>(!GD.sc||r.sc===GD.sc)&&gHit(r.n,r.d,r.sc&&SC[r.sc].n));
   return `<button class="btn sm" data-gx="page:regions" style="margin-bottom:10px">How regions and bosses work</button><div class="glist">${rs.map(r=>`<button class="gcard" data-gx="rg:${r.id}"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(r.n)}</b><span class="mono muted" style="font-size:12px">${r.locked?'Lv ???':'Lv '+r.lv[0]+'–'+r.lv[1]}</span></div><div class="row" style="gap:8px">${r.sc?scTag(r.sc):''}<span class="gsub">${gRegionState(r)}</span></div><div class="gsub">${esc(r.d)}</div></button>`).join('')||gEmpty('No region matches that.')}</div>`}
-function gRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;const open=!r.locked&&ZONES.includes(r)&&(regionOpen(r,S.cleared)||S.cleared[r.id]);
+function gRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;const open=!r.locked&&(regionOpen(r,S.cleared)||S.cleared[r.id]);
   const met=guideBook().met,here=ORDER.filter(k=>met[k]&&met[k][id]),foods=marketOf(id);
-  let boss='';if(!r.locked&&typeof bossChar==='function'){const n=bossSubCount(r),who=k=>{const c=bossChar(r,k);return open?`<span>${k<0?'<b>Boss</b>':'Sub-boss'}: ${esc(c.n)}${c.title?' <span class="muted">· '+esc(c.title)+'</span>':''}${bossBeaten(r,k)?' ✓':''}</span>`:`<span class="muted">${k<0?'Boss':'Sub-boss'}: ???</span>`};
+  let boss='';if(!r.locked){const n=bossSubCount(r),who=k=>{const c=bossChar(r,k);return open?`<span>${k<0?'<b>Boss</b>':'Sub-boss'}: ${esc(c.n)}${c.title?' <span class="muted">· '+esc(c.title)+'</span>':''}${bossBeaten(r,k)?' ✓':''}</span>`:`<span class="muted">${k<0?'Boss':'Sub-boss'}: ???</span>`};
     boss=`<div class="gsec"><b>Bosses</b>${Array.from({length:n},(_,k)=>who(k)).join('')}${who(-1)}${n?'<span class="muted" style="font-size:12.5px">Beat every sub-boss before the boss.</span>':''}</div>`}
   openSheetSimple(`<h3>${esc(r.n)}</h3><div class="row" style="gap:8px;margin-bottom:6px">${r.sc?scTag(r.sc):''}<span class="gsub">${gRegionState(r)}${r.locked?'':' · Lv '+r.lv[0]+'–'+r.lv[1]}</span></div><p class="muted" style="margin:4px 0 8px">${esc(r.d)}</p>
    ${r.locked?'':`<div class="gsec"><b>Borders</b><span>${r.nb.map(gRegionN).map(esc).join(', ')}</span></div>`}

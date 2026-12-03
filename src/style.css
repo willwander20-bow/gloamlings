@@ -26,11 +26,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
 .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 #app{max-width:1020px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding-bottom:84px}
-header.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 10px}
+header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 10px}
 .brand{display:flex;align-items:baseline;gap:10px}
 .brand h1{font-size:24px;font-weight:800}
 .brand span{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
-.chips{display:flex;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:600;font-size:14px}
 .chip.btn:hover{border-color:var(--accent)}
 .chip svg{width:14px;height:14px}

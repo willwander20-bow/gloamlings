@@ -5,16 +5,15 @@
    (the spawn engine reads the same map). Sub-boss wins live in S.subWins[region id][index]; that field is filled
    in lazily, so it needs no save step, and a region cleared before sub-bosses existed counts them all as beaten. */
 const BOSS_REMATCH=.4;
-const bossRegions=()=>typeof REGIONS!=='undefined'?REGIONS:ZONES;
-const bossData=z=>BOSSES[z.id]||{boss:z.boss||{},subs:[]};
+const bossRegions=()=>REGIONS;
+const bossData=z=>BOSSES[z.id]||{boss:{},subs:[]};
 const bossSubCount=z=>(bossData(z).subs||[]).length;
 /* Sub-boss lead levels: the region's subLv when the region model provides it, else spread evenly through the band */
 function bossSubLv(z,k){if(z.subLv&&z.subLv[k]!=null)return z.subLv[k];const n=bossSubCount(z);return z.lv[0]+Math.round((z.lv[1]-z.lv[0])*(k+1)/(n+1))}
 /* Pool a team is drawn from. Boss: its region's school only. Sub-boss: the region's wild list, or its school and its neighbours' schools. */
-const bossSchool=z=>{if(z.sc)return z.sc;const t=bossData(z).boss.team;return t&&t[0]&&SP[t[0][0]]?SP[t[0][0]].sc:null};/* until the region model adds sc */
+const bossSchool=z=>z.sc||null;
 function bossPool(z,isBoss){const sc=bossSchool(z);
   if(isBoss)return ORDER.filter(id=>SP[id].sc===sc&&!SP[id].legend);
-  if(z.sp&&z.sp.length)return z.sp.filter(id=>SP[id]&&!SP[id].legend);
   const nbSc=(z.nb||[]).map(id=>(bossRegions().find(r=>r.id===id)||{}).sc).filter(Boolean),scs=new Set([sc,...nbSc]);
   return ORDER.filter(id=>scs.has(SP[id].sc)&&!SP[id].legend)}
 /* A creature never sits below the level its line evolves into it: an evolved form under that level steps back to its earlier form.
@@ -38,8 +37,6 @@ function subBeaten(z,k){return !!(S.cleared[z.id]||(S.subWins&&S.subWins[z.id]&&
 const subsLeft=z=>Array.from({length:bossSubCount(z)},(_,k)=>k).filter(k=>!subBeaten(z,k));
 const bossBeaten=(z,k)=>k<0?!!S.cleared[z.id]:subBeaten(z,k);
 const bossName=z=>bossChar(z,-1).n;
-/* Is the evolution gate for a creature that evolves at level L open? Gate = the boss of the region whose band holds L. */
-function evoGateOpen(L){const r=bossRegions().find(r=>!r.locked&&r.lv[0]<=L&&L<=r.lv[1]);return !r||!!S.cleared[r.id]}
 
 /* ---- battle hooks (one line each in battle.js) ---- */
 const bossIntro=cfg=>cfg.who?`${cfg.who.n} wants a word. With creatures.`:`${bossName(cfg.zone)} wants a word. With creatures.`;
@@ -53,7 +50,9 @@ function bossWin(b){const z=b.zone,w=b.who||bossChar(z,-1);
 
 /* ---- screens ---- */
 const bossRegion=id=>bossRegions().find(r=>r.id===id);
-function bossFight(id,k){const z=bossRegion(id),w=bossChar(z,k);beginBattle({kind:'boss',zone:z,who:w,foes:w.team.map(([sp,lv])=>({sp,lv,edge:w.edge}))})}
+function bossFight(id,k){const z=bossRegion(id),w=bossChar(z,k);
+  if(w.gift&&!S.cleared[z.id]&&!S.owned[w.gift]&&S.crea.length>=24){toast('Your Den is full. Make room first: '+w.n+' has a gift for you.');return}
+  beginBattle({kind:'boss',zone:z,who:w,foes:w.team.map(([sp,lv])=>({sp,lv,edge:w.edge}))})}
 function bossStatus(z,k){if(bossBeaten(z,k))return {t:'Beaten · rematch',ok:true};if(k<0&&subsLeft(z).length)return {t:`Beat ${subsLeft(z).length===1?'the sub-boss':'all sub-bosses'} first`,ok:false};return {t:'Ready',ok:true}}
 /* Sub-boss and boss rows for the region sheet on the map (screens/map.js). playable: the region can be fought in today
    (it has wild creatures); otherwise the rows show without buttons. Tapping a row opens the challenge screen. */
