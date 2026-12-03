@@ -1,8 +1,9 @@
 /* Tallyholm (Order, Lv 46-58). Regions 4 to 6 batch (C10). The boss fields Order only; sub-bosses draw from
-   Order and its neighbours' schools (Chaos, Hollow, Rune, Dream). */
+   Order and its neighbours' schools (Chaos, Hollow, Rune, Dream).
+   D1 number pass: Provost Strand's team is trained (edge 1.08): untrained, a random party at Lv 58 beat her about 8 times in 10. */
 BOSSES.tallyholm={
  boss:{n:'Provost Mirela Strand',title:'The Measured Hand',rank:'Region boss',portrait:{seed:'mirela-strand',parts:{age:'prime',hair:'bun',hairCol:'#1b1512',beard:'none',cloth:'robe',head:'circlet',mark1:'specs',mark2:'none',mood:'calm'}},
-  team:[['mainspring',58],['tallywall',57],['murkowl',56]],glints:640,
+  team:[['mainspring',58],['tallywall',57],['murkowl',56]],edge:1.08,glints:640,
   line:'Everything in Tallyholm has its place. I have been looking for yours. It is outside.'},
  subs:[
   {n:'Clerk Imbry Fosse',title:'Keeper of the Queue',rank:'Sub-boss',portrait:{seed:'imbry-fosse',parts:{age:'old',hair:'sidepart',beard:'moustache',cloth:'vest',head:'none',mark1:'monocle',mark2:'none',mood:'weary'}},

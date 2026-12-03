@@ -1,9 +1,10 @@
 /* Lullmere (Dream, Lv 73-88). Regions 7 to 9 batch (C11). A lake that is never quite where you left it.
-   Boss fields Dream only. Sub-bosses draw on the region pool: Dream, plus Order, Blood and Void from the borders. */
+   Boss fields Dream only. Sub-bosses draw on the region pool: Dream, plus Order, Blood and Void from the borders.
+   D1 number pass: Mother Lull's team is trained (edge 1.05): once Dream fights sped up, a random party at Lv 88 beat her about 3 times in 4. */
 BOSSES.lullmere={
  boss:{n:'Mother Lull',title:'Keeper of the Wandering Lake',rank:'Warden of Lullmere',
   portrait:{seed:7088,parts:{age:'old',head:'hood',cloth:'robe',clothCol:'school',mood:'calm',eyes:'hooded',skin:'dusk',hairCol:'#d6d2ca',hair:'long',beard:'none',mark1:'paint',mark2:'none'}},
-  team:[['mirajack',88],['nodwool',87],['gloamgem',86]],glints:970,
+  team:[['mirajack',88],['nodwool',87],['gloamgem',86]],edge:1.05,glints:970,
   line:'The lake has moved again. It does that when someone is about to lose. Shall we find out who?'},
  subs:[
   {n:'Ferryman Odo',title:'Rows to wherever the shore went',rank:'Ferrywarden',

@@ -26,7 +26,8 @@ const PLAY_OVERRIDE={
 const PLAY_RULES={
  minEnergy:12, energy:14, belly:5,  // energy cost stays as it was
  tierMax:1.2,
- joyBase:6, joyTier:39, joyCap:45,
+ joyBase:6, joyTier:32, joyCap:45,  // D1: joyCap is the most joy one round can give, after the fav/other multiplier; joyTier 32 keeps a
+                                   // non-favourite round under it (44 at tierMax), so a favourite at par (45) still beats one (38)
  bondTier:3,
  xpWin:.5,       // XP at par = half a same-level battle win (foeXp), so it scales with level
  glintsTier:14,  // glints at par

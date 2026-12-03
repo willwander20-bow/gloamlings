@@ -1,9 +1,10 @@
 /* The Nullreach (Void, Lv 105-120). Regions 7 to 9 batch (C11). Nothing for miles, and it is listening.
-   Boss fields Void only. Sub-bosses draw on the region pool: Void and its five neighbours' schools. */
+   Boss fields Void only. Sub-bosses draw on the region pool: Void and its five neighbours' schools.
+   D1 number pass: Margrave Null's team is trained (edge 1.2): Void has one stage-3 below Lv 120, and untrained he lost 9 in 10. */
 BOSSES.nullreach={
  boss:{n:'Margrave Null',title:'Rules a great deal of nothing',rank:'Warden of the Nullreach',
   portrait:{seed:9120,parts:{age:'old',head:'circlet',cloth:'mantle',clothCol:'school',mood:'weary',eyes:'hooded',skin:'ash',hair:'bald',beard:'none',mark1:'none',mark2:'none',trim:'#b8bcc4'}},
-  team:[['nadirax',120],['gulfmaw',119],['erasure',118]],glints:1320,
+  team:[['nadirax',120],['gulfmaw',119],['erasure',118]],edge:1.2,glints:1320,
   line:'Listen. That is the sound of everyone who came out here before you. Exactly.'},
  subs:[
   {n:'Mapmaker Quill',title:'Has charted the whole Nullreach. The map is blank.',rank:'Surveyor',

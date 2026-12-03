@@ -27,6 +27,8 @@ if (opt('tweak')) require(require('path').resolve(opt('tweak')))(G);
 const T = {
   wildRounds: [4, 6],     // median rounds for an equal-level 1v1 wild fight
   bossRounds: [12, 18],   // median rounds for a boss fight (boss team vs a party of three at the boss's level)
+  bossWin: [.4, .75],     // D1: a random party of three at the boss's level should win this share (care off, so a cared-for party does better)
+  schoolMirror: 8,        // D1: median rounds of a school against itself, at any sampled level, at most this
   oneHitMax: 2 / 3,       // no move's 95th-percentile non-crit hit should take this share of an equal-level foe's HP
   lv2v7: .001,            // chance a Lv 2 knocks out a Lv 7 with its first two hits
 };
@@ -66,7 +68,7 @@ const summary = res => {
   return { n: res.length, med: q(rd, .5), mean: mean(rd), p10: q(rd, .1), p90: q(rd, .9), win: res.filter(x => x.win === 'A').length / res.length, draw: res.filter(x => x.win === 'draw').length / res.length, inBand: (lo, hi) => rd.filter(v => v >= lo && v <= hi).length / rd.length };
 };
 
-const J = { seed: SEED, n: N, policy: POLICY, equal: {}, gap: {}, boss: {}, moves: {}, lv2v7: null, checks: {} };
+const J = { seed: SEED, n: N, policy: POLICY, equal: {}, gap: {}, boss: {}, subs: {}, mirror: {}, moves: {}, lv2v7: null, checks: {} };
 
 (async () => {
   const t0 = Date.now();
@@ -138,6 +140,24 @@ const J = { seed: SEED, n: N, policy: POLICY, equal: {}, gap: {}, boss: {}, move
     return [G.SC[k].n, ...LEVELS.map(L => c[L] ? pc(c[L][0] / c[L][1]) : '-'), pc(tot[0] / (tot[1] || 1))];
   })));
 
+  // 3b. Fight length by school: each school against itself, where stalling kits (wards, heals, sleep) add up
+  const ML = [15, 50, 80, 120];
+  say(`\n## 3b. Fight length by school (own school against itself, 1 v 1)\n\nMedian rounds, 90th percentile in brackets. Target: median at most ${T.schoolMirror} at every level. Timed out at 40 rounds.`);
+  const mrows = [];
+  for (const k of sch) {
+    const row = [G.SC[k].n];
+    J.mirror[k] = {};
+    for (const L of ML) {
+      const Pk = pool(L, s => s.sc === k);
+      if (!Pk.length) { row.push('-'); continue; }
+      const s = summary(await many(Math.max(40, N / 3 | 0), () => [[{ sp: pickOf(Pk), lv: L }], [{ sp: pickOf(Pk), lv: L }]], { maxRounds: 40 }));
+      J.mirror[k][L] = { med: s.med, p90: s.p90, draw: +s.draw.toFixed(3) };
+      row.push(`${s.med} (${s.p90})${s.draw ? ' ' + pc(s.draw) + ' timed out' : ''}`);
+    }
+    mrows.push(row);
+  }
+  say(table(['School', ...ML.map(L => 'Lv ' + L)], mrows));
+
   // 4. Archetypes and stages, from the equal-level fights
   say('\n## 4. Archetypes (equal-level fights from section 1)\n');
   const arch = {};
@@ -185,12 +205,26 @@ const J = { seed: SEED, n: N, policy: POLICY, equal: {}, gap: {}, boss: {}, move
     if (!z.boss || !z.boss.team) continue;
     const top = Math.max(...z.boss.team.map(t => t[1]));
     const P = pool(top);
-    const res = await many(Math.max(60, N / 2 | 0), () => [[0, 1, 2].map(() => ({ sp: pickOf(P), lv: top })), z.boss.team.map(([sp, lv]) => ({ sp, lv }))]);
+    const res = await many(Math.max(60, N / 2 | 0), () => [[0, 1, 2].map(() => ({ sp: pickOf(P), lv: top })), z.boss.team.map(([sp, lv]) => ({ sp, lv, edge: z.boss.edge || 1 }))]);
     const s = summary(res);
     J.boss[z.id] = { med: s.med, win: +s.win.toFixed(3) };
     brows.push([`${z.boss.n} (${z.n})`, z.boss.team.map(t => `${G.SP[t[0]].n} ${t[1]}`).join(', '), s.med, `${s.p10} to ${s.p90}`, pc(s.win)]);
   }
   say(table(['Boss', 'Team', 'Median rounds', '10th to 90th', 'Party wins'], brows));
+  // Sub-bosses: same test at each sub-boss's top level, so a boss softer than its own sub-bosses shows up
+  say('\nSub-bosses, the same test at each one\'s top level. Target for both tables: the party wins ' + T.bossWin.map(pc).join(' to ') + '.');
+  const sbrows = [];
+  for (const z0 of G.ZONES) {
+    const subs = (G.BOSSES && G.BOSSES[z0.id] && G.BOSSES[z0.id].subs) || [];
+    for (const c of subs) {
+      if (!c.team || !c.team.length) continue;
+      const top = Math.max(...c.team.map(t => t[1])), P = pool(top);
+      const s = summary(await many(Math.max(60, N / 2 | 0), () => [[0, 1, 2].map(() => ({ sp: pickOf(P), lv: top })), c.team.map(([sp, lv]) => ({ sp, lv, edge: c.edge || 1 }))]));
+      (J.subs[z0.id] = J.subs[z0.id] || []).push({ med: s.med, win: +s.win.toFixed(3) });
+      sbrows.push([`${c.n} (${z0.n})`, c.team.map(t => `${G.SP[t[0]].n} ${t[1]}`).join(', '), s.med, pc(s.win)]);
+    }
+  }
+  say(table(['Sub-boss', 'Team', 'Median rounds', 'Party wins'], sbrows));
 
   // 7. "Level 2 knocked out my level 7 in two hits"
   say('\n## 7. "A level 2 knocked out my level 7 in two hits"\n');
@@ -224,12 +258,16 @@ const J = { seed: SEED, n: N, policy: POLICY, equal: {}, gap: {}, boss: {}, move
   const C = J.checks;
   C.wildRounds = LEVELS.every(L => J.equal[L].med >= T.wildRounds[0] && J.equal[L].med <= T.wildRounds[1]);
   C.bossRounds = Object.values(J.boss).every(b => b.med >= T.bossRounds[0] && b.med <= T.bossRounds[1]);
+  C.bossWin = Object.values(J.boss).every(b => b.win >= T.bossWin[0] && b.win <= T.bossWin[1]);
+  C.schoolMirror = Object.values(J.mirror).every(m => Object.values(m).every(x => x.med <= T.schoolMirror));
   C.oneHitMax = flagged.length === 0;
   C.lv2v7 = J.lv2v7.twoHitKO <= T.lv2v7;
   say('\n## Targets\n');
   say(table(['Target', 'Result'], [
     [`Wild fight median ${T.wildRounds.join(' to ')} rounds at every level`, C.wildRounds ? 'PASS' : 'FAIL: ' + LEVELS.filter(L => J.equal[L].med < T.wildRounds[0] || J.equal[L].med > T.wildRounds[1]).map(L => `Lv ${L} ${J.equal[L].med}`).join(', ')],
-    [`Boss fight median ${T.bossRounds.join(' to ')} rounds`, C.bossRounds ? 'PASS' : 'FAIL: ' + Object.entries(J.boss).map(([k, b]) => `${k} ${b.med}`).join(', ')],
+    [`Boss fight median ${T.bossRounds.join(' to ')} rounds`, C.bossRounds ? 'PASS' : 'FAIL: ' + Object.entries(J.boss).filter(([, b]) => b.med < T.bossRounds[0] || b.med > T.bossRounds[1]).map(([k, b]) => `${k} ${b.med}`).join(', ')],
+    [`Boss: a random party at its level wins ${T.bossWin.map(pc).join(' to ')}`, C.bossWin ? 'PASS' : 'FAIL: ' + Object.entries(J.boss).filter(([, b]) => b.win < T.bossWin[0] || b.win > T.bossWin[1]).map(([k, b]) => `${k} ${pc(b.win)}`).join(', ')],
+    [`Own-school fight median at most ${T.schoolMirror} rounds`, C.schoolMirror ? 'PASS' : 'FAIL: ' + Object.entries(J.mirror).flatMap(([k, m]) => Object.entries(m).filter(([, x]) => x.med > T.schoolMirror).map(([L, x]) => `${k} Lv ${L} ${x.med}`)).join(', ')],
     [`No move's 95th-percentile hit (on paper, no crit, neutral matchup) over ${pc(T.oneHitMax)} of an equal-level foe`, C.oneHitMax ? 'PASS' : 'FAIL: ' + flagged.map(m => m.k).join(', ')],
     [`Lv 2 two-hit KO of a Lv 7 under ${T.lv2v7 * 100}%`, C.lv2v7 ? 'PASS' : `FAIL: ${(J.lv2v7.twoHitKO * 100).toFixed(2)}%`],
   ]));
@@ -241,6 +279,8 @@ const J = { seed: SEED, n: N, policy: POLICY, equal: {}, gap: {}, boss: {}, move
     const old = JSON.parse(fs.readFileSync(cmp, 'utf8')), lines = [];
     for (const L of Object.keys(J.equal)) if (old.equal[L] && old.equal[L].med !== J.equal[L].med) lines.push(`- Lv ${L} wild fight: ${old.equal[L].med} → ${J.equal[L].med} rounds (median)`);
     for (const k of Object.keys(J.boss)) if (old.boss[k] && (old.boss[k].med !== J.boss[k].med || Math.abs(old.boss[k].win - J.boss[k].win) > .05)) lines.push(`- Boss ${k}: ${old.boss[k].med} → ${J.boss[k].med} rounds, party wins ${pc(old.boss[k].win)} → ${pc(J.boss[k].win)}`);
+    for (const k of Object.keys(J.subs)) (J.subs[k] || []).forEach((b, i) => { const o = old.subs && old.subs[k] && old.subs[k][i]; if (o && Math.abs(o.win - b.win) > .05) lines.push(`- Sub-boss ${k} ${i + 1}: party wins ${pc(o.win)} → ${pc(b.win)}`); });
+    for (const k of Object.keys(J.mirror)) for (const L of Object.keys(J.mirror[k])) { const o = old.mirror && old.mirror[k] && old.mirror[k][L]; if (o && (o.med !== J.mirror[k][L].med || Math.abs(o.p90 - J.mirror[k][L].p90) > 2)) lines.push(`- ${G.SC[k].n} against itself at Lv ${L}: ${o.med} (${o.p90}) → ${J.mirror[k][L].med} (${J.mirror[k][L].p90}) rounds, median (90th)`); }
     for (const k of Object.keys(J.moves)) if (old.moves[k] && Math.abs(old.moves[k].p95 - J.moves[k].p95) > .05) lines.push(`- ${G.MV[k].n}: 95th-percentile hit ${pc(old.moves[k].p95)} → ${pc(J.moves[k].p95)}`);
     if (old.lv2v7 && old.lv2v7.twoHitKO !== J.lv2v7.twoHitKO) lines.push(`- Lv 2 two-hit KO of Lv 7: ${(old.lv2v7.twoHitKO * 100).toFixed(2)}% → ${(J.lv2v7.twoHitKO * 100).toFixed(2)}%`);
     say(`\n## Before and after (against ${cmp})\n\n` + (lines.join('\n') || 'No change worth listing.'));

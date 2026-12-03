@@ -1,9 +1,10 @@
 /* The Inkfells (Rune, Lv 59-72). Regions 4 to 6 batch (C10). The boss fields Rune only, never Backlink (that stays
    Kessel's one-time gift), so Rune's pool below Lv 90 is Scrivlet, Marginalia and Signet. She fields two Marginalia; Scrivlet in that slot tested much softer. Sub-bosses draw from
-   Rune and its neighbours' schools (Chaos, Order). */
+   Rune and its neighbours' schools (Chaos, Order).
+   D1 number pass: Ysolde's team is trained (edge 1.08): untrained, a random party at Lv 72 beat her about 8 times in 10. */
 BOSSES.inkfells={
  boss:{n:'Archivist Ysolde Thorne',title:'Keeper of the Written Hills',rank:'Region boss',portrait:{seed:'ysolde-thorne',parts:{age:'old',hair:'long',hairCol:'ink',beard:'none',cloth:'stole',head:'hood',mark1:'rune',mark2:'none',mood:'smirk'}},
-  team:[['signet',72],['marginalia',71],['marginalia',70]],glints:790,
+  team:[['signet',72],['marginalia',71],['marginalia',70]],edge:1.08,glints:790,
   line:'Every stone here was carved by someone who lost to me. There is a blank one with your name pencilled in.'},
  subs:[
   {n:'Wren Ashlock',title:'Taker of Rubbings',rank:'Sub-boss',portrait:{seed:'wren-ashlock',parts:{age:'young',hair:'curly',hairCol:'#5c3b22',beard:'none',cloth:'coat',head:'hat',mark1:'freckles',mark2:'none',mood:'smirk'}},

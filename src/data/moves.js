@@ -3,7 +3,9 @@
    2.0: sc school that teaches it, tier 1-6 (six level bands; nothing in the engine reads it yet),
    st status it applies (see statuses.js), var {speciesId: 'Line-specific name'} for one or two flavour variants.
    Battle fields: pierce:true ignores the target's Guard; sw:[lo,hi] multiplies power by a random value in the range
-   (the foe AI counts the middle); vs:{statusId:mult} hits harder when the target has that status. */
+   (the foe AI counts the middle); vs:{statusId:mult} hits harder when the target has that status.
+   heal: share of max HP an fx:'mend' move restores (default .35).
+   Damage: a move whose sc matches the attacker's school hits SCHOOL_BONUS times as hard (rules.js); t no longer counts. */
 const MV={
  nuzzle:{n:'Nuzzle',t:'neutral',p:38,a:100},headbutt:{n:'Headbutt',t:'neutral',p:56,a:95},
  cinder:{n:'Spit Cinder',t:'ember',p:50,a:100},flare:{n:'Flare Rush',t:'ember',p:59,a:95},singe:{n:'Scorch',t:'ember',p:66,a:90},kindle:{n:'Kindle',t:'ember',p:0,a:100,fx:'focus',d:'Raises Attack'},inferno:{n:'Brand Wave',t:'ember',p:79,a:80},
