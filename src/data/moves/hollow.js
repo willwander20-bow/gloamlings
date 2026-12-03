@@ -5,7 +5,7 @@
    - SC_LEARN.hollow is the learnset, [[level, moveId], ...] on the 155 scale, weakest first. */
 Object.assign(MV,{
  ho_touch:{n:'Cold Touch',t:'tide',p:40,a:100,sc:'hollow',tier:1,var:{drip:'Cold Drip'}},
- ho_wilt:{n:'Wilt',t:'neutral',p:0,a:95,st:{id:'wither'},d:'Withers the foe',sc:'hollow',tier:1},
+ ho_wilt:{n:'Wilt',t:'tide',p:0,a:95,st:{id:'wither'},d:'Withers the foe',sc:'hollow',tier:1},
  ho_gnaw:{n:'Gnaw',t:'tide',p:52,a:95,fx:'drain',st:{id:'ho_chill',ch:20},d:'Heals half, may chill',sc:'hollow',tier:2,var:{brinefin:'Brine Gnaw'}},
  ho_gravechill:{n:'Grave Chill',t:'tide',p:0,a:95,st:{id:'ho_chill'},d:'Chills the foe',sc:'hollow',tier:2},
  ho_siphon:{n:'Siphon Warmth',t:'tide',p:62,a:95,st:{id:'wither',ch:30},d:'May wither',sc:'hollow',tier:2},
