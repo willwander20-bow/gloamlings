@@ -2,7 +2,7 @@
 const STG={1:{hp:38,atk:9,def:9,spd:10},2:{hp:54,atk:13,def:13,spd:13},3:{hp:74,atk:18,def:17,spd:17}};
 /* rar: spawn rarity label (Common, Uncommon, Rare, Very Rare; legendaries are 'Legendary'). Weights live in RARITY (regions.js).
    Species that evolve carry evoLv (level, 155 scale) and evoBond; school conditions are in data/evolution.js. */
-const ARCH={str:{hp:1,atk:1.2,def:.9,spd:1},tank:{hp:1.15,atk:.95,def:1.2,spd:.85},bal:{hp:1,atk:1,def:1,spd:1},spd:{hp:.9,atk:1,def:.9,spd:1.3},sneak:{hp:.95,atk:1.12,def:.95,spd:1.12}};
+const ARCH={str:{hp:1,atk:1.2,def:.9,spd:1},tank:{hp:1.1,atk:.95,def:1.12,spd:.85},bal:{hp:1,atk:1,def:1,spd:1},spd:{hp:1,atk:1.12,def:1,spd:1.25},sneak:{hp:.95,atk:1.08,def:.9,spd:1.12}};
 const SP={
  smolt:{n:'Smolt',rar:'Common',t:'ember',sc:'ancestral',s:1,evo:'cinderfox',evoLv:32,evoBond:30,arch:'str',body:'blob',pal:['#f08a4b','#ffe3bd','#ffb02e'],feat:['earsRound','crest:1'],lore:'A warm lump with ambitions. Leaves scorch marks on furniture and apologises with its whole face.'},
  cinderfox:{n:'Cinderfox',rar:'Common',t:'ember',sc:'ancestral',s:2,evo:'kilnhound',evoLv:95,evoBond:60,arch:'str',body:'tall',pal:['#e8703a','#ffe0c0','#ffb02e'],feat:['ears','crest:2','tail','whiskers'],lore:'Quick, smug, faintly smoky. Believes every door is a challenge it has already won.'},

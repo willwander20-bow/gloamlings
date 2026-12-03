@@ -26,7 +26,7 @@ function fighter(G, spec, isA) {
 
 const alive = side => side.findIndex(b => !b.fainted && b.hp > 0);
 
-// A and B are arrays of specs. Returns {win:'A'|'B'|'draw', rounds, hits:[{mv, alv, dlv, share, room, byA, asp, dsp}]; room is the target's HP share before the hit}.
+// A and B are arrays of specs. Returns {win:'A'|'B'|'draw', rounds, hits:[{mv, alv, dlv, share, room, crit, byA, asp, dsp}]; room is the target's HP share before the hit}.
 async function fight(G, A, B, { policy = 'ai', maxRounds = 80 } = {}) {
   const party = A.map(s => fighter(G, s, true)), foes = B.map(s => fighter(G, s, false));
   const st = { party, foes, pi: 0, fi: 0, busy: true, over: false, kind: 'sim', zone: { boss: { n: 'Sim' } }, xpGain: {}, seenFoes: {} };
@@ -59,13 +59,16 @@ async function fight(G, A, B, { policy = 'ai', maxRounds = 80 } = {}) {
       if (a.hp <= 0 || a.fainted) continue;
       if (a !== G.cur() && a !== G.foe()) continue;
       const before = d.hp;
+      G.clearDmg();
       await G.takeTurn(a, d, mk);
+      const ld = G.lastDmg();
       const dmg = before - d.hp;
-      if (dmg > 0) hits.push({ mv: a.last, alv: a.lv, dlv: d.lv, share: dmg / d.maxHp, room: before / d.maxHp, byA: a.isP, asp: a.sp, dsp: d.sp });
+      if (dmg > 0) hits.push({ mv: a.last, alv: a.lv, dlv: d.lv, share: dmg / d.maxHp, room: before / d.maxHp, crit: !!(ld && ld.crit), byA: a.isP, asp: a.sp, dsp: d.sp });
       if (G.foe().hp <= 0 || G.cur().hp <= 0) { const w = down(); if (w) return { win: w, rounds, hits }; ended = true; break; }
     }
     if (ended) continue;
     G.cur().guard = false; G.foe().guard = false;
+    for (const b of party) if (b !== G.cur()) G.stBenchTick(b);
     await G.stTick(G.cur());
     if (G.cur().hp <= 0) { const w = down(); if (w) return { win: w, rounds, hits }; continue; }
     await G.stTick(G.foe());

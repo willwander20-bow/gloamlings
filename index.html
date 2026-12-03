@@ -760,7 +760,7 @@ function ptCSS(){if(typeof document==='undefined'||document.getElementById('pcss
 const STG={1:{hp:38,atk:9,def:9,spd:10},2:{hp:54,atk:13,def:13,spd:13},3:{hp:74,atk:18,def:17,spd:17}};
 /* rar: spawn rarity label (Common, Uncommon, Rare, Very Rare; legendaries are 'Legendary'). Weights live in RARITY (regions.js).
    Species that evolve carry evoLv (level, 155 scale) and evoBond; school conditions are in data/evolution.js. */
-const ARCH={str:{hp:1,atk:1.2,def:.9,spd:1},tank:{hp:1.15,atk:.95,def:1.2,spd:.85},bal:{hp:1,atk:1,def:1,spd:1},spd:{hp:.9,atk:1,def:.9,spd:1.3},sneak:{hp:.95,atk:1.12,def:.95,spd:1.12}};
+const ARCH={str:{hp:1,atk:1.2,def:.9,spd:1},tank:{hp:1.1,atk:.95,def:1.12,spd:.85},bal:{hp:1,atk:1,def:1,spd:1},spd:{hp:1,atk:1.12,def:1,spd:1.25},sneak:{hp:.95,atk:1.08,def:.9,spd:1.12}};
 const SP={
  smolt:{n:'Smolt',rar:'Common',t:'ember',sc:'ancestral',s:1,evo:'cinderfox',evoLv:32,evoBond:30,arch:'str',body:'blob',pal:['#f08a4b','#ffe3bd','#ffb02e'],feat:['earsRound','crest:1'],lore:'A warm lump with ambitions. Leaves scorch marks on furniture and apologises with its whole face.'},
  cinderfox:{n:'Cinderfox',rar:'Common',t:'ember',sc:'ancestral',s:2,evo:'kilnhound',evoLv:95,evoBond:60,arch:'str',body:'tall',pal:['#e8703a','#ffe0c0','#ffb02e'],feat:['ears','crest:2','tail','whiskers'],lore:'Quick, smug, faintly smoky. Believes every door is a challenge it has already won.'},
@@ -1137,13 +1137,13 @@ ORDER.push('lullamb','nodwool','reverram','fibbit','mirajack');
    Battle fields: pierce:true ignores the target's Guard; sw:[lo,hi] multiplies power by a random value in the range
    (the foe AI counts the middle); vs:{statusId:mult} hits harder when the target has that status. */
 const MV={
- nuzzle:{n:'Nuzzle',t:'neutral',p:30,a:100},headbutt:{n:'Headbutt',t:'neutral',p:52,a:95},
- cinder:{n:'Spit Cinder',t:'ember',p:40,a:100},flare:{n:'Flare Rush',t:'ember',p:58,a:95},singe:{n:'Scorch',t:'ember',p:72,a:90},kindle:{n:'Kindle',t:'ember',p:0,a:100,fx:'focus',d:'Raises Attack'},inferno:{n:'Brand Wave',t:'ember',p:98,a:80},
- leaf:{n:'Leaf Flick',t:'moss',p:40,a:100},snare:{n:'Root Snare',t:'moss',p:22,a:100,fx:'rattle',d:'Lowers Defence'},bramble:{n:'Bramble Lash',t:'moss',p:68,a:95},bask:{n:'Bask',t:'moss',p:0,a:100,fx:'mend',d:'Heals 35%'},overgrow:{n:'Overgrow',t:'moss',p:95,a:85},
- splash:{n:'Drizzle',t:'tide',p:40,a:100},jet:{n:'Brine Jet',t:'tide',p:58,a:95},drench:{n:'Drench',t:'tide',p:68,a:95},tidebrace:{n:'Tide Brace',t:'tide',p:0,a:100,fx:'guard',pri:1,d:'Blocks most damage'},deluge:{n:'Deluge',t:'tide',p:98,a:80},
- nip:{n:'Static Nip',t:'spark',p:40,a:100},zap:{n:'Zap Line',t:'spark',p:58,a:95},jolt:{n:'Jolt',t:'spark',p:70,a:92},charge:{n:'Overcharge',t:'spark',p:0,a:100,fx:'focus',d:'Raises Attack'},arc:{n:'Arc Burst',t:'spark',p:98,a:80},
- gloam:{n:'Gloam Swipe',t:'dusk',p:40,a:100},jinx:{n:'Hex Whisper',t:'dusk',p:22,a:100,fx:'jinx',d:'Lowers Attack'},bite:{n:'Night Bite',t:'dusk',p:66,a:95,fx:'drain',d:'Heals half'},shade:{n:'Shade Veil',t:'dusk',p:0,a:100,fx:'guard',pri:1,d:'Blocks most damage'},pulse:{n:'Umbral Pulse',t:'dusk',p:98,a:80},
- wikilink:{n:'Wikilink',t:'spark',p:56,a:100},dry:{n:'Dry Remark',t:'dusk',p:20,a:100,fx:'jinx',d:'Lowers Attack'},xref:{n:'Cross-Reference',t:'dusk',p:66,a:95,fx:'drain',d:'Heals half'},graph:{n:'Graph View',t:'spark',p:100,a:85}
+ nuzzle:{n:'Nuzzle',t:'neutral',p:38,a:100},headbutt:{n:'Headbutt',t:'neutral',p:56,a:95},
+ cinder:{n:'Spit Cinder',t:'ember',p:50,a:100},flare:{n:'Flare Rush',t:'ember',p:59,a:95},singe:{n:'Scorch',t:'ember',p:66,a:90},kindle:{n:'Kindle',t:'ember',p:0,a:100,fx:'focus',d:'Raises Attack'},inferno:{n:'Brand Wave',t:'ember',p:79,a:80},
+ leaf:{n:'Leaf Flick',t:'moss',p:50,a:100},snare:{n:'Root Snare',t:'moss',p:28,a:100,fx:'rattle',d:'Lowers Defence'},bramble:{n:'Bramble Lash',t:'moss',p:64,a:95},bask:{n:'Bask',t:'moss',p:0,a:100,fx:'mend',d:'Heals 35%'},overgrow:{n:'Overgrow',t:'moss',p:78,a:85},
+ splash:{n:'Drizzle',t:'tide',p:50,a:100},jet:{n:'Brine Jet',t:'tide',p:59,a:95},drench:{n:'Drench',t:'tide',p:64,a:95},tidebrace:{n:'Tide Brace',t:'tide',p:0,a:100,fx:'guard',pri:1,d:'Blocks most damage'},deluge:{n:'Deluge',t:'tide',p:79,a:80},
+ nip:{n:'Static Nip',t:'spark',p:50,a:100},zap:{n:'Zap Line',t:'spark',p:59,a:95},jolt:{n:'Jolt',t:'spark',p:65,a:92},charge:{n:'Overcharge',t:'spark',p:0,a:100,fx:'focus',d:'Raises Attack'},arc:{n:'Arc Burst',t:'spark',p:79,a:80},
+ gloam:{n:'Gloam Swipe',t:'dusk',p:50,a:100},jinx:{n:'Hex Whisper',t:'dusk',p:28,a:100,fx:'jinx',d:'Lowers Attack'},bite:{n:'Night Bite',t:'dusk',p:63,a:95,fx:'drain',d:'Heals half'},shade:{n:'Shade Veil',t:'dusk',p:0,a:100,fx:'guard',pri:1,d:'Blocks most damage'},pulse:{n:'Umbral Pulse',t:'dusk',p:79,a:80},
+ wikilink:{n:'Wikilink',t:'spark',p:58,a:100},dry:{n:'Dry Remark',t:'dusk',p:25,a:100,fx:'jinx',d:'Lowers Attack'},xref:{n:'Cross-Reference',t:'dusk',p:63,a:95,fx:'drain',d:'Heals half'},graph:{n:'Graph View',t:'spark',p:80,a:85}
 };
 const POOL={ember:['cinder','flare','singe','kindle','inferno'],moss:['leaf','snare','bramble','bask','overgrow'],tide:['splash','jet','drench','tidebrace','deluge'],spark:['nip','zap','jolt','charge','arc'],dusk:['gloam','jinx','bite','shade','pulse']};
 /* Per-school learnsets, [[level, moveId], ...] on the 155 scale. Empty until the school move tickets
@@ -2536,7 +2536,7 @@ playRegister({id:'toss-aim',n:'Toss and aim',ready:false,how:'Aim and toss into 
    tick: share of max HP lost each round (per stack); negative heals
    mod: multipliers on atk, def, spd, acc (acc only touches moves aimed at the foe, so a blinded creature can still guard, heal or cleanse)
    skip: chance to lose the turn; ignore: chance to ignore orders and use a random move
-   confuse: chance to hit itself instead of acting (a fixed Power 40 neutral hit with its own Attack on its own Defence, no crit)
+   confuse: chance to hit itself instead of acting (a fixed Power 50 neutral hit with its own Attack on its own Defence, no crit)
    evade: chance that a move aimed at the holder misses (rolled after accuracy; several evade sources multiply)
    trap: cannot swap or flee; seal: one move is disabled; noBuff: stat raises, Guard and boons fail
    swapClear: falls off when the holder is swapped out
@@ -2545,12 +2545,12 @@ playRegister({id:'toss-aim',n:'Toss and aim',ready:false,how:'Aim and toss into 
    txt: battle log lines, {n} is the creature's name, {mv} the sealed move. on: applied, tick: each round, off: wears off, skip: lost turn, ignore: ignored orders, confuse: hit itself
    Tuning is provisional: the school move tickets and the simulator pass set the real numbers. */
 const STATUS={
- bleed:{n:'Bleed',i:'🩸',lbl:'Bleed',bad:true,dur:[3,3],stack:'stack',max:3,tick:.06,txt:{on:'{n} is bleeding.',tick:'{n} bleeds.',off:'{n} stops bleeding.'}},
+ bleed:{n:'Bleed',i:'🩸',lbl:'Bleed',bad:true,dur:[3,3],stack:'stack',max:3,tick:.05,txt:{on:'{n} is bleeding.',tick:'{n} bleeds.',off:'{n} stops bleeding.'}},
  sleep:{n:'Sleep',i:'💤',lbl:'Asleep',bad:true,dur:[1,3],stack:'ignore',skip:1,txt:{on:'{n} drifts off.',skip:'{n} is fast asleep.',off:'{n} wakes up.'}},
  bind:{n:'Bind',i:'⛓️',lbl:'Bound',bad:true,dur:[3,3],stack:'refresh',trap:true,swapClear:true,mod:{spd:.75},txt:{on:'{n} is bound. No running.',off:'{n} slips free.'}},
  seal:{n:'Seal',i:'🔒',lbl:'Sealed',bad:true,dur:[3,3],stack:'refresh',seal:true,txt:{on:'{n} can\'t use {mv}.',off:'{mv} is unsealed.'}},
  expose:{n:'Strip',i:'🕳️',lbl:'Exposed',bad:true,dur:[2,2],stack:'refresh',onApply:'strip',noBuff:true,txt:{on:'{n} is stripped bare.',off:'{n} can steady itself again.'}},
- blind:{n:'Blind',i:'🌑',lbl:'Blinded',bad:true,dur:[3,3],stack:'refresh',mod:{acc:.6},txt:{on:'{n} can\'t see a thing.',off:'{n} can see again.'}},
+ blind:{n:'Blind',i:'🌑',lbl:'Blinded',bad:true,dur:[3,3],stack:'refresh',mod:{acc:.7},txt:{on:'{n} can\'t see a thing.',off:'{n} can see again.'}},
  wither:{n:'Wither',i:'🥀',lbl:'Withered',bad:true,dur:[4,4],stack:'refresh',tick:.03,mod:{atk:.85,def:.85},txt:{on:'{n} begins to wither.',tick:'{n} withers.',off:'{n} perks up.'}},
  entangle:{n:'Entangle',i:'🌿',lbl:'Tangled',bad:true,dur:[3,3],stack:'extend',max:5,resist:['wild'],swapClear:true,mod:{spd:.5},txt:{on:'{n} is tangled up.',off:'{n} tears loose.'}},
  frenzy:{n:'Frenzy',i:'🌀',lbl:'Frenzied',bad:true,dur:[2,3],stack:'refresh',ignore:.5,mod:{atk:1.2},txt:{on:'{n} goes wild.',ignore:'{n} ignores you completely.',off:'{n} calms down.'}}
@@ -2569,18 +2569,18 @@ Object.assign(STATUS,{
 /* When each care status applies. Sulky's ignore chance is cap × (1 − bond/100 × bondCut): about 30% at bond 0, about 9% at bond 100. */
 const CARE={hungry:{belly:30},tired:{energy:25},sulky:{joy:30,cap:.3,bondCut:.7},radiant:{all:70},groggyMin:60};
 Object.assign(MV,{
- or_tap:{n:'Gavel Tap',t:'dusk',p:38,a:100,sc:'order',tier:1,d:'A plain, firm strike'},
+ or_tap:{n:'Gavel Tap',t:'dusk',p:48,a:100,sc:'order',tier:1,d:'A plain, firm strike'},
  or_firm:{n:'Stand Firm',t:'dusk',p:0,a:100,st:{id:'or_bulwark',self:true},sc:'order',tier:1,d:'Bulwark: Defence up for 3 turns'},
- or_clause:{n:'Binding Clause',t:'dusk',p:30,a:100,st:{id:'bind'},sc:'order',tier:2,d:'Binds: slower, no swapping'},
+ or_clause:{n:'Binding Clause',t:'dusk',p:38,a:100,st:{id:'bind'},sc:'order',tier:2,d:'Binds: slower, no swapping'},
  or_rule:{n:'Rule Strike',t:'dusk',p:60,a:95,sc:'order',tier:2,var:{hushling:'Hush Strike'},d:'A measured blow'},
  or_edict:{n:'Edict Shield',t:'dusk',p:0,a:100,pri:1,fx:'guard',st:{id:'or_bulwark',self:true},sc:'order',tier:3,var:{shellby:'Shell Statute'},d:'Blocks most damage, then Bulwark'},
- or_writ:{n:'Writ of Stillness',t:'dusk',p:72,a:95,st:{id:'bind',ch:40},sc:'order',tier:3,var:{murkowl:'Hush Order'},d:'40% to bind'},
- or_decree:{n:'Decree',t:'dusk',p:84,a:95,fx:'rattle',sc:'order',tier:4,d:'Lowers Defence'},
+ or_writ:{n:'Writ of Stillness',t:'dusk',p:66,a:95,st:{id:'bind',ch:40},sc:'order',tier:3,var:{murkowl:'Hush Order'},d:'40% to bind'},
+ or_decree:{n:'Decree',t:'dusk',p:72,a:95,fx:'rattle',sc:'order',tier:4,d:'Lowers Defence'},
  or_ledger:{n:'Iron Ledger',t:'dusk',p:0,a:90,st:{id:'or_shackle'},sc:'order',tier:4,d:'Shackles: much slower, no swapping'},
- or_tidewall:{n:'Tidewall Mandate',t:'tide',p:95,a:90,st:{id:'or_bulwark',ch:50,self:true},sc:'order',tier:5,var:{shellby:'Shellwall Mandate'},d:'50% to raise Bulwark'},
- or_court:{n:'Court of Dusk',t:'dusk',p:100,a:90,st:{id:'bind',ch:35},sc:'order',tier:5,var:{duskwarden:"Warden's Verdict"},d:'35% to bind'},
+ or_tidewall:{n:'Tidewall Mandate',t:'tide',p:78,a:90,st:{id:'or_bulwark',ch:50,self:true},sc:'order',tier:5,var:{shellby:'Shellwall Mandate'},d:'50% to raise Bulwark'},
+ or_court:{n:'Court of Dusk',t:'dusk',p:80,a:90,st:{id:'bind',ch:35},sc:'order',tier:5,var:{duskwarden:"Warden's Verdict"},d:'35% to bind'},
  or_law:{n:'Unbending Law',t:'dusk',p:0,a:100,pri:1,fx:'guard',st:{id:'or_shackle'},sc:'order',tier:6,d:'Blocks most damage and shackles the foe'},
- or_judgement:{n:'Final Judgement',t:'dusk',p:130,a:85,st:{id:'or_shackle',ch:30},sc:'order',tier:6,d:'30% to shackle'}
+ or_judgement:{n:'Final Judgement',t:'dusk',p:95,a:85,st:{id:'or_shackle',ch:30},sc:'order',tier:6,d:'30% to shackle'}
 });
 Object.assign(STATUS,{
  or_bulwark:{n:'Bulwark',i:'🛡️',lbl:'Bulwark',bad:false,dur:[3,3],stack:'refresh',mod:{def:1.35},txt:{on:'{n} plants its feet.',off:'{n} eases its stance.'}},
@@ -2590,18 +2590,18 @@ SC_LEARN.order=[[1,'or_tap'],[1,'or_firm'],[7,'headbutt'],[12,'or_clause'],[12,'
 /* sw:[lo,hi] is Chaos's swingy power: each hit multiplies p by a random value in that range.
    The foe AI weighs these moves at the middle of the range. */
 Object.assign(MV,{
- ch_spark:{n:'Wild Spark',t:'spark',p:40,a:100,sw:[.5,1.5],sc:'chaos',tier:1,var:{zipwing:'Zipzap'},d:'Power swings from 20 to 60'},
+ ch_spark:{n:'Wild Spark',t:'spark',p:45,a:100,sw:[.6,1.4],sc:'chaos',tier:1,var:{zipwing:'Zipzap'},d:'Power swings from 27 to 63'},
  ch_jitter:{n:'Jitter',t:'spark',p:0,a:95,st:{id:'ch_scramble'},sc:'chaos',tier:1,d:'Scrambles: may mix up orders, less accurate'},
- ch_coin:{n:'Coin-Flip Jolt',t:'spark',p:62,a:95,sw:[.3,1.7],sc:'chaos',tier:2,var:{zapbean:'Bean Toss'},d:'Power swings from 19 to 105'},
+ ch_coin:{n:'Coin-Flip Jolt',t:'spark',p:55,a:95,sw:[.6,1.4],sc:'chaos',tier:2,var:{zapbean:'Bean Toss'},d:'Power swings from 33 to 77'},
  ch_rile:{n:'Rile Up',t:'spark',p:0,a:90,st:{id:'frenzy'},sc:'chaos',tier:2,d:'Frenzies the foe: stronger but erratic'},
  ch_overload:{n:'Overload',t:'spark',p:0,a:100,st:{id:'ch_surge',self:true},sc:'chaos',tier:3,d:'Surge: Attack up, Defence and aim down'},
- ch_scatter:{n:'Scatterbolt',t:'spark',p:76,a:85,sw:[.4,1.6],st:{id:'ch_scramble',ch:25},sc:'chaos',tier:3,var:{voltmoth:'Mothstorm Scatter'},d:'Swingy, 25% to scramble'},
- ch_roulette:{n:'Ember Roulette',t:'ember',p:88,a:90,sw:[.2,1.8],sc:'chaos',tier:4,var:{cinderbun:'Bunfire Roulette'},d:'Power swings from 18 to 158'},
- ch_madcap:{n:'Madcap Dive',t:'spark',p:94,a:90,st:{id:'frenzy',self:true},sc:'chaos',tier:4,var:{skybeak:'Skyfall Madcap'},d:'Big hit, then the user goes into a frenzy'},
- ch_maybe:{n:'Storm of Maybe',t:'spark',p:105,a:85,sw:[.3,1.7],sc:'chaos',tier:5,d:'Power swings from 32 to 179'},
- ch_static:{n:'Static Riot',t:'spark',p:96,a:90,st:{id:'ch_scramble',ch:40},sc:'chaos',tier:5,var:{thunderveil:'Veil of Static'},d:'40% to scramble'},
- ch_entropy:{n:'Entropy',t:'spark',p:125,a:80,sw:[.1,2],sc:'chaos',tier:6,var:{jaxen:'Jackpot'},d:'Power swings from 12 to 250'},
- ch_unravel:{n:'Unravel',t:'spark',p:110,a:90,st:{id:'frenzy',ch:50},sc:'chaos',tier:6,d:'50% to frenzy the foe'}
+ ch_scatter:{n:'Scatterbolt',t:'spark',p:61,a:85,sw:[.6,1.4],st:{id:'ch_scramble',ch:25},sc:'chaos',tier:3,var:{voltmoth:'Mothstorm Scatter'},d:'Swingy, 25% to scramble'},
+ ch_roulette:{n:'Ember Roulette',t:'ember',p:67,a:90,sw:[.6,1.4],sc:'chaos',tier:4,var:{cinderbun:'Bunfire Roulette'},d:'Power swings from 40 to 94'},
+ ch_madcap:{n:'Madcap Dive',t:'spark',p:77,a:90,st:{id:'frenzy',self:true},sc:'chaos',tier:4,var:{skybeak:'Skyfall Madcap'},d:'Big hit, then the user goes into a frenzy'},
+ ch_maybe:{n:'Storm of Maybe',t:'spark',p:75,a:85,sw:[.6,1.4],sc:'chaos',tier:5,d:'Power swings from 45 to 105'},
+ ch_static:{n:'Static Riot',t:'spark',p:78,a:90,st:{id:'ch_scramble',ch:40},sc:'chaos',tier:5,var:{thunderveil:'Veil of Static'},d:'40% to scramble'},
+ ch_entropy:{n:'Entropy',t:'spark',p:84,a:80,sw:[.6,1.4],sc:'chaos',tier:6,var:{jaxen:'Jackpot'},d:'Power swings from 50 to 118'},
+ ch_unravel:{n:'Unravel',t:'spark',p:85,a:90,st:{id:'frenzy',ch:50},sc:'chaos',tier:6,d:'50% to frenzy the foe'}
 });
 Object.assign(STATUS,{
  ch_scramble:{n:'Scramble',i:'🎲',lbl:'Scrambled',bad:true,dur:[2,2],stack:'refresh',ignore:.3,mod:{acc:.85},txt:{on:'{n} gets its wires crossed.',ignore:'{n} mixes up its orders.',off:'{n} unscrambles.'}},
@@ -2609,18 +2609,18 @@ Object.assign(STATUS,{
 });
 SC_LEARN.chaos=[[1,'ch_spark'],[1,'ch_jitter'],[7,'headbutt'],[12,'ch_coin'],[12,'ch_rile'],[30,'ch_overload'],[30,'ch_scatter'],[55,'ch_roulette'],[55,'ch_madcap'],[85,'ch_maybe'],[85,'ch_static'],[125,'ch_entropy'],[125,'ch_unravel']];
 Object.assign(MV,{
- ru_scratch:{n:'Scratch Glyph',t:'moss',p:38,a:100,sc:'rune',tier:1,d:'A quick carved mark'},
+ ru_scratch:{n:'Scratch Glyph',t:'moss',p:48,a:100,sc:'rune',tier:1,d:'A quick carved mark'},
  ru_inscribe:{n:'Inscribe',t:'dusk',p:0,a:100,st:{id:'ru_inscribed',self:true},sc:'rune',tier:1,d:'Inscribed: Attack and aim up for 3 turns'},
  ru_seal:{n:'Sealing Mark',t:'dusk',p:0,a:95,st:{id:'seal'},sc:'rune',tier:2,d:"Seals the foe's last move"},
- ru_etch:{n:'Etched Stone',t:'moss',p:62,a:95,sc:'rune',tier:2,var:{geodrake:'Geode Etch'},d:'A precise, heavy strike'},
- ru_brand:{n:'Runebrand',t:'dusk',p:70,a:95,st:{id:'seal',ch:35},sc:'rune',tier:3,d:'35% to seal a move'},
+ ru_etch:{n:'Etched Stone',t:'moss',p:61,a:95,sc:'rune',tier:2,var:{geodrake:'Geode Etch'},d:'A precise, heavy strike'},
+ ru_brand:{n:'Runebrand',t:'dusk',p:62,a:95,st:{id:'seal',ch:35},sc:'rune',tier:3,d:'35% to seal a move'},
  ru_redraw:{n:'Erase and Redraw',t:'dusk',p:0,a:100,fx:'cleanse',st:{id:'ru_inscribed',self:true},sc:'rune',tier:3,d:'Clears afflictions, then Inscribed'},
  ru_lock:{n:'Lockrune',t:'dusk',p:0,a:90,st:{id:'ru_lock'},sc:'rune',tier:4,d:'Locks a second move and blocks stat raises'},
- ru_quake:{n:'Glyphquake',t:'moss',p:88,a:90,fx:'rattle',sc:'rune',tier:4,var:{geodrake:'Geoglyph Quake'},d:'Lowers Defence'},
- ru_script:{n:'Binding Script',t:'dusk',p:100,a:90,st:{id:'seal',ch:40},sc:'rune',tier:5,d:'40% to seal a move'},
- ru_sigil:{n:'Cinder Sigil',t:'ember',p:92,a:100,st:{id:'ru_inscribed',ch:50,self:true},sc:'rune',tier:5,d:'50% to become Inscribed'},
- ru_truename:{n:'True Name',t:'moss',p:125,a:100,sc:'rune',tier:6,d:'Exact. Never misses unless blinded'},
- ru_grandseal:{n:'Grand Seal',t:'dusk',p:115,a:90,st:{id:'ru_lock',ch:50},sc:'rune',tier:6,d:'50% to lock a move'}
+ ru_quake:{n:'Glyphquake',t:'moss',p:74,a:90,fx:'rattle',sc:'rune',tier:4,var:{geodrake:'Geoglyph Quake'},d:'Lowers Defence'},
+ ru_script:{n:'Binding Script',t:'dusk',p:80,a:90,st:{id:'seal',ch:40},sc:'rune',tier:5,d:'40% to seal a move'},
+ ru_sigil:{n:'Cinder Sigil',t:'ember',p:76,a:100,st:{id:'ru_inscribed',ch:50,self:true},sc:'rune',tier:5,d:'50% to become Inscribed'},
+ ru_truename:{n:'True Name',t:'moss',p:93,a:100,sc:'rune',tier:6,d:'Exact. Never misses unless blinded'},
+ ru_grandseal:{n:'Grand Seal',t:'dusk',p:88,a:90,st:{id:'ru_lock',ch:50},sc:'rune',tier:6,d:'50% to lock a move'}
 });
 Object.assign(STATUS,{
  ru_inscribed:{n:'Inscribed',i:'✒️',lbl:'Inscribed',bad:false,dur:[3,3],stack:'refresh',mod:{atk:1.15,acc:1.2},txt:{on:'{n} draws a rune on itself.',off:"{n}'s rune fades."}},
@@ -2632,18 +2632,18 @@ SC_LEARN.rune=[[1,'ru_scratch'],[1,'ru_inscribe'],[7,'headbutt'],[12,'ru_seal'],
    Nightmare hits a sleeping or drowsy target harder (vs field).
    Learnset is weakest first, because bestFour takes the last four learned. */
 Object.assign(MV,{
- dr_wisp:{n:'Mist Tap',t:'dusk',p:38,a:100,sc:'dream',tier:1},
+ dr_wisp:{n:'Mist Tap',t:'dusk',p:48,a:100,sc:'dream',tier:1},
  dr_lull:{n:'Lullaby',t:'dusk',p:0,a:70,sc:'dream',tier:1,st:{id:'sleep'},d:'Puts the foe to sleep'},
- dr_haze:{n:'Haze Wash',t:'tide',p:55,a:95,sc:'dream',tier:2,st:{id:'dr_daze',ch:25},d:'May daze'},
+ dr_haze:{n:'Haze Wash',t:'tide',p:58,a:95,sc:'dream',tier:2,st:{id:'dr_daze',ch:25},d:'May daze'},
  dr_lucid:{n:'Lucid Turn',t:'dusk',p:0,a:100,sc:'dream',tier:2,st:{id:'dr_lucid',self:true},d:'Raises aim and speed'},
- dr_drift:{n:'Drift Strike',t:'dusk',p:72,a:95,sc:'dream',tier:3,st:{id:'dr_drowse',ch:30},d:'May make drowsy'},
+ dr_drift:{n:'Drift Strike',t:'dusk',p:66,a:95,sc:'dream',tier:3,st:{id:'dr_drowse',ch:30},d:'May make drowsy'},
  dr_mirage:{n:'Mirage',t:'dusk',p:0,a:90,sc:'dream',tier:3,st:{id:'dr_daze'},d:'Dazes the foe'},
- dr_reverie:{n:'Reverie Lash',t:'tide',p:86,a:90,sc:'dream',tier:4,fx:'jinx',d:'Lowers Attack'},
+ dr_reverie:{n:'Reverie Lash',t:'tide',p:73,a:90,sc:'dream',tier:4,fx:'jinx',d:'Lowers Attack'},
  dr_lids:{n:'Heavy Lids',t:'dusk',p:0,a:95,sc:'dream',tier:4,st:{id:'dr_drowse'},d:'Makes the foe drowsy'},
- dr_phantasm:{n:'Phantasm',t:'dusk',p:100,a:90,sc:'dream',tier:5,st:{id:'dr_daze',ch:30},d:'May daze',var:{gloamgem:'Third-Eye Phantasm'}},
+ dr_phantasm:{n:'Phantasm',t:'dusk',p:80,a:90,sc:'dream',tier:5,st:{id:'dr_daze',ch:30},d:'May daze',var:{gloamgem:'Third-Eye Phantasm'}},
  dr_cradle:{n:'Cradle Song',t:'dusk',p:0,a:85,sc:'dream',tier:5,st:{id:'sleep'},d:'Puts the foe to sleep'},
- dr_nightmare:{n:'Nightmare',t:'dusk',p:125,a:85,sc:'dream',tier:6,st:{id:'dr_drowse',ch:40},vs:{sleep:1.5,dr_drowse:1.25},d:'Worse for the sleepy, may make drowsy'},
- dr_dreamfall:{n:'Dreamfall',t:'tide',p:134,a:80,sc:'dream',tier:6,st:{id:'dr_daze',ch:30},d:'May daze',var:{noodlefin:'Long Dream'}}
+ dr_nightmare:{n:'Nightmare',t:'dusk',p:93,a:85,sc:'dream',tier:6,st:{id:'dr_drowse',ch:40},vs:{sleep:1.5,dr_drowse:1.25},d:'Worse for the sleepy, may make drowsy'},
+ dr_dreamfall:{n:'Dreamfall',t:'tide',p:97,a:80,sc:'dream',tier:6,st:{id:'dr_daze',ch:30},d:'May daze',var:{noodlefin:'Long Dream'}}
 });
 Object.assign(STATUS,{
  dr_daze:{n:'Daze',i:'💫',lbl:'Dazed',bad:true,dur:[2,3],stack:'refresh',confuse:.33,txt:{on:'{n} looks lost.',confuse:'{n} lashes out at itself.',off:'{n} snaps out of it.'}},
@@ -2656,18 +2656,18 @@ SC_LEARN.dream=[[1,'dr_wisp'],[6,'dr_lull'],[10,'headbutt'],[12,'dr_haze'],[18,'
    Exsanguinate hits a bleeding target harder (vs field).
    Learnset is weakest first, because bestFour takes the last four learned. */
 Object.assign(MV,{
- bl_nick:{n:'Nick',t:'neutral',p:36,a:100,sc:'blood',tier:1,st:{id:'bleed',ch:30},d:'May cause bleeding',var:{sailfang:'Fin Nick'}},
- bl_sip:{n:'Sip',t:'dusk',p:40,a:100,sc:'blood',tier:1,fx:'drain',d:'Heals half'},
- bl_letting:{n:'Bloodletting',t:'tide',p:56,a:95,sc:'blood',tier:2,st:{id:'bleed',ch:50},d:'May cause bleeding'},
+ bl_nick:{n:'Nick',t:'neutral',p:45,a:100,sc:'blood',tier:1,st:{id:'bleed',ch:30},d:'May cause bleeding',var:{sailfang:'Fin Nick'}},
+ bl_sip:{n:'Sip',t:'dusk',p:50,a:100,sc:'blood',tier:1,fx:'drain',d:'Heals half'},
+ bl_letting:{n:'Bloodletting',t:'tide',p:58,a:95,sc:'blood',tier:2,st:{id:'bleed',ch:50},d:'May cause bleeding'},
  bl_rush:{n:'Bloodrush',t:'dusk',p:0,a:100,sc:'blood',tier:2,st:{id:'bl_rush',self:true},d:'Attack up, costs HP each round'},
- bl_leech:{n:'Leech Bite',t:'dusk',p:70,a:95,sc:'blood',tier:3,fx:'drain',d:'Heals half'},
- bl_rake:{n:'Vein Rake',t:'tide',p:62,a:95,sc:'blood',tier:3,st:{id:'bleed'},d:'Causes bleeding'},
- bl_pulse:{n:'Pulse Drain',t:'dusk',p:86,a:90,sc:'blood',tier:4,fx:'drain',st:{id:'bleed',ch:30},d:'Heals half, may cause bleeding'},
- bl_hemo:{n:'Hemorrhage',t:'tide',p:92,a:85,sc:'blood',tier:4,st:{id:'bleed',ch:50},d:'May cause bleeding'},
- bl_feast:{n:'Feast',t:'dusk',p:100,a:90,sc:'blood',tier:5,fx:'drain',d:'Heals half'},
- bl_vein:{n:'Open Vein',t:'tide',p:118,a:90,sc:'blood',tier:5,st:{id:'bleed',self:true},d:'Huge hit, the user bleeds'},
- bl_exsang:{n:'Exsanguinate',t:'dusk',p:125,a:85,sc:'blood',tier:6,fx:'drain',st:{id:'bleed',ch:40},vs:{bleed:1.5},d:'Heals half, worse for the bleeding',var:{sailfang:'Red Sail'}},
- bl_price:{n:'Lifeprice',t:'tide',p:136,a:80,sc:'blood',tier:6,st:{id:'bl_rush',self:true},d:'Then Bloodrush'}
+ bl_leech:{n:'Leech Bite',t:'dusk',p:65,a:95,sc:'blood',tier:3,fx:'drain',d:'Heals half'},
+ bl_rake:{n:'Vein Rake',t:'tide',p:61,a:95,sc:'blood',tier:3,st:{id:'bleed'},d:'Causes bleeding'},
+ bl_pulse:{n:'Pulse Drain',t:'dusk',p:73,a:90,sc:'blood',tier:4,fx:'drain',st:{id:'bleed',ch:30},d:'Heals half, may cause bleeding'},
+ bl_hemo:{n:'Hemorrhage',t:'tide',p:76,a:85,sc:'blood',tier:4,st:{id:'bleed',ch:50},d:'May cause bleeding'},
+ bl_feast:{n:'Feast',t:'dusk',p:80,a:90,sc:'blood',tier:5,fx:'drain',d:'Heals half'},
+ bl_vein:{n:'Open Vein',t:'tide',p:85,a:90,sc:'blood',tier:5,st:{id:'bleed',self:true},d:'Huge hit, the user bleeds'},
+ bl_exsang:{n:'Exsanguinate',t:'dusk',p:93,a:85,sc:'blood',tier:6,fx:'drain',st:{id:'bleed',ch:40},vs:{bleed:1.5},d:'Heals half, worse for the bleeding',var:{sailfang:'Red Sail'}},
+ bl_price:{n:'Lifeprice',t:'tide',p:88,a:80,sc:'blood',tier:6,st:{id:'bl_rush',self:true},d:'Then Bloodrush'}
 });
 Object.assign(STATUS,{
  bl_rush:{n:'Bloodrush',i:'❤️‍🔥',lbl:'Bloodrush',bad:false,dur:[3,3],stack:'refresh',tick:.05,mod:{atk:1.35},txt:{on:'{n}\'s blood runs hot.',tick:'{n} pays in blood.',off:'{n}\'s pulse slows.'}}
@@ -2678,18 +2678,18 @@ SC_LEARN.blood=[[1,'bl_nick'],[6,'bl_sip'],[10,'headbutt'],[12,'bl_letting'],[18
    vo_fade is a damage-over-time status that Blood shrugs off: living blood refuses emptiness.
    No Void species exist yet, so no line-specific names. Learnset is weakest first. */
 Object.assign(MV,{
- vo_erase:{n:'Erase',t:'neutral',p:38,a:100,sc:'void',tier:1},
+ vo_erase:{n:'Erase',t:'neutral',p:48,a:100,sc:'void',tier:1},
  vo_unravel:{n:'Unravel',t:'dusk',p:0,a:95,sc:'void',tier:1,st:{id:'expose'},d:'Strips raised stats and Guard'},
- vo_gnaw:{n:'Gnaw of Nothing',t:'dusk',p:56,a:95,sc:'void',tier:2,st:{id:'vo_fade',ch:30},d:'May make the foe fade'},
+ vo_gnaw:{n:'Gnaw of Nothing',t:'dusk',p:58,a:95,sc:'void',tier:2,st:{id:'vo_fade',ch:30},d:'May make the foe fade'},
  vo_undo:{n:'Undo',t:'dusk',p:0,a:90,sc:'void',tier:2,st:{id:'vo_unmade'},d:'Weakens the foe'},
- vo_through:{n:'Pass Through',t:'dusk',p:70,a:95,sc:'void',tier:3,pierce:true,d:'Ignores Guard'},
+ vo_through:{n:'Pass Through',t:'dusk',p:65,a:95,sc:'void',tier:3,pierce:true,d:'Ignores Guard'},
  vo_fadeout:{n:'Fade Out',t:'dusk',p:0,a:90,sc:'void',tier:3,st:{id:'vo_fade'},d:'Makes the foe fade'},
- vo_maw:{n:'Open Maw',t:'dusk',p:88,a:90,sc:'void',tier:4,st:{id:'expose',ch:30},d:'May strip the foe'},
- vo_absence:{n:'Absence',t:'dusk',p:84,a:95,sc:'void',tier:4,pierce:true,st:{id:'vo_unmade',ch:30},d:'Ignores Guard, may weaken'},
- vo_swallow:{n:'Swallow',t:'dusk',p:100,a:90,sc:'void',tier:5,st:{id:'vo_fade',ch:30},d:'May make the foe fade'},
- vo_nothing:{n:'Nothing Left',t:'dusk',p:108,a:85,sc:'void',tier:5,pierce:true,st:{id:'expose',ch:40},d:'Ignores Guard, may strip'},
- vo_unmake:{n:'Unmake',t:'dusk',p:125,a:85,sc:'void',tier:6,pierce:true,st:{id:'vo_unmade',ch:40},d:'Ignores Guard, may weaken'},
- vo_horizon:{n:'Event Horizon',t:'dusk',p:136,a:80,sc:'void',tier:6,st:{id:'vo_fade',ch:50},d:'May make the foe fade'}
+ vo_maw:{n:'Open Maw',t:'dusk',p:74,a:90,sc:'void',tier:4,st:{id:'expose',ch:30},d:'May strip the foe'},
+ vo_absence:{n:'Absence',t:'dusk',p:72,a:95,sc:'void',tier:4,pierce:true,st:{id:'vo_unmade',ch:30},d:'Ignores Guard, may weaken'},
+ vo_swallow:{n:'Swallow',t:'dusk',p:80,a:90,sc:'void',tier:5,st:{id:'vo_fade',ch:30},d:'May make the foe fade'},
+ vo_nothing:{n:'Nothing Left',t:'dusk',p:84,a:85,sc:'void',tier:5,pierce:true,st:{id:'expose',ch:40},d:'Ignores Guard, may strip'},
+ vo_unmake:{n:'Unmake',t:'dusk',p:93,a:85,sc:'void',tier:6,pierce:true,st:{id:'vo_unmade',ch:40},d:'Ignores Guard, may weaken'},
+ vo_horizon:{n:'Event Horizon',t:'dusk',p:98,a:80,sc:'void',tier:6,st:{id:'vo_fade',ch:50},d:'May make the foe fade'}
 });
 Object.assign(STATUS,{
  vo_unmade:{n:'Unmade',i:'🫥',lbl:'Unmade',bad:true,dur:[3,3],stack:'refresh',mod:{def:.75,atk:.9},txt:{on:'Parts of {n} are missing.',off:'{n} fills back in.'}},
@@ -2701,18 +2701,18 @@ SC_LEARN.void=[[1,'vo_erase'],[6,'vo_unravel'],[10,'headbutt'],[12,'vo_gnaw'],[1
    - New statuses go into STATUS below (fields: see data/statuses.js).
    - SC_LEARN.light is the learnset, [[level, moveId], ...] on the 155 scale, weakest first. */
 Object.assign(MV,{
- li_glint:{n:'Glint',t:'dusk',p:40,a:100,sc:'light',tier:1,var:{wickle:'Wick Spark'}},
+ li_glint:{n:'Glint',t:'dusk',p:50,a:100,sc:'light',tier:1,var:{wickle:'Wick Spark'}},
  li_flash:{n:'Flash',t:'dusk',p:0,a:90,st:{id:'blind'},d:'Blinds the foe',sc:'light',tier:1,var:{moonmoth:'Moonflash'}},
- li_ray:{n:'Kindled Ray',t:'ember',p:55,a:95,st:{id:'li_sear',ch:20},d:'May sear',sc:'light',tier:2},
+ li_ray:{n:'Kindled Ray',t:'ember',p:58,a:95,st:{id:'li_sear',ch:20},d:'May sear',sc:'light',tier:2},
  li_dawnwash:{n:'Dawnwash',t:'ember',p:0,a:100,fx:'cleanse',st:{id:'li_halo',self:true},d:'Cleanses self, raises Defence',sc:'light',tier:2},
- li_glare:{n:'Glare',t:'dusk',p:62,a:95,st:{id:'blind',ch:30},d:'May blind',sc:'light',tier:2},
- li_lantern:{n:'Lantern Beam',t:'ember',p:75,a:95,st:{id:'li_sear',ch:30},d:'May sear',sc:'light',tier:3,var:{cindergourd:'Gourd Lantern'}},
+ li_glare:{n:'Glare',t:'dusk',p:61,a:95,st:{id:'blind',ch:30},d:'May blind',sc:'light',tier:2},
+ li_lantern:{n:'Lantern Beam',t:'ember',p:68,a:95,st:{id:'li_sear',ch:30},d:'May sear',sc:'light',tier:3,var:{cindergourd:'Gourd Lantern'}},
  li_warmth:{n:'Warm Light',t:'ember',p:0,a:100,fx:'mend',d:'Heals 35%',sc:'light',tier:3},
- li_truth:{n:'Truthsear',t:'ember',p:88,a:90,st:{id:'li_sear',ch:40},d:'May sear',sc:'light',tier:4},
- li_dawn:{n:'Blinding Dawn',t:'dusk',p:80,a:90,st:{id:'blind',ch:50},d:'Often blinds',sc:'light',tier:4},
- li_noon:{n:'High Noon',t:'dusk',p:105,a:85,st:{id:'li_halo',self:true,ch:30},d:'May raise own Defence',sc:'light',tier:5},
+ li_truth:{n:'Truthsear',t:'ember',p:74,a:90,st:{id:'li_sear',ch:40},d:'May sear',sc:'light',tier:4},
+ li_dawn:{n:'Blinding Dawn',t:'dusk',p:70,a:90,st:{id:'blind',ch:50},d:'Often blinds',sc:'light',tier:4},
+ li_noon:{n:'High Noon',t:'dusk',p:83,a:85,st:{id:'li_halo',self:true,ch:30},d:'May raise own Defence',sc:'light',tier:5},
  li_sanctify:{n:'Sanctify',t:'ember',p:0,a:100,fx:'cleanse',st:{id:'li_radiant',self:true},d:'Cleanses self, sharpens aim and Attack',sc:'light',tier:5},
- li_sunfall:{n:'Sunfall',t:'ember',p:130,a:80,st:{id:'li_sear',ch:50},d:'Often sears',sc:'light',tier:6}
+ li_sunfall:{n:'Sunfall',t:'ember',p:95,a:80,st:{id:'li_sear',ch:50},d:'Often sears',sc:'light',tier:6}
 });
 Object.assign(STATUS,{
  li_sear:{n:'Sear',i:'☀️',lbl:'Seared',bad:true,dur:[3,3],stack:'refresh',tick:.04,mod:{def:.9},txt:{on:'{n} is seared by the light.',tick:'{n} smoulders.',off:'{n} cools off.'}},
@@ -2726,18 +2726,18 @@ SC_LEARN.light=[[1,'li_glint'],[5,'li_flash'],[9,'headbutt'],[12,'li_ray'],[18,'
    - SC_LEARN.shadow is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
    sh_shroud's evade field is the chance a foe's aimed move misses its holder, rolled after accuracy. */
 Object.assign(MV,{
- sh_flicker:{n:'Shade Flick',t:'dusk',p:36,a:100,pri:1,d:'Strikes first',sc:'shadow',tier:1,var:{gloamlet:'Gloam Flick'}},
+ sh_flicker:{n:'Shade Flick',t:'dusk',p:45,a:100,pri:1,d:'Strikes first',sc:'shadow',tier:1,var:{gloamlet:'Gloam Flick'}},
  sh_murk:{n:'Murk',t:'dusk',p:0,a:90,st:{id:'blind'},d:'Blinds the foe',sc:'shadow',tier:1},
- sh_cut:{n:'Night Cut',t:'dusk',p:56,a:95,st:{id:'blind',ch:20},d:'May blind',sc:'shadow',tier:2},
+ sh_cut:{n:'Night Cut',t:'dusk',p:58,a:95,st:{id:'blind',ch:20},d:'May blind',sc:'shadow',tier:2},
  sh_fade:{n:'Fade',t:'dusk',p:0,a:100,pri:1,st:{id:'sh_shroud',self:true},d:'Hard to hit, faster',sc:'shadow',tier:2,var:{vesperling:'Vesper Fade'}},
- sh_stalk:{n:'Stalk',t:'dusk',p:48,a:100,pri:1,d:'Strikes first',sc:'shadow',tier:2},
- sh_fang:{n:'Dusk Fang',t:'dusk',p:74,a:95,st:{id:'blind',ch:30},d:'May blind',sc:'shadow',tier:3},
+ sh_stalk:{n:'Stalk',t:'dusk',p:54,a:100,pri:1,d:'Strikes first',sc:'shadow',tier:2},
+ sh_fang:{n:'Dusk Fang',t:'dusk',p:67,a:95,st:{id:'blind',ch:30},d:'May blind',sc:'shadow',tier:3},
  sh_whisper:{n:'Whisper in the Dark',t:'dusk',p:0,a:95,st:{id:'sh_dread'},d:'Fills the foe with dread',sc:'shadow',tier:3,var:{umbralisk:'Umbral Stare'}},
- sh_knife:{n:'Knife in the Dark',t:'dusk',p:70,a:95,pri:1,d:'Strikes first',sc:'shadow',tier:4},
- sh_nightfall:{n:'Nightfall',t:'dusk',p:88,a:90,st:{id:'sh_dread',ch:30},d:'May cause dread',sc:'shadow',tier:4},
+ sh_knife:{n:'Knife in the Dark',t:'dusk',p:65,a:95,pri:1,d:'Strikes first',sc:'shadow',tier:4},
+ sh_nightfall:{n:'Nightfall',t:'dusk',p:74,a:90,st:{id:'sh_dread',ch:30},d:'May cause dread',sc:'shadow',tier:4},
  sh_meld:{n:'Shadowmeld',t:'dusk',p:60,a:100,pri:1,st:{id:'sh_shroud',self:true},d:'Strikes first, then hides',sc:'shadow',tier:5},
- sh_eclipse:{n:'Eclipse',t:'dusk',p:95,a:90,st:{id:'blind',ch:50},d:'Often blinds',sc:'shadow',tier:5},
- sh_dark:{n:'Total Dark',t:'dusk',p:128,a:80,st:{id:'sh_dread',ch:40},d:'May cause dread',sc:'shadow',tier:6}
+ sh_eclipse:{n:'Eclipse',t:'dusk',p:78,a:90,st:{id:'blind',ch:50},d:'Often blinds',sc:'shadow',tier:5},
+ sh_dark:{n:'Total Dark',t:'dusk',p:89,a:80,st:{id:'sh_dread',ch:40},d:'May cause dread',sc:'shadow',tier:6}
 });
 Object.assign(STATUS,{
  sh_shroud:{n:'Shroud',i:'🌫️',lbl:'Shrouded',bad:false,dur:[2,3],stack:'refresh',evade:.3,mod:{spd:1.25},txt:{on:'{n} melts into the dark.',off:'{n} steps out of hiding.'}},
@@ -2750,18 +2750,18 @@ SC_LEARN.shadow=[[1,'sh_flicker'],[5,'sh_murk'],[9,'headbutt'],[12,'sh_cut'],[18
    - New statuses go into STATUS below (fields: see data/statuses.js).
    - SC_LEARN.hollow is the learnset, [[level, moveId], ...] on the 155 scale, weakest first. */
 Object.assign(MV,{
- ho_touch:{n:'Cold Touch',t:'tide',p:40,a:100,sc:'hollow',tier:1,var:{drip:'Cold Drip'}},
+ ho_touch:{n:'Cold Touch',t:'tide',p:50,a:100,sc:'hollow',tier:1,var:{drip:'Cold Drip'}},
  ho_wilt:{n:'Wilt',t:'tide',p:0,a:95,st:{id:'wither'},d:'Withers the foe',sc:'hollow',tier:1},
- ho_gnaw:{n:'Gnaw',t:'tide',p:52,a:95,fx:'drain',st:{id:'ho_chill',ch:20},d:'Heals half, may chill',sc:'hollow',tier:2,var:{brinefin:'Brine Gnaw'}},
+ ho_gnaw:{n:'Gnaw',t:'tide',p:56,a:95,fx:'drain',st:{id:'ho_chill',ch:20},d:'Heals half, may chill',sc:'hollow',tier:2,var:{brinefin:'Brine Gnaw'}},
  ho_gravechill:{n:'Grave Chill',t:'tide',p:0,a:95,st:{id:'ho_chill'},d:'Chills the foe',sc:'hollow',tier:2},
- ho_siphon:{n:'Siphon Warmth',t:'tide',p:62,a:95,st:{id:'wither',ch:30},d:'May wither',sc:'hollow',tier:2},
- ho_blight:{n:'Blight',t:'moss',p:70,a:95,st:{id:'ho_blight',ch:40},d:'May blight',sc:'hollow',tier:3},
+ ho_siphon:{n:'Siphon Warmth',t:'tide',p:61,a:95,st:{id:'wither',ch:30},d:'May wither',sc:'hollow',tier:2},
+ ho_blight:{n:'Blight',t:'moss',p:65,a:95,st:{id:'ho_blight',ch:40},d:'May blight',sc:'hollow',tier:3},
  ho_rot:{n:'Rot Seed',t:'moss',p:0,a:90,st:{id:'ho_blight'},d:'Blights the foe (stacks)',sc:'hollow',tier:3},
- ho_devour:{n:'Devour Hope',t:'tide',p:80,a:90,fx:'drain',d:'Heals half',sc:'hollow',tier:4},
- ho_frost:{n:'Deathfrost',t:'tide',p:85,a:90,st:{id:'ho_chill',ch:40},d:'May chill',sc:'hollow',tier:4,var:{tidehollow:'Drowned Tide'}},
- ho_harrow:{n:'Harrowing',t:'tide',p:95,a:90,st:{id:'ho_blight',ch:50},d:'Often blights',sc:'hollow',tier:5},
- ho_feast:{n:'Grave Feast',t:'tide',p:100,a:85,fx:'drain',d:'Heals half',sc:'hollow',tier:5},
- ho_hunger:{n:'Endless Hunger',t:'tide',p:125,a:80,st:{id:'wither',ch:60},d:'Often withers',sc:'hollow',tier:6}
+ ho_devour:{n:'Devour Hope',t:'tide',p:70,a:90,fx:'drain',d:'Heals half',sc:'hollow',tier:4},
+ ho_frost:{n:'Deathfrost',t:'tide',p:73,a:90,st:{id:'ho_chill',ch:40},d:'May chill',sc:'hollow',tier:4,var:{tidehollow:'Drowned Tide'}},
+ ho_harrow:{n:'Harrowing',t:'tide',p:78,a:90,st:{id:'ho_blight',ch:50},d:'Often blights',sc:'hollow',tier:5},
+ ho_feast:{n:'Grave Feast',t:'tide',p:80,a:85,fx:'drain',d:'Heals half',sc:'hollow',tier:5},
+ ho_hunger:{n:'Endless Hunger',t:'tide',p:93,a:80,st:{id:'wither',ch:60},d:'Often withers',sc:'hollow',tier:6}
 });
 Object.assign(STATUS,{
  ho_chill:{n:'Chill',i:'🥶',lbl:'Chilled',bad:true,dur:[2,3],stack:'extend',max:5,immune:['hollow'],mod:{spd:.7,atk:.9},txt:{on:'A grave chill seeps into {n}.',off:'{n} warms up.'}},
@@ -2776,18 +2776,18 @@ SC_LEARN.hollow=[[1,'ho_touch'],[5,'ho_wilt'],[9,'headbutt'],[12,'ho_gnaw'],[18,
    - New statuses go into STATUS below (fields: see data/statuses.js).
    - SC_LEARN.ancestral is the learnset, [[level, moveId], ...] on the 155 scale, weakest first. */
 Object.assign(MV,{
- an_spark:{n:'Hearth Spark',t:'ember',p:40,a:100,sc:'ancestral',tier:1},
+ an_spark:{n:'Hearth Spark',t:'ember',p:50,a:100,sc:'ancestral',tier:1},
  an_call:{n:'Name Call',t:'neutral',p:0,a:100,st:{id:'an_ward',self:true},sc:'ancestral',tier:1,var:{totemarch:'Totem Call'},d:'Ward: Defence up for 3 turns'},
- an_heirloom:{n:'Heirloom Strike',t:'neutral',p:62,a:95,sc:'ancestral',tier:2},
+ an_heirloom:{n:'Heirloom Strike',t:'neutral',p:63,a:95,sc:'ancestral',tier:2},
  an_tend:{n:'Tend the Fire',t:'ember',p:0,a:100,st:{id:'an_hearth',self:true},sc:'ancestral',tier:2,var:{ingleward:'Inglenook'},d:'Heals 6% a round for 5 turns'},
- an_kinblow:{n:'Kinblow',t:'neutral',p:72,a:95,st:{id:'an_ward',ch:30,self:true},sc:'ancestral',tier:3,var:{cinderfox:'Fox-Kin Pounce'},d:'30%: Ward on self'},
+ an_kinblow:{n:'Kinblow',t:'neutral',p:69,a:95,st:{id:'an_ward',ch:30,self:true},sc:'ancestral',tier:3,var:{cinderfox:'Fox-Kin Pounce'},d:'30%: Ward on self'},
  an_vigil:{n:'Vigil',t:'neutral',p:0,a:100,fx:'guard',pri:1,st:{id:'an_ward',self:true},sc:'ancestral',tier:3,var:{cairnold:'Cairn Vigil'},d:'Blocks most damage, then Ward'},
- an_ashes:{n:'Ash of Elders',t:'ember',p:80,a:95,st:{id:'an_hearth',ch:40,self:true},sc:'ancestral',tier:4,d:'40%: Hearthwarm on self'},
- an_rest:{n:'Lay to Rest',t:'neutral',p:76,a:95,fx:'jinx',sc:'ancestral',tier:4,d:'Lowers Attack'},
- an_lineage:{n:'Long Lineage',t:'neutral',p:100,a:90,sc:'ancestral',tier:5},
+ an_ashes:{n:'Ash of Elders',t:'ember',p:70,a:95,st:{id:'an_hearth',ch:40,self:true},sc:'ancestral',tier:4,d:'40%: Hearthwarm on self'},
+ an_rest:{n:'Lay to Rest',t:'neutral',p:71,a:95,fx:'jinx',sc:'ancestral',tier:4,d:'Lowers Attack'},
+ an_lineage:{n:'Long Lineage',t:'neutral',p:84,a:90,sc:'ancestral',tier:5},
  an_kiln:{n:'Kiln Heart',t:'ember',p:0,a:100,fx:'mend',st:{id:'an_hearth',self:true},sc:'ancestral',tier:5,var:{kilnhound:'Furnace Heart'},d:'Heals 35%, then Hearthwarm'},
  an_rite:{n:'Rite of Names',t:'neutral',p:0,a:100,st:{id:'an_honor',self:true},sc:'ancestral',tier:6,d:'Honored: Attack and Defence up for 3 turns'},
- an_pyre:{n:'Ancestor Pyre',t:'ember',p:130,a:85,sc:'ancestral',tier:6,var:{smolt:'Little Pyre'}}
+ an_pyre:{n:'Ancestor Pyre',t:'ember',p:88,a:85,sc:'ancestral',tier:6,var:{smolt:'Little Pyre'}}
 });
 Object.assign(STATUS,{
  an_ward:{n:'Ward',i:'🛡️',lbl:'Warded',bad:false,dur:[3,3],stack:'refresh',mod:{def:1.35},txt:{on:'The old names stand behind {n}.',off:'{n}\'s ward fades.'}},
@@ -2804,18 +2804,18 @@ SC_LEARN.ancestral=[[1,'an_spark'],[1,'an_call'],[8,'headbutt'],[12,'an_heirloom
    - New statuses go into STATUS below (fields: see data/statuses.js).
    - SC_LEARN.wild is the learnset, [[level, moveId], ...] on the 155 scale, weakest first. */
 Object.assign(MV,{
- wi_seed:{n:'Seed Spit',t:'moss',p:40,a:100,sc:'wild',tier:1,var:{pipsprout:'Pip Shot'}},
- wi_creep:{n:'Creeping Vine',t:'moss',p:22,a:100,st:{id:'entangle'},sc:'wild',tier:1,d:'Entangles'},
- wi_pounce:{n:'Feral Pounce',t:'neutral',p:64,a:95,sc:'wild',tier:2},
+ wi_seed:{n:'Seed Spit',t:'moss',p:50,a:100,sc:'wild',tier:1,var:{pipsprout:'Pip Shot'}},
+ wi_creep:{n:'Creeping Vine',t:'moss',p:28,a:100,st:{id:'entangle'},sc:'wild',tier:1,d:'Entangles'},
+ wi_pounce:{n:'Feral Pounce',t:'neutral',p:62,a:95,sc:'wild',tier:2},
  wi_bud:{n:'Budding',t:'moss',p:0,a:100,st:{id:'wi_bloom',self:true},sc:'wild',tier:2,var:{sprig:'Photosynthesise',capling:'Spore Puff'},d:'Bloom: heals each round, stacks to 3'},
- wi_thicket:{n:'Thicket Lash',t:'moss',p:72,a:95,st:{id:'entangle',ch:40},sc:'wild',tier:3,d:'40%: Entangles'},
+ wi_thicket:{n:'Thicket Lash',t:'moss',p:66,a:95,st:{id:'entangle',ch:40},sc:'wild',tier:3,d:'40%: Entangles'},
  wi_root:{n:'Take Root',t:'moss',p:0,a:100,st:{id:'wi_root',self:true},sc:'wild',tier:3,d:'Heals 8% a round, but no swapping'},
- wi_sap:{n:'Sapdrink',t:'moss',p:76,a:95,st:{id:'wi_bloom',ch:50,self:true},sc:'wild',tier:4,d:'50%: Bloom on self'},
- wi_stampede:{n:'Stampede',t:'neutral',p:88,a:85,sc:'wild',tier:4,var:{solstag:'Solstice Charge'}},
+ wi_sap:{n:'Sapdrink',t:'moss',p:68,a:95,st:{id:'wi_bloom',ch:50,self:true},sc:'wild',tier:4,d:'50%: Bloom on self'},
+ wi_stampede:{n:'Stampede',t:'neutral',p:74,a:85,sc:'wild',tier:4,var:{solstag:'Solstice Charge'}},
  wi_howl:{n:'Pack Howl',t:'neutral',p:0,a:100,fx:'focus',sc:'wild',tier:5,d:'Raises Attack'},
- wi_strangle:{n:'Strangler Fig',t:'moss',p:94,a:90,st:{id:'entangle',ch:60},sc:'wild',tier:5,var:{elderbramble:'Elder Bramble'},d:'60%: Entangles'},
- wi_heartwood:{n:'Heartwood',t:'moss',p:112,a:90,st:{id:'wi_bloom',self:true},sc:'wild',tier:6,d:'Hits, then Bloom on self'},
- wi_greentide:{n:'Green Tide',t:'moss',p:128,a:85,st:{id:'entangle',ch:50},sc:'wild',tier:6,var:{ashmere:'Grey Tide'},d:'50%: Entangles'}
+ wi_strangle:{n:'Strangler Fig',t:'moss',p:73,a:90,st:{id:'entangle',ch:60},sc:'wild',tier:5,var:{elderbramble:'Elder Bramble'},d:'60%: Entangles'},
+ wi_heartwood:{n:'Heartwood',t:'moss',p:86,a:90,st:{id:'wi_bloom',self:true},sc:'wild',tier:6,d:'Hits, then Bloom on self'},
+ wi_greentide:{n:'Green Tide',t:'moss',p:88,a:85,st:{id:'entangle',ch:50},sc:'wild',tier:6,var:{ashmere:'Grey Tide'},d:'50%: Entangles'}
 });
 Object.assign(STATUS,{
  wi_bloom:{n:'Bloom',i:'🌸',lbl:'Bloom',bad:false,dur:[3,3],stack:'stack',max:3,tick:-.035,txt:{on:'{n} starts to bloom.',tick:'{n} grows back a little.',off:'{n}\'s bloom wilts.'}},
@@ -2938,7 +2938,7 @@ function dmgCalc(m,a,d,rng=Math.random,opt={}){
   const pierced=!!(d.guard&&m.pierce);if(d.guard&&!m.pierce)dmg*=.4;
   return {dmg:Math.max(1,Math.round(dmg)),crit,e,pow,pierced}}
 // Confusion: a fixed low-power neutral hit on yourself, no crit, no school, no guard
-const SELF_HIT={n:'Self-hit',t:'neutral',p:40,a:100};
+const SELF_HIT={n:'Self-hit',t:'neutral',p:50,a:100};
 function selfHit(b,rng=Math.random){return dmgCalc(SELF_HIT,b,Object.assign({},b,{guard:false}),rng,{crit:false}).dmg}
 function mkB(spec,isP){const id=spec.sp,L=spec.lv,mood=isP?moodOf(spec).mult:1;const hp=stat(id,L,'hp');return {ref:spec,id:spec.id||uid(),sp:id,name:isP?spec.name:SP[id].n,lv:L,t:SP[id].t,sc:SP[id].sc,maxHp:hp,hp,atk:stat(id,L,'atk'),def:stat(id,L,'def'),spd:stat(id,L,'spd'),st:{atk:0,def:0},guard:false,moves:isP?ensureMoves(spec).moves.slice():bestFour(id,L),mood,fainted:false,isP,used:false,sts:[],last:null}}
 function beginBattle(cfg){

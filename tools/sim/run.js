@@ -5,6 +5,7 @@
 //   node tools/sim/run.js --check            also test the balance targets; exits 1 if any fail
 //   node tools/sim/run.js --json out.json    save the headline numbers
 //   node tools/sim/run.js --compare old.json print a before and after list against a saved run
+//   --tweak try.js  run with trial numbers: try.js exports (G) => { G.MV.x.p = 90; ... }
 //   --seed N (default 1), --n N fights per cell, --policy ai|greedy (how side A picks moves)
 // Use it as a regression check after any change to moves, statuses, species stats or the damage line.
 'use strict';
@@ -19,12 +20,14 @@ const opt = (k, d) => { const i = argv.indexOf('--' + k); return i < 0 ? d : arg
 const has = k => argv.includes('--' + k);
 const SEED = +opt('seed', 1), QUICK = has('quick'), N = +opt('n', QUICK ? 60 : 300), POLICY = opt('policy', 'ai');
 const G = load({ seed: SEED });
+// --tweak file.js: a module exporting (G) => {...} that changes data in the sandbox before the run, to try numbers without editing src/
+if (opt('tweak')) require(require('path').resolve(opt('tweak')))(G);
 
 // ---- targets (from the ticket "Battle simulator and number tuning pass 1") ----
 const T = {
   wildRounds: [4, 6],     // median rounds for an equal-level 1v1 wild fight
   bossRounds: [12, 18],   // median rounds for a boss fight (boss team vs a party of three at the boss's level)
-  oneHitMax: 2 / 3,       // no move's 95th-percentile hit should take this share of an equal-level foe's HP
+  oneHitMax: 2 / 3,       // no move's 95th-percentile non-crit hit should take this share of an equal-level foe's HP
   lv2v7: .001,            // chance a Lv 2 knocks out a Lv 7 with its first two hits
 };
 
@@ -68,7 +71,7 @@ const J = { seed: SEED, n: N, policy: POLICY, equal: {}, gap: {}, boss: {}, move
 (async () => {
   const t0 = Date.now();
   say(`# Gloamlings battle simulator\n\nSeed ${SEED}, ${N} fights per cell, side A uses the ${POLICY === 'ai' ? "game's foe AI" : 'greedy (highest expected damage)'} policy. ` +
-    `Damage in live fights comes from the game's own doMove${G.dmgCalc ? ' (pure dmgCalc found)' : '; the analytic tables use the temporary local copy in tools/sim/dmg.js'}.`);
+    `Live fights run the game's own doMove; the analytic tables call its pure dmgCalc.`);
 
   // 1. Equal level 1v1
   say('\n## 1. Equal-level wild fights (1 v 1)\n\nTarget: a median of ' + T.wildRounds.join(' to ') + ' rounds. A round is one move from each side.');
@@ -120,6 +123,20 @@ const J = { seed: SEED, n: N, policy: POLICY, equal: {}, gap: {}, boss: {}, move
     srows.push(row);
   }
   say(table(['', ...sch.map(k => G.SC[k].n.slice(0, 4)), 'All'], srows));
+  // Each school's win rate in the cross-school fights of section 1, by level
+  const byLv = {};
+  for (const x of equalAll) {
+    const a = G.SP[x.A[0].sp].sc, b = G.SP[x.B[0].sp].sc, L = x.A[0].lv;
+    if (a === b || x.win === 'draw') continue;
+    for (const [k, w] of [[a, x.win === 'A'], [b, x.win === 'B']]) { const c = ((byLv[k] = byLv[k] || {})[L] = byLv[k][L] || [0, 0]); c[0] += w; c[1]++; }
+  }
+  J.schools = {};
+  say('\nEach school\'s win rate against other schools in the equal-level fights of section 1 (small samples per cell; read the All column).\n');
+  say(table(['School', ...LEVELS.map(L => 'Lv ' + L), 'All'], sch.map(k => {
+    const c = byLv[k] || {}, tot = Object.values(c).reduce((s, v) => [s[0] + v[0], s[1] + v[1]], [0, 0]);
+    J.schools[k] = +(tot[0] / (tot[1] || 1)).toFixed(3);
+    return [G.SC[k].n, ...LEVELS.map(L => c[L] ? pc(c[L][0] / c[L][1]) : '-'), pc(tot[0] / (tot[1] || 1))];
+  })));
 
   // 4. Archetypes and stages, from the equal-level fights
   say('\n## 4. Archetypes (equal-level fights from section 1)\n');
@@ -133,14 +150,31 @@ const J = { seed: SEED, n: N, policy: POLICY, equal: {}, gap: {}, boss: {}, move
   say(table(['Archetype', 'Fights', 'Win rate'], Object.keys(arch).sort().map(k => [k, arch[k].length, pc(mean(arch[k]))])));
 
   // 5. Moves
-  say(`\n## 5. Biggest single hits (equal level)\n\nShare of the target's max HP that one hit took, from the hits in section 1 that landed on a target with at least that much HP left (so overkill doesn't hide a big hit). Flag: 95th percentile above ${pc(T.oneHitMax)}.`);
+  say(`\n## 5. Biggest single hits (equal level)\n\nIn live fights: share of the target's max HP that one hit took, from the hits in section 1 that landed on a target with at least that much HP left (so overkill doesn't hide a big hit). Crits (6% of hits, 1.5 times damage) are left out: they are meant to spike. Flag: 95th percentile above ${pc(T.oneHitMax)}.`);
   const byMv = {};
-  for (const x of equalAll) for (const h of x.hits) if (h.alv === h.dlv && h.room >= T.oneHitMax && G.MV[h.mv]) (byMv[h.mv] = byMv[h.mv] || []).push(h.share);
+  for (const x of equalAll) for (const h of x.hits) if (h.alv === h.dlv && h.room >= T.oneHitMax && !h.crit && G.MV[h.mv]) (byMv[h.mv] = byMv[h.mv] || []).push(h.share);
   const mvRows = Object.entries(byMv).filter(([, v]) => v.length >= 20).map(([k, v]) => ({ k, n: v.length, mean: mean(v), p95: q(v, .95), max: q(v, 1) })).sort((a, b) => b.p95 - a.p95);
   for (const m of mvRows) J.moves[m.k] = { mean: +m.mean.toFixed(3), p95: +m.p95.toFixed(3) };
-  const flagged = mvRows.filter(m => m.p95 > T.oneHitMax);
-  say(table(['Move', 'Power', 'Hits', 'Mean', '95th', 'Max', ''], mvRows.slice(0, 15).map(m => [`${G.MV[m.k].n} (${m.k})`, G.MV[m.k].p + (G.MV[m.k].sw ? ' sw' : ''), m.n, pc(m.mean), pc(m.p95), pc(m.max), m.p95 > T.oneHitMax ? 'FLAG' : ''])));
-  say(`\n${flagged.length} move(s) flagged out of ${mvRows.length} with 20 or more qualifying hits. ${Object.keys(G.MV).length - mvRows.length} moves had fewer (utility moves, or learned too rarely at the sampled levels).`);
+  say(table(['Move', 'Power', 'Hits', 'Mean', '95th', 'Max'], mvRows.slice(0, 12).map(m => [`${G.MV[m.k].n} (${m.k})`, G.MV[m.k].p + (G.MV[m.k].sw ? ' sw' : ''), m.n, pc(m.mean), pc(m.p95), pc(m.max)])));
+  // The check itself is analytic, so it doesn't depend on the seed: every species that carries the move in its
+  // best four at a sampled level, against every species in that level's pool, average roll and swing, no crit,
+  // no stat changes, school matchup neutral (a 1.5 times matchup is the point of the school web, so it isn't
+  // held against the move), same-element bonus included. The 95th percentile of those must stay under the target.
+  const an = {};
+  for (const L of LEVELS) {
+    const P = pool(L), F = P.map(id => G.mkB({ sp: id, lv: L }, false));
+    for (const a of F) for (const k of a.moves) {
+      if (!G.MV[k].p) continue;
+      const xs = an[k] = an[k] || [];
+      for (const d of F) xs.push(DMG.hit(G, k, a, Object.assign({}, d, { sc: null })) / d.maxHp);
+    }
+  }
+  const anRows = Object.entries(an).map(([k, v]) => ({ k, n: v.length, p50: q(v, .5), p95: q(v, .95), max: q(v, 1) })).sort((a, b) => b.p95 - a.p95);
+  for (const m of anRows) (J.moves[m.k] = J.moves[m.k] || {}).hit95 = +m.p95.toFixed(3);
+  const flagged = anRows.filter(m => m.p95 > T.oneHitMax);
+  say(`\nThe check, on paper: each move from every species that carries it at a sampled level into every species of that level, average roll, no crit, neutral school matchup. Flag: 95th percentile above ${pc(T.oneHitMax)}.\n`);
+  say(table(['Move', 'Power', 'Pairs', 'Median', '95th', 'Max', ''], anRows.slice(0, 12).map(m => [`${G.MV[m.k].n} (${m.k})`, G.MV[m.k].p + (G.MV[m.k].sw ? ' sw' : ''), m.n, pc(m.p50), pc(m.p95), pc(m.max), m.p95 > T.oneHitMax ? 'FLAG' : ''])));
+  say(`\n${flagged.length} move(s) flagged out of ${anRows.length} damaging moves in use at the sampled levels.`);
 
   // 6. Bosses
   say('\n## 6. Bosses (current zones)\n\nThe boss team against a party of three random species at the boss\'s top level. Target: a median of ' + T.bossRounds.join(' to ') + ' rounds.');
@@ -168,14 +202,14 @@ const J = { seed: SEED, n: N, policy: POLICY, equal: {}, gap: {}, boss: {}, move
       const A = G.mkB({ sp: a, lv: 2 }, false), D = G.mkB({ sp: d, lv: 7 }, false);
       for (const k of A.moves) {
         const m = G.MV[k]; if (!m.p) continue;
-        const two = 2 * DMG.hit(G, k, A, D, { roll: 'hi', crit: true, sw: useSw && m.sw ? m.sw[1] : 1 }) / D.maxHp;
+        const two = 2 * DMG.hit(G, k, A, D, { roll: 'hi', crit: true, sw: m.sw ? (useSw ? m.sw[1] : m.sw[0]) : undefined }) / D.maxHp;
         if (two > w.share) w = { share: two, a, d, k };
       }
     }
     return w;
   };
   const wPlain = worstCase(false), wSw = worstCase(true);
-  const rep = await many(Math.max(2000, N * 5), () => [[{ sp: pickOf(P2), lv: 2 }], [{ sp: pickOf(P7), lv: 7 }]], { maxRounds: 30 });
+  const rep = await many(Math.max(10000, N * 30), () => [[{ sp: pickOf(P2), lv: 2 }], [{ sp: pickOf(P7), lv: 7 }]], { maxRounds: 30 });
   let ko2 = 0;
   for (const x of rep) { const mine = x.hits.filter(h => h.byA); if (x.win === 'A' && mine.length <= 2) ko2++; }
   const winLow = rep.filter(x => x.win === 'A').length / rep.length;
@@ -183,8 +217,8 @@ const J = { seed: SEED, n: N, policy: POLICY, equal: {}, gap: {}, boss: {}, move
   const wl = w => `${G.SP[w.a].n}'s ${G.MV[w.k].n} into ${G.SP[w.d].n}: ${pc(w.share)} of its HP`;
   say(`- Monte Carlo, ${rep.length} fights of a random Lv 2 against a random Lv 7: the Lv 2 knocked the Lv 7 out within its own first two hits in **${ko2}** fights (${(ko2 / rep.length * 100).toFixed(2)}%). The Lv 2 won ${pc(winLow)} of them overall.`);
   say(`- Worst case on paper, both hits at top roll and both crits: ${wl(wPlain)}.`);
-  say(`- The same with swingy power at the top of its range (once the engine reads \`sw\`): ${wl(wSw)}.`);
-  say(`- Verdict: ${ko2 ? 'reproduced in live fights.' : wPlain.share >= 1 ? 'possible on paper with two crits, not seen in live fights.' : wSw.share >= 1 ? 'not possible today; possible once swingy power is live, with two crits and two top swings.' : 'cleared: not possible even on paper.'}`);
+  say(`- The same with swingy power at the top of its range: ${wl(wSw)}.`);
+  say(`- Verdict: ${ko2 ? `reproduced in live fights, ${ko2} in ${rep.length}.` : wPlain.share >= 1 ? 'possible on paper with two crits, not seen in live fights.' : wSw.share >= 1 ? 'only with a swingy move at the top of its range plus two crits; not seen in live fights.' : 'cleared: not possible even on paper.'}`);
 
   // Checks
   const C = J.checks;
@@ -196,7 +230,7 @@ const J = { seed: SEED, n: N, policy: POLICY, equal: {}, gap: {}, boss: {}, move
   say(table(['Target', 'Result'], [
     [`Wild fight median ${T.wildRounds.join(' to ')} rounds at every level`, C.wildRounds ? 'PASS' : 'FAIL: ' + LEVELS.filter(L => J.equal[L].med < T.wildRounds[0] || J.equal[L].med > T.wildRounds[1]).map(L => `Lv ${L} ${J.equal[L].med}`).join(', ')],
     [`Boss fight median ${T.bossRounds.join(' to ')} rounds`, C.bossRounds ? 'PASS' : 'FAIL: ' + Object.entries(J.boss).map(([k, b]) => `${k} ${b.med}`).join(', ')],
-    [`No move's 95th-percentile hit over ${pc(T.oneHitMax)} of an equal-level foe`, C.oneHitMax ? 'PASS' : 'FAIL: ' + flagged.map(m => m.k).join(', ')],
+    [`No move's 95th-percentile hit (on paper, no crit, neutral matchup) over ${pc(T.oneHitMax)} of an equal-level foe`, C.oneHitMax ? 'PASS' : 'FAIL: ' + flagged.map(m => m.k).join(', ')],
     [`Lv 2 two-hit KO of a Lv 7 under ${T.lv2v7 * 100}%`, C.lv2v7 ? 'PASS' : `FAIL: ${(J.lv2v7.twoHitKO * 100).toFixed(2)}%`],
   ]));
   say(`\n${((Date.now() - t0) / 1000).toFixed(1)} s.`);

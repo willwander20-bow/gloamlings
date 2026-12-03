@@ -6,18 +6,18 @@
    - New statuses go into STATUS below (fields: see data/statuses.js).
    - SC_LEARN.ancestral is the learnset, [[level, moveId], ...] on the 155 scale, weakest first. */
 Object.assign(MV,{
- an_spark:{n:'Hearth Spark',t:'ember',p:40,a:100,sc:'ancestral',tier:1},
+ an_spark:{n:'Hearth Spark',t:'ember',p:50,a:100,sc:'ancestral',tier:1},
  an_call:{n:'Name Call',t:'neutral',p:0,a:100,st:{id:'an_ward',self:true},sc:'ancestral',tier:1,var:{totemarch:'Totem Call'},d:'Ward: Defence up for 3 turns'},
- an_heirloom:{n:'Heirloom Strike',t:'neutral',p:62,a:95,sc:'ancestral',tier:2},
+ an_heirloom:{n:'Heirloom Strike',t:'neutral',p:63,a:95,sc:'ancestral',tier:2},
  an_tend:{n:'Tend the Fire',t:'ember',p:0,a:100,st:{id:'an_hearth',self:true},sc:'ancestral',tier:2,var:{ingleward:'Inglenook'},d:'Heals 6% a round for 5 turns'},
- an_kinblow:{n:'Kinblow',t:'neutral',p:72,a:95,st:{id:'an_ward',ch:30,self:true},sc:'ancestral',tier:3,var:{cinderfox:'Fox-Kin Pounce'},d:'30%: Ward on self'},
+ an_kinblow:{n:'Kinblow',t:'neutral',p:69,a:95,st:{id:'an_ward',ch:30,self:true},sc:'ancestral',tier:3,var:{cinderfox:'Fox-Kin Pounce'},d:'30%: Ward on self'},
  an_vigil:{n:'Vigil',t:'neutral',p:0,a:100,fx:'guard',pri:1,st:{id:'an_ward',self:true},sc:'ancestral',tier:3,var:{cairnold:'Cairn Vigil'},d:'Blocks most damage, then Ward'},
- an_ashes:{n:'Ash of Elders',t:'ember',p:80,a:95,st:{id:'an_hearth',ch:40,self:true},sc:'ancestral',tier:4,d:'40%: Hearthwarm on self'},
- an_rest:{n:'Lay to Rest',t:'neutral',p:76,a:95,fx:'jinx',sc:'ancestral',tier:4,d:'Lowers Attack'},
- an_lineage:{n:'Long Lineage',t:'neutral',p:100,a:90,sc:'ancestral',tier:5},
+ an_ashes:{n:'Ash of Elders',t:'ember',p:70,a:95,st:{id:'an_hearth',ch:40,self:true},sc:'ancestral',tier:4,d:'40%: Hearthwarm on self'},
+ an_rest:{n:'Lay to Rest',t:'neutral',p:71,a:95,fx:'jinx',sc:'ancestral',tier:4,d:'Lowers Attack'},
+ an_lineage:{n:'Long Lineage',t:'neutral',p:84,a:90,sc:'ancestral',tier:5},
  an_kiln:{n:'Kiln Heart',t:'ember',p:0,a:100,fx:'mend',st:{id:'an_hearth',self:true},sc:'ancestral',tier:5,var:{kilnhound:'Furnace Heart'},d:'Heals 35%, then Hearthwarm'},
  an_rite:{n:'Rite of Names',t:'neutral',p:0,a:100,st:{id:'an_honor',self:true},sc:'ancestral',tier:6,d:'Honored: Attack and Defence up for 3 turns'},
- an_pyre:{n:'Ancestor Pyre',t:'ember',p:130,a:85,sc:'ancestral',tier:6,var:{smolt:'Little Pyre'}}
+ an_pyre:{n:'Ancestor Pyre',t:'ember',p:88,a:85,sc:'ancestral',tier:6,var:{smolt:'Little Pyre'}}
 });
 Object.assign(STATUS,{
  an_ward:{n:'Ward',i:'🛡️',lbl:'Warded',bad:false,dur:[3,3],stack:'refresh',mod:{def:1.35},txt:{on:'The old names stand behind {n}.',off:'{n}\'s ward fades.'}},

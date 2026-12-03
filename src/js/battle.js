@@ -19,7 +19,7 @@ function dmgCalc(m,a,d,rng=Math.random,opt={}){
   const pierced=!!(d.guard&&m.pierce);if(d.guard&&!m.pierce)dmg*=.4;
   return {dmg:Math.max(1,Math.round(dmg)),crit,e,pow,pierced}}
 // Confusion: a fixed low-power neutral hit on yourself, no crit, no school, no guard
-const SELF_HIT={n:'Self-hit',t:'neutral',p:40,a:100};
+const SELF_HIT={n:'Self-hit',t:'neutral',p:50,a:100};
 function selfHit(b,rng=Math.random){return dmgCalc(SELF_HIT,b,Object.assign({},b,{guard:false}),rng,{crit:false}).dmg}
 function mkB(spec,isP){const id=spec.sp,L=spec.lv,mood=isP?moodOf(spec).mult:1;const hp=stat(id,L,'hp');return {ref:spec,id:spec.id||uid(),sp:id,name:isP?spec.name:SP[id].n,lv:L,t:SP[id].t,sc:SP[id].sc,maxHp:hp,hp,atk:stat(id,L,'atk'),def:stat(id,L,'def'),spd:stat(id,L,'spd'),st:{atk:0,def:0},guard:false,moves:isP?ensureMoves(spec).moves.slice():bestFour(id,L),mood,fainted:false,isP,used:false,sts:[],last:null}}
 function beginBattle(cfg){
