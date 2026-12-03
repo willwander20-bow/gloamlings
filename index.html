@@ -717,42 +717,43 @@ function ptCSS(){if(typeof document==='undefined'||document.getElementById('pcss
   document.head.appendChild(s)}
 /* ============ game data ============ */
 const STG={1:{hp:38,atk:9,def:9,spd:10},2:{hp:54,atk:13,def:13,spd:13},3:{hp:74,atk:18,def:17,spd:17}};
-/* Species that evolve carry evoLv (level, 155 scale) and evoBond; school conditions are in data/evolution.js. */
+/* rar: spawn rarity label (Common, Uncommon, Rare, Very Rare; legendaries are 'Legendary'). Weights live in RARITY (regions.js).
+   Species that evolve carry evoLv (level, 155 scale) and evoBond; school conditions are in data/evolution.js. */
 const ARCH={str:{hp:1,atk:1.2,def:.9,spd:1},tank:{hp:1.15,atk:.95,def:1.2,spd:.85},bal:{hp:1,atk:1,def:1,spd:1},spd:{hp:.9,atk:1,def:.9,spd:1.3},sneak:{hp:.95,atk:1.12,def:.95,spd:1.12}};
 const SP={
- smolt:{n:'Smolt',t:'ember',sc:'ancestral',s:1,evo:'cinderfox',evoLv:32,evoBond:30,arch:'str',body:'blob',pal:['#f08a4b','#ffe3bd','#ffb02e'],feat:['earsRound','crest:1'],lore:'A warm lump with ambitions. Leaves scorch marks on furniture and apologises with its whole face.'},
- cinderfox:{n:'Cinderfox',t:'ember',sc:'ancestral',s:2,evo:'kilnhound',evoLv:95,evoBond:60,arch:'str',body:'tall',pal:['#e8703a','#ffe0c0','#ffb02e'],feat:['ears','crest:2','tail','whiskers'],lore:'Quick, smug, faintly smoky. Believes every door is a challenge it has already won.'},
- kilnhound:{n:'Kilnhound',t:'ember',sc:'ancestral',s:3,arch:'str',body:'big',pal:['#d14e2c','#f6c9a0','#ffb02e'],feat:['ears','mane','crest:3','tail','spikes','whiskers'],lore:'Carries a furnace where a heart should be. Gentle with children, thorough with rivals.'},
- sprig:{n:'Sprig',t:'moss',sc:'wild',s:1,evo:'mossback',evoLv:36,evoBond:35,arch:'tank',body:'blob',pal:['#86c882','#eaf6d4','#3f9a52'],feat:['crest:2','spots'],lore:'Photosynthesises with great conviction. Naps are technically work.'},
- mossback:{n:'Mossback',t:'moss',sc:'wild',s:2,evo:'elderbramble',evoLv:102,evoBond:65,arch:'tank',body:'wide',pal:['#5ba56a','#dff0c8','#2f7d46'],feat:['crest:3','earsRound','spots','tail'],lore:'Slow, solid, and a small ecosystem. Things live on it. It has stopped asking who.'},
- elderbramble:{n:'Elderbramble',t:'moss',sc:'wild',s:3,arch:'tank',body:'big',pal:['#468c58','#cfe6b2','#9b6a3f'],feat:['horns','mane','crest:3','spikes','tail'],lore:'Roots go down three storeys. Has opinions about your lawn and the courtesy not to share them.'},
- drip:{n:'Drip',t:'tide',sc:'hollow',s:1,evo:'brinefin',evoLv:34,evoBond:30,arch:'bal',body:'blob',pal:['#6fbdea','#e3f5ff','#2f86c2'],feat:['crest:1','spots'],lore:'Mostly water, partly attitude. Leaves a damp patch wherever it feels strongly.'},
- brinefin:{n:'Brinefin',t:'tide',sc:'hollow',s:2,evo:'tidehollow',evoLv:98,evoBond:60,arch:'bal',body:'tall',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['fins','crest:2','tail','whiskers'],lore:'Swims through air with the confidence of someone who was never told otherwise.'},
- tidehollow:{n:'Tidehollow',t:'tide',sc:'hollow',s:3,arch:'bal',body:'big',pal:['#3a82c2','#c8e3f5','#17497a'],feat:['fins','mane','crest:3','tail','horns'],lore:'Sounds like the sea in a shell. Calm until the tide turns, then it is the tide.'},
- zipwing:{n:'Zipwing',t:'spark',sc:'chaos',s:1,evo:'voltmoth',evoLv:30,evoBond:30,arch:'spd',body:'blob',pal:['#f7dc55','#fff7c8','#e0a41c'],feat:['crest:1','wings'],lore:'Cannot sit still and has been asked to stop. Static cling on all your socks, forever.'},
- voltmoth:{n:'Voltmoth',t:'spark',sc:'chaos',s:2,evo:'thunderveil',evoLv:92,evoBond:55,arch:'spd',body:'tall',pal:['#f2c93a','#fff1b0','#8467e8'],feat:['crest:2','wings','earsRound','whiskers','tail'],lore:'Drawn to lamps, phones, and bad ideas. Surprisingly good company during blackouts.'},
- thunderveil:{n:'Thunderveil',t:'spark',sc:'chaos',s:3,arch:'spd',body:'big',pal:['#e8b62a','#ffe9a3','#5b3fd0'],feat:['crest:3','wings','mane','spikes','tail','ears'],lore:'Wears a storm like a cape. Please do not stand in the open and please do not tell it that.'},
- gloamlet:{n:'Gloamlet',t:'dusk',sc:'shadow',s:1,evo:'vesperling',evoLv:33,evoBond:35,arch:'sneak',body:'blob',pal:['#8f7fd0','#e3dcf8','#c9b8ff'],feat:['earsRound','crest:1','stars'],lore:'A small piece of evening that wandered off. Prefers rooms with the lights half down.'},
- vesperling:{n:'Vesperling',t:'dusk',sc:'shadow',s:2,evo:'umbralisk',evoLv:96,evoBond:65,arch:'sneak',body:'tall',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['ears','wings','crest:2','stars','tail'],lore:'Appears when you are not looking and judges what you were doing. Fondly.'},
- umbralisk:{n:'Umbralisk',t:'dusk',sc:'shadow',s:3,arch:'sneak',body:'big',pal:['#4f3f9a','#c9bde9','#c9b8ff'],feat:['horns','wings','mane','crest:3','stars','tail'],lore:'Eclipses things on purpose. Will return the sun once it has made its point.'},
- hushling:{n:'Hushling',t:'dusk',sc:'order',s:1,evo:'murkowl',evoLv:35,evoBond:35,arch:'bal',body:'blob',pal:['#a88b6a','#f1e6d4','#d9a441'],feat:['tufts','disc','barring'],lore:'Arrives in the quiet part of the evening and stays exactly as long as the quiet does. Blinks first.'},
- murkowl:{n:'Murkowl',t:'dusk',sc:'order',s:2,evo:'duskwarden',evoLv:100,evoBond:65,arch:'bal',body:'tall',pal:['#7f6a8f','#e9dff0','#d9a441'],feat:['tufts','disc','barring','wings'],lore:'Knows who ate the last of something. Will not say. Will look at you until you say it yourself.'},
- duskwarden:{n:'Duskwarden',t:'dusk',sc:'order',s:3,arch:'bal',body:'big',pal:['#4f4470','#d8cde8','#f0c15a'],feat:['tufts','disc','barring','wings','stars'],lore:'Keeps the hours between dusk and dawn, and keeps them strictly. Its stare has ended arguments, and a few friendships.'},
- backlink:{n:'Backlink',t:'dusk',sc:'rune',s:2,arch:'sneak',body:'tall',pal:['#2e3b52','#cfd9ec','#79e6d8'],feat:['ears','wings','link','stars'],special:true,lore:'Silas will not say where it came from. It connects things that had no business being connected, then looks pleased.'},
- noodlefin:{n:'Noodlefin',t:'tide',sc:'dream',s:1,arch:'bal',body:'noodle',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['fishtail','freckles','ombre'],lore:'Longer than it is tall and unbothered by either. Takes corners in two instalments.'},
- pipsprout:{n:'Pipsprout',t:'moss',sc:'wild',s:1,arch:'tank',body:'tiny',pal:['#6fb872','#dff0c8','#2f7d46'],feat:['sprout','pom','woodgrain'],lore:'The size of a thought and about as easy to hold on to. Grows toward whoever has the best window.'},
- zapbean:{n:'Zapbean',t:'spark',sc:'chaos',s:1,arch:'spd',body:'bean',pal:['#f2c93a','#fff1b0','#8467e8'],feat:['antennae','bolt','tabby'],lore:'A bean with opinions and a static charge. Rattles when it is happy, which is always, which is a problem.'},
- shellby:{n:'Shellby',t:'tide',sc:'order',s:1,arch:'tank',body:'squat',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['shell','nosering','pigtail'],lore:'Carries its house on its back and a small gold ring on its nose, and will not explain either.'},
- cindergourd:{n:'Cindergourd',t:'ember',sc:'light',s:2,arch:'str',body:'pear',pal:['#d96a3a','#ffe0c0','#ffb02e'],feat:['hornnub','lantern','rosettes','fangs'],lore:'Warm to the touch and warmer to the temper. The tail lantern has never once gone out, and it has been tested.'},
- cinderbun:{n:'Cinderbun',t:'ember',sc:'chaos',s:2,arch:'spd',body:'lumpy',pal:['#d96a3a','#ffe0c0','#ffb02e'],feat:['bunny','pom','calico'],lore:'Stacked like three smaller creatures in a coat. Hops in whichever order they agree on that day.'},
- gloamgem:{n:'Gloamgem',t:'dusk',sc:'dream',s:2,arch:'sneak',body:'teardrop',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['eye3','crystals','nightsky'],lore:'Keeps one eye on the evening and the third on you. Its crystals hum when you tell a lie.'},
- wickle:{n:'Wickle',t:'dusk',sc:'light',s:2,arch:'bal',body:'squat',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['floppy','lantern','fangs'],lore:'Ears like wet laundry, tail like a lamp, bite like a polite warning. Walks you home and judges the route.'},
- moonmoth:{n:'Moonmoth',t:'dusk',sc:'light',s:2,arch:'spd',body:'pear',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['moth','antennae','nightsky'],lore:'Wears the whole night sky as a coat and still goes straight for the nearest lamp. Priorities.'},
- sailfang:{n:'Sailfang',t:'tide',sc:'blood',s:3,arch:'str',body:'big',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['sail','fangs','tabby'],lore:'Cuts through fog like a rumour. The sail is for steering and, occasionally, for being dramatic.'},
- skybeak:{n:'Skybeak',t:'spark',sc:'chaos',s:3,arch:'spd',body:'big',pal:['#f2c93a','#fff1b0','#8467e8'],feat:['beak','moth','bolt','rosettes'],lore:'Announces its own thunder, which some call manners and others call a warning. Both are correct.'},
- geodrake:{n:'Geodrake',t:'moss',sc:'rune',s:3,arch:'tank',body:'lumpy',pal:['#6fb872','#dff0c8','#2f7d46'],feat:['crystals','hornnub','floppy'],lore:'Grew a small cave on its back and moved in. Sleeps through landslides and has strong views about hikers.'},
- ashmere:{n:'Ashmere',t:'tide',sc:'wild',s:3,legend:true,arch:'bal',boost:1.2,body:'big',pal:['#8591ad','#f5f2eb','#bfe4ff'],feet:'#f5f2eb',iris:['#5aa9e6','#7a4a24'],x:{dark:'#2a2d3d',white:'#f5f2eb',tan:'#c58a4a',ear:'#3c4259',tail:'#6f7a9c'},feat:['halo','aussieEars','plume','merle','ruff','blaze','tanpts','sparkle'],lore:'Marbled like a night sea, one eye the colour of a clear sky and one of a warm hearth. Watches a room the way a tide watches a shore.'},
- jaxen:{n:'Jaxen',t:'spark',sc:'chaos',s:3,legend:true,arch:'spd',boost:1.2,body:'chunk',pal:['#2a2a33','#f5f2eb','#ffe27a'],feet:'#b5733a',iris:['#8a5230','#8a5230'],x:{dark:'#1d1d24',white:'#f5f2eb',tan:'#b5733a',ear:'#2a2a33',tail:'#2a2a33'},feat:['halo','aussieEars:fluffy','plume','ruff','blaze','tanpts','sparkle'],lore:'Dark as the space between two lightning strikes, with the storm saved up in the ears. Fluffy, loyal, and absolutely certain you were about to share that.'}
+ smolt:{n:'Smolt',rar:'Common',t:'ember',sc:'ancestral',s:1,evo:'cinderfox',evoLv:32,evoBond:30,arch:'str',body:'blob',pal:['#f08a4b','#ffe3bd','#ffb02e'],feat:['earsRound','crest:1'],lore:'A warm lump with ambitions. Leaves scorch marks on furniture and apologises with its whole face.'},
+ cinderfox:{n:'Cinderfox',rar:'Common',t:'ember',sc:'ancestral',s:2,evo:'kilnhound',evoLv:95,evoBond:60,arch:'str',body:'tall',pal:['#e8703a','#ffe0c0','#ffb02e'],feat:['ears','crest:2','tail','whiskers'],lore:'Quick, smug, faintly smoky. Believes every door is a challenge it has already won.'},
+ kilnhound:{n:'Kilnhound',rar:'Common',t:'ember',sc:'ancestral',s:3,arch:'str',body:'big',pal:['#d14e2c','#f6c9a0','#ffb02e'],feat:['ears','mane','crest:3','tail','spikes','whiskers'],lore:'Carries a furnace where a heart should be. Gentle with children, thorough with rivals.'},
+ sprig:{n:'Sprig',rar:'Common',t:'moss',sc:'wild',s:1,evo:'mossback',evoLv:36,evoBond:35,arch:'tank',body:'blob',pal:['#86c882','#eaf6d4','#3f9a52'],feat:['crest:2','spots'],lore:'Photosynthesises with great conviction. Naps are technically work.'},
+ mossback:{n:'Mossback',rar:'Common',t:'moss',sc:'wild',s:2,evo:'elderbramble',evoLv:102,evoBond:65,arch:'tank',body:'wide',pal:['#5ba56a','#dff0c8','#2f7d46'],feat:['crest:3','earsRound','spots','tail'],lore:'Slow, solid, and a small ecosystem. Things live on it. It has stopped asking who.'},
+ elderbramble:{n:'Elderbramble',rar:'Common',t:'moss',sc:'wild',s:3,arch:'tank',body:'big',pal:['#468c58','#cfe6b2','#9b6a3f'],feat:['horns','mane','crest:3','spikes','tail'],lore:'Roots go down three storeys. Has opinions about your lawn and the courtesy not to share them.'},
+ drip:{n:'Drip',rar:'Common',t:'tide',sc:'hollow',s:1,evo:'brinefin',evoLv:34,evoBond:30,arch:'bal',body:'blob',pal:['#6fbdea','#e3f5ff','#2f86c2'],feat:['crest:1','spots'],lore:'Mostly water, partly attitude. Leaves a damp patch wherever it feels strongly.'},
+ brinefin:{n:'Brinefin',rar:'Common',t:'tide',sc:'hollow',s:2,evo:'tidehollow',evoLv:98,evoBond:60,arch:'bal',body:'tall',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['fins','crest:2','tail','whiskers'],lore:'Swims through air with the confidence of someone who was never told otherwise.'},
+ tidehollow:{n:'Tidehollow',rar:'Common',t:'tide',sc:'hollow',s:3,arch:'bal',body:'big',pal:['#3a82c2','#c8e3f5','#17497a'],feat:['fins','mane','crest:3','tail','horns'],lore:'Sounds like the sea in a shell. Calm until the tide turns, then it is the tide.'},
+ zipwing:{n:'Zipwing',rar:'Common',t:'spark',sc:'chaos',s:1,evo:'voltmoth',evoLv:30,evoBond:30,arch:'spd',body:'blob',pal:['#f7dc55','#fff7c8','#e0a41c'],feat:['crest:1','wings'],lore:'Cannot sit still and has been asked to stop. Static cling on all your socks, forever.'},
+ voltmoth:{n:'Voltmoth',rar:'Common',t:'spark',sc:'chaos',s:2,evo:'thunderveil',evoLv:92,evoBond:55,arch:'spd',body:'tall',pal:['#f2c93a','#fff1b0','#8467e8'],feat:['crest:2','wings','earsRound','whiskers','tail'],lore:'Drawn to lamps, phones, and bad ideas. Surprisingly good company during blackouts.'},
+ thunderveil:{n:'Thunderveil',rar:'Common',t:'spark',sc:'chaos',s:3,arch:'spd',body:'big',pal:['#e8b62a','#ffe9a3','#5b3fd0'],feat:['crest:3','wings','mane','spikes','tail','ears'],lore:'Wears a storm like a cape. Please do not stand in the open and please do not tell it that.'},
+ gloamlet:{n:'Gloamlet',rar:'Common',t:'dusk',sc:'shadow',s:1,evo:'vesperling',evoLv:33,evoBond:35,arch:'sneak',body:'blob',pal:['#8f7fd0','#e3dcf8','#c9b8ff'],feat:['earsRound','crest:1','stars'],lore:'A small piece of evening that wandered off. Prefers rooms with the lights half down.'},
+ vesperling:{n:'Vesperling',rar:'Common',t:'dusk',sc:'shadow',s:2,evo:'umbralisk',evoLv:96,evoBond:65,arch:'sneak',body:'tall',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['ears','wings','crest:2','stars','tail'],lore:'Appears when you are not looking and judges what you were doing. Fondly.'},
+ umbralisk:{n:'Umbralisk',rar:'Common',t:'dusk',sc:'shadow',s:3,arch:'sneak',body:'big',pal:['#4f3f9a','#c9bde9','#c9b8ff'],feat:['horns','wings','mane','crest:3','stars','tail'],lore:'Eclipses things on purpose. Will return the sun once it has made its point.'},
+ hushling:{n:'Hushling',rar:'Common',t:'dusk',sc:'order',s:1,evo:'murkowl',evoLv:35,evoBond:35,arch:'bal',body:'blob',pal:['#a88b6a','#f1e6d4','#d9a441'],feat:['tufts','disc','barring'],lore:'Arrives in the quiet part of the evening and stays exactly as long as the quiet does. Blinks first.'},
+ murkowl:{n:'Murkowl',rar:'Common',t:'dusk',sc:'order',s:2,evo:'duskwarden',evoLv:100,evoBond:65,arch:'bal',body:'tall',pal:['#7f6a8f','#e9dff0','#d9a441'],feat:['tufts','disc','barring','wings'],lore:'Knows who ate the last of something. Will not say. Will look at you until you say it yourself.'},
+ duskwarden:{n:'Duskwarden',rar:'Common',t:'dusk',sc:'order',s:3,arch:'bal',body:'big',pal:['#4f4470','#d8cde8','#f0c15a'],feat:['tufts','disc','barring','wings','stars'],lore:'Keeps the hours between dusk and dawn, and keeps them strictly. Its stare has ended arguments, and a few friendships.'},
+ backlink:{n:'Backlink',rar:'Very Rare',t:'dusk',sc:'rune',s:2,arch:'sneak',body:'tall',pal:['#2e3b52','#cfd9ec','#79e6d8'],feat:['ears','wings','link','stars'],special:true,lore:'Silas will not say where it came from. It connects things that had no business being connected, then looks pleased.'},
+ noodlefin:{n:'Noodlefin',rar:'Uncommon',t:'tide',sc:'dream',s:1,arch:'bal',body:'noodle',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['fishtail','freckles','ombre'],lore:'Longer than it is tall and unbothered by either. Takes corners in two instalments.'},
+ pipsprout:{n:'Pipsprout',rar:'Uncommon',t:'moss',sc:'wild',s:1,arch:'tank',body:'tiny',pal:['#6fb872','#dff0c8','#2f7d46'],feat:['sprout','pom','woodgrain'],lore:'The size of a thought and about as easy to hold on to. Grows toward whoever has the best window.'},
+ zapbean:{n:'Zapbean',rar:'Uncommon',t:'spark',sc:'chaos',s:1,arch:'spd',body:'bean',pal:['#f2c93a','#fff1b0','#8467e8'],feat:['antennae','bolt','tabby'],lore:'A bean with opinions and a static charge. Rattles when it is happy, which is always, which is a problem.'},
+ shellby:{n:'Shellby',rar:'Uncommon',t:'tide',sc:'order',s:1,arch:'tank',body:'squat',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['shell','nosering','pigtail'],lore:'Carries its house on its back and a small gold ring on its nose, and will not explain either.'},
+ cindergourd:{n:'Cindergourd',rar:'Uncommon',t:'ember',sc:'light',s:2,arch:'str',body:'pear',pal:['#d96a3a','#ffe0c0','#ffb02e'],feat:['hornnub','lantern','rosettes','fangs'],lore:'Warm to the touch and warmer to the temper. The tail lantern has never once gone out, and it has been tested.'},
+ cinderbun:{n:'Cinderbun',rar:'Uncommon',t:'ember',sc:'chaos',s:2,arch:'spd',body:'lumpy',pal:['#d96a3a','#ffe0c0','#ffb02e'],feat:['bunny','pom','calico'],lore:'Stacked like three smaller creatures in a coat. Hops in whichever order they agree on that day.'},
+ gloamgem:{n:'Gloamgem',rar:'Uncommon',t:'dusk',sc:'dream',s:2,arch:'sneak',body:'teardrop',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['eye3','crystals','nightsky'],lore:'Keeps one eye on the evening and the third on you. Its crystals hum when you tell a lie.'},
+ wickle:{n:'Wickle',rar:'Uncommon',t:'dusk',sc:'light',s:2,arch:'bal',body:'squat',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['floppy','lantern','fangs'],lore:'Ears like wet laundry, tail like a lamp, bite like a polite warning. Walks you home and judges the route.'},
+ moonmoth:{n:'Moonmoth',rar:'Uncommon',t:'dusk',sc:'light',s:2,arch:'spd',body:'pear',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['moth','antennae','nightsky'],lore:'Wears the whole night sky as a coat and still goes straight for the nearest lamp. Priorities.'},
+ sailfang:{n:'Sailfang',rar:'Rare',t:'tide',sc:'blood',s:3,arch:'str',body:'big',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['sail','fangs','tabby'],lore:'Cuts through fog like a rumour. The sail is for steering and, occasionally, for being dramatic.'},
+ skybeak:{n:'Skybeak',rar:'Rare',t:'spark',sc:'chaos',s:3,arch:'spd',body:'big',pal:['#f2c93a','#fff1b0','#8467e8'],feat:['beak','moth','bolt','rosettes'],lore:'Announces its own thunder, which some call manners and others call a warning. Both are correct.'},
+ geodrake:{n:'Geodrake',rar:'Rare',t:'moss',sc:'rune',s:3,arch:'tank',body:'lumpy',pal:['#6fb872','#dff0c8','#2f7d46'],feat:['crystals','hornnub','floppy'],lore:'Grew a small cave on its back and moved in. Sleeps through landslides and has strong views about hikers.'},
+ ashmere:{n:'Ashmere',rar:'Legendary',t:'tide',sc:'wild',s:3,legend:true,arch:'bal',boost:1.2,body:'big',pal:['#8591ad','#f5f2eb','#bfe4ff'],feet:'#f5f2eb',iris:['#5aa9e6','#7a4a24'],x:{dark:'#2a2d3d',white:'#f5f2eb',tan:'#c58a4a',ear:'#3c4259',tail:'#6f7a9c'},feat:['halo','aussieEars','plume','merle','ruff','blaze','tanpts','sparkle'],lore:'Marbled like a night sea, one eye the colour of a clear sky and one of a warm hearth. Watches a room the way a tide watches a shore.'},
+ jaxen:{n:'Jaxen',rar:'Legendary',t:'spark',sc:'chaos',s:3,legend:true,arch:'spd',boost:1.2,body:'chunk',pal:['#2a2a33','#f5f2eb','#ffe27a'],feet:'#b5733a',iris:['#8a5230','#8a5230'],x:{dark:'#1d1d24',white:'#f5f2eb',tan:'#b5733a',ear:'#2a2a33',tail:'#2a2a33'},feat:['halo','aussieEars:fluffy','plume','ruff','blaze','tanpts','sparkle'],lore:'Dark as the space between two lightning strikes, with the storm saved up in the ears. Fluffy, loyal, and absolutely certain you were about to share that.'}
 };
 const SPX={silas:{n:'Silas',t:'dusk',s:2,body:'tall',glow:true,pal:['#c0562e','#e8946a','#f5b83a'],feat:['bigears','pencil','arms','slashes','kintsugi','strap','satchel','brows']}};
 const LINES={smolt:'cinderfox',sprig:'mossback',drip:'brinefin',zipwing:'voltmoth',gloamlet:'vesperling'};
@@ -1105,6 +1106,68 @@ const POOL={ember:['cinder','flare','singe','kindle','inferno'],moss:['leaf','sn
 /* Per-school learnsets, [[level, moveId], ...] on the 155 scale. Empty until the school move tickets
    fill them; a school with no list falls back to its species' old element pool. */
 const SC_LEARN={};
+/* ============ regions (2.0 continent) ============
+   Source of truth: the approved region design page (A2, approved 2026-12-02, sealed region above Stormcrown).
+   Array order = chain order. Ids reed, cinder, gloam and ridge are the 1.x zone ids, so old `cleared` flags,
+   the Stormcrown medal and the Backlink gift carry over with no mapping.
+   Fields: id, n name, sc school (null = none), ord chain position (null = off-chain), locked, nb borders (symmetric),
+   lv wild band (boss leads at lv[1]), subLv sub-boss lead levels (length = sub-boss count), legend {add,min},
+   mix spawn-odds override (null = SPAWN_MIX), extra/ban hand tweaks for the spawn engine, day/night extras,
+   d lore line, bg colours, market food ids (food rework fills), map (map ticket fills), kingdoms/landmarks (empty).
+   Boss and sub-boss characters live in src/data/bosses/<id>.js (boss system ticket). Until that lands, the four
+   1.x regions keep a transitional `boss` and `sp` pool so today's Trials screen and wild call site still work. */
+const LV_CAP=155;
+const SPAWN_MIX={dom:.55,nb:.30,far:.15};
+const THIN_MIX={dom:.45,nb:.35,far:.20};             // schools with few creatures today: Chaos, Rune, Light
+/* Spawn weights by rarity label. Legendaries carry rar:'Legendary', are not in this table and never roll as normal spawns. */
+const RARITY={Common:60,Uncommon:28,Rare:10,'Very Rare':2};
+
+const REGIONS=[
+ {id:'reed',n:'Reedbank',sc:'wild',ord:1,locked:false,nb:['cinder','gloam'],lv:[2,10],subLv:[6],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['zipwing','sprig'],night:['gloamlet','hushling'],d:'Shallow water, cattails, mild opinions.',bg:['#7cc0b0','#2f6b58'],market:[],map:null,kingdoms:[],landmarks:[],
+  sp:['sprig','drip','zipwing','smolt','gloamlet','hushling','noodlefin','pipsprout','zapbean','shellby'],
+  boss:{n:'Old Mudge',team:[['sprig',10],['capling',9],['pipsprout',8]],glints:70}},
+ {id:'cinder',n:'Cinder Flats',sc:'ancestral',ord:2,locked:false,nb:['reed','gloam','ridge'],lv:[11,20],subLv:[16],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['smolt','cinderfox'],night:['gloamlet','voltmoth'],d:'Warm ground. Do not lie down.',bg:['#e9a470','#8a4a35'],market:[],map:null,kingdoms:[],landmarks:[],
+  sp:['smolt','cinderfox','gloamlet','zipwing','voltmoth','sprig','hushling','cindergourd','cinderbun','zapbean'],
+  boss:{n:'Warden Kessel',team:[['smolt',20],['whittlin',19],['hoblet',18]],glints:140,gift:'backlink'}},
+ {id:'gloam',n:'Gloam Marsh',sc:'hollow',ord:3,locked:false,nb:['reed','cinder','ridge','tallyholm','nullreach','candlecoast'],lv:[21,32],subLv:[25,28],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['mossback','brinefin'],night:['vesperling','murkowl'],d:'Mist, lanterns, one very old frog.',bg:['#6c60a8','#2a2655'],market:[],map:null,kingdoms:[],landmarks:[],
+  sp:['gloamlet','vesperling','mossback','brinefin','voltmoth','cinderfox','murkowl','gloamgem','wickle','moonmoth'],
+  boss:{n:'The Lantern Widow',team:[['gutterglim',32],['drip',31],['shivlet',30]],glints:240}},
+ {id:'ridge',n:'Stormcrown Ridge',sc:'chaos',ord:4,locked:false,nb:['cinder','gloam','tallyholm','inkfells','sealed'],lv:[33,45],subLv:[37,41],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
+  day:['zipwing','zapbean'],night:['voltmoth','cinderbun'],d:'Thin air, thick weather.',bg:['#8aa0c8','#3a4a6e'],market:[],map:null,kingdoms:[],landmarks:[],
+  sp:['voltmoth','vesperling','cinderfox','mossback','brinefin','kilnhound','tidehollow','thunderveil','umbralisk','elderbramble','murkowl','duskwarden','sailfang','skybeak','geodrake'],
+  boss:{n:'Thane Orrin',team:[['skybeak',45],['voltmoth',44],['cinderbun',43]],glints:500}},
+ {id:'tallyholm',n:'Tallyholm',sc:'order',ord:5,locked:false,nb:['ridge','gloam','inkfells','lullmere'],lv:[46,58],subLv:[50,54],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['hushling','tocklet'],night:['murkowl','shellby'],d:'Hedges cut to the inch. Even the crows queue.',bg:['#8aa6d6','#34598d'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'inkfells',n:'The Inkfells',sc:'rune',ord:6,locked:false,nb:['ridge','tallyholm'],lv:[59,72],subLv:[62,66,69],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
+  day:['scrivlet','marginalia'],night:['signet','geodrake'],d:'Every stone is written on. Some of it is rude.',bg:['#9a8ad0','#4b348d'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'lullmere',n:'Lullmere',sc:'dream',ord:7,locked:false,nb:['tallyholm','heartmoor','nullreach'],lv:[73,88],subLv:[77,81,84],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['lullamb','noodlefin'],night:['fibbit','gloamgem'],d:'A lake that is never quite where you left it.',bg:['#c29ad6','#77348d'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'heartmoor',n:'Heartmoor',sc:'blood',ord:8,locked:false,nb:['lullmere','nullreach'],lv:[89,104],subLv:[93,97,100],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['lubdub','thrummox'],night:['swornet','tithewing'],d:'The ground has a pulse. Try not to count along.',bg:['#d68a80','#8d3c34'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'nullreach',n:'The Nullreach',sc:'void',ord:9,locked:false,nb:['lullmere','heartmoor','gloam','candlecoast','veilwood'],lv:[105,120],subLv:[108,111,114,117],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['nought','lacuna'],night:['mawkin','blank'],d:'Nothing for miles, and it is listening.',bg:['#9a9ab4','#55556d'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'candlecoast',n:'Candlecoast',sc:'light',ord:10,locked:false,nb:['gloam','nullreach','veilwood'],lv:[121,135],subLv:[124,127,129,132],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
+  day:['prismit','candorel'],night:['wickle','moonmoth'],d:'The sun sets late here and will not apologise.',bg:['#e6d27a','#aa8d18'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'veilwood',n:'Veilwood',sc:'shadow',ord:11,locked:false,nb:['candlecoast','nullreach'],lv:[136,150],subLv:[139,142,144,147],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['penumbit','mimmock'],night:['gloamlet','furtivore'],d:'You were followed in. You will be followed out.',bg:['#9298b8','#4f5572'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'sealed',n:'The Sealed Reach',sc:null,ord:null,locked:true,nb:['ridge'],lv:[151,155],subLv:[],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:[],night:[],d:'A cloud plateau above Stormcrown where the legendaries roost. Nobody has a map of it. That is the point.',bg:['#c8d0e0','#5a6478'],market:[],map:null,kingdoms:[],landmarks:[]}
+];
+const REGION=Object.fromEntries(REGIONS.map(r=>[r.id,r]));
+/* Transitional: the 1.x call sites (Trials list, wild and boss starts, simulator) index ZONES and read z.boss and z.sp,
+   so the alias holds the regions that are playable today. It becomes `ZONES=REGIONS` once the boss system and
+   spawn engine land and those call sites read REGIONS. */
+const ZONES=REGIONS.filter(r=>r.boss&&r.sp);
+
+/* A region opens when it isn't locked and the region before it in the chain is cleared (the first is always open). */
+const regionOpen=(r,cleared)=>{if(!r||r.locked)return false;if(r.ord===1)return true;const prev=REGIONS.find(x=>x.ord===r.ord-1);return !!(prev&&cleared&&cleared[prev.id])};
+/* Legendary encounter level: band top + add, never below min, never above the cap. */
+const legendLv=r=>{const g=r.legend||{add:4,min:22};return Math.min(LV_CAP,Math.max(r.lv[1]+g.add,g.min))};
+/* Spawn odds for a region: its own override, else the default. */
+const regionMix=r=>r.mix||SPAWN_MIX;
 function learnset(id){const sp=SP[id];if(sp.learn)return sp.learn;if(id==='backlink')return [[1,'wikilink'],[1,'dry'],[8,'headbutt'],[10,'xref'],[16,'shade'],[22,'graph']];const sl=SC_LEARN[sp.sc];if(sl&&sl.length)return [[1,'nuzzle']].concat(sl);const p=POOL[sp.t];return [[1,'nuzzle'],[1,p[0]],[4,p[1]],[7,'headbutt'],[9,p[2]],[14,p[3]],[20,p[4]]]}
 function learnedBy(id,L){return [...new Set(learnset(id).filter(x=>x[0]<=L).map(x=>x[1]))].filter(k=>MV[k])}
 /* Best four for wild creatures and bosses: the four most recently learned. Learnsets are ordered
@@ -1117,7 +1180,7 @@ function mvName(k,spId){const m=MV[k];return (m.var&&m.var[spId])||m.n}
    scales with the attacker's growth (lvDmg), so an equal-level fight takes about the same number
    of hits at Lv 5 or Lv 150. A 10-level edge then multiplies attack, defence, HP and damage by
    GROW10 each: about GROW10^4 (2x with 1.19) in power at any level. */
-const MAX_LV=155,GROW10=1.19,DMG_K=.35;
+const MAX_LV=LV_CAP,GROW10=1.19,DMG_K=.35;
 const lvGrow=L=>Math.pow(GROW10,(L-1)/10);
 const lvDmg=L=>DMG_K*lvGrow(L);
 function stat(id,L,k){const sp=SP[id];let v=STG[sp.s][k]*ARCH[sp.arch][k]*lvGrow(L)*(sp.boost||1);return Math.floor(k==='hp'?v+8:v)}
@@ -1137,14 +1200,6 @@ const FOOD={
  snSpark:{n:'Zing Drop',i:'🍬',t:'spark',belly:18,joy:6,price:10,d:'Fizzes. Spark kin vibrate.'},
  snDusk:{n:'Gloam Plum',i:'🍇',t:'dusk',belly:18,joy:6,price:10,d:'Best eaten after dark.'}
 };
-/* Interim 2.0 rescale (A6): bands and boss levels stretched so playtests reach first evolutions (Lv 30-36).
-   The region model (B1) replaces these with the final 155-scale numbers. */
-const ZONES=[
- {id:'reed',day:['zipwing','sprig'],night:['gloamlet','hushling'],n:'Reedbank',d:'Shallow water, cattails, mild opinions.',lv:[2,10],sp:['sprig','drip','zipwing','smolt','gloamlet','hushling','noodlefin','pipsprout','zapbean','shellby'],bg:['#7cc0b0','#2f6b58'],boss:{n:'Old Mudge',team:[['sprig',9],['drip',9],['mossback',10]],glints:70}},
- {id:'cinder',day:['smolt','cinderfox'],night:['gloamlet','voltmoth'],n:'Cinder Flats',d:'Warm ground. Do not lie down.',lv:[10,20],sp:['smolt','cinderfox','gloamlet','zipwing','voltmoth','sprig','hushling','cindergourd','cinderbun','zapbean'],bg:['#e9a470','#8a4a35'],boss:{n:'Warden Kessel',team:[['cinderfox',19],['voltmoth',19],['vesperling',20]],glints:140,gift:'backlink'}},
- {id:'gloam',day:['mossback','brinefin'],night:['vesperling','murkowl'],n:'Gloam Marsh',d:'Mist, lanterns, one very old frog.',lv:[20,32],sp:['gloamlet','vesperling','mossback','brinefin','voltmoth','cinderfox','murkowl','gloamgem','wickle','moonmoth'],bg:['#6c60a8','#2a2655'],boss:{n:'The Lantern Widow',team:[['mossback',31],['brinefin',31],['vesperling',32]],glints:240}},
- {id:'ridge',n:'Stormcrown Ridge',d:'Thin air, thick weather.',lv:[32,45],sp:['voltmoth','vesperling','cinderfox','mossback','brinefin','kilnhound','tidehollow','thunderveil','umbralisk','elderbramble','murkowl','duskwarden','sailfang','skybeak','geodrake'],bg:['#8aa0c8','#3a4a6e'],boss:{n:'Thane Orrin',team:[['kilnhound',44],['elderbramble',44],['tidehollow',45],['thunderveil',45]].slice(0,3),glints:500}}
-];
 const MEDALS=[
  {id:'hatch',i:'🥚',n:'First hatch',d:'Something is alive because of you.',f:s=>s.stats.hatched>=1},
  {id:'five',i:'📖',n:'Five kinds',d:'Own five different species.',f:s=>Object.keys(s.owned).length>=5},
@@ -1217,12 +1272,15 @@ const PLAY_RULES={
 };
 /* ============ state ============ */
 const KEY='gloamlings.v1';  // storage key stays put; the save's own version is S.v
-const SAVE_V=4;
-/* v1: level cap 30. v2: level cap 155 (levels carry over unchanged). v3: learned moves and an equipped four. v4: play state (per-game high scores, daily glint cap, favourites found). A save from a newer game is left as it is. */
+const SAVE_V=5;
+/* v1: level cap 30. v2: level cap 155 (levels carry over unchanged). v3: learned moves and an equipped four. v4: play state (per-game high scores, daily glint cap, favourites found). v5: 2.0 regions (Wave B step: cleared flags normalised; the food rework adds its snack conversion here). A save from a newer game is left as it is. */
 function migrate(s){if(!s||typeof s!=='object')return s;const v=s.v||1;if(v>SAVE_V)return s;
   if(v<2){for(const c of s.crea||[]){c.lv=clamp(Math.floor(+c.lv||1),1,MAX_LV);c.xp=Math.max(0,+c.xp||0)}}
   if(v<3){for(const c of s.crea||[]){if(c&&SP[c.sp])ensureMoves(c)}}
   if(v<4){s.play=s.play||{hi:{},gl:0,glDay:'',loved:{}}}
+  if(v<5){/* region ids reed, cinder, gloam, ridge are unchanged, so cleared flags carry over as they are; only the shape is checked */
+    if(!s.cleared||typeof s.cleared!=='object')s.cleared={};for(const k in s.cleared)if(!s.cleared[k])delete s.cleared[k];
+    /* food rework: old snack conversion goes here */}
   /* evolution progress (no version bump: it only fills in creatures that lack it, so it composes with other steps) */
   for(const c of s.crea||[])if(c&&SP[c.sp])evT(c);
   s.v=SAVE_V;return s}
@@ -1621,7 +1679,7 @@ function importSave(){
 function openSheetSimple(h){const el=openSheet(h+'<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-close>Close</button></div>');el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()})}
 
 /* ============ TRIALS ============ */
-function zoneOpen(i){return i===0||S.cleared[ZONES[i-1].id]}
+function zoneOpen(i){return regionOpen(ZONES[i],S.cleared)}
 function renderTrials(m){
   const lead=S.crea.find(c=>c.id===S.party[0])||act();
   m.innerHTML=`<div class="sectionh"><h2>Trials</h2><span class="muted">Lead: ${esc(lead.name)} · Lv ${lead.lv}</span></div><div class="zones">${ZONES.map((z,i)=>{const open=zoneOpen(i);const done=S.cleared[z.id];return `<div class="card zone ${open?'':'locked'}" style="background:linear-gradient(135deg,${z.bg[0]}33,var(--panel) 60%)"><div class="zt"><h3>${z.n}</h3><span class="mono muted">Lv ${z.lv[0]}–${z.lv[1]}</span></div><div class="muted">${z.d}</div>
