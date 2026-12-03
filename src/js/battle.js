@@ -29,7 +29,7 @@ function beginBattle(cfg){
   // Sleeping members sit the fight out. Care is now statuses (careApply), so the old moodOf multiplier is neutral here.
   const party=awake.map(c=>{const b=mkB(c,true);b.mood=1;careApply(b);delete c.wokeAt;return b});
   B=Object.assign({},cfg,{party,foes:cfg.foes.map(f=>mkB(f,false)),pi:0,fi:0,busy:true,over:false,xpGain:{},seenFoes:{}});
-  if(cfg.kind==='wild')evoEncounter(all,cfg.zone&&cfg.zone.id);B.party[0].used=true;B.first=B.foes.map(f=>f.sp).find(id=>SP[id].legend&&!S.seen[id]);B.foes.forEach(f=>{S.seen[f.sp]=1});save();checkMedals();
+  if(cfg.kind==='wild')evoEncounter(all,cfg.zone&&cfg.zone.id);B.party[0].used=true;B.first=B.foes.map(f=>f.sp).find(id=>SP[id].legend&&!S.seen[id]);B.foes.forEach(f=>{S.seen[f.sp]=1});guideMet(B.foes,cfg.zone);save();checkMedals();
   const z=cfg.zone,el=document.createElement('div');el.className='ov';el.id='bt';
   el.innerHTML=`<div class="bt"><div class="arena"><div class="bg" style="background:linear-gradient(180deg,${z.bg[0]},${z.bg[1]})"></div><div class="gr" style="background:${shade(z.bg[1],-.15)}"></div>
     <div class="fighter foe" id="ffoe"></div><div class="fighter me" id="fme"></div>
