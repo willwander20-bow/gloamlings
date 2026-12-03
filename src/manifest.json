@@ -7,6 +7,8 @@
   "js/schools.js",
   "js/audio.js",
   "js/art.js",
+  "data/portrait-parts.js",
+  "js/portrait.js",
   "data/species.js",
   "data/species-void.js",
   "data/species-shadow.js",
