@@ -12,7 +12,7 @@
 const fs = require('fs'), path = require('path');
 const D = require('./load-data');
 const { SP, FOOD, SC_BEATS } = D;
-// The approved continent page (2026-12-02): id, school, borders. REGIONS in data replaces this once B1 lands.
+// REGIONS from data; the fallback is the approved continent page (2026-12-02): id, school, borders.
 const REG = D.REGIONS || [
   { id: 'reed', sc: 'wild', nb: ['cinder', 'gloam'] },
   { id: 'cinder', sc: 'ancestral', nb: ['reed', 'gloam', 'ridge'] },
@@ -41,7 +41,7 @@ const T = {}, why = {};
 for (const sc in lines) {
   const h = home[sc], beat = SC_BEATS.filter(b => b[1] === sc).map(b => b[0]);
   const bad = new Set(beat.flatMap(s => foodsOf(home[s].id)));
-  const nbs = h.nb.filter(n => !beat.includes(reg[n].sc)); // borders whose food isn't a counter's
+  const nbs = h.nb.filter(n => reg[n].sc && !beat.includes(reg[n].sc)); // borders whose food isn't a counter's
   const far = REG.filter(r => r.sc && r.id !== h.id && !h.nb.includes(r.id) && !beat.includes(r.sc));
   lines[sc].forEach((rt, i) => {
     const hs = hash(rt);

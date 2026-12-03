@@ -30,8 +30,6 @@ const FOOD={
  veilMush:{n:'Veilcap Mushrooms',i:'🍄',r:'veilwood',k:'hearty',belly:48,joy:7,price:32,d:'Picked in the dark by someone you never saw.'},
  veilTruffle:{n:'Nightshade Truffle',i:'🍫',r:'veilwood',k:'treat',belly:16,joy:25,price:38,d:'Nobody admits to selling it. Everyone admits to buying it.'}
 };
-/* Region names for shop and feed-sheet headings; REGIONS (data/regions.js) wins where it has the region. */
-const FOOD_REGION_N={reed:'Reedbank',cinder:'Cinder Flats',gloam:'Gloam Marsh',ridge:'Stormcrown Ridge',tallyholm:'Tallyholm',inkfells:'The Inkfells',lullmere:'Lullmere',heartmoor:'Heartmoor',nullreach:'The Nullreach',candlecoast:'Candlecoast',veilwood:'Veilwood'};
 /* The five 1.x snacks, converted on load to the nearest new food of their old element's school, keeping the name where
    a new food has it: Ember to Ancestral (Ember Pepper), Moss to Wild (Wild Honeycomb), Tide to Hollow (Marsh Broth),
    Spark to Chaos (Zing Drop, same name), and Gloam Plum stays Gloam Plum (its name outranks Dusk's move to Shadow). */

@@ -1,16 +1,12 @@
 /* ============ food: tastes, feeding, markets, drops (2.0) ============ */
 /* Data: FOOD, TASTE_FX, OLD_SNACK (data/foods.js) and TASTE (data/tastes.js).
    The Field Guide keeps what you've learned per species in S.tastes[species][food] = reaction. */
-const foodRegions=()=>typeof REGIONS!=='undefined'?REGIONS:ZONES;
-const foodRegionN=id=>{const r=foodRegions().find(z=>z.id===id);return r?r.n:FOOD_REGION_N[id]||id};
-/* region order for grouping: the chain, then any food region not in it yet */
-const foodRegionOrder=()=>[...new Set(foodRegions().map(z=>z.id).concat(Object.keys(FOOD_REGION_N)))];
+const foodRegionN=id=>{const r=REGIONS.find(z=>z.id===id);return r?r.n:id};
+const foodRegionOrder=()=>REGIONS.filter(r=>r.sc).map(r=>r.id);/* chain order */
 function tasteOf(sp){return TASTE[sp]||{love:'reedComb',dislike:[],poison:null}}
-function homeRegionOf(sp){const s=SP[sp];const r=s&&foodRegions().find(z=>z.sc===s.sc);return r?r.id:null}
+function homeRegionOf(sp){const s=SP[sp],r=s&&REGIONS.find(z=>z.sc===s.sc);return r?r.id:null}
 function reactionOf(sp,k){const t=tasteOf(sp);if(t.love===k)return 'love';if(t.poison===k)return 'poison';if(t.dislike.includes(k))return 'dislike';
-  if(FOOD[k]&&FOOD[k].r&&FOOD[k].r===(homeRegionOf(sp)||FOOD_HOME[SP[sp]&&SP[sp].sc]))return 'like';return 'neutral'}
-/* school -> region id, for when REGIONS isn't in data yet (the approved page's chain) */
-const FOOD_HOME={wild:'reed',ancestral:'cinder',hollow:'gloam',chaos:'ridge',order:'tallyholm',rune:'inkfells',dream:'lullmere',blood:'heartmoor',void:'nullreach',light:'candlecoast',shadow:'veilwood'};
+  if(FOOD[k]&&FOOD[k].r&&FOOD[k].r===homeRegionOf(sp))return 'like';return 'neutral'}
 const tasteBook=()=>S.tastes||(S.tastes={});
 const knownTaste=(sp,k)=>(tasteBook()[sp]||{})[k]||null;
 function learnTaste(sp,k,r){const b=tasteBook();(b[sp]=b[sp]||{})[k]=r;
@@ -37,8 +33,8 @@ function foodGroups(keys){const g=[],st=keys.filter(k=>!FOOD[k].r);if(st.length)
   for(const id of foodRegionOrder()){const ks=keys.filter(k=>FOOD[k].r===id);if(ks.length)g.push([foodRegionN(id),ks])}return g}
 const foodGroupHtml=(keys,row)=>foodGroups(keys).map(([h,ks])=>`<div class="fgh">${esc(h)}</div>${ks.map(row).join('')}`).join('');
 /* a region's market: its REGIONS `market` list if filled in, else every food grown there */
-function marketOf(id){const r=foodRegions().find(z=>z.id===id);return r&&Array.isArray(r.market)&&r.market.length?r.market.filter(k=>FOOD[k]):Object.keys(FOOD).filter(k=>FOOD[k].r===id)}
-function regionOpenById(id){const R=foodRegions(),i=R.findIndex(z=>z.id===id);return i===0||(i>0&&!R[i].locked&&!!S.cleared[R[i-1].id])}
+function marketOf(id){const r=REGIONS.find(z=>z.id===id);return r&&Array.isArray(r.market)&&r.market.length?r.market.filter(k=>FOOD[k]):Object.keys(FOOD).filter(k=>FOOD[k].r===id)}
+const regionOpenById=id=>regionOpen(REGIONS.find(z=>z.id===id),S.cleared);
 /* one of the region's foods after a won wild fight, hearty more often; returns a line for the victory card */
 function foodDrop(z){if(!z||Math.random()>=FOOD_DROP)return '';const ks=marketOf(z.id);if(!ks.length)return '';
   const k=Math.random()<.65?(ks.find(x=>FOOD[x].k==='hearty')||ks[0]):pick(ks);S.inv[k]=(S.inv[k]||0)+1;return `Found some local produce: ${FOOD[k].i} ${FOOD[k].n}.`}
