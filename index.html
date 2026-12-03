@@ -861,8 +861,10 @@ Object.assign(SP,{
 ORDER.push('lullamb','nodwool','reverram','fibbit','mirajack');
 /* Moves. Fields: n name, t 'neutral' or the old element (flavour only: a typed move is cast in the
    caster's school), p power (0 = utility), a accuracy, fx effect, d effect text, pri priority.
-   Room for 2.0: sc school that teaches it, tier 1-5, st status it applies (see statuses.js),
-   var {speciesId: 'Line-specific name'} for one or two flavour variants. */
+   2.0: sc school that teaches it, tier 1-6 (six level bands; nothing in the engine reads it yet),
+   st status it applies (see statuses.js), var {speciesId: 'Line-specific name'} for one or two flavour variants.
+   Battle fields: pierce:true ignores the target's Guard; sw:[lo,hi] multiplies power by a random value in the range
+   (the foe AI counts the middle); vs:{statusId:mult} hits harder when the target has that status. */
 const MV={
  nuzzle:{n:'Nuzzle',t:'neutral',p:30,a:100},headbutt:{n:'Headbutt',t:'neutral',p:52,a:95},
  cinder:{n:'Spit Cinder',t:'ember',p:40,a:100},flare:{n:'Flare Rush',t:'ember',p:58,a:95},singe:{n:'Scorch',t:'ember',p:72,a:90},kindle:{n:'Kindle',t:'ember',p:0,a:100,fx:'focus',d:'Raises Attack'},inferno:{n:'Brand Wave',t:'ember',p:98,a:80},
@@ -1401,28 +1403,36 @@ function fightGate(kind,go){const ps=S.party.map(byId).filter(Boolean);if(!ps.le
     if(e.target.closest('[data-go]')){el.remove();go()}})}
 /* ============ status effects (battle only, never saved) ============
    Each status is data. Fields:
-   n: name, i: icon, lbl: short HUD label, bad: true for afflictions (cleanse removes them), false for boons (strip removes them)
-   dur: [min,max] turns; turns count down at the end of each round while the creature is out
+   n: name, i: icon, lbl: short HUD label, bad: true for afflictions (cleanse removes them), false for boons.
+     bad:false is the boon flag: Strip removes boons when it lands, and while a fighter has noBuff (Exposed, Lockrune)
+     no boon can land on it, self-applied ones included (Bulwark, Surge, Ward, Bloom...). Care statuses are never boons.
+   dur: [min,max] turns; turns count down at the end of each round.
+     Bench rule: a fighter swapped out keeps counting its turns down at the end of each round, but nothing ticks
+     (no damage, no healing) until it is back out. swapClear statuses (Bind, Entangle) drop off the moment it steps back.
    stack: 'refresh' (reset turns) | 'extend' (add turns, up to max) | 'stack' (add a stack, up to max, effects scale) | 'ignore' (no effect if already on)
    max: stack cap for 'stack', turn cap for 'extend'
-   immune: types (and, later, schools) that shrug it off
+   immune: types or schools that shrug it off
+   resist: types or schools that get half the turns (rounded up)
    tick: share of max HP lost each round (per stack); negative heals
    mod: multipliers on atk, def, spd, acc (acc only touches moves aimed at the foe, so a blinded creature can still guard, heal or cleanse)
    skip: chance to lose the turn; ignore: chance to ignore orders and use a random move
-   trap: cannot swap or flee; seal: one move is disabled; noBuff: stat raises and Guard fail
+   confuse: chance to hit itself instead of acting (a fixed Power 40 neutral hit with its own Attack on its own Defence, no crit)
+   evade: chance that a move aimed at the holder misses (rolled after accuracy; several evade sources multiply)
+   trap: cannot swap or flee; seal: one move is disabled; noBuff: stat raises, Guard and boons fail
+   swapClear: falls off when the holder is swapped out
    onApply: 'strip' removes raised stats, Guard and boons when it lands
    care: a care status, set at the start of a fight from the creature's needs (see CARE below); it lasts the whole fight, shows no turn count, and cleanse and strip leave it alone
-   txt: battle log lines, {n} is the creature's name, {mv} the sealed move. on: applied, tick: each round, off: wears off, skip: lost turn, ignore: ignored orders
+   txt: battle log lines, {n} is the creature's name, {mv} the sealed move. on: applied, tick: each round, off: wears off, skip: lost turn, ignore: ignored orders, confuse: hit itself
    Tuning is provisional: the school move tickets and the simulator pass set the real numbers. */
 const STATUS={
  bleed:{n:'Bleed',i:'🩸',lbl:'Bleed',bad:true,dur:[3,3],stack:'stack',max:3,tick:.06,txt:{on:'{n} is bleeding.',tick:'{n} bleeds.',off:'{n} stops bleeding.'}},
  sleep:{n:'Sleep',i:'💤',lbl:'Asleep',bad:true,dur:[1,3],stack:'ignore',skip:1,txt:{on:'{n} drifts off.',skip:'{n} is fast asleep.',off:'{n} wakes up.'}},
- bind:{n:'Bind',i:'⛓️',lbl:'Bound',bad:true,dur:[3,3],stack:'refresh',trap:true,mod:{spd:.75},txt:{on:'{n} is bound. No running.',off:'{n} slips free.'}},
+ bind:{n:'Bind',i:'⛓️',lbl:'Bound',bad:true,dur:[3,3],stack:'refresh',trap:true,swapClear:true,mod:{spd:.75},txt:{on:'{n} is bound. No running.',off:'{n} slips free.'}},
  seal:{n:'Seal',i:'🔒',lbl:'Sealed',bad:true,dur:[3,3],stack:'refresh',seal:true,txt:{on:'{n} can\'t use {mv}.',off:'{mv} is unsealed.'}},
  expose:{n:'Strip',i:'🕳️',lbl:'Exposed',bad:true,dur:[2,2],stack:'refresh',onApply:'strip',noBuff:true,txt:{on:'{n} is stripped bare.',off:'{n} can steady itself again.'}},
  blind:{n:'Blind',i:'🌑',lbl:'Blinded',bad:true,dur:[3,3],stack:'refresh',mod:{acc:.6},txt:{on:'{n} can\'t see a thing.',off:'{n} can see again.'}},
  wither:{n:'Wither',i:'🥀',lbl:'Withered',bad:true,dur:[4,4],stack:'refresh',tick:.03,mod:{atk:.85,def:.85},txt:{on:'{n} begins to wither.',tick:'{n} withers.',off:'{n} perks up.'}},
- entangle:{n:'Entangle',i:'🌿',lbl:'Tangled',bad:true,dur:[3,3],stack:'extend',max:5,immune:['moss'],mod:{spd:.5},txt:{on:'{n} is tangled up.',off:'{n} tears loose.'}},
+ entangle:{n:'Entangle',i:'🌿',lbl:'Tangled',bad:true,dur:[3,3],stack:'extend',max:5,resist:['wild'],swapClear:true,mod:{spd:.5},txt:{on:'{n} is tangled up.',off:'{n} tears loose.'}},
  frenzy:{n:'Frenzy',i:'🌀',lbl:'Frenzied',bad:true,dur:[2,3],stack:'refresh',ignore:.5,mod:{atk:1.2},txt:{on:'{n} goes wild.',ignore:'{n} ignores you completely.',off:'{n} calms down.'}}
 };
 /* ============ care statuses ============
@@ -1457,8 +1467,8 @@ Object.assign(STATUS,{
  or_shackle:{n:'Shackle',i:'⚖️',lbl:'Shackled',bad:true,dur:[3,3],stack:'extend',max:5,trap:true,mod:{spd:.55},txt:{on:'{n} is shackled by the rules.',off:'{n} is released on appeal.'}}
 });
 SC_LEARN.order=[[1,'or_tap'],[1,'or_firm'],[7,'headbutt'],[12,'or_clause'],[12,'or_rule'],[30,'or_edict'],[30,'or_writ'],[55,'or_decree'],[55,'or_ledger'],[85,'or_tidewall'],[85,'or_court'],[125,'or_law'],[125,'or_judgement']];
-/* sw:[lo,hi] is Chaos's swingy power: the engine is meant to multiply p by a random value in that range.
-   Until battle.js reads it (listed as an engine gap in the PR), these moves hit at plain p. */
+/* sw:[lo,hi] is Chaos's swingy power: each hit multiplies p by a random value in that range.
+   The foe AI weighs these moves at the middle of the range. */
 Object.assign(MV,{
  ch_spark:{n:'Wild Spark',t:'spark',p:40,a:100,sw:[.5,1.5],sc:'chaos',tier:1,var:{zipwing:'Zipzap'},d:'Power swings from 20 to 60'},
  ch_jitter:{n:'Jitter',t:'spark',p:0,a:95,st:{id:'ch_scramble'},sc:'chaos',tier:1,d:'Scrambles: may mix up orders, less accurate'},
@@ -1498,8 +1508,8 @@ Object.assign(STATUS,{
 });
 SC_LEARN.rune=[[1,'ru_scratch'],[1,'ru_inscribe'],[7,'headbutt'],[12,'ru_seal'],[12,'ru_etch'],[30,'ru_brand'],[30,'ru_redraw'],[55,'ru_lock'],[55,'ru_quake'],[85,'ru_script'],[85,'ru_sigil'],[125,'ru_truename'],[125,'ru_grandseal']];
 /* Dream school moves (batch 2). Signature: sleep and confusion.
-   dr_daze stands in for confusion: the foe may ignore orders and its aim wavers. A true
-   "hits itself" confuse needs engine support (listed in the PR as an engine gap).
+   dr_daze is confusion: a dazed fighter may hit itself instead of acting (confuse field, see statuses.js).
+   Nightmare hits a sleeping or drowsy target harder (vs field).
    Learnset is weakest first, because bestFour takes the last four learned. */
 Object.assign(MV,{
  dr_wisp:{n:'Mist Tap',t:'dusk',p:38,a:100,sc:'dream',tier:1},
@@ -1512,17 +1522,18 @@ Object.assign(MV,{
  dr_lids:{n:'Heavy Lids',t:'dusk',p:0,a:95,sc:'dream',tier:4,st:{id:'dr_drowse'},d:'Makes the foe drowsy'},
  dr_phantasm:{n:'Phantasm',t:'dusk',p:100,a:90,sc:'dream',tier:5,st:{id:'dr_daze',ch:30},d:'May daze',var:{gloamgem:'Third-Eye Phantasm'}},
  dr_cradle:{n:'Cradle Song',t:'dusk',p:0,a:85,sc:'dream',tier:5,st:{id:'sleep'},d:'Puts the foe to sleep'},
- dr_nightmare:{n:'Nightmare',t:'dusk',p:125,a:85,sc:'dream',tier:6,st:{id:'dr_drowse',ch:40},d:'May make drowsy'},
+ dr_nightmare:{n:'Nightmare',t:'dusk',p:125,a:85,sc:'dream',tier:6,st:{id:'dr_drowse',ch:40},vs:{sleep:1.5,dr_drowse:1.25},d:'Worse for the sleepy, may make drowsy'},
  dr_dreamfall:{n:'Dreamfall',t:'tide',p:134,a:80,sc:'dream',tier:6,st:{id:'dr_daze',ch:30},d:'May daze',var:{noodlefin:'Long Dream'}}
 });
 Object.assign(STATUS,{
- dr_daze:{n:'Daze',i:'💫',lbl:'Dazed',bad:true,dur:[2,3],stack:'refresh',ignore:.35,mod:{acc:.85},txt:{on:'{n} looks lost.',ignore:'{n} forgets what it was doing.',off:'{n} snaps out of it.'}},
+ dr_daze:{n:'Daze',i:'💫',lbl:'Dazed',bad:true,dur:[2,3],stack:'refresh',confuse:.33,txt:{on:'{n} looks lost.',confuse:'{n} lashes out at itself.',off:'{n} snaps out of it.'}},
  dr_drowse:{n:'Drowse',i:'🥱',lbl:'Drowsy',bad:true,dur:[2,3],stack:'refresh',skip:.3,mod:{spd:.8},txt:{on:'{n} gets drowsy.',skip:'{n} nods off for a moment.',off:'{n} shakes off the drowsiness.'}},
  dr_lucid:{n:'Lucid',i:'👁️',lbl:'Lucid',bad:false,dur:[3,3],stack:'refresh',mod:{acc:1.2,spd:1.2},txt:{on:'{n} sees the shape of the dream.',off:'{n}\'s lucid spell fades.'}}
 });
 SC_LEARN.dream=[[1,'dr_wisp'],[6,'dr_lull'],[10,'headbutt'],[12,'dr_haze'],[18,'dr_lucid'],[30,'dr_drift'],[38,'dr_mirage'],[55,'dr_reverie'],[65,'dr_lids'],[85,'dr_phantasm'],[100,'dr_cradle'],[125,'dr_nightmare'],[140,'dr_dreamfall']];
 /* Blood school moves (batch 2). Signature: bleed and drain, with a price paid in the caster's own HP.
    bl_rush is a boon that raises Attack but costs HP every round; Open Vein makes the caster bleed.
+   Exsanguinate hits a bleeding target harder (vs field).
    Learnset is weakest first, because bestFour takes the last four learned. */
 Object.assign(MV,{
  bl_nick:{n:'Nick',t:'neutral',p:36,a:100,sc:'blood',tier:1,st:{id:'bleed',ch:30},d:'May cause bleeding',var:{sailfang:'Fin Nick'}},
@@ -1535,7 +1546,7 @@ Object.assign(MV,{
  bl_hemo:{n:'Hemorrhage',t:'tide',p:92,a:85,sc:'blood',tier:4,st:{id:'bleed',ch:50},d:'May cause bleeding'},
  bl_feast:{n:'Feast',t:'dusk',p:100,a:90,sc:'blood',tier:5,fx:'drain',d:'Heals half'},
  bl_vein:{n:'Open Vein',t:'tide',p:118,a:90,sc:'blood',tier:5,st:{id:'bleed',self:true},d:'Huge hit, the user bleeds'},
- bl_exsang:{n:'Exsanguinate',t:'dusk',p:125,a:85,sc:'blood',tier:6,fx:'drain',st:{id:'bleed',ch:40},d:'Heals half, may cause bleeding',var:{sailfang:'Red Sail'}},
+ bl_exsang:{n:'Exsanguinate',t:'dusk',p:125,a:85,sc:'blood',tier:6,fx:'drain',st:{id:'bleed',ch:40},vs:{bleed:1.5},d:'Heals half, worse for the bleeding',var:{sailfang:'Red Sail'}},
  bl_price:{n:'Lifeprice',t:'tide',p:136,a:80,sc:'blood',tier:6,st:{id:'bl_rush',self:true},d:'Then Bloodrush'}
 });
 Object.assign(STATUS,{
@@ -1543,8 +1554,7 @@ Object.assign(STATUS,{
 });
 SC_LEARN.blood=[[1,'bl_nick'],[6,'bl_sip'],[10,'headbutt'],[12,'bl_letting'],[18,'bl_rush'],[30,'bl_leech'],[38,'bl_rake'],[55,'bl_pulse'],[65,'bl_hemo'],[85,'bl_feast'],[100,'bl_vein'],[125,'bl_exsang'],[140,'bl_price']];
 /* Void school moves (batch 2). Signature: strip buffs (Strip status) and ignore guard.
-   pierce:true marks moves meant to ignore Guard. The engine does not read it yet (listed in the
-   PR as an engine gap), so until then they hit like normal moves.
+   pierce:true moves ignore Guard (full damage, and the Guard stays up for the rest of the round).
    vo_fade is a damage-over-time status that Blood shrugs off: living blood refuses emptiness.
    No Void species exist yet, so no line-specific names. Learnset is weakest first. */
 Object.assign(MV,{
@@ -1594,8 +1604,7 @@ SC_LEARN.light=[[1,'li_glint'],[5,'li_flash'],[9,'headbutt'],[12,'li_ray'],[18,'
    - Moves go into MV below, ids prefixed 'sh_' (fields: see data/moves.js).
    - New statuses go into STATUS below (fields: see data/statuses.js).
    - SC_LEARN.shadow is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
-   Engine gap: sh_shroud's evade field (chance a foe's aimed move misses its holder) is not read by
-   battle.js yet; until it is, Shroud only raises Speed. */
+   sh_shroud's evade field is the chance a foe's aimed move misses its holder, rolled after accuracy. */
 Object.assign(MV,{
  sh_flicker:{n:'Shade Flick',t:'dusk',p:36,a:100,pri:1,d:'Strikes first',sc:'shadow',tier:1,var:{gloamlet:'Gloam Flick'}},
  sh_murk:{n:'Murk',t:'dusk',p:0,a:90,st:{id:'blind'},d:'Blinds the foe',sc:'shadow',tier:1},
@@ -1696,24 +1705,33 @@ SC_LEARN.wild=[[1,'wi_seed'],[1,'wi_creep'],[8,'headbutt'],[12,'wi_pounce'],[14,
 /* ============ status engine ============
    Statuses live on battle fighters (mkB objects) as b.sts=[{id,left,stacks,fresh,mv}], never on saved creatures.
    Moves apply them with st:{id,ch,self} (ch = percent chance, default 100; self targets the user);
-   fx:'cleanse' clears the user's afflictions. Status data is in data/statuses.js. */
+   fx:'cleanse' clears the user's afflictions. Status data is in data/statuses.js.
+   Pure helpers (stWould, stEvade, stWeigh, stHas, stMul) take no DOM and run in Node via tools/load-engine.js. */
 const stDef=id=>STATUS[id];
 const stHas=(b,id)=>b.sts.find(s=>s.id===id)||null;
 const stFlag=(b,k)=>b.sts.some(s=>STATUS[s.id][k]);
 const stTxt=(s,k,b)=>{const t=STATUS[s.id].txt[k];return t?t.replace('{n}',b.name).replace('{mv}',s.mv?MV[s.mv].n:'a move'):''};
-function stImmune(b,id){const im=STATUS[id].immune||[];return im.includes(b.t)||(b.sc&&im.includes(b.sc))}
+const stIn=(b,ls)=>!!ls&&(ls.includes(b.t)||(!!b.sc&&ls.includes(b.sc)));
+function stImmune(b,id){return stIn(b,STATUS[id].immune)}
+// A boon is any status with bad:false that is not a care status. noBuff (Strip, Lockrune) blocks boons from landing.
+const stBoon=id=>!STATUS[id].bad&&!STATUS[id].care;
+// Chance that a move aimed at b slips past it (evade fields multiply: two 30% sources give 51%)
+function stEvade(b){let v=1;for(const s of b.sts){const e=STATUS[s.id].evade;if(e)v*=1-e}return 1-v}
+// Turns a status lasts on b: resisted types and schools get half the roll, rounded up
+function stTurns(b,id,rng=Math.random){const d=STATUS[id];const t=d.dur[0]+Math.floor(rng()*(d.dur[1]-d.dur[0]+1));return stIn(b,d.resist)?Math.ceil(t/2):t}
 function stMul(b,k){let v=1;for(const s of b.sts){const m=STATUS[s.id].mod;if(m&&m[k])v*=m[k]}return v}
 const stTrapped=b=>stFlag(b,'trap');
 const stSealed=(b,mk)=>b.sts.some(s=>STATUS[s.id].seal&&s.mv===mk);
 const stBad=b=>b.sts.filter(s=>STATUS[s.id].bad&&!STATUS[s.id].care);
-// What applying would do: 'immune', 'ignored' (already on and does not stack further), or 'ok'
-function stWould(b,id){if(b.hp<=0)return 'ignored';if(stImmune(b,id))return 'immune';const d=STATUS[id],s=stHas(b,id);if(!s)return 'ok';
+// What applying would do: 'immune', 'stripped' (a boon on someone with noBuff), 'ignored' (already on and does not stack further), or 'ok'
+function stWould(b,id){if(b.hp<=0)return 'ignored';if(stImmune(b,id))return 'immune';if(stBoon(id)&&stFlag(b,'noBuff'))return 'stripped';const d=STATUS[id],s=stHas(b,id);if(!s)return 'ok';
   if(d.stack==='ignore')return 'ignored';if(d.stack==='stack'&&s.stacks>=(d.max||1))return 'ignored';if(d.stack==='extend'&&s.left>=(d.max||d.dur[1]))return 'ignored';return 'ok'}
 function stStrip(b){let n=0;if(b.st.atk>0){b.st.atk=0;n++}if(b.st.def>0){b.st.def=0;n++}if(b.guard){b.guard=false;n++}const keep=b.sts.filter(s=>STATUS[s.id].bad||STATUS[s.id].care);n+=b.sts.length-keep.length;b.sts=keep;return n}
 async function stApply(b,id){const d=STATUS[id];const w=stWould(b,id);
   if(w==='immune'){await say(`${b.name} shrugs off ${d.n}.`,650);return false}
+  if(w==='stripped'){await say(`${b.name} can't steady itself.`,650);return false}
   if(w==='ignored'){await say(`${b.name} is already ${d.lbl.toLowerCase()}.`,600);return false}
-  let s=stHas(b,id);const turns=rnd(d.dur[0],d.dur[1]);
+  let s=stHas(b,id);const turns=stTurns(b,id);
   if(!s){s={id,left:turns,stacks:1,fresh:true};
     if(d.seal){const ok=b.moves.filter(k=>!stSealed(b,k));s.mv=ok.includes(b.last)?b.last:pick(ok)}
     b.sts.push(s)}
@@ -1728,6 +1746,8 @@ async function stCleanse(b){const bad=stBad(b);if(!bad.length){await say(`${b.na
 // Before a fighter acts: may lose the turn or ignore orders. Returns {skip} or {mv} (a replacement move) or {}.
 async function stBefore(b,mk){
   for(const s of b.sts){const d=STATUS[s.id];if(d.skip&&Math.random()<d.skip){await say(stTxt(s,'skip',b),750);return {skip:true}}}
+  for(const s of b.sts){const d=STATUS[s.id];if(d.confuse&&Math.random()<d.confuse){await say(stTxt(s,'confuse',b)||`${b.name} hits itself in its confusion.`,700);
+    const dmg=selfHit(b);b.hp=Math.max(0,b.hp-dmg);fx($(b.isP?'#fme':'#ffoe'),'shake');SFX.hit();floatDmg(b.isP?'me':'foe','-'+dmg);paintHud();await say(`${dmg} damage.`,450);return {skip:true}}}
   for(const s of b.sts){const d=STATUS[s.id];const ig=s.ig??d.ignore;if(ig&&Math.random()<ig){const ok=b.moves.filter(k=>k!==mk&&!stSealed(b,k));if(ok.length){await say(stTxt(s,'ignore',b),650);return {mv:pick(ok)}}}}
   return {}}
 // End of round for the fighter that is out: damage over time, then turns count down.
@@ -1738,18 +1758,29 @@ async function stTick(b){if(b.hp<=0)return;
   if(b.hp<=0)return;
   for(const s of b.sts.slice()){if(STATUS[s.id].care)continue;if(s.fresh){s.fresh=false;continue}if(--s.left<=0)await stRemove(b,s)}
   paintHud()}
+/* Bench rule: a fighter that is not out keeps counting its timed statuses down at the end of each round,
+   silently, with no damage or healing; statuses with swapClear (Bind, Entangle) fall off when it steps back. */
+function stBenchTick(b){if(b.fainted||b.hp<=0)return;b.sts=b.sts.filter(s=>{if(STATUS[s.id].care)return true;if(s.fresh){s.fresh=false;return true}return --s.left>0})}
+function stSwapOut(b){const n=b.sts.length;b.sts=b.sts.filter(s=>!STATUS[s.id].swapClear);return n-b.sts.length}
 function stChips(b){if(!b.sts.length)return '';return `<div class="sts">${b.sts.map(s=>{const d=STATUS[s.id];return `<span class="stc${d.bad?'':' good'}" title="${esc(d.n)}${s.mv?': '+esc(MV[s.mv].n):''}${d.care?'':`, ${s.left} turn${s.left===1?'':'s'}`}"><i aria-hidden="true">${d.i}</i>${esc(d.lbl)}${s.stacks>1?' ×'+s.stacks:''}${d.care?'':`<small class="mono">${s.left}</small>`}</span>`}).join('')}</div>`}
 // Debug hook, from the browser console during a battle: dbgStatus('foe','bleed') or dbgStatus('me','sleep')
 async function dbgStatus(side,id){if(!B||!STATUS[id])return 'no battle or unknown status';const b=side==='me'?cur():foe();const busy=B.busy;B.busy=true;const r=await stApply(b,id);paintHud();B.busy=busy;if(!busy)mainMenu();return r}
 // A move's status rider, after it hits (or, for a status-only move, after it lands)
 async function stFromMove(a,d,m){const t=m.st.self?a:d;if(t.hp<=0)return;if(Math.random()*100<(m.st.ch??100))await stApply(t,m.st.id)}
+// Foe AI value of a status for the fighter tg, on its own (no move attached). Afflictions on yourself are a cost.
+function stValue(f,tg,id){const sd=STATUS[id];if(tg===f&&sd.bad)return -1;
+  if(sd.tick<0){const miss=1-tg.hp/tg.maxHp;return tg===f?Math.min(3,.05+5*miss):1}
+  return 1}
 // Foe AI: how much a move is worth given statuses on both sides; v is the base weight
 function stWeigh(f,p,v,x){
   if(v.fx==='cleanse')return stBad(f).length?2.5:.05;
   if((v.fx==='focus'||v.fx==='guard')&&stFlag(f,'noBuff'))return .05;
   if(!v.st)return x;const tg=v.st.self?f:p,w=stWould(tg,v.st.id),sd=STATUS[v.st.id];
-  if(w!=='ok')return v.p?x:.02;
-  let y=v.p?x*(1+.4*(v.st.ch??100)/100):1.2;
+  if(w!=='ok')return v.p||v.fx?x:.02;
+  const ch=(v.st.ch??100)/100,val=stValue(f,tg,v.st.id);
+  // Self afflictions (Open Vein's bleed, Madcap Dive's frenzy) cost; heal-over-time scales with missing HP
+  if(val<0)return v.p?x*(1-.3*ch):.02;
+  let y=v.p?x*(1+.4*ch*Math.min(1,val)):v.fx?Math.max(x,1.2*val):1.2*val;
   if(sd.onApply==='strip'){const gain=Math.max(0,tg.st.atk)+Math.max(0,tg.st.def)+(tg.guard?1:0)+tg.sts.filter(s=>!STATUS[s.id].bad).length;y*=gain?1+gain:.6}
   return y}
 /* ============ care in battle ============
@@ -1769,6 +1800,26 @@ function careLine(b){const ls=b.sts.filter(s=>STATUS[s.id].care||s.id==='groggy'
 
 /* ============ BATTLE ============ */
 let B=null;
+/* ---- battle math: pure, no DOM, so tools/load-engine.js can run it in Node for the simulator ----
+   rng is any () => [0,1) function; the game passes Math.random. */
+// Expected power, used by the foe AI: swingy moves (sw:[lo,hi]) count at the middle of the range
+const mvPow=m=>m.p*(m.sw?(m.sw[0]+m.sw[1])/2:1);
+// Bonus against afflicted targets: vs:{bleed:1.5} hits a bleeding target 1.5 times as hard
+function vsMul(m,d){let v=1;if(m.vs)for(const k in m.vs)if(stHas(d,k))v*=m.vs[k];return v}
+// Whether a move aimed at the foe connects: accuracy (with the user's acc mods), then the target's evasion
+function hitRoll(m,a,d,rng=Math.random){if(rng()*100>=m.a*stMul(a,'acc'))return 'miss';if(stEvade(d)&&rng()<stEvade(d))return 'evade';return 'hit'}
+/* Damage for move m from a to d. Returns {dmg,crit,e,pow,pierced}; does not change a or d.
+   opt.crit:false turns crits off (confusion self-hits). Guard cuts damage to 40% unless the move has pierce. */
+function dmgCalc(m,a,d,rng=Math.random,opt={}){
+  const e=moveEff(m,a,d),stab=m.t===a.t?1.25:1,am=Math.pow(1.22,a.st.atk)*stMul(a,'atk'),dm=Math.pow(1.22,d.st.def)*stMul(d,'def');
+  const pow=m.p*(m.sw?m.sw[0]+rng()*(m.sw[1]-m.sw[0]):1);
+  let dmg=pow*(a.atk*am)/(d.def*dm)*.55*lvDmg(a.lv)*stab*e*a.mood*vsMul(m,d)*(.88+rng()*.24);
+  const crit=opt.crit!==false&&rng()<.06;if(crit)dmg*=1.5;
+  const pierced=!!(d.guard&&m.pierce);if(d.guard&&!m.pierce)dmg*=.4;
+  return {dmg:Math.max(1,Math.round(dmg)),crit,e,pow,pierced}}
+// Confusion: a fixed low-power neutral hit on yourself, no crit, no school, no guard
+const SELF_HIT={n:'Self-hit',t:'neutral',p:40,a:100};
+function selfHit(b,rng=Math.random){return dmgCalc(SELF_HIT,b,Object.assign({},b,{guard:false}),rng,{crit:false}).dmg}
 function mkB(spec,isP){const id=spec.sp,L=spec.lv,mood=isP?moodOf(spec).mult:1;const hp=stat(id,L,'hp');return {ref:spec,id:spec.id||uid(),sp:id,name:isP?spec.name:SP[id].n,lv:L,t:SP[id].t,sc:SP[id].sc,maxHp:hp,hp,atk:stat(id,L,'atk'),def:stat(id,L,'def'),spd:stat(id,L,'spd'),st:{atk:0,def:0},guard:false,moves:isP?ensureMoves(spec).moves.slice():bestFour(id,L),mood,fainted:false,isP,used:false,sts:[],last:null}}
 function beginBattle(cfg){
   const all=S.party.map(byId).filter(Boolean),awake=all.filter(c=>!c.sleeping);
@@ -1793,12 +1844,12 @@ async function say(t,ms=850){const l=$('#blog');if(!l)return;l.textContent=t;awa
 function mainMenu(){if(B.over)return;const m=$('#bmenu');const wild=B.kind==='wild';
   m.innerHTML=`<div class="menu"><button class="btn pri" data-b="fight">Fight</button><button class="btn" data-b="swap" ${B.party.filter(x=>!x.fainted).length<2||stTrapped(cur())?'disabled':''}>Swap</button><button class="btn" data-b="coax" ${wild&&(S.inv.charm||0)>0?'':'disabled'}>Coax ×${S.inv.charm||0}</button><button class="btn" data-b="flee" ${wild&&!stTrapped(cur())?'':'disabled'}>${wild?'Flee':'No fleeing'}</button></div>`;$('#blog').textContent='What now?';
   m.onclick=e=>{const b=e.target.closest('[data-b]');if(!b||B.busy)return;SFX.tap();({fight:moveMenu,swap:swapMenu,coax:()=>doCoax(),flee:()=>doFlee()})[b.dataset.b]()}}
-function moveMenu(){const p=cur(),m=$('#bmenu');m.innerHTML=`<div class="menu">${p.moves.map(k=>{const v=MV[k],sl=stSealed(p,k);return `<button class="mv" style="border-color:${v.t==='neutral'?'var(--muted)':SC[p.sc].c}" data-mv="${k}" ${sl?'disabled':''}><b>${mvName(k,p.sp)}</b><small>${sl?'Sealed':v.p?'Power '+v.p:v.d}</small></button>`}).join('')}</div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
+function moveMenu(){const p=cur(),m=$('#bmenu');m.innerHTML=`<div class="menu">${p.moves.map(k=>{const v=MV[k],sl=stSealed(p,k);return `<button class="mv" style="border-color:${v.t==='neutral'?'var(--muted)':SC[p.sc].c}" data-mv="${k}" ${sl?'disabled':''}><b>${mvName(k,p.sp)}</b><small>${sl?'Sealed':v.sw?`Power ${Math.round(v.p*v.sw[0])}-${Math.round(v.p*v.sw[1])}`:v.p?'Power '+v.p:v.d}</small></button>`}).join('')}</div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
   m.onclick=e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return mainMenu();const b=e.target.closest('[data-mv]');if(b&&!b.disabled)round({type:'move',mv:b.dataset.mv})}}
 function swapMenu(forced){const m=$('#bmenu');m.innerHTML=`<div class="list">${B.party.map((p,i)=>`<button class="item" data-sw="${i}" ${p.fainted||i===B.pi?'disabled':''}><span class="ic" style="padding:2px">${draw(p.sp,'ok')}</span><span><div class="nm">${esc(p.name)} <span class="mono muted">Lv${p.lv}</span></div><div class="ds">${p.fainted?'Fainted':p.hp+'/'+p.maxHp+' HP'}</div></span></button>`).join('')}</div>${forced?'':'<button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>'}`;
   m.onclick=async e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return mainMenu();const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;const i=+b.dataset.sw;if(forced){await doSwap(i);B.busy=false;mainMenu()}else round({type:'swap',i})}}
-async function doSwap(i){B.busy=true;$('#bmenu').innerHTML='';const old=cur();await say(`${old.name} steps back.`,500);B.pi=i;cur().used=true;paintB();SFX.pet();await say(`${cur().name}, you're up.`,700)}
-function pickFoeMove(f,p){const ok=f.moves.filter(k=>!stSealed(f,k)),ks=ok.length?ok:f.moves;const w=ks.map(k=>{const v=MV[k];let x;if(!v.p){if(v.fx==='mend')x=f.hp<f.maxHp*.5?3:.1;else if(v.fx==='guard')x=.5;else if(v.fx==='focus')x=f.st.atk<1?1.1:.1;else x=.6}else x=v.p/40*moveEff(v,f,p)*(v.a/100);return stWeigh(f,p,v,x)});let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<ks.length;i++){r-=w[i];if(r<=0)return ks[i]}return ks[0]}
+async function doSwap(i){B.busy=true;$('#bmenu').innerHTML='';const old=cur();await say(`${old.name} steps back.`,500);if(stSwapOut(old))await say(`${old.name} leaves the tangle behind.`,600);B.pi=i;cur().used=true;paintB();SFX.pet();await say(`${cur().name}, you're up.`,700)}
+function pickFoeMove(f,p){const ok=f.moves.filter(k=>!stSealed(f,k)),ks=ok.length?ok:f.moves;const w=ks.map(k=>{const v=MV[k];let x;if(!v.p){if(v.fx==='mend')x=f.hp<f.maxHp*.5?3:.1;else if(v.fx==='guard')x=.5;else if(v.fx==='focus')x=f.st.atk<1?1.1:.1;else x=.6}else x=mvPow(v)/40*moveEff(v,f,p)*vsMul(v,p)*(v.a/100);return stWeigh(f,p,v,x)});let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<ks.length;i++){r-=w[i];if(r<=0)return ks[i]}return ks[0]}
 async function round(choice){B.busy=true;$('#bmenu').innerHTML='';
   const p=cur(),f=foe();
   if(choice.type==='swap'){await doSwap(choice.i);if(B.over||await foeTurn())return;return endRound()}
@@ -1815,32 +1866,40 @@ async function takeTurn(a,d,mk){const r=await stBefore(a,mk);if(r.skip)return;aw
 async function foeTurn(){const p=cur(),f=foe();await takeTurn(f,p,pickFoeMove(f,p));if(B.over)return true;if(cur().hp<=0){await playerDown();return true}return false}
 // End of round: guards drop, then statuses tick on whoever is out (player first; a faint there ends the round)
 async function endRound(){if(B.over)return;cur().guard=false;foe().guard=false;
+  B.party.forEach(b=>{if(b!==cur())stBenchTick(b)});
   await stTick(cur());if(cur().hp<=0)return playerDown();
   await stTick(foe());if(foe().hp<=0)return foeDown();
   paintHud();B.busy=false;mainMenu()}
 function fx(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
 const FX_CLS=['faint','lunge-me','lunge-foe','shake','flash'];function clearFx(el){if(el)el.classList.remove(...FX_CLS)}
 function floatDmg(side,txt){const a=$('.arena');if(!a)return;const t=$(side==='foe'?'#ffoe':'#fme');const r=t.getBoundingClientRect(),ar=a.getBoundingClientRect();const d=document.createElement('div');d.className='dmg';d.textContent=txt;d.style.left=(r.left-ar.left+r.width*.4)+'px';d.style.top=(r.top-ar.top+r.height*.25)+'px';a.appendChild(d);setTimeout(()=>d.remove(),1000)}
+/* One move. Order: name it, then
+   - utility moves (p 0): self effects (Guard, focus, mend, cleanse, a self status) always happen; a status aimed at the foe
+     then needs its own accuracy and chance roll, so Unbending Law keeps its Guard when the shackle misses;
+   - damaging moves: one accuracy roll (and the target's evasion) gates the damage and every rider, self riders included. */
 async function doMove(a,d,mk){const m=MV[mk],aSide=a.isP?'me':'foe',dSide=a.isP?'foe':'me';
   a.last=mk;await say(`${a.name} uses ${mvName(mk,a.sp)}.`,500);fx($(a.isP?'#fme':'#ffoe'),a.isP?'lunge-me':'lunge-foe');
-  if(Math.random()*100>=m.a*(m.p||(m.st&&!m.st.self)?stMul(a,'acc'):1)){SFX.miss();await say('It missed.',650);return}
+  const missed=async r=>{SFX.miss();await say(r==='evade'?`${d.name} isn't where it was. It missed.`:'It missed.',650)};
   if(!m.p){
+    const aimed=m.st&&!m.st.self;
+    // A pure foe-status move (Lullaby, Murk) misses as a whole
+    if(aimed&&!m.fx){const r=hitRoll(m,a,d);if(r!=='hit')return missed(r)}
     if((m.fx==='guard'||m.fx==='focus')&&stFlag(a,'noBuff')){await say(`${a.name} can't steady itself.`,650)}
     else if(m.fx==='guard'){a.guard=true;SFX.buff();await say(`${a.name} braces.`,650)}
     else if(m.fx==='focus'){a.st.atk=Math.min(3,a.st.atk+1);SFX.buff();await say(`${a.name}'s attack rises.`,650)}
     else if(m.fx==='mend'){const h=Math.round(a.maxHp*.35);a.hp=Math.min(a.maxHp,a.hp+h);SFX.buff();floatDmg(aSide,'+'+h);await say(`${a.name} recovers a little.`,650)}
     else if(m.fx==='cleanse')await stCleanse(a);
-    if(m.st)await stFromMove(a,d,m);
+    if(m.st){if(aimed&&m.fx){const r=hitRoll(m,a,d);if(r!=='hit'){paintHud();return missed(r)}}await stFromMove(a,d,m)}
     paintHud();return}
-  const e=moveEff(m,a,d),stab=m.t===a.t?1.25:1,am=Math.pow(1.22,a.st.atk)*stMul(a,'atk'),dm=Math.pow(1.22,d.st.def)*stMul(d,'def');
-  let dmg=m.p*(a.atk*am)/(d.def*dm)*.55*lvDmg(a.lv)*stab*e*a.mood*(.88+Math.random()*.24);const crit=Math.random()<.06;if(crit)dmg*=1.5;if(d.guard){dmg*=.4;d.guard=false}
-  dmg=Math.max(1,Math.round(dmg));d.hp=Math.max(0,d.hp-dmg);
+  const r=hitRoll(m,a,d);if(r!=='hit')return missed(r);
+  const {dmg,crit,e,pierced}=dmgCalc(m,a,d);if(d.guard&&!pierced)d.guard=false;
+  d.hp=Math.max(0,d.hp-dmg);
   await sleep(120);fx($(a.isP?'#ffoe':'#fme'),'shake');(e>1?SFX.big:e<1?SFX.weak:SFX.hit)();floatDmg(dSide,'-'+dmg);paintHud();
   if(m.fx==='drain'){const h=Math.round(dmg*.5);a.hp=Math.min(a.maxHp,a.hp+h);floatDmg(aSide,'+'+h)}
   if(m.fx==='rattle'&&d.hp>0)d.st.def=Math.max(-3,d.st.def-1);
   if(m.fx==='jinx'&&d.hp>0)d.st.atk=Math.max(-3,d.st.atk-1);
   paintHud();
-  const note=e>1?'Struck a nerve!':e<1?'It glanced off.':'';await say((crit?'A sharp one! ':'')+note||`${dmg} damage.`,e!==1||crit?900:300);
+  const note=e>1?'Struck a nerve!':e<1?'It glanced off.':'';await say((pierced?'Straight through the guard. ':'')+((crit?'A sharp one! ':'')+note||`${dmg} damage.`),e!==1||crit||pierced?900:300);
   if(m.fx==='rattle'&&d.hp>0)await say(`${d.name}'s defence drops.`,600);if(m.fx==='jinx'&&d.hp>0)await say(`${d.name} feels judged. Attack drops.`,650);
   if(m.st)await stFromMove(a,d,m)}
 async function foeDown(){const f=foe();f.sts=[];SFX.faint();fx($('#ffoe'),'faint');await say(`${f.name} is spent.`,900);

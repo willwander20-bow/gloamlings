@@ -2,8 +2,7 @@
    - Moves go into MV below, ids prefixed 'sh_' (fields: see data/moves.js).
    - New statuses go into STATUS below (fields: see data/statuses.js).
    - SC_LEARN.shadow is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
-   Engine gap: sh_shroud's evade field (chance a foe's aimed move misses its holder) is not read by
-   battle.js yet; until it is, Shroud only raises Speed. */
+   sh_shroud's evade field is the chance a foe's aimed move misses its holder, rolled after accuracy. */
 Object.assign(MV,{
  sh_flicker:{n:'Shade Flick',t:'dusk',p:36,a:100,pri:1,d:'Strikes first',sc:'shadow',tier:1,var:{gloamlet:'Gloam Flick'}},
  sh_murk:{n:'Murk',t:'dusk',p:0,a:90,st:{id:'blind'},d:'Blinds the foe',sc:'shadow',tier:1},

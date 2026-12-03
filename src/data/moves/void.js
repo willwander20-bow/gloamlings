@@ -1,6 +1,5 @@
 /* Void school moves (batch 2). Signature: strip buffs (Strip status) and ignore guard.
-   pierce:true marks moves meant to ignore Guard. The engine does not read it yet (listed in the
-   PR as an engine gap), so until then they hit like normal moves.
+   pierce:true moves ignore Guard (full damage, and the Guard stays up for the rest of the round).
    vo_fade is a damage-over-time status that Blood shrugs off: living blood refuses emptiness.
    No Void species exist yet, so no line-specific names. Learnset is weakest first. */
 Object.assign(MV,{
