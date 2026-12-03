@@ -1186,11 +1186,11 @@ const REGIONS=[
   day:['hushling','tocklet'],night:['murkowl','shellby'],d:'Hedges cut to the inch. Even the crows queue.',bg:['#8aa6d6','#34598d'],market:[],map:null,kingdoms:[],landmarks:[]},
  {id:'inkfells',n:'The Inkfells',sc:'rune',ord:6,locked:false,nb:['ridge','tallyholm'],lv:[59,72],subLv:[62,66,69],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
   day:['scrivlet','marginalia'],night:['signet','geodrake'],d:'Every stone is written on. Some of it is rude.',bg:['#9a8ad0','#4b348d'],market:[],map:null,kingdoms:[],landmarks:[]},
- {id:'lullmere',n:'Lullmere',sc:'dream',ord:7,locked:false,nb:['tallyholm','heartmoor','nullreach'],lv:[73,88],subLv:[77,81,84],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+ {id:'lullmere',n:'Lullmere',sc:'dream',ord:7,locked:false,play:true,nb:['tallyholm','heartmoor','nullreach'],lv:[73,88],subLv:[77,81,84],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['lullamb','noodlefin'],night:['fibbit','gloamgem'],d:'A lake that is never quite where you left it.',bg:['#c29ad6','#77348d'],market:[],map:null,kingdoms:[],landmarks:[]},
- {id:'heartmoor',n:'Heartmoor',sc:'blood',ord:8,locked:false,nb:['lullmere','nullreach'],lv:[89,104],subLv:[93,97,100],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+ {id:'heartmoor',n:'Heartmoor',sc:'blood',ord:8,locked:false,play:true,nb:['lullmere','nullreach'],lv:[89,104],subLv:[93,97,100],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['lubdub','thrummox'],night:['swornet','tithewing'],d:'The ground has a pulse. Try not to count along.',bg:['#d68a80','#8d3c34'],market:[],map:null,kingdoms:[],landmarks:[]},
- {id:'nullreach',n:'The Nullreach',sc:'void',ord:9,locked:false,nb:['lullmere','heartmoor','gloam','candlecoast','veilwood'],lv:[105,120],subLv:[108,111,114,117],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+ {id:'nullreach',n:'The Nullreach',sc:'void',ord:9,locked:false,play:true,nb:['lullmere','heartmoor','gloam','candlecoast','veilwood'],lv:[105,120],subLv:[108,111,114,117],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['nought','lacuna'],night:['mawkin','blank'],d:'Nothing for miles, and it is listening.',bg:['#9a9ab4','#55556d'],market:[],map:null,kingdoms:[],landmarks:[]},
  {id:'candlecoast',n:'Candlecoast',sc:'light',ord:10,locked:false,nb:['gloam','nullreach','veilwood'],lv:[121,135],subLv:[124,127,129,132],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
   day:['prismit','candorel'],night:['wickle','moonmoth'],d:'The sun sets late here and will not apologise.',bg:['#e6d27a','#aa8d18'],market:[],map:null,kingdoms:[],landmarks:[]},
@@ -1261,30 +1261,75 @@ BOSSES.inkfells={
        {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
        {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
 };
-/* Lullmere (Dream, Lv 73-88). Stub: 3 sub-bosses and a boss, filled in by the regions 7 to 9 (C11) batch.
-   Until then the system builds placeholder teams at the design levels. */
+/* Lullmere (Dream, Lv 73-88). Regions 7 to 9 batch (C11). A lake that is never quite where you left it.
+   Boss fields Dream only. Sub-bosses draw on the region pool: Dream, plus Order, Blood and Void from the borders. */
 BOSSES.lullmere={
- boss:{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'Mother Lull',title:'Keeper of the Wandering Lake',rank:'Warden of Lullmere',
+  portrait:{seed:7088,parts:{age:'old',head:'hood',cloth:'robe',clothCol:'school',mood:'calm',eyes:'hooded',skin:'dusk',hairCol:'#d6d2ca',hair:'long',beard:'none',mark1:'paint',mark2:'none'}},
+  team:[['mirajack',88],['nodwool',87],['gloamgem',86]],glints:970,
+  line:'The lake has moved again. It does that when someone is about to lose. Shall we find out who?'},
+ subs:[
+  {n:'Ferryman Odo',title:'Rows to wherever the shore went',rank:'Ferrywarden',
+   portrait:{seed:7077,parts:{age:'prime',cloth:'coat',head:'hat',mood:'weary',beard:'full',mark1:'none',mark2:'earring'}},
+   team:[['mainspring',77],['gloamgem',76],['nodwool',75]],glints:320,
+   line:'The ferry runs on time. The lake does not. One of us is going to have to give.'},
+  {n:'Wendle Nodd',title:'Counts the sheep so you do not have to',rank:'Night Tallier',
+   portrait:{seed:7081,parts:{age:'young',cloth:'wrap',head:'none',mood:'smirk',eyes:'round',mark1:'freckles',mark2:'specs',beard:'none'}},
+   team:[['nodwool',81],['tallywall',80],['mirajack',79]],glints:335,
+   line:'Four hundred and twelve. Four hundred and thirteen. You, I suppose, are four hundred and fourteen.'},
+  {n:'Ysolde Dozing',title:'Undefeated, and mostly asleep',rank:'Sleepwalker',
+   portrait:{seed:7084,parts:{age:'prime',cloth:'stole',head:'band',mood:'weary',eyes:'hooded',hair:'wavy',hairCol:'plum',beard:'none',mark1:'none',mark2:'none'}},
+   team:[['mirajack',84],['gloamgem',83],['lacuna',82]],glints:345,
+   line:'Mm? No, carry on. I fight better like this. Nobody has worked out why.'}
+ ]
 };
-/* Heartmoor (Blood, Lv 89-104). Stub: 3 sub-bosses and a boss, filled in by the regions 7 to 9 (C11) batch.
-   Until then the system builds placeholder teams at the design levels. */
+/* Heartmoor (Blood, Lv 89-104). Regions 7 to 9 batch (C11). The ground has a pulse.
+   Boss fields Blood only. Sub-bosses draw on the region pool: Blood, plus Dream and Void from the borders. */
 BOSSES.heartmoor={
- boss:{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'The Red Abbess',title:'Has counted every heartbeat on the moor',rank:'Warden of Heartmoor',
+  portrait:{seed:8104,parts:{age:'old',head:'hood',cloth:'robe',clothCol:'school',mood:'stern',eyes:'narrow',brows:'heavy',beard:'none',mark1:'rune',mark2:'none',trim:'#c9a14a'}},
+  team:[['sailfang',104],['thrummox',103],['tithewing',102]],glints:1145,
+  line:'Every heart on this moor keeps time with mine. Yours is running a little fast.'},
+ subs:[
+  {n:'Reeve Brann',title:'Takes one tenth, and the receipt',rank:'Tithe-Reeve',
+   portrait:{seed:8093,parts:{age:'prime',cloth:'vest',head:'none',mood:'smirk',beard:'moustache',mark1:'monocle',mark2:'none',hair:'sidepart'}},
+   team:[['tithewing',93],['gulfmaw',92],['gloamgem',91]],glints:380,
+   line:'Nothing personal. One tenth of everything, payable now. Your creatures count as everything.'},
+  {n:'Old Hesketh',title:'Keeps time with the moor',rank:'Pulse-Keeper',
+   portrait:{seed:8097,parts:{age:'old',cloth:'cloak',head:'band',mood:'calm',beard:'braided',mark1:'paint',mark2:'none',hair:'locs'}},
+   team:[['thrummox',97],['nodwool',96],['lacuna',95]],glints:400,
+   line:'Hear that? Boom, boom. The moor and I have kept this beat for forty years. Try to keep up.'},
+  {n:'Corvina Vell',title:'Signs in red and reads the small print aloud',rank:'Oathbinder',
+   portrait:{seed:8100,parts:{age:'prime',cloth:'mantle',head:'circlet',mood:'wry',eyes:'almond',beard:'none',mark1:'chinmark',mark2:'earring',hair:'braid',hairCol:'#1b1512'}},
+   team:[['sailfang',100],['erasure',99],['ichorn',98]],glints:410,
+   line:'Clause four: the loser carries the winner home. I would read clause five before you agree.'}
+ ]
 };
-/* The Nullreach (Void, Lv 105-120). Stub: 4 sub-bosses and a boss, filled in by the regions 7 to 9 (C11) batch.
-   Until then the system builds placeholder teams at the design levels. */
+/* The Nullreach (Void, Lv 105-120). Regions 7 to 9 batch (C11). Nothing for miles, and it is listening.
+   Boss fields Void only. Sub-bosses draw on the region pool: Void and its five neighbours' schools. */
 BOSSES.nullreach={
- boss:{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'Margrave Null',title:'Rules a great deal of nothing',rank:'Warden of the Nullreach',
+  portrait:{seed:9120,parts:{age:'old',head:'circlet',cloth:'mantle',clothCol:'school',mood:'weary',eyes:'hooded',skin:'ash',hair:'bald',beard:'none',mark1:'none',mark2:'none',trim:'#b8bcc4'}},
+  team:[['nadirax',120],['gulfmaw',119],['erasure',118]],glints:1320,
+  line:'Listen. That is the sound of everyone who came out here before you. Exactly.'},
+ subs:[
+  {n:'Mapmaker Quill',title:'Has charted the whole Nullreach. The map is blank.',rank:'Surveyor',
+   portrait:{seed:9108,parts:{age:'prime',cloth:'coat',head:'hat',mood:'wry',beard:'stubble',mark1:'specs',mark2:'none'}},
+   team:[['tidehollow',108],['candorel',107],['lacuna',106]],glints:440,
+   line:'It is accurate. There is nothing there. I checked twice and the second time there was less.'},
+  {n:'Wren Absent',title:'Present on the register, absent in person',rank:'Roll-Caller',
+   portrait:{seed:9111,parts:{age:'young',cloth:'wrap',head:'hood',mood:'calm',eyes:'wide',beard:'none',mark1:'none',mark2:'none',skin:'grave'}},
+   team:[['absentee',111],['umbralisk',110],['gulfmaw',109]],glints:455,
+   line:'I marked you here before you arrived. Do not make me cross you out.'},
+  {n:'The Unnamed',title:'Left their name somewhere out here',rank:'Hermit',
+   portrait:{seed:9114,parts:{age:'old',cloth:'cloak',head:'none',mood:'fierce',beard:'full',mark1:'scar',mark2:'none',hair:'long'}},
+   team:[['hoarmourn',114],['erasure',113],['sailfang',112]],glints:465,
+   line:'If you find a name lying about, it is probably mine. You will have to beat me for it.'},
+  {n:'Sir Vacant',title:'Guards the gate to nothing, very well',rank:'Gatekeeper',
+   portrait:{seed:9117,parts:{age:'prime',cloth:'armour',head:'none',mood:'stern',beard:'goatee',mark1:'scar',mark2:'none',hair:'crop'}},
+   team:[['ambushade',117],['fauxlith',116],['wickle',115]],glints:480,
+   line:'None shall pass. There is nothing beyond this gate, mind. It is the principle.'}
+ ]
 };
 /* Candlecoast (Light, Lv 121-135). Stub: 4 sub-bosses and a boss, filled in by the regions 10 and 11 (C12) batch.
    Until then the system builds placeholder teams at the design levels. */
