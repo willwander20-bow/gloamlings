@@ -723,42 +723,43 @@ function ptCSS(){if(typeof document==='undefined'||document.getElementById('pcss
   document.head.appendChild(s)}
 /* ============ game data ============ */
 const STG={1:{hp:38,atk:9,def:9,spd:10},2:{hp:54,atk:13,def:13,spd:13},3:{hp:74,atk:18,def:17,spd:17}};
-/* Species that evolve carry evoLv (level, 155 scale) and evoBond; school conditions are in data/evolution.js. */
+/* rar: spawn rarity label (Common, Uncommon, Rare, Very Rare; legendaries are 'Legendary'). Weights live in RARITY (regions.js).
+   Species that evolve carry evoLv (level, 155 scale) and evoBond; school conditions are in data/evolution.js. */
 const ARCH={str:{hp:1,atk:1.2,def:.9,spd:1},tank:{hp:1.15,atk:.95,def:1.2,spd:.85},bal:{hp:1,atk:1,def:1,spd:1},spd:{hp:.9,atk:1,def:.9,spd:1.3},sneak:{hp:.95,atk:1.12,def:.95,spd:1.12}};
 const SP={
- smolt:{n:'Smolt',t:'ember',sc:'ancestral',s:1,evo:'cinderfox',evoLv:32,evoBond:30,arch:'str',body:'blob',pal:['#f08a4b','#ffe3bd','#ffb02e'],feat:['earsRound','crest:1'],lore:'A warm lump with ambitions. Leaves scorch marks on furniture and apologises with its whole face.'},
- cinderfox:{n:'Cinderfox',t:'ember',sc:'ancestral',s:2,evo:'kilnhound',evoLv:95,evoBond:60,arch:'str',body:'tall',pal:['#e8703a','#ffe0c0','#ffb02e'],feat:['ears','crest:2','tail','whiskers'],lore:'Quick, smug, faintly smoky. Believes every door is a challenge it has already won.'},
- kilnhound:{n:'Kilnhound',t:'ember',sc:'ancestral',s:3,arch:'str',body:'big',pal:['#d14e2c','#f6c9a0','#ffb02e'],feat:['ears','mane','crest:3','tail','spikes','whiskers'],lore:'Carries a furnace where a heart should be. Gentle with children, thorough with rivals.'},
- sprig:{n:'Sprig',t:'moss',sc:'wild',s:1,evo:'mossback',evoLv:36,evoBond:35,arch:'tank',body:'blob',pal:['#86c882','#eaf6d4','#3f9a52'],feat:['crest:2','spots'],lore:'Photosynthesises with great conviction. Naps are technically work.'},
- mossback:{n:'Mossback',t:'moss',sc:'wild',s:2,evo:'elderbramble',evoLv:102,evoBond:65,arch:'tank',body:'wide',pal:['#5ba56a','#dff0c8','#2f7d46'],feat:['crest:3','earsRound','spots','tail'],lore:'Slow, solid, and a small ecosystem. Things live on it. It has stopped asking who.'},
- elderbramble:{n:'Elderbramble',t:'moss',sc:'wild',s:3,arch:'tank',body:'big',pal:['#468c58','#cfe6b2','#9b6a3f'],feat:['horns','mane','crest:3','spikes','tail'],lore:'Roots go down three storeys. Has opinions about your lawn and the courtesy not to share them.'},
- drip:{n:'Drip',t:'tide',sc:'hollow',s:1,evo:'brinefin',evoLv:34,evoBond:30,arch:'bal',body:'blob',pal:['#6fbdea','#e3f5ff','#2f86c2'],feat:['crest:1','spots'],lore:'Mostly water, partly attitude. Leaves a damp patch wherever it feels strongly.'},
- brinefin:{n:'Brinefin',t:'tide',sc:'hollow',s:2,evo:'tidehollow',evoLv:98,evoBond:60,arch:'bal',body:'tall',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['fins','crest:2','tail','whiskers'],lore:'Swims through air with the confidence of someone who was never told otherwise.'},
- tidehollow:{n:'Tidehollow',t:'tide',sc:'hollow',s:3,arch:'bal',body:'big',pal:['#3a82c2','#c8e3f5','#17497a'],feat:['fins','mane','crest:3','tail','horns'],lore:'Sounds like the sea in a shell. Calm until the tide turns, then it is the tide.'},
- zipwing:{n:'Zipwing',t:'spark',sc:'chaos',s:1,evo:'voltmoth',evoLv:30,evoBond:30,arch:'spd',body:'blob',pal:['#f7dc55','#fff7c8','#e0a41c'],feat:['crest:1','wings'],lore:'Cannot sit still and has been asked to stop. Static cling on all your socks, forever.'},
- voltmoth:{n:'Voltmoth',t:'spark',sc:'chaos',s:2,evo:'thunderveil',evoLv:92,evoBond:55,arch:'spd',body:'tall',pal:['#f2c93a','#fff1b0','#8467e8'],feat:['crest:2','wings','earsRound','whiskers','tail'],lore:'Drawn to lamps, phones, and bad ideas. Surprisingly good company during blackouts.'},
- thunderveil:{n:'Thunderveil',t:'spark',sc:'chaos',s:3,arch:'spd',body:'big',pal:['#e8b62a','#ffe9a3','#5b3fd0'],feat:['crest:3','wings','mane','spikes','tail','ears'],lore:'Wears a storm like a cape. Please do not stand in the open and please do not tell it that.'},
- gloamlet:{n:'Gloamlet',t:'dusk',sc:'shadow',s:1,evo:'vesperling',evoLv:33,evoBond:35,arch:'sneak',body:'blob',pal:['#8f7fd0','#e3dcf8','#c9b8ff'],feat:['earsRound','crest:1','stars'],lore:'A small piece of evening that wandered off. Prefers rooms with the lights half down.'},
- vesperling:{n:'Vesperling',t:'dusk',sc:'shadow',s:2,evo:'umbralisk',evoLv:96,evoBond:65,arch:'sneak',body:'tall',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['ears','wings','crest:2','stars','tail'],lore:'Appears when you are not looking and judges what you were doing. Fondly.'},
- umbralisk:{n:'Umbralisk',t:'dusk',sc:'shadow',s:3,arch:'sneak',body:'big',pal:['#4f3f9a','#c9bde9','#c9b8ff'],feat:['horns','wings','mane','crest:3','stars','tail'],lore:'Eclipses things on purpose. Will return the sun once it has made its point.'},
- hushling:{n:'Hushling',t:'dusk',sc:'order',s:1,evo:'murkowl',evoLv:35,evoBond:35,arch:'bal',body:'blob',pal:['#a88b6a','#f1e6d4','#d9a441'],feat:['tufts','disc','barring'],lore:'Arrives in the quiet part of the evening and stays exactly as long as the quiet does. Blinks first.'},
- murkowl:{n:'Murkowl',t:'dusk',sc:'order',s:2,evo:'duskwarden',evoLv:100,evoBond:65,arch:'bal',body:'tall',pal:['#7f6a8f','#e9dff0','#d9a441'],feat:['tufts','disc','barring','wings'],lore:'Knows who ate the last of something. Will not say. Will look at you until you say it yourself.'},
- duskwarden:{n:'Duskwarden',t:'dusk',sc:'order',s:3,arch:'bal',body:'big',pal:['#4f4470','#d8cde8','#f0c15a'],feat:['tufts','disc','barring','wings','stars'],lore:'Keeps the hours between dusk and dawn, and keeps them strictly. Its stare has ended arguments, and a few friendships.'},
- backlink:{n:'Backlink',t:'dusk',sc:'rune',s:2,arch:'sneak',body:'tall',pal:['#2e3b52','#cfd9ec','#79e6d8'],feat:['ears','wings','link','stars'],special:true,lore:'Silas will not say where it came from. It connects things that had no business being connected, then looks pleased.'},
- noodlefin:{n:'Noodlefin',t:'tide',sc:'dream',s:1,arch:'bal',body:'noodle',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['fishtail','freckles','ombre'],lore:'Longer than it is tall and unbothered by either. Takes corners in two instalments.'},
- pipsprout:{n:'Pipsprout',t:'moss',sc:'wild',s:1,arch:'tank',body:'tiny',pal:['#6fb872','#dff0c8','#2f7d46'],feat:['sprout','pom','woodgrain'],lore:'The size of a thought and about as easy to hold on to. Grows toward whoever has the best window.'},
- zapbean:{n:'Zapbean',t:'spark',sc:'chaos',s:1,arch:'spd',body:'bean',pal:['#f2c93a','#fff1b0','#8467e8'],feat:['antennae','bolt','tabby'],lore:'A bean with opinions and a static charge. Rattles when it is happy, which is always, which is a problem.'},
- shellby:{n:'Shellby',t:'tide',sc:'order',s:1,arch:'tank',body:'squat',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['shell','nosering','pigtail'],lore:'Carries its house on its back and a small gold ring on its nose, and will not explain either.'},
- cindergourd:{n:'Cindergourd',t:'ember',sc:'light',s:2,arch:'str',body:'pear',pal:['#d96a3a','#ffe0c0','#ffb02e'],feat:['hornnub','lantern','rosettes','fangs'],lore:'Warm to the touch and warmer to the temper. The tail lantern has never once gone out, and it has been tested.'},
- cinderbun:{n:'Cinderbun',t:'ember',sc:'chaos',s:2,arch:'spd',body:'lumpy',pal:['#d96a3a','#ffe0c0','#ffb02e'],feat:['bunny','pom','calico'],lore:'Stacked like three smaller creatures in a coat. Hops in whichever order they agree on that day.'},
- gloamgem:{n:'Gloamgem',t:'dusk',sc:'dream',s:2,arch:'sneak',body:'teardrop',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['eye3','crystals','nightsky'],lore:'Keeps one eye on the evening and the third on you. Its crystals hum when you tell a lie.'},
- wickle:{n:'Wickle',t:'dusk',sc:'light',s:2,arch:'bal',body:'squat',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['floppy','lantern','fangs'],lore:'Ears like wet laundry, tail like a lamp, bite like a polite warning. Walks you home and judges the route.'},
- moonmoth:{n:'Moonmoth',t:'dusk',sc:'light',s:2,arch:'spd',body:'pear',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['moth','antennae','nightsky'],lore:'Wears the whole night sky as a coat and still goes straight for the nearest lamp. Priorities.'},
- sailfang:{n:'Sailfang',t:'tide',sc:'blood',s:3,arch:'str',body:'big',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['sail','fangs','tabby'],lore:'Cuts through fog like a rumour. The sail is for steering and, occasionally, for being dramatic.'},
- skybeak:{n:'Skybeak',t:'spark',sc:'chaos',s:3,arch:'spd',body:'big',pal:['#f2c93a','#fff1b0','#8467e8'],feat:['beak','moth','bolt','rosettes'],lore:'Announces its own thunder, which some call manners and others call a warning. Both are correct.'},
- geodrake:{n:'Geodrake',t:'moss',sc:'rune',s:3,arch:'tank',body:'lumpy',pal:['#6fb872','#dff0c8','#2f7d46'],feat:['crystals','hornnub','floppy'],lore:'Grew a small cave on its back and moved in. Sleeps through landslides and has strong views about hikers.'},
- ashmere:{n:'Ashmere',t:'tide',sc:'wild',s:3,legend:true,arch:'bal',boost:1.2,body:'big',pal:['#8591ad','#f5f2eb','#bfe4ff'],feet:'#f5f2eb',iris:['#5aa9e6','#7a4a24'],x:{dark:'#2a2d3d',white:'#f5f2eb',tan:'#c58a4a',ear:'#3c4259',tail:'#6f7a9c'},feat:['halo','aussieEars','plume','merle','ruff','blaze','tanpts','sparkle'],lore:'Marbled like a night sea, one eye the colour of a clear sky and one of a warm hearth. Watches a room the way a tide watches a shore.'},
- jaxen:{n:'Jaxen',t:'spark',sc:'chaos',s:3,legend:true,arch:'spd',boost:1.2,body:'chunk',pal:['#2a2a33','#f5f2eb','#ffe27a'],feet:'#b5733a',iris:['#8a5230','#8a5230'],x:{dark:'#1d1d24',white:'#f5f2eb',tan:'#b5733a',ear:'#2a2a33',tail:'#2a2a33'},feat:['halo','aussieEars:fluffy','plume','ruff','blaze','tanpts','sparkle'],lore:'Dark as the space between two lightning strikes, with the storm saved up in the ears. Fluffy, loyal, and absolutely certain you were about to share that.'}
+ smolt:{n:'Smolt',rar:'Common',t:'ember',sc:'ancestral',s:1,evo:'cinderfox',evoLv:32,evoBond:30,arch:'str',body:'blob',pal:['#f08a4b','#ffe3bd','#ffb02e'],feat:['earsRound','crest:1'],lore:'A warm lump with ambitions. Leaves scorch marks on furniture and apologises with its whole face.'},
+ cinderfox:{n:'Cinderfox',rar:'Common',t:'ember',sc:'ancestral',s:2,evo:'kilnhound',evoLv:95,evoBond:60,arch:'str',body:'tall',pal:['#e8703a','#ffe0c0','#ffb02e'],feat:['ears','crest:2','tail','whiskers'],lore:'Quick, smug, faintly smoky. Believes every door is a challenge it has already won.'},
+ kilnhound:{n:'Kilnhound',rar:'Common',t:'ember',sc:'ancestral',s:3,arch:'str',body:'big',pal:['#d14e2c','#f6c9a0','#ffb02e'],feat:['ears','mane','crest:3','tail','spikes','whiskers'],lore:'Carries a furnace where a heart should be. Gentle with children, thorough with rivals.'},
+ sprig:{n:'Sprig',rar:'Common',t:'moss',sc:'wild',s:1,evo:'mossback',evoLv:36,evoBond:35,arch:'tank',body:'blob',pal:['#86c882','#eaf6d4','#3f9a52'],feat:['crest:2','spots'],lore:'Photosynthesises with great conviction. Naps are technically work.'},
+ mossback:{n:'Mossback',rar:'Common',t:'moss',sc:'wild',s:2,evo:'elderbramble',evoLv:102,evoBond:65,arch:'tank',body:'wide',pal:['#5ba56a','#dff0c8','#2f7d46'],feat:['crest:3','earsRound','spots','tail'],lore:'Slow, solid, and a small ecosystem. Things live on it. It has stopped asking who.'},
+ elderbramble:{n:'Elderbramble',rar:'Common',t:'moss',sc:'wild',s:3,arch:'tank',body:'big',pal:['#468c58','#cfe6b2','#9b6a3f'],feat:['horns','mane','crest:3','spikes','tail'],lore:'Roots go down three storeys. Has opinions about your lawn and the courtesy not to share them.'},
+ drip:{n:'Drip',rar:'Common',t:'tide',sc:'hollow',s:1,evo:'brinefin',evoLv:34,evoBond:30,arch:'bal',body:'blob',pal:['#6fbdea','#e3f5ff','#2f86c2'],feat:['crest:1','spots'],lore:'Mostly water, partly attitude. Leaves a damp patch wherever it feels strongly.'},
+ brinefin:{n:'Brinefin',rar:'Common',t:'tide',sc:'hollow',s:2,evo:'tidehollow',evoLv:98,evoBond:60,arch:'bal',body:'tall',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['fins','crest:2','tail','whiskers'],lore:'Swims through air with the confidence of someone who was never told otherwise.'},
+ tidehollow:{n:'Tidehollow',rar:'Common',t:'tide',sc:'hollow',s:3,arch:'bal',body:'big',pal:['#3a82c2','#c8e3f5','#17497a'],feat:['fins','mane','crest:3','tail','horns'],lore:'Sounds like the sea in a shell. Calm until the tide turns, then it is the tide.'},
+ zipwing:{n:'Zipwing',rar:'Common',t:'spark',sc:'chaos',s:1,evo:'voltmoth',evoLv:30,evoBond:30,arch:'spd',body:'blob',pal:['#f7dc55','#fff7c8','#e0a41c'],feat:['crest:1','wings'],lore:'Cannot sit still and has been asked to stop. Static cling on all your socks, forever.'},
+ voltmoth:{n:'Voltmoth',rar:'Common',t:'spark',sc:'chaos',s:2,evo:'thunderveil',evoLv:92,evoBond:55,arch:'spd',body:'tall',pal:['#f2c93a','#fff1b0','#8467e8'],feat:['crest:2','wings','earsRound','whiskers','tail'],lore:'Drawn to lamps, phones, and bad ideas. Surprisingly good company during blackouts.'},
+ thunderveil:{n:'Thunderveil',rar:'Common',t:'spark',sc:'chaos',s:3,arch:'spd',body:'big',pal:['#e8b62a','#ffe9a3','#5b3fd0'],feat:['crest:3','wings','mane','spikes','tail','ears'],lore:'Wears a storm like a cape. Please do not stand in the open and please do not tell it that.'},
+ gloamlet:{n:'Gloamlet',rar:'Common',t:'dusk',sc:'shadow',s:1,evo:'vesperling',evoLv:33,evoBond:35,arch:'sneak',body:'blob',pal:['#8f7fd0','#e3dcf8','#c9b8ff'],feat:['earsRound','crest:1','stars'],lore:'A small piece of evening that wandered off. Prefers rooms with the lights half down.'},
+ vesperling:{n:'Vesperling',rar:'Common',t:'dusk',sc:'shadow',s:2,evo:'umbralisk',evoLv:96,evoBond:65,arch:'sneak',body:'tall',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['ears','wings','crest:2','stars','tail'],lore:'Appears when you are not looking and judges what you were doing. Fondly.'},
+ umbralisk:{n:'Umbralisk',rar:'Common',t:'dusk',sc:'shadow',s:3,arch:'sneak',body:'big',pal:['#4f3f9a','#c9bde9','#c9b8ff'],feat:['horns','wings','mane','crest:3','stars','tail'],lore:'Eclipses things on purpose. Will return the sun once it has made its point.'},
+ hushling:{n:'Hushling',rar:'Common',t:'dusk',sc:'order',s:1,evo:'murkowl',evoLv:35,evoBond:35,arch:'bal',body:'blob',pal:['#a88b6a','#f1e6d4','#d9a441'],feat:['tufts','disc','barring'],lore:'Arrives in the quiet part of the evening and stays exactly as long as the quiet does. Blinks first.'},
+ murkowl:{n:'Murkowl',rar:'Common',t:'dusk',sc:'order',s:2,evo:'duskwarden',evoLv:100,evoBond:65,arch:'bal',body:'tall',pal:['#7f6a8f','#e9dff0','#d9a441'],feat:['tufts','disc','barring','wings'],lore:'Knows who ate the last of something. Will not say. Will look at you until you say it yourself.'},
+ duskwarden:{n:'Duskwarden',rar:'Common',t:'dusk',sc:'order',s:3,arch:'bal',body:'big',pal:['#4f4470','#d8cde8','#f0c15a'],feat:['tufts','disc','barring','wings','stars'],lore:'Keeps the hours between dusk and dawn, and keeps them strictly. Its stare has ended arguments, and a few friendships.'},
+ backlink:{n:'Backlink',rar:'Very Rare',t:'dusk',sc:'rune',s:2,arch:'sneak',body:'tall',pal:['#2e3b52','#cfd9ec','#79e6d8'],feat:['ears','wings','link','stars'],special:true,lore:'Silas will not say where it came from. It connects things that had no business being connected, then looks pleased.'},
+ noodlefin:{n:'Noodlefin',rar:'Uncommon',t:'tide',sc:'dream',s:1,arch:'bal',body:'noodle',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['fishtail','freckles','ombre'],lore:'Longer than it is tall and unbothered by either. Takes corners in two instalments.'},
+ pipsprout:{n:'Pipsprout',rar:'Uncommon',t:'moss',sc:'wild',s:1,arch:'tank',body:'tiny',pal:['#6fb872','#dff0c8','#2f7d46'],feat:['sprout','pom','woodgrain'],lore:'The size of a thought and about as easy to hold on to. Grows toward whoever has the best window.'},
+ zapbean:{n:'Zapbean',rar:'Uncommon',t:'spark',sc:'chaos',s:1,arch:'spd',body:'bean',pal:['#f2c93a','#fff1b0','#8467e8'],feat:['antennae','bolt','tabby'],lore:'A bean with opinions and a static charge. Rattles when it is happy, which is always, which is a problem.'},
+ shellby:{n:'Shellby',rar:'Uncommon',t:'tide',sc:'order',s:1,arch:'tank',body:'squat',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['shell','nosering','pigtail'],lore:'Carries its house on its back and a small gold ring on its nose, and will not explain either.'},
+ cindergourd:{n:'Cindergourd',rar:'Uncommon',t:'ember',sc:'light',s:2,arch:'str',body:'pear',pal:['#d96a3a','#ffe0c0','#ffb02e'],feat:['hornnub','lantern','rosettes','fangs'],lore:'Warm to the touch and warmer to the temper. The tail lantern has never once gone out, and it has been tested.'},
+ cinderbun:{n:'Cinderbun',rar:'Uncommon',t:'ember',sc:'chaos',s:2,arch:'spd',body:'lumpy',pal:['#d96a3a','#ffe0c0','#ffb02e'],feat:['bunny','pom','calico'],lore:'Stacked like three smaller creatures in a coat. Hops in whichever order they agree on that day.'},
+ gloamgem:{n:'Gloamgem',rar:'Uncommon',t:'dusk',sc:'dream',s:2,arch:'sneak',body:'teardrop',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['eye3','crystals','nightsky'],lore:'Keeps one eye on the evening and the third on you. Its crystals hum when you tell a lie.'},
+ wickle:{n:'Wickle',rar:'Uncommon',t:'dusk',sc:'light',s:2,arch:'bal',body:'squat',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['floppy','lantern','fangs'],lore:'Ears like wet laundry, tail like a lamp, bite like a polite warning. Walks you home and judges the route.'},
+ moonmoth:{n:'Moonmoth',rar:'Uncommon',t:'dusk',sc:'light',s:2,arch:'spd',body:'pear',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['moth','antennae','nightsky'],lore:'Wears the whole night sky as a coat and still goes straight for the nearest lamp. Priorities.'},
+ sailfang:{n:'Sailfang',rar:'Rare',t:'tide',sc:'blood',s:3,arch:'str',body:'big',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['sail','fangs','tabby'],lore:'Cuts through fog like a rumour. The sail is for steering and, occasionally, for being dramatic.'},
+ skybeak:{n:'Skybeak',rar:'Rare',t:'spark',sc:'chaos',s:3,arch:'spd',body:'big',pal:['#f2c93a','#fff1b0','#8467e8'],feat:['beak','moth','bolt','rosettes'],lore:'Announces its own thunder, which some call manners and others call a warning. Both are correct.'},
+ geodrake:{n:'Geodrake',rar:'Rare',t:'moss',sc:'rune',s:3,arch:'tank',body:'lumpy',pal:['#6fb872','#dff0c8','#2f7d46'],feat:['crystals','hornnub','floppy'],lore:'Grew a small cave on its back and moved in. Sleeps through landslides and has strong views about hikers.'},
+ ashmere:{n:'Ashmere',rar:'Legendary',t:'tide',sc:'wild',s:3,legend:true,arch:'bal',boost:1.2,body:'big',pal:['#8591ad','#f5f2eb','#bfe4ff'],feet:'#f5f2eb',iris:['#5aa9e6','#7a4a24'],x:{dark:'#2a2d3d',white:'#f5f2eb',tan:'#c58a4a',ear:'#3c4259',tail:'#6f7a9c'},feat:['halo','aussieEars','plume','merle','ruff','blaze','tanpts','sparkle'],lore:'Marbled like a night sea, one eye the colour of a clear sky and one of a warm hearth. Watches a room the way a tide watches a shore.'},
+ jaxen:{n:'Jaxen',rar:'Legendary',t:'spark',sc:'chaos',s:3,legend:true,arch:'spd',boost:1.2,body:'chunk',pal:['#2a2a33','#f5f2eb','#ffe27a'],feet:'#b5733a',iris:['#8a5230','#8a5230'],x:{dark:'#1d1d24',white:'#f5f2eb',tan:'#b5733a',ear:'#2a2a33',tail:'#2a2a33'},feat:['halo','aussieEars:fluffy','plume','ruff','blaze','tanpts','sparkle'],lore:'Dark as the space between two lightning strikes, with the storm saved up in the ears. Fluffy, loyal, and absolutely certain you were about to share that.'}
 };
 const SPX={silas:{n:'Silas',t:'dusk',s:2,body:'tall',glow:true,pal:['#c0562e','#e8946a','#f5b83a'],feat:['bigears','pencil','arms','slashes','kintsugi','strap','satchel','brows']}};
 const LINES={smolt:'cinderfox',sprig:'mossback',drip:'brinefin',zipwing:'voltmoth',gloamlet:'vesperling'};
@@ -1096,8 +1097,10 @@ Object.assign(SP,{
 ORDER.push('lullamb','nodwool','reverram','fibbit','mirajack');
 /* Moves. Fields: n name, t 'neutral' or the old element (flavour only: a typed move is cast in the
    caster's school), p power (0 = utility), a accuracy, fx effect, d effect text, pri priority.
-   Room for 2.0: sc school that teaches it, tier 1-5, st status it applies (see statuses.js),
-   var {speciesId: 'Line-specific name'} for one or two flavour variants. */
+   2.0: sc school that teaches it, tier 1-6 (six level bands; nothing in the engine reads it yet),
+   st status it applies (see statuses.js), var {speciesId: 'Line-specific name'} for one or two flavour variants.
+   Battle fields: pierce:true ignores the target's Guard; sw:[lo,hi] multiplies power by a random value in the range
+   (the foe AI counts the middle); vs:{statusId:mult} hits harder when the target has that status. */
 const MV={
  nuzzle:{n:'Nuzzle',t:'neutral',p:30,a:100},headbutt:{n:'Headbutt',t:'neutral',p:52,a:95},
  cinder:{n:'Spit Cinder',t:'ember',p:40,a:100},flare:{n:'Flare Rush',t:'ember',p:58,a:95},singe:{n:'Scorch',t:'ember',p:72,a:90},kindle:{n:'Kindle',t:'ember',p:0,a:100,fx:'focus',d:'Raises Attack'},inferno:{n:'Brand Wave',t:'ember',p:98,a:80},
@@ -1111,6 +1114,68 @@ const POOL={ember:['cinder','flare','singe','kindle','inferno'],moss:['leaf','sn
 /* Per-school learnsets, [[level, moveId], ...] on the 155 scale. Empty until the school move tickets
    fill them; a school with no list falls back to its species' old element pool. */
 const SC_LEARN={};
+/* ============ regions (2.0 continent) ============
+   Source of truth: the approved region design page (A2, approved 2026-12-02, sealed region above Stormcrown).
+   Array order = chain order. Ids reed, cinder, gloam and ridge are the 1.x zone ids, so old `cleared` flags,
+   the Stormcrown medal and the Backlink gift carry over with no mapping.
+   Fields: id, n name, sc school (null = none), ord chain position (null = off-chain), locked, nb borders (symmetric),
+   lv wild band (boss leads at lv[1]), subLv sub-boss lead levels (length = sub-boss count), legend {add,min},
+   mix spawn-odds override (null = SPAWN_MIX), extra/ban hand tweaks for the spawn engine, day/night extras,
+   d lore line, bg colours, market food ids (food rework fills), map (map ticket fills), kingdoms/landmarks (empty).
+   Boss and sub-boss characters live in src/data/bosses/<id>.js (boss system ticket). Until that lands, the four
+   1.x regions keep a transitional `boss` and `sp` pool so today's Trials screen and wild call site still work. */
+const LV_CAP=155;
+const SPAWN_MIX={dom:.55,nb:.30,far:.15};
+const THIN_MIX={dom:.45,nb:.35,far:.20};             // schools with few creatures today: Chaos, Rune, Light
+/* Spawn weights by rarity label. Legendaries carry rar:'Legendary', are not in this table and never roll as normal spawns. */
+const RARITY={Common:60,Uncommon:28,Rare:10,'Very Rare':2};
+
+const REGIONS=[
+ {id:'reed',n:'Reedbank',sc:'wild',ord:1,locked:false,nb:['cinder','gloam'],lv:[2,10],subLv:[6],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['zipwing','sprig'],night:['gloamlet','hushling'],d:'Shallow water, cattails, mild opinions.',bg:['#7cc0b0','#2f6b58'],market:[],map:null,kingdoms:[],landmarks:[],
+  sp:['sprig','drip','zipwing','smolt','gloamlet','hushling','noodlefin','pipsprout','zapbean','shellby'],
+  boss:{n:'Old Mudge',team:[['sprig',10],['capling',9],['pipsprout',8]],glints:70}},
+ {id:'cinder',n:'Cinder Flats',sc:'ancestral',ord:2,locked:false,nb:['reed','gloam','ridge'],lv:[11,20],subLv:[16],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['smolt','cinderfox'],night:['gloamlet','voltmoth'],d:'Warm ground. Do not lie down.',bg:['#e9a470','#8a4a35'],market:[],map:null,kingdoms:[],landmarks:[],
+  sp:['smolt','cinderfox','gloamlet','zipwing','voltmoth','sprig','hushling','cindergourd','cinderbun','zapbean'],
+  boss:{n:'Warden Kessel',team:[['smolt',20],['whittlin',19],['hoblet',18]],glints:140,gift:'backlink'}},
+ {id:'gloam',n:'Gloam Marsh',sc:'hollow',ord:3,locked:false,nb:['reed','cinder','ridge','tallyholm','nullreach','candlecoast'],lv:[21,32],subLv:[25,28],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['mossback','brinefin'],night:['vesperling','murkowl'],d:'Mist, lanterns, one very old frog.',bg:['#6c60a8','#2a2655'],market:[],map:null,kingdoms:[],landmarks:[],
+  sp:['gloamlet','vesperling','mossback','brinefin','voltmoth','cinderfox','murkowl','gloamgem','wickle','moonmoth'],
+  boss:{n:'The Lantern Widow',team:[['gutterglim',32],['drip',31],['shivlet',30]],glints:240}},
+ {id:'ridge',n:'Stormcrown Ridge',sc:'chaos',ord:4,locked:false,nb:['cinder','gloam','tallyholm','inkfells','sealed'],lv:[33,45],subLv:[37,41],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
+  day:['zipwing','zapbean'],night:['voltmoth','cinderbun'],d:'Thin air, thick weather.',bg:['#8aa0c8','#3a4a6e'],market:[],map:null,kingdoms:[],landmarks:[],
+  sp:['voltmoth','vesperling','cinderfox','mossback','brinefin','kilnhound','tidehollow','thunderveil','umbralisk','elderbramble','murkowl','duskwarden','sailfang','skybeak','geodrake'],
+  boss:{n:'Thane Orrin',team:[['skybeak',45],['voltmoth',44],['cinderbun',43]],glints:500}},
+ {id:'tallyholm',n:'Tallyholm',sc:'order',ord:5,locked:false,nb:['ridge','gloam','inkfells','lullmere'],lv:[46,58],subLv:[50,54],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['hushling','tocklet'],night:['murkowl','shellby'],d:'Hedges cut to the inch. Even the crows queue.',bg:['#8aa6d6','#34598d'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'inkfells',n:'The Inkfells',sc:'rune',ord:6,locked:false,nb:['ridge','tallyholm'],lv:[59,72],subLv:[62,66,69],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
+  day:['scrivlet','marginalia'],night:['signet','geodrake'],d:'Every stone is written on. Some of it is rude.',bg:['#9a8ad0','#4b348d'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'lullmere',n:'Lullmere',sc:'dream',ord:7,locked:false,nb:['tallyholm','heartmoor','nullreach'],lv:[73,88],subLv:[77,81,84],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['lullamb','noodlefin'],night:['fibbit','gloamgem'],d:'A lake that is never quite where you left it.',bg:['#c29ad6','#77348d'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'heartmoor',n:'Heartmoor',sc:'blood',ord:8,locked:false,nb:['lullmere','nullreach'],lv:[89,104],subLv:[93,97,100],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['lubdub','thrummox'],night:['swornet','tithewing'],d:'The ground has a pulse. Try not to count along.',bg:['#d68a80','#8d3c34'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'nullreach',n:'The Nullreach',sc:'void',ord:9,locked:false,nb:['lullmere','heartmoor','gloam','candlecoast','veilwood'],lv:[105,120],subLv:[108,111,114,117],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['nought','lacuna'],night:['mawkin','blank'],d:'Nothing for miles, and it is listening.',bg:['#9a9ab4','#55556d'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'candlecoast',n:'Candlecoast',sc:'light',ord:10,locked:false,nb:['gloam','nullreach','veilwood'],lv:[121,135],subLv:[124,127,129,132],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
+  day:['prismit','candorel'],night:['wickle','moonmoth'],d:'The sun sets late here and will not apologise.',bg:['#e6d27a','#aa8d18'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'veilwood',n:'Veilwood',sc:'shadow',ord:11,locked:false,nb:['candlecoast','nullreach'],lv:[136,150],subLv:[139,142,144,147],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['penumbit','mimmock'],night:['gloamlet','furtivore'],d:'You were followed in. You will be followed out.',bg:['#9298b8','#4f5572'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'sealed',n:'The Sealed Reach',sc:null,ord:null,locked:true,nb:['ridge'],lv:[151,155],subLv:[],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:[],night:[],d:'A cloud plateau above Stormcrown where the legendaries roost. Nobody has a map of it. That is the point.',bg:['#c8d0e0','#5a6478'],market:[],map:null,kingdoms:[],landmarks:[]}
+];
+const REGION=Object.fromEntries(REGIONS.map(r=>[r.id,r]));
+/* Transitional: the 1.x call sites (Trials list, wild and boss starts, simulator) index ZONES and read z.boss and z.sp,
+   so the alias holds the regions that are playable today. It becomes `ZONES=REGIONS` once the boss system and
+   spawn engine land and those call sites read REGIONS. */
+const ZONES=REGIONS.filter(r=>r.boss&&r.sp);
+
+/* A region opens when it isn't locked and the region before it in the chain is cleared (the first is always open). */
+const regionOpen=(r,cleared)=>{if(!r||r.locked)return false;if(r.ord===1)return true;const prev=REGIONS.find(x=>x.ord===r.ord-1);return !!(prev&&cleared&&cleared[prev.id])};
+/* Legendary encounter level: band top + add, never below min, never above the cap. */
+const legendLv=r=>{const g=r.legend||{add:4,min:22};return Math.min(LV_CAP,Math.max(r.lv[1]+g.add,g.min))};
+/* Spawn odds for a region: its own override, else the default. */
+const regionMix=r=>r.mix||SPAWN_MIX;
 function learnset(id){const sp=SP[id];if(sp.learn)return sp.learn;if(id==='backlink')return [[1,'wikilink'],[1,'dry'],[8,'headbutt'],[10,'xref'],[16,'shade'],[22,'graph']];const sl=SC_LEARN[sp.sc];if(sl&&sl.length)return [[1,'nuzzle']].concat(sl);const p=POOL[sp.t];return [[1,'nuzzle'],[1,p[0]],[4,p[1]],[7,'headbutt'],[9,p[2]],[14,p[3]],[20,p[4]]]}
 function learnedBy(id,L){return [...new Set(learnset(id).filter(x=>x[0]<=L).map(x=>x[1]))].filter(k=>MV[k])}
 /* Best four for wild creatures and bosses: the four most recently learned. Learnsets are ordered
@@ -1123,7 +1188,7 @@ function mvName(k,spId){const m=MV[k];return (m.var&&m.var[spId])||m.n}
    scales with the attacker's growth (lvDmg), so an equal-level fight takes about the same number
    of hits at Lv 5 or Lv 150. A 10-level edge then multiplies attack, defence, HP and damage by
    GROW10 each: about GROW10^4 (2x with 1.19) in power at any level. */
-const MAX_LV=155,GROW10=1.19,DMG_K=.35;
+const MAX_LV=LV_CAP,GROW10=1.19,DMG_K=.35;
 const lvGrow=L=>Math.pow(GROW10,(L-1)/10);
 const lvDmg=L=>DMG_K*lvGrow(L);
 function stat(id,L,k){const sp=SP[id];let v=STG[sp.s][k]*ARCH[sp.arch][k]*lvGrow(L)*(sp.boost||1);return Math.floor(k==='hp'?v+8:v)}
@@ -1271,14 +1336,6 @@ const TASTE={
  fibbit:{love:'ridgeJerky',dislike:['nullCream','candleFish'],poison:'nullBowl'},
  mirajack:{love:'ridgeJerky',dislike:['nullCream','candleFish'],poison:'nullBowl'}
 };
-/* Interim 2.0 rescale (A6): bands and boss levels stretched so playtests reach first evolutions (Lv 30-36).
-   The region model (B1) replaces these with the final 155-scale numbers. */
-const ZONES=[
- {id:'reed',day:['zipwing','sprig'],night:['gloamlet','hushling'],n:'Reedbank',d:'Shallow water, cattails, mild opinions.',lv:[2,10],sp:['sprig','drip','zipwing','smolt','gloamlet','hushling','noodlefin','pipsprout','zapbean','shellby'],bg:['#7cc0b0','#2f6b58'],boss:{n:'Old Mudge',team:[['sprig',9],['drip',9],['mossback',10]],glints:70}},
- {id:'cinder',day:['smolt','cinderfox'],night:['gloamlet','voltmoth'],n:'Cinder Flats',d:'Warm ground. Do not lie down.',lv:[10,20],sp:['smolt','cinderfox','gloamlet','zipwing','voltmoth','sprig','hushling','cindergourd','cinderbun','zapbean'],bg:['#e9a470','#8a4a35'],boss:{n:'Warden Kessel',team:[['cinderfox',19],['voltmoth',19],['vesperling',20]],glints:140,gift:'backlink'}},
- {id:'gloam',day:['mossback','brinefin'],night:['vesperling','murkowl'],n:'Gloam Marsh',d:'Mist, lanterns, one very old frog.',lv:[20,32],sp:['gloamlet','vesperling','mossback','brinefin','voltmoth','cinderfox','murkowl','gloamgem','wickle','moonmoth'],bg:['#6c60a8','#2a2655'],boss:{n:'The Lantern Widow',team:[['mossback',31],['brinefin',31],['vesperling',32]],glints:240}},
- {id:'ridge',n:'Stormcrown Ridge',d:'Thin air, thick weather.',lv:[32,45],sp:['voltmoth','vesperling','cinderfox','mossback','brinefin','kilnhound','tidehollow','thunderveil','umbralisk','elderbramble','murkowl','duskwarden','sailfang','skybeak','geodrake'],bg:['#8aa0c8','#3a4a6e'],boss:{n:'Thane Orrin',team:[['kilnhound',44],['elderbramble',44],['tidehollow',45],['thunderveil',45]].slice(0,3),glints:500}}
-];
 const MEDALS=[
  {id:'hatch',i:'🥚',n:'First hatch',d:'Something is alive because of you.',f:s=>s.stats.hatched>=1},
  {id:'five',i:'📖',n:'Five kinds',d:'Own five different species.',f:s=>Object.keys(s.owned).length>=5},
@@ -1351,12 +1408,15 @@ const PLAY_RULES={
 };
 /* ============ state ============ */
 const KEY='gloamlings.v1';  // storage key stays put; the save's own version is S.v
-const SAVE_V=4;
-/* v1: level cap 30. v2: level cap 155 (levels carry over unchanged). v3: learned moves and an equipped four. v4: play state (per-game high scores, daily glint cap, favourites found). A save from a newer game is left as it is. */
+const SAVE_V=5;
+/* v1: level cap 30. v2: level cap 155 (levels carry over unchanged). v3: learned moves and an equipped four. v4: play state (per-game high scores, daily glint cap, favourites found). v5: 2.0 regions (Wave B step: cleared flags normalised; the food rework adds its snack conversion here). A save from a newer game is left as it is. */
 function migrate(s){if(!s||typeof s!=='object')return s;const v=s.v||1;if(v>SAVE_V)return s;
   if(v<2){for(const c of s.crea||[]){c.lv=clamp(Math.floor(+c.lv||1),1,MAX_LV);c.xp=Math.max(0,+c.xp||0)}}
   if(v<3){for(const c of s.crea||[]){if(c&&SP[c.sp])ensureMoves(c)}}
   if(v<4){s.play=s.play||{hi:{},gl:0,glDay:'',loved:{}}}
+  if(v<5){/* region ids reed, cinder, gloam, ridge are unchanged, so cleared flags carry over as they are; only the shape is checked */
+    if(!s.cleared||typeof s.cleared!=='object')s.cleared={};for(const k in s.cleared)if(!s.cleared[k])delete s.cleared[k];
+    /* food rework: old snack conversion is foodMigrate (js/food.js), run on every load just below: it only rewrites keys that are no longer foods, so a v5 save made before it shipped converts too */}
   /* evolution progress (no version bump: it only fills in creatures that lack it, so it composes with other steps) */
   for(const c of s.crea||[])if(c&&SP[c.sp])evT(c);
   foodMigrate(s);/* food rework: old snacks and favourites (js/food.js), same no-bump pattern */
@@ -1814,7 +1874,7 @@ function importSave(){
 function openSheetSimple(h){const el=openSheet(h+'<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-close>Close</button></div>');el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()})}
 
 /* ============ TRIALS ============ */
-function zoneOpen(i){return i===0||S.cleared[ZONES[i-1].id]}
+function zoneOpen(i){return regionOpen(ZONES[i],S.cleared)}
 function renderTrials(m){
   const lead=S.crea.find(c=>c.id===S.party[0])||act();
   m.innerHTML=`<div class="sectionh"><h2>Trials</h2><span class="muted">Lead: ${esc(lead.name)} · Lv ${lead.lv}</span></div><div class="zones">${ZONES.map((z,i)=>{const open=zoneOpen(i);const done=S.cleared[z.id];return `<div class="card zone ${open?'':'locked'}" style="background:linear-gradient(135deg,${z.bg[0]}33,var(--panel) 60%)"><div class="zt"><h3>${z.n}</h3><span class="mono muted">Lv ${z.lv[0]}–${z.lv[1]}</span></div><div class="muted">${z.d}</div>
@@ -1984,28 +2044,36 @@ playRegister({id:'timing-stop',n:'Timing stop',ready:false,how:'Stop the moving 
 playRegister({id:'toss-aim',n:'Toss and aim',ready:false,how:'Aim and toss into the target.'});
 /* ============ status effects (battle only, never saved) ============
    Each status is data. Fields:
-   n: name, i: icon, lbl: short HUD label, bad: true for afflictions (cleanse removes them), false for boons (strip removes them)
-   dur: [min,max] turns; turns count down at the end of each round while the creature is out
+   n: name, i: icon, lbl: short HUD label, bad: true for afflictions (cleanse removes them), false for boons.
+     bad:false is the boon flag: Strip removes boons when it lands, and while a fighter has noBuff (Exposed, Lockrune)
+     no boon can land on it, self-applied ones included (Bulwark, Surge, Ward, Bloom...). Care statuses are never boons.
+   dur: [min,max] turns; turns count down at the end of each round.
+     Bench rule: a fighter swapped out keeps counting its turns down at the end of each round, but nothing ticks
+     (no damage, no healing) until it is back out. swapClear statuses (Bind, Entangle) drop off the moment it steps back.
    stack: 'refresh' (reset turns) | 'extend' (add turns, up to max) | 'stack' (add a stack, up to max, effects scale) | 'ignore' (no effect if already on)
    max: stack cap for 'stack', turn cap for 'extend'
-   immune: types (and, later, schools) that shrug it off
+   immune: types or schools that shrug it off
+   resist: types or schools that get half the turns (rounded up)
    tick: share of max HP lost each round (per stack); negative heals
    mod: multipliers on atk, def, spd, acc (acc only touches moves aimed at the foe, so a blinded creature can still guard, heal or cleanse)
    skip: chance to lose the turn; ignore: chance to ignore orders and use a random move
-   trap: cannot swap or flee; seal: one move is disabled; noBuff: stat raises and Guard fail
+   confuse: chance to hit itself instead of acting (a fixed Power 40 neutral hit with its own Attack on its own Defence, no crit)
+   evade: chance that a move aimed at the holder misses (rolled after accuracy; several evade sources multiply)
+   trap: cannot swap or flee; seal: one move is disabled; noBuff: stat raises, Guard and boons fail
+   swapClear: falls off when the holder is swapped out
    onApply: 'strip' removes raised stats, Guard and boons when it lands
    care: a care status, set at the start of a fight from the creature's needs (see CARE below); it lasts the whole fight, shows no turn count, and cleanse and strip leave it alone
-   txt: battle log lines, {n} is the creature's name, {mv} the sealed move. on: applied, tick: each round, off: wears off, skip: lost turn, ignore: ignored orders
+   txt: battle log lines, {n} is the creature's name, {mv} the sealed move. on: applied, tick: each round, off: wears off, skip: lost turn, ignore: ignored orders, confuse: hit itself
    Tuning is provisional: the school move tickets and the simulator pass set the real numbers. */
 const STATUS={
  bleed:{n:'Bleed',i:'🩸',lbl:'Bleed',bad:true,dur:[3,3],stack:'stack',max:3,tick:.06,txt:{on:'{n} is bleeding.',tick:'{n} bleeds.',off:'{n} stops bleeding.'}},
  sleep:{n:'Sleep',i:'💤',lbl:'Asleep',bad:true,dur:[1,3],stack:'ignore',skip:1,txt:{on:'{n} drifts off.',skip:'{n} is fast asleep.',off:'{n} wakes up.'}},
- bind:{n:'Bind',i:'⛓️',lbl:'Bound',bad:true,dur:[3,3],stack:'refresh',trap:true,mod:{spd:.75},txt:{on:'{n} is bound. No running.',off:'{n} slips free.'}},
+ bind:{n:'Bind',i:'⛓️',lbl:'Bound',bad:true,dur:[3,3],stack:'refresh',trap:true,swapClear:true,mod:{spd:.75},txt:{on:'{n} is bound. No running.',off:'{n} slips free.'}},
  seal:{n:'Seal',i:'🔒',lbl:'Sealed',bad:true,dur:[3,3],stack:'refresh',seal:true,txt:{on:'{n} can\'t use {mv}.',off:'{mv} is unsealed.'}},
  expose:{n:'Strip',i:'🕳️',lbl:'Exposed',bad:true,dur:[2,2],stack:'refresh',onApply:'strip',noBuff:true,txt:{on:'{n} is stripped bare.',off:'{n} can steady itself again.'}},
  blind:{n:'Blind',i:'🌑',lbl:'Blinded',bad:true,dur:[3,3],stack:'refresh',mod:{acc:.6},txt:{on:'{n} can\'t see a thing.',off:'{n} can see again.'}},
  wither:{n:'Wither',i:'🥀',lbl:'Withered',bad:true,dur:[4,4],stack:'refresh',tick:.03,mod:{atk:.85,def:.85},txt:{on:'{n} begins to wither.',tick:'{n} withers.',off:'{n} perks up.'}},
- entangle:{n:'Entangle',i:'🌿',lbl:'Tangled',bad:true,dur:[3,3],stack:'extend',max:5,immune:['moss'],mod:{spd:.5},txt:{on:'{n} is tangled up.',off:'{n} tears loose.'}},
+ entangle:{n:'Entangle',i:'🌿',lbl:'Tangled',bad:true,dur:[3,3],stack:'extend',max:5,resist:['wild'],swapClear:true,mod:{spd:.5},txt:{on:'{n} is tangled up.',off:'{n} tears loose.'}},
  frenzy:{n:'Frenzy',i:'🌀',lbl:'Frenzied',bad:true,dur:[2,3],stack:'refresh',ignore:.5,mod:{atk:1.2},txt:{on:'{n} goes wild.',ignore:'{n} ignores you completely.',off:'{n} calms down.'}}
 };
 /* ============ care statuses ============
@@ -2040,8 +2108,8 @@ Object.assign(STATUS,{
  or_shackle:{n:'Shackle',i:'⚖️',lbl:'Shackled',bad:true,dur:[3,3],stack:'extend',max:5,trap:true,mod:{spd:.55},txt:{on:'{n} is shackled by the rules.',off:'{n} is released on appeal.'}}
 });
 SC_LEARN.order=[[1,'or_tap'],[1,'or_firm'],[7,'headbutt'],[12,'or_clause'],[12,'or_rule'],[30,'or_edict'],[30,'or_writ'],[55,'or_decree'],[55,'or_ledger'],[85,'or_tidewall'],[85,'or_court'],[125,'or_law'],[125,'or_judgement']];
-/* sw:[lo,hi] is Chaos's swingy power: the engine is meant to multiply p by a random value in that range.
-   Until battle.js reads it (listed as an engine gap in the PR), these moves hit at plain p. */
+/* sw:[lo,hi] is Chaos's swingy power: each hit multiplies p by a random value in that range.
+   The foe AI weighs these moves at the middle of the range. */
 Object.assign(MV,{
  ch_spark:{n:'Wild Spark',t:'spark',p:40,a:100,sw:[.5,1.5],sc:'chaos',tier:1,var:{zipwing:'Zipzap'},d:'Power swings from 20 to 60'},
  ch_jitter:{n:'Jitter',t:'spark',p:0,a:95,st:{id:'ch_scramble'},sc:'chaos',tier:1,d:'Scrambles: may mix up orders, less accurate'},
@@ -2081,8 +2149,8 @@ Object.assign(STATUS,{
 });
 SC_LEARN.rune=[[1,'ru_scratch'],[1,'ru_inscribe'],[7,'headbutt'],[12,'ru_seal'],[12,'ru_etch'],[30,'ru_brand'],[30,'ru_redraw'],[55,'ru_lock'],[55,'ru_quake'],[85,'ru_script'],[85,'ru_sigil'],[125,'ru_truename'],[125,'ru_grandseal']];
 /* Dream school moves (batch 2). Signature: sleep and confusion.
-   dr_daze stands in for confusion: the foe may ignore orders and its aim wavers. A true
-   "hits itself" confuse needs engine support (listed in the PR as an engine gap).
+   dr_daze is confusion: a dazed fighter may hit itself instead of acting (confuse field, see statuses.js).
+   Nightmare hits a sleeping or drowsy target harder (vs field).
    Learnset is weakest first, because bestFour takes the last four learned. */
 Object.assign(MV,{
  dr_wisp:{n:'Mist Tap',t:'dusk',p:38,a:100,sc:'dream',tier:1},
@@ -2095,17 +2163,18 @@ Object.assign(MV,{
  dr_lids:{n:'Heavy Lids',t:'dusk',p:0,a:95,sc:'dream',tier:4,st:{id:'dr_drowse'},d:'Makes the foe drowsy'},
  dr_phantasm:{n:'Phantasm',t:'dusk',p:100,a:90,sc:'dream',tier:5,st:{id:'dr_daze',ch:30},d:'May daze',var:{gloamgem:'Third-Eye Phantasm'}},
  dr_cradle:{n:'Cradle Song',t:'dusk',p:0,a:85,sc:'dream',tier:5,st:{id:'sleep'},d:'Puts the foe to sleep'},
- dr_nightmare:{n:'Nightmare',t:'dusk',p:125,a:85,sc:'dream',tier:6,st:{id:'dr_drowse',ch:40},d:'May make drowsy'},
+ dr_nightmare:{n:'Nightmare',t:'dusk',p:125,a:85,sc:'dream',tier:6,st:{id:'dr_drowse',ch:40},vs:{sleep:1.5,dr_drowse:1.25},d:'Worse for the sleepy, may make drowsy'},
  dr_dreamfall:{n:'Dreamfall',t:'tide',p:134,a:80,sc:'dream',tier:6,st:{id:'dr_daze',ch:30},d:'May daze',var:{noodlefin:'Long Dream'}}
 });
 Object.assign(STATUS,{
- dr_daze:{n:'Daze',i:'💫',lbl:'Dazed',bad:true,dur:[2,3],stack:'refresh',ignore:.35,mod:{acc:.85},txt:{on:'{n} looks lost.',ignore:'{n} forgets what it was doing.',off:'{n} snaps out of it.'}},
+ dr_daze:{n:'Daze',i:'💫',lbl:'Dazed',bad:true,dur:[2,3],stack:'refresh',confuse:.33,txt:{on:'{n} looks lost.',confuse:'{n} lashes out at itself.',off:'{n} snaps out of it.'}},
  dr_drowse:{n:'Drowse',i:'🥱',lbl:'Drowsy',bad:true,dur:[2,3],stack:'refresh',skip:.3,mod:{spd:.8},txt:{on:'{n} gets drowsy.',skip:'{n} nods off for a moment.',off:'{n} shakes off the drowsiness.'}},
  dr_lucid:{n:'Lucid',i:'👁️',lbl:'Lucid',bad:false,dur:[3,3],stack:'refresh',mod:{acc:1.2,spd:1.2},txt:{on:'{n} sees the shape of the dream.',off:'{n}\'s lucid spell fades.'}}
 });
 SC_LEARN.dream=[[1,'dr_wisp'],[6,'dr_lull'],[10,'headbutt'],[12,'dr_haze'],[18,'dr_lucid'],[30,'dr_drift'],[38,'dr_mirage'],[55,'dr_reverie'],[65,'dr_lids'],[85,'dr_phantasm'],[100,'dr_cradle'],[125,'dr_nightmare'],[140,'dr_dreamfall']];
 /* Blood school moves (batch 2). Signature: bleed and drain, with a price paid in the caster's own HP.
    bl_rush is a boon that raises Attack but costs HP every round; Open Vein makes the caster bleed.
+   Exsanguinate hits a bleeding target harder (vs field).
    Learnset is weakest first, because bestFour takes the last four learned. */
 Object.assign(MV,{
  bl_nick:{n:'Nick',t:'neutral',p:36,a:100,sc:'blood',tier:1,st:{id:'bleed',ch:30},d:'May cause bleeding',var:{sailfang:'Fin Nick'}},
@@ -2118,7 +2187,7 @@ Object.assign(MV,{
  bl_hemo:{n:'Hemorrhage',t:'tide',p:92,a:85,sc:'blood',tier:4,st:{id:'bleed',ch:50},d:'May cause bleeding'},
  bl_feast:{n:'Feast',t:'dusk',p:100,a:90,sc:'blood',tier:5,fx:'drain',d:'Heals half'},
  bl_vein:{n:'Open Vein',t:'tide',p:118,a:90,sc:'blood',tier:5,st:{id:'bleed',self:true},d:'Huge hit, the user bleeds'},
- bl_exsang:{n:'Exsanguinate',t:'dusk',p:125,a:85,sc:'blood',tier:6,fx:'drain',st:{id:'bleed',ch:40},d:'Heals half, may cause bleeding',var:{sailfang:'Red Sail'}},
+ bl_exsang:{n:'Exsanguinate',t:'dusk',p:125,a:85,sc:'blood',tier:6,fx:'drain',st:{id:'bleed',ch:40},vs:{bleed:1.5},d:'Heals half, worse for the bleeding',var:{sailfang:'Red Sail'}},
  bl_price:{n:'Lifeprice',t:'tide',p:136,a:80,sc:'blood',tier:6,st:{id:'bl_rush',self:true},d:'Then Bloodrush'}
 });
 Object.assign(STATUS,{
@@ -2126,8 +2195,7 @@ Object.assign(STATUS,{
 });
 SC_LEARN.blood=[[1,'bl_nick'],[6,'bl_sip'],[10,'headbutt'],[12,'bl_letting'],[18,'bl_rush'],[30,'bl_leech'],[38,'bl_rake'],[55,'bl_pulse'],[65,'bl_hemo'],[85,'bl_feast'],[100,'bl_vein'],[125,'bl_exsang'],[140,'bl_price']];
 /* Void school moves (batch 2). Signature: strip buffs (Strip status) and ignore guard.
-   pierce:true marks moves meant to ignore Guard. The engine does not read it yet (listed in the
-   PR as an engine gap), so until then they hit like normal moves.
+   pierce:true moves ignore Guard (full damage, and the Guard stays up for the rest of the round).
    vo_fade is a damage-over-time status that Blood shrugs off: living blood refuses emptiness.
    No Void species exist yet, so no line-specific names. Learnset is weakest first. */
 Object.assign(MV,{
@@ -2177,8 +2245,7 @@ SC_LEARN.light=[[1,'li_glint'],[5,'li_flash'],[9,'headbutt'],[12,'li_ray'],[18,'
    - Moves go into MV below, ids prefixed 'sh_' (fields: see data/moves.js).
    - New statuses go into STATUS below (fields: see data/statuses.js).
    - SC_LEARN.shadow is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
-   Engine gap: sh_shroud's evade field (chance a foe's aimed move misses its holder) is not read by
-   battle.js yet; until it is, Shroud only raises Speed. */
+   sh_shroud's evade field is the chance a foe's aimed move misses its holder, rolled after accuracy. */
 Object.assign(MV,{
  sh_flicker:{n:'Shade Flick',t:'dusk',p:36,a:100,pri:1,d:'Strikes first',sc:'shadow',tier:1,var:{gloamlet:'Gloam Flick'}},
  sh_murk:{n:'Murk',t:'dusk',p:0,a:90,st:{id:'blind'},d:'Blinds the foe',sc:'shadow',tier:1},
@@ -2279,24 +2346,33 @@ SC_LEARN.wild=[[1,'wi_seed'],[1,'wi_creep'],[8,'headbutt'],[12,'wi_pounce'],[14,
 /* ============ status engine ============
    Statuses live on battle fighters (mkB objects) as b.sts=[{id,left,stacks,fresh,mv}], never on saved creatures.
    Moves apply them with st:{id,ch,self} (ch = percent chance, default 100; self targets the user);
-   fx:'cleanse' clears the user's afflictions. Status data is in data/statuses.js. */
+   fx:'cleanse' clears the user's afflictions. Status data is in data/statuses.js.
+   Pure helpers (stWould, stEvade, stWeigh, stHas, stMul) take no DOM and run in Node via tools/load-engine.js. */
 const stDef=id=>STATUS[id];
 const stHas=(b,id)=>b.sts.find(s=>s.id===id)||null;
 const stFlag=(b,k)=>b.sts.some(s=>STATUS[s.id][k]);
 const stTxt=(s,k,b)=>{const t=STATUS[s.id].txt[k];return t?t.replace('{n}',b.name).replace('{mv}',s.mv?MV[s.mv].n:'a move'):''};
-function stImmune(b,id){const im=STATUS[id].immune||[];return im.includes(b.t)||(b.sc&&im.includes(b.sc))}
+const stIn=(b,ls)=>!!ls&&(ls.includes(b.t)||(!!b.sc&&ls.includes(b.sc)));
+function stImmune(b,id){return stIn(b,STATUS[id].immune)}
+// A boon is any status with bad:false that is not a care status. noBuff (Strip, Lockrune) blocks boons from landing.
+const stBoon=id=>!STATUS[id].bad&&!STATUS[id].care;
+// Chance that a move aimed at b slips past it (evade fields multiply: two 30% sources give 51%)
+function stEvade(b){let v=1;for(const s of b.sts){const e=STATUS[s.id].evade;if(e)v*=1-e}return 1-v}
+// Turns a status lasts on b: resisted types and schools get half the roll, rounded up
+function stTurns(b,id,rng=Math.random){const d=STATUS[id];const t=d.dur[0]+Math.floor(rng()*(d.dur[1]-d.dur[0]+1));return stIn(b,d.resist)?Math.ceil(t/2):t}
 function stMul(b,k){let v=1;for(const s of b.sts){const m=STATUS[s.id].mod;if(m&&m[k])v*=m[k]}return v}
 const stTrapped=b=>stFlag(b,'trap');
 const stSealed=(b,mk)=>b.sts.some(s=>STATUS[s.id].seal&&s.mv===mk);
 const stBad=b=>b.sts.filter(s=>STATUS[s.id].bad&&!STATUS[s.id].care);
-// What applying would do: 'immune', 'ignored' (already on and does not stack further), or 'ok'
-function stWould(b,id){if(b.hp<=0)return 'ignored';if(stImmune(b,id))return 'immune';const d=STATUS[id],s=stHas(b,id);if(!s)return 'ok';
+// What applying would do: 'immune', 'stripped' (a boon on someone with noBuff), 'ignored' (already on and does not stack further), or 'ok'
+function stWould(b,id){if(b.hp<=0)return 'ignored';if(stImmune(b,id))return 'immune';if(stBoon(id)&&stFlag(b,'noBuff'))return 'stripped';const d=STATUS[id],s=stHas(b,id);if(!s)return 'ok';
   if(d.stack==='ignore')return 'ignored';if(d.stack==='stack'&&s.stacks>=(d.max||1))return 'ignored';if(d.stack==='extend'&&s.left>=(d.max||d.dur[1]))return 'ignored';return 'ok'}
 function stStrip(b){let n=0;if(b.st.atk>0){b.st.atk=0;n++}if(b.st.def>0){b.st.def=0;n++}if(b.guard){b.guard=false;n++}const keep=b.sts.filter(s=>STATUS[s.id].bad||STATUS[s.id].care);n+=b.sts.length-keep.length;b.sts=keep;return n}
 async function stApply(b,id){const d=STATUS[id];const w=stWould(b,id);
   if(w==='immune'){await say(`${b.name} shrugs off ${d.n}.`,650);return false}
+  if(w==='stripped'){await say(`${b.name} can't steady itself.`,650);return false}
   if(w==='ignored'){await say(`${b.name} is already ${d.lbl.toLowerCase()}.`,600);return false}
-  let s=stHas(b,id);const turns=rnd(d.dur[0],d.dur[1]);
+  let s=stHas(b,id);const turns=stTurns(b,id);
   if(!s){s={id,left:turns,stacks:1,fresh:true};
     if(d.seal){const ok=b.moves.filter(k=>!stSealed(b,k));s.mv=ok.includes(b.last)?b.last:pick(ok)}
     b.sts.push(s)}
@@ -2311,6 +2387,8 @@ async function stCleanse(b){const bad=stBad(b);if(!bad.length){await say(`${b.na
 // Before a fighter acts: may lose the turn or ignore orders. Returns {skip} or {mv} (a replacement move) or {}.
 async function stBefore(b,mk){
   for(const s of b.sts){const d=STATUS[s.id];if(d.skip&&Math.random()<d.skip){await say(stTxt(s,'skip',b),750);return {skip:true}}}
+  for(const s of b.sts){const d=STATUS[s.id];if(d.confuse&&Math.random()<d.confuse){await say(stTxt(s,'confuse',b)||`${b.name} hits itself in its confusion.`,700);
+    const dmg=selfHit(b);b.hp=Math.max(0,b.hp-dmg);fx($(b.isP?'#fme':'#ffoe'),'shake');SFX.hit();floatDmg(b.isP?'me':'foe','-'+dmg);paintHud();await say(`${dmg} damage.`,450);return {skip:true}}}
   for(const s of b.sts){const d=STATUS[s.id];const ig=s.ig??d.ignore;if(ig&&Math.random()<ig){const ok=b.moves.filter(k=>k!==mk&&!stSealed(b,k));if(ok.length){await say(stTxt(s,'ignore',b),650);return {mv:pick(ok)}}}}
   return {}}
 // End of round for the fighter that is out: damage over time, then turns count down.
@@ -2321,18 +2399,29 @@ async function stTick(b){if(b.hp<=0)return;
   if(b.hp<=0)return;
   for(const s of b.sts.slice()){if(STATUS[s.id].care)continue;if(s.fresh){s.fresh=false;continue}if(--s.left<=0)await stRemove(b,s)}
   paintHud()}
+/* Bench rule: a fighter that is not out keeps counting its timed statuses down at the end of each round,
+   silently, with no damage or healing; statuses with swapClear (Bind, Entangle) fall off when it steps back. */
+function stBenchTick(b){if(b.fainted||b.hp<=0)return;b.sts=b.sts.filter(s=>{if(STATUS[s.id].care)return true;if(s.fresh){s.fresh=false;return true}return --s.left>0})}
+function stSwapOut(b){const n=b.sts.length;b.sts=b.sts.filter(s=>!STATUS[s.id].swapClear);return n-b.sts.length}
 function stChips(b){if(!b.sts.length)return '';return `<div class="sts">${b.sts.map(s=>{const d=STATUS[s.id];return `<span class="stc${d.bad?'':' good'}" title="${esc(d.n)}${s.mv?': '+esc(MV[s.mv].n):''}${d.care?'':`, ${s.left} turn${s.left===1?'':'s'}`}"><i aria-hidden="true">${d.i}</i>${esc(d.lbl)}${s.stacks>1?' ×'+s.stacks:''}${d.care?'':`<small class="mono">${s.left}</small>`}</span>`}).join('')}</div>`}
 // Debug hook, from the browser console during a battle: dbgStatus('foe','bleed') or dbgStatus('me','sleep')
 async function dbgStatus(side,id){if(!B||!STATUS[id])return 'no battle or unknown status';const b=side==='me'?cur():foe();const busy=B.busy;B.busy=true;const r=await stApply(b,id);paintHud();B.busy=busy;if(!busy)mainMenu();return r}
 // A move's status rider, after it hits (or, for a status-only move, after it lands)
 async function stFromMove(a,d,m){const t=m.st.self?a:d;if(t.hp<=0)return;if(Math.random()*100<(m.st.ch??100))await stApply(t,m.st.id)}
+// Foe AI value of a status for the fighter tg, on its own (no move attached). Afflictions on yourself are a cost.
+function stValue(f,tg,id){const sd=STATUS[id];if(tg===f&&sd.bad)return -1;
+  if(sd.tick<0){const miss=1-tg.hp/tg.maxHp;return tg===f?Math.min(3,.05+5*miss):1}
+  return 1}
 // Foe AI: how much a move is worth given statuses on both sides; v is the base weight
 function stWeigh(f,p,v,x){
   if(v.fx==='cleanse')return stBad(f).length?2.5:.05;
   if((v.fx==='focus'||v.fx==='guard')&&stFlag(f,'noBuff'))return .05;
   if(!v.st)return x;const tg=v.st.self?f:p,w=stWould(tg,v.st.id),sd=STATUS[v.st.id];
-  if(w!=='ok')return v.p?x:.02;
-  let y=v.p?x*(1+.4*(v.st.ch??100)/100):1.2;
+  if(w!=='ok')return v.p||v.fx?x:.02;
+  const ch=(v.st.ch??100)/100,val=stValue(f,tg,v.st.id);
+  // Self afflictions (Open Vein's bleed, Madcap Dive's frenzy) cost; heal-over-time scales with missing HP
+  if(val<0)return v.p?x*(1-.3*ch):.02;
+  let y=v.p?x*(1+.4*ch*Math.min(1,val)):v.fx?Math.max(x,1.2*val):1.2*val;
   if(sd.onApply==='strip'){const gain=Math.max(0,tg.st.atk)+Math.max(0,tg.st.def)+(tg.guard?1:0)+tg.sts.filter(s=>!STATUS[s.id].bad).length;y*=gain?1+gain:.6}
   return y}
 /* ============ care in battle ============
@@ -2352,6 +2441,26 @@ function careLine(b){const ls=b.sts.filter(s=>STATUS[s.id].care||s.id==='groggy'
 
 /* ============ BATTLE ============ */
 let B=null;
+/* ---- battle math: pure, no DOM, so tools/load-engine.js can run it in Node for the simulator ----
+   rng is any () => [0,1) function; the game passes Math.random. */
+// Expected power, used by the foe AI: swingy moves (sw:[lo,hi]) count at the middle of the range
+const mvPow=m=>m.p*(m.sw?(m.sw[0]+m.sw[1])/2:1);
+// Bonus against afflicted targets: vs:{bleed:1.5} hits a bleeding target 1.5 times as hard
+function vsMul(m,d){let v=1;if(m.vs)for(const k in m.vs)if(stHas(d,k))v*=m.vs[k];return v}
+// Whether a move aimed at the foe connects: accuracy (with the user's acc mods), then the target's evasion
+function hitRoll(m,a,d,rng=Math.random){if(rng()*100>=m.a*stMul(a,'acc'))return 'miss';if(stEvade(d)&&rng()<stEvade(d))return 'evade';return 'hit'}
+/* Damage for move m from a to d. Returns {dmg,crit,e,pow,pierced}; does not change a or d.
+   opt.crit:false turns crits off (confusion self-hits). Guard cuts damage to 40% unless the move has pierce. */
+function dmgCalc(m,a,d,rng=Math.random,opt={}){
+  const e=moveEff(m,a,d),stab=m.t===a.t?1.25:1,am=Math.pow(1.22,a.st.atk)*stMul(a,'atk'),dm=Math.pow(1.22,d.st.def)*stMul(d,'def');
+  const pow=m.p*(m.sw?m.sw[0]+rng()*(m.sw[1]-m.sw[0]):1);
+  let dmg=pow*(a.atk*am)/(d.def*dm)*.55*lvDmg(a.lv)*stab*e*a.mood*vsMul(m,d)*(.88+rng()*.24);
+  const crit=opt.crit!==false&&rng()<.06;if(crit)dmg*=1.5;
+  const pierced=!!(d.guard&&m.pierce);if(d.guard&&!m.pierce)dmg*=.4;
+  return {dmg:Math.max(1,Math.round(dmg)),crit,e,pow,pierced}}
+// Confusion: a fixed low-power neutral hit on yourself, no crit, no school, no guard
+const SELF_HIT={n:'Self-hit',t:'neutral',p:40,a:100};
+function selfHit(b,rng=Math.random){return dmgCalc(SELF_HIT,b,Object.assign({},b,{guard:false}),rng,{crit:false}).dmg}
 function mkB(spec,isP){const id=spec.sp,L=spec.lv,mood=isP?moodOf(spec).mult:1;const hp=stat(id,L,'hp');return {ref:spec,id:spec.id||uid(),sp:id,name:isP?spec.name:SP[id].n,lv:L,t:SP[id].t,sc:SP[id].sc,maxHp:hp,hp,atk:stat(id,L,'atk'),def:stat(id,L,'def'),spd:stat(id,L,'spd'),st:{atk:0,def:0},guard:false,moves:isP?ensureMoves(spec).moves.slice():bestFour(id,L),mood,fainted:false,isP,used:false,sts:[],last:null}}
 function beginBattle(cfg){
   const all=S.party.map(byId).filter(Boolean),awake=all.filter(c=>!c.sleeping);
@@ -2376,12 +2485,12 @@ async function say(t,ms=850){const l=$('#blog');if(!l)return;l.textContent=t;awa
 function mainMenu(){if(B.over)return;const m=$('#bmenu');const wild=B.kind==='wild';
   m.innerHTML=`<div class="menu"><button class="btn pri" data-b="fight">Fight</button><button class="btn" data-b="swap" ${B.party.filter(x=>!x.fainted).length<2||stTrapped(cur())?'disabled':''}>Swap</button><button class="btn" data-b="coax" ${wild&&(S.inv.charm||0)>0?'':'disabled'}>Coax ×${S.inv.charm||0}</button><button class="btn" data-b="flee" ${wild&&!stTrapped(cur())?'':'disabled'}>${wild?'Flee':'No fleeing'}</button></div>`;$('#blog').textContent='What now?';
   m.onclick=e=>{const b=e.target.closest('[data-b]');if(!b||B.busy)return;SFX.tap();({fight:moveMenu,swap:swapMenu,coax:()=>doCoax(),flee:()=>doFlee()})[b.dataset.b]()}}
-function moveMenu(){const p=cur(),m=$('#bmenu');m.innerHTML=`<div class="menu">${p.moves.map(k=>{const v=MV[k],sl=stSealed(p,k);return `<button class="mv" style="border-color:${v.t==='neutral'?'var(--muted)':SC[p.sc].c}" data-mv="${k}" ${sl?'disabled':''}><b>${mvName(k,p.sp)}</b><small>${sl?'Sealed':v.p?'Power '+v.p:v.d}</small></button>`}).join('')}</div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
+function moveMenu(){const p=cur(),m=$('#bmenu');m.innerHTML=`<div class="menu">${p.moves.map(k=>{const v=MV[k],sl=stSealed(p,k);return `<button class="mv" style="border-color:${v.t==='neutral'?'var(--muted)':SC[p.sc].c}" data-mv="${k}" ${sl?'disabled':''}><b>${mvName(k,p.sp)}</b><small>${sl?'Sealed':v.sw?`Power ${Math.round(v.p*v.sw[0])}-${Math.round(v.p*v.sw[1])}`:v.p?'Power '+v.p:v.d}</small></button>`}).join('')}</div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
   m.onclick=e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return mainMenu();const b=e.target.closest('[data-mv]');if(b&&!b.disabled)round({type:'move',mv:b.dataset.mv})}}
 function swapMenu(forced){const m=$('#bmenu');m.innerHTML=`<div class="list">${B.party.map((p,i)=>`<button class="item" data-sw="${i}" ${p.fainted||i===B.pi?'disabled':''}><span class="ic" style="padding:2px">${draw(p.sp,'ok')}</span><span><div class="nm">${esc(p.name)} <span class="mono muted">Lv${p.lv}</span></div><div class="ds">${p.fainted?'Fainted':p.hp+'/'+p.maxHp+' HP'}</div></span></button>`).join('')}</div>${forced?'':'<button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>'}`;
   m.onclick=async e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return mainMenu();const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;const i=+b.dataset.sw;if(forced){await doSwap(i);B.busy=false;mainMenu()}else round({type:'swap',i})}}
-async function doSwap(i){B.busy=true;$('#bmenu').innerHTML='';const old=cur();await say(`${old.name} steps back.`,500);B.pi=i;cur().used=true;paintB();SFX.pet();await say(`${cur().name}, you're up.`,700)}
-function pickFoeMove(f,p){const ok=f.moves.filter(k=>!stSealed(f,k)),ks=ok.length?ok:f.moves;const w=ks.map(k=>{const v=MV[k];let x;if(!v.p){if(v.fx==='mend')x=f.hp<f.maxHp*.5?3:.1;else if(v.fx==='guard')x=.5;else if(v.fx==='focus')x=f.st.atk<1?1.1:.1;else x=.6}else x=v.p/40*moveEff(v,f,p)*(v.a/100);return stWeigh(f,p,v,x)});let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<ks.length;i++){r-=w[i];if(r<=0)return ks[i]}return ks[0]}
+async function doSwap(i){B.busy=true;$('#bmenu').innerHTML='';const old=cur();await say(`${old.name} steps back.`,500);if(stSwapOut(old))await say(`${old.name} leaves the tangle behind.`,600);B.pi=i;cur().used=true;paintB();SFX.pet();await say(`${cur().name}, you're up.`,700)}
+function pickFoeMove(f,p){const ok=f.moves.filter(k=>!stSealed(f,k)),ks=ok.length?ok:f.moves;const w=ks.map(k=>{const v=MV[k];let x;if(!v.p){if(v.fx==='mend')x=f.hp<f.maxHp*.5?3:.1;else if(v.fx==='guard')x=.5;else if(v.fx==='focus')x=f.st.atk<1?1.1:.1;else x=.6}else x=mvPow(v)/40*moveEff(v,f,p)*vsMul(v,p)*(v.a/100);return stWeigh(f,p,v,x)});let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<ks.length;i++){r-=w[i];if(r<=0)return ks[i]}return ks[0]}
 async function round(choice){B.busy=true;$('#bmenu').innerHTML='';
   const p=cur(),f=foe();
   if(choice.type==='swap'){await doSwap(choice.i);if(B.over||await foeTurn())return;return endRound()}
@@ -2398,32 +2507,40 @@ async function takeTurn(a,d,mk){const r=await stBefore(a,mk);if(r.skip)return;aw
 async function foeTurn(){const p=cur(),f=foe();await takeTurn(f,p,pickFoeMove(f,p));if(B.over)return true;if(cur().hp<=0){await playerDown();return true}return false}
 // End of round: guards drop, then statuses tick on whoever is out (player first; a faint there ends the round)
 async function endRound(){if(B.over)return;cur().guard=false;foe().guard=false;
+  B.party.forEach(b=>{if(b!==cur())stBenchTick(b)});
   await stTick(cur());if(cur().hp<=0)return playerDown();
   await stTick(foe());if(foe().hp<=0)return foeDown();
   paintHud();B.busy=false;mainMenu()}
 function fx(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
 const FX_CLS=['faint','lunge-me','lunge-foe','shake','flash'];function clearFx(el){if(el)el.classList.remove(...FX_CLS)}
 function floatDmg(side,txt){const a=$('.arena');if(!a)return;const t=$(side==='foe'?'#ffoe':'#fme');const r=t.getBoundingClientRect(),ar=a.getBoundingClientRect();const d=document.createElement('div');d.className='dmg';d.textContent=txt;d.style.left=(r.left-ar.left+r.width*.4)+'px';d.style.top=(r.top-ar.top+r.height*.25)+'px';a.appendChild(d);setTimeout(()=>d.remove(),1000)}
+/* One move. Order: name it, then
+   - utility moves (p 0): self effects (Guard, focus, mend, cleanse, a self status) always happen; a status aimed at the foe
+     then needs its own accuracy and chance roll, so Unbending Law keeps its Guard when the shackle misses;
+   - damaging moves: one accuracy roll (and the target's evasion) gates the damage and every rider, self riders included. */
 async function doMove(a,d,mk){const m=MV[mk],aSide=a.isP?'me':'foe',dSide=a.isP?'foe':'me';
   a.last=mk;await say(`${a.name} uses ${mvName(mk,a.sp)}.`,500);fx($(a.isP?'#fme':'#ffoe'),a.isP?'lunge-me':'lunge-foe');
-  if(Math.random()*100>=m.a*(m.p||(m.st&&!m.st.self)?stMul(a,'acc'):1)){SFX.miss();await say('It missed.',650);return}
+  const missed=async r=>{SFX.miss();await say(r==='evade'?`${d.name} isn't where it was. It missed.`:'It missed.',650)};
   if(!m.p){
+    const aimed=m.st&&!m.st.self;
+    // A pure foe-status move (Lullaby, Murk) misses as a whole
+    if(aimed&&!m.fx){const r=hitRoll(m,a,d);if(r!=='hit')return missed(r)}
     if((m.fx==='guard'||m.fx==='focus')&&stFlag(a,'noBuff')){await say(`${a.name} can't steady itself.`,650)}
     else if(m.fx==='guard'){a.guard=true;SFX.buff();await say(`${a.name} braces.`,650)}
     else if(m.fx==='focus'){a.st.atk=Math.min(3,a.st.atk+1);SFX.buff();await say(`${a.name}'s attack rises.`,650)}
     else if(m.fx==='mend'){const h=Math.round(a.maxHp*.35);a.hp=Math.min(a.maxHp,a.hp+h);SFX.buff();floatDmg(aSide,'+'+h);await say(`${a.name} recovers a little.`,650)}
     else if(m.fx==='cleanse')await stCleanse(a);
-    if(m.st)await stFromMove(a,d,m);
+    if(m.st){if(aimed&&m.fx){const r=hitRoll(m,a,d);if(r!=='hit'){paintHud();return missed(r)}}await stFromMove(a,d,m)}
     paintHud();return}
-  const e=moveEff(m,a,d),stab=m.t===a.t?1.25:1,am=Math.pow(1.22,a.st.atk)*stMul(a,'atk'),dm=Math.pow(1.22,d.st.def)*stMul(d,'def');
-  let dmg=m.p*(a.atk*am)/(d.def*dm)*.55*lvDmg(a.lv)*stab*e*a.mood*(.88+Math.random()*.24);const crit=Math.random()<.06;if(crit)dmg*=1.5;if(d.guard){dmg*=.4;d.guard=false}
-  dmg=Math.max(1,Math.round(dmg));d.hp=Math.max(0,d.hp-dmg);
+  const r=hitRoll(m,a,d);if(r!=='hit')return missed(r);
+  const {dmg,crit,e,pierced}=dmgCalc(m,a,d);if(d.guard&&!pierced)d.guard=false;
+  d.hp=Math.max(0,d.hp-dmg);
   await sleep(120);fx($(a.isP?'#ffoe':'#fme'),'shake');(e>1?SFX.big:e<1?SFX.weak:SFX.hit)();floatDmg(dSide,'-'+dmg);paintHud();
   if(m.fx==='drain'){const h=Math.round(dmg*.5);a.hp=Math.min(a.maxHp,a.hp+h);floatDmg(aSide,'+'+h)}
   if(m.fx==='rattle'&&d.hp>0)d.st.def=Math.max(-3,d.st.def-1);
   if(m.fx==='jinx'&&d.hp>0)d.st.atk=Math.max(-3,d.st.atk-1);
   paintHud();
-  const note=e>1?'Struck a nerve!':e<1?'It glanced off.':'';await say((crit?'A sharp one! ':'')+note||`${dmg} damage.`,e!==1||crit?900:300);
+  const note=e>1?'Struck a nerve!':e<1?'It glanced off.':'';await say((pierced?'Straight through the guard. ':'')+((crit?'A sharp one! ':'')+note||`${dmg} damage.`),e!==1||crit||pierced?900:300);
   if(m.fx==='rattle'&&d.hp>0)await say(`${d.name}'s defence drops.`,600);if(m.fx==='jinx'&&d.hp>0)await say(`${d.name} feels judged. Attack drops.`,650);
   if(m.st)await stFromMove(a,d,m)}
 async function foeDown(){const f=foe();f.sts=[];SFX.faint();fx($('#ffoe'),'faint');await say(`${f.name} is spent.`,900);

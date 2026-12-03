@@ -10,7 +10,7 @@ function mvName(k,spId){const m=MV[k];return (m.var&&m.var[spId])||m.n}
    scales with the attacker's growth (lvDmg), so an equal-level fight takes about the same number
    of hits at Lv 5 or Lv 150. A 10-level edge then multiplies attack, defence, HP and damage by
    GROW10 each: about GROW10^4 (2x with 1.19) in power at any level. */
-const MAX_LV=155,GROW10=1.19,DMG_K=.35;
+const MAX_LV=LV_CAP,GROW10=1.19,DMG_K=.35;
 const lvGrow=L=>Math.pow(GROW10,(L-1)/10);
 const lvDmg=L=>DMG_K*lvGrow(L);
 function stat(id,L,k){const sp=SP[id];let v=STG[sp.s][k]*ARCH[sp.arch][k]*lvGrow(L)*(sp.boost||1);return Math.floor(k==='hp'?v+8:v)}

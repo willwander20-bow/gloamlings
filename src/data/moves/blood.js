@@ -1,5 +1,6 @@
 /* Blood school moves (batch 2). Signature: bleed and drain, with a price paid in the caster's own HP.
    bl_rush is a boon that raises Attack but costs HP every round; Open Vein makes the caster bleed.
+   Exsanguinate hits a bleeding target harder (vs field).
    Learnset is weakest first, because bestFour takes the last four learned. */
 Object.assign(MV,{
  bl_nick:{n:'Nick',t:'neutral',p:36,a:100,sc:'blood',tier:1,st:{id:'bleed',ch:30},d:'May cause bleeding',var:{sailfang:'Fin Nick'}},
@@ -12,7 +13,7 @@ Object.assign(MV,{
  bl_hemo:{n:'Hemorrhage',t:'tide',p:92,a:85,sc:'blood',tier:4,st:{id:'bleed',ch:50},d:'May cause bleeding'},
  bl_feast:{n:'Feast',t:'dusk',p:100,a:90,sc:'blood',tier:5,fx:'drain',d:'Heals half'},
  bl_vein:{n:'Open Vein',t:'tide',p:118,a:90,sc:'blood',tier:5,st:{id:'bleed',self:true},d:'Huge hit, the user bleeds'},
- bl_exsang:{n:'Exsanguinate',t:'dusk',p:125,a:85,sc:'blood',tier:6,fx:'drain',st:{id:'bleed',ch:40},d:'Heals half, may cause bleeding',var:{sailfang:'Red Sail'}},
+ bl_exsang:{n:'Exsanguinate',t:'dusk',p:125,a:85,sc:'blood',tier:6,fx:'drain',st:{id:'bleed',ch:40},vs:{bleed:1.5},d:'Heals half, worse for the bleeding',var:{sailfang:'Red Sail'}},
  bl_price:{n:'Lifeprice',t:'tide',p:136,a:80,sc:'blood',tier:6,st:{id:'bl_rush',self:true},d:'Then Bloodrush'}
 });
 Object.assign(STATUS,{

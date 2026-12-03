@@ -1,5 +1,5 @@
-/* sw:[lo,hi] is Chaos's swingy power: the engine is meant to multiply p by a random value in that range.
-   Until battle.js reads it (listed as an engine gap in the PR), these moves hit at plain p. */
+/* sw:[lo,hi] is Chaos's swingy power: each hit multiplies p by a random value in that range.
+   The foe AI weighs these moves at the middle of the range. */
 Object.assign(MV,{
  ch_spark:{n:'Wild Spark',t:'spark',p:40,a:100,sw:[.5,1.5],sc:'chaos',tier:1,var:{zipwing:'Zipzap'},d:'Power swings from 20 to 60'},
  ch_jitter:{n:'Jitter',t:'spark',p:0,a:95,st:{id:'ch_scramble'},sc:'chaos',tier:1,d:'Scrambles: may mix up orders, less accurate'},

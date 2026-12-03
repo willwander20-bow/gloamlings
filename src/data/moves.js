@@ -1,7 +1,9 @@
 /* Moves. Fields: n name, t 'neutral' or the old element (flavour only: a typed move is cast in the
    caster's school), p power (0 = utility), a accuracy, fx effect, d effect text, pri priority.
-   Room for 2.0: sc school that teaches it, tier 1-5, st status it applies (see statuses.js),
-   var {speciesId: 'Line-specific name'} for one or two flavour variants. */
+   2.0: sc school that teaches it, tier 1-6 (six level bands; nothing in the engine reads it yet),
+   st status it applies (see statuses.js), var {speciesId: 'Line-specific name'} for one or two flavour variants.
+   Battle fields: pierce:true ignores the target's Guard; sw:[lo,hi] multiplies power by a random value in the range
+   (the foe AI counts the middle); vs:{statusId:mult} hits harder when the target has that status. */
 const MV={
  nuzzle:{n:'Nuzzle',t:'neutral',p:30,a:100},headbutt:{n:'Headbutt',t:'neutral',p:52,a:95},
  cinder:{n:'Spit Cinder',t:'ember',p:40,a:100},flare:{n:'Flare Rush',t:'ember',p:58,a:95},singe:{n:'Scorch',t:'ember',p:72,a:90},kindle:{n:'Kindle',t:'ember',p:0,a:100,fx:'focus',d:'Raises Attack'},inferno:{n:'Brand Wave',t:'ember',p:98,a:80},
