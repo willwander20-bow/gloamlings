@@ -1596,26 +1596,60 @@ Object.assign(MV,{
 Object.assign(STATUS,{
 });
 SC_LEARN.hollow=[];
-/* Ancestral school moves. Filled by the ticket "School moves, batch 4".
-   - Moves go into MV below, ids prefixed 'an_' so schools never clash (fields: see data/moves.js).
-   - New statuses for this school go into STATUS below (fields: see data/statuses.js).
-   - SC_LEARN.ancestral is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
-     While it is empty, Ancestral creatures use their old element pool. */
+/* Ancestral school moves (ticket "School moves, batch 4").
+   Signature: ward and regeneration. The line stands behind you: Ward raises Defence for a few turns,
+   Hearthwarm heals a flat share every round for a long time, Honored raises Attack and Defence together.
+   All three are boons (bad:false), so Void's Strip removes them and Cleanse leaves them alone.
+   - Moves go into MV below, ids prefixed 'an_' (fields: see data/moves.js).
+   - New statuses go into STATUS below (fields: see data/statuses.js).
+   - SC_LEARN.ancestral is the learnset, [[level, moveId], ...] on the 155 scale, weakest first. */
 Object.assign(MV,{
+ an_spark:{n:'Hearth Spark',t:'ember',p:40,a:100,sc:'ancestral',tier:1},
+ an_call:{n:'Name Call',t:'neutral',p:0,a:100,st:{id:'an_ward',self:true},sc:'ancestral',tier:1,var:{totemarch:'Totem Call'},d:'Ward: Defence up for 3 turns'},
+ an_heirloom:{n:'Heirloom Strike',t:'neutral',p:62,a:95,sc:'ancestral',tier:2},
+ an_tend:{n:'Tend the Fire',t:'ember',p:0,a:100,st:{id:'an_hearth',self:true},sc:'ancestral',tier:2,var:{ingleward:'Inglenook'},d:'Heals 6% a round for 5 turns'},
+ an_kinblow:{n:'Kinblow',t:'neutral',p:72,a:95,st:{id:'an_ward',ch:30,self:true},sc:'ancestral',tier:3,var:{cinderfox:'Fox-Kin Pounce'},d:'30%: Ward on self'},
+ an_vigil:{n:'Vigil',t:'neutral',p:0,a:100,fx:'guard',pri:1,st:{id:'an_ward',self:true},sc:'ancestral',tier:3,var:{cairnold:'Cairn Vigil'},d:'Blocks most damage, then Ward'},
+ an_ashes:{n:'Ash of Elders',t:'ember',p:80,a:95,st:{id:'an_hearth',ch:40,self:true},sc:'ancestral',tier:4,d:'40%: Hearthwarm on self'},
+ an_rest:{n:'Lay to Rest',t:'neutral',p:76,a:95,fx:'jinx',sc:'ancestral',tier:4,d:'Lowers Attack'},
+ an_lineage:{n:'Long Lineage',t:'neutral',p:100,a:90,sc:'ancestral',tier:5},
+ an_kiln:{n:'Kiln Heart',t:'ember',p:0,a:100,fx:'mend',st:{id:'an_hearth',self:true},sc:'ancestral',tier:5,var:{kilnhound:'Furnace Heart'},d:'Heals 35%, then Hearthwarm'},
+ an_rite:{n:'Rite of Names',t:'neutral',p:0,a:100,st:{id:'an_honor',self:true},sc:'ancestral',tier:6,d:'Honored: Attack and Defence up for 3 turns'},
+ an_pyre:{n:'Ancestor Pyre',t:'ember',p:130,a:85,sc:'ancestral',tier:6,var:{smolt:'Little Pyre'}}
 });
 Object.assign(STATUS,{
+ an_ward:{n:'Ward',i:'🛡️',lbl:'Warded',bad:false,dur:[3,3],stack:'refresh',mod:{def:1.35},txt:{on:'The old names stand behind {n}.',off:'{n}\'s ward fades.'}},
+ an_hearth:{n:'Hearthwarm',i:'🔥',lbl:'Hearth',bad:false,dur:[5,5],stack:'refresh',tick:-.06,txt:{on:'{n} is warmed by the hearth.',tick:'{n} mends by the fire.',off:'{n}\'s hearth burns low.'}},
+ an_honor:{n:'Honored',i:'🏺',lbl:'Honored',bad:false,dur:[3,3],stack:'refresh',mod:{atk:1.25,def:1.25},txt:{on:'Every ancestor of {n} answers at once.',off:'{n}\'s ancestors fall quiet.'}}
 });
-SC_LEARN.ancestral=[];
-/* Wild school moves. Filled by the ticket "School moves, batch 4".
-   - Moves go into MV below, ids prefixed 'wi_' so schools never clash (fields: see data/moves.js).
-   - New statuses for this school go into STATUS below (fields: see data/statuses.js).
-   - SC_LEARN.wild is the learnset, [[level, moveId], ...] on the 155 scale, weakest first.
-     While it is empty, Wild creatures use their old element pool. */
+SC_LEARN.ancestral=[[1,'an_spark'],[1,'an_call'],[8,'headbutt'],[12,'an_heirloom'],[14,'an_tend'],[30,'an_kinblow'],[34,'an_vigil'],[55,'an_ashes'],[58,'an_rest'],[85,'an_lineage'],[88,'an_kiln'],[125,'an_rite'],[128,'an_pyre']];
+/* Wild school moves (ticket "School moves, batch 4").
+   Signature: entangle and heal-over-time that grows. Wild ties the foe down with Entangle
+   (shared status, data/statuses.js) and heals the way plants do:
+   Bloom stacks up to 3 times, so tending it keeps growing the heal; Rooted heals more but the user
+   can't swap or flee while it lasts. Both are boons (bad:false), so Void's Strip removes them.
+   - Moves go into MV below, ids prefixed 'wi_' (fields: see data/moves.js).
+   - New statuses go into STATUS below (fields: see data/statuses.js).
+   - SC_LEARN.wild is the learnset, [[level, moveId], ...] on the 155 scale, weakest first. */
 Object.assign(MV,{
+ wi_seed:{n:'Seed Spit',t:'moss',p:40,a:100,sc:'wild',tier:1,var:{pipsprout:'Pip Shot'}},
+ wi_creep:{n:'Creeping Vine',t:'moss',p:22,a:100,st:{id:'entangle'},sc:'wild',tier:1,d:'Entangles'},
+ wi_pounce:{n:'Feral Pounce',t:'neutral',p:64,a:95,sc:'wild',tier:2},
+ wi_bud:{n:'Budding',t:'moss',p:0,a:100,st:{id:'wi_bloom',self:true},sc:'wild',tier:2,var:{sprig:'Photosynthesise',capling:'Spore Puff'},d:'Bloom: heals each round, stacks to 3'},
+ wi_thicket:{n:'Thicket Lash',t:'moss',p:72,a:95,st:{id:'entangle',ch:40},sc:'wild',tier:3,d:'40%: Entangles'},
+ wi_root:{n:'Take Root',t:'moss',p:0,a:100,st:{id:'wi_root',self:true},sc:'wild',tier:3,d:'Heals 8% a round, but no swapping'},
+ wi_sap:{n:'Sapdrink',t:'moss',p:76,a:95,st:{id:'wi_bloom',ch:50,self:true},sc:'wild',tier:4,d:'50%: Bloom on self'},
+ wi_stampede:{n:'Stampede',t:'neutral',p:88,a:85,sc:'wild',tier:4,var:{solstag:'Solstice Charge'}},
+ wi_howl:{n:'Pack Howl',t:'neutral',p:0,a:100,fx:'focus',sc:'wild',tier:5,d:'Raises Attack'},
+ wi_strangle:{n:'Strangler Fig',t:'moss',p:94,a:90,st:{id:'entangle',ch:60},sc:'wild',tier:5,var:{elderbramble:'Elder Bramble'},d:'60%: Entangles'},
+ wi_heartwood:{n:'Heartwood',t:'moss',p:112,a:90,st:{id:'wi_bloom',self:true},sc:'wild',tier:6,d:'Hits, then Bloom on self'},
+ wi_greentide:{n:'Green Tide',t:'moss',p:128,a:85,st:{id:'entangle',ch:50},sc:'wild',tier:6,var:{ashmere:'Grey Tide'},d:'50%: Entangles'}
 });
 Object.assign(STATUS,{
+ wi_bloom:{n:'Bloom',i:'🌸',lbl:'Bloom',bad:false,dur:[3,3],stack:'stack',max:3,tick:-.035,txt:{on:'{n} starts to bloom.',tick:'{n} grows back a little.',off:'{n}\'s bloom wilts.'}},
+ wi_root:{n:'Rooted',i:'🌳',lbl:'Rooted',bad:false,dur:[4,4],stack:'refresh',tick:-.08,trap:true,mod:{spd:.85},txt:{on:'{n} puts down roots.',tick:'{n} drinks from the ground.',off:'{n} pulls up its roots.'}}
 });
-SC_LEARN.wild=[];
+SC_LEARN.wild=[[1,'wi_seed'],[1,'wi_creep'],[8,'headbutt'],[12,'wi_pounce'],[14,'wi_bud'],[30,'wi_thicket'],[34,'wi_root'],[55,'wi_sap'],[58,'wi_stampede'],[85,'wi_howl'],[88,'wi_strangle'],[125,'wi_heartwood'],[128,'wi_greentide']];
 /* ============ status engine ============
    Statuses live on battle fighters (mkB objects) as b.sts=[{id,left,stacks,fresh,mv}], never on saved creatures.
    Moves apply them with st:{id,ch,self} (ch = percent chance, default 100; self targets the user);
