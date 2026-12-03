@@ -1,6 +1,6 @@
 /* Dream school moves (batch 2). Signature: sleep and confusion.
-   dr_daze stands in for confusion: the foe may ignore orders and its aim wavers. A true
-   "hits itself" confuse needs engine support (listed in the PR as an engine gap).
+   dr_daze is confusion: a dazed fighter may hit itself instead of acting (confuse field, see statuses.js).
+   Nightmare hits a sleeping or drowsy target harder (vs field).
    Learnset is weakest first, because bestFour takes the last four learned. */
 Object.assign(MV,{
  dr_wisp:{n:'Mist Tap',t:'dusk',p:38,a:100,sc:'dream',tier:1},
@@ -13,11 +13,11 @@ Object.assign(MV,{
  dr_lids:{n:'Heavy Lids',t:'dusk',p:0,a:95,sc:'dream',tier:4,st:{id:'dr_drowse'},d:'Makes the foe drowsy'},
  dr_phantasm:{n:'Phantasm',t:'dusk',p:100,a:90,sc:'dream',tier:5,st:{id:'dr_daze',ch:30},d:'May daze',var:{gloamgem:'Third-Eye Phantasm'}},
  dr_cradle:{n:'Cradle Song',t:'dusk',p:0,a:85,sc:'dream',tier:5,st:{id:'sleep'},d:'Puts the foe to sleep'},
- dr_nightmare:{n:'Nightmare',t:'dusk',p:125,a:85,sc:'dream',tier:6,st:{id:'dr_drowse',ch:40},d:'May make drowsy'},
+ dr_nightmare:{n:'Nightmare',t:'dusk',p:125,a:85,sc:'dream',tier:6,st:{id:'dr_drowse',ch:40},vs:{sleep:1.5,dr_drowse:1.25},d:'Worse for the sleepy, may make drowsy'},
  dr_dreamfall:{n:'Dreamfall',t:'tide',p:134,a:80,sc:'dream',tier:6,st:{id:'dr_daze',ch:30},d:'May daze',var:{noodlefin:'Long Dream'}}
 });
 Object.assign(STATUS,{
- dr_daze:{n:'Daze',i:'💫',lbl:'Dazed',bad:true,dur:[2,3],stack:'refresh',ignore:.35,mod:{acc:.85},txt:{on:'{n} looks lost.',ignore:'{n} forgets what it was doing.',off:'{n} snaps out of it.'}},
+ dr_daze:{n:'Daze',i:'💫',lbl:'Dazed',bad:true,dur:[2,3],stack:'refresh',confuse:.33,txt:{on:'{n} looks lost.',confuse:'{n} lashes out at itself.',off:'{n} snaps out of it.'}},
  dr_drowse:{n:'Drowse',i:'🥱',lbl:'Drowsy',bad:true,dur:[2,3],stack:'refresh',skip:.3,mod:{spd:.8},txt:{on:'{n} gets drowsy.',skip:'{n} nods off for a moment.',off:'{n} shakes off the drowsiness.'}},
  dr_lucid:{n:'Lucid',i:'👁️',lbl:'Lucid',bad:false,dur:[3,3],stack:'refresh',mod:{acc:1.2,spd:1.2},txt:{on:'{n} sees the shape of the dream.',off:'{n}\'s lucid spell fades.'}}
 });
