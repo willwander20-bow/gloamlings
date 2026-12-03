@@ -1185,9 +1185,9 @@ const REGIONS=[
   day:['zipwing','zapbean'],night:['voltmoth','cinderbun'],d:'Thin air, thick weather.',bg:['#8aa0c8','#3a4a6e'],market:[],map:null,kingdoms:[],landmarks:[],
   sp:['voltmoth','vesperling','cinderfox','mossback','brinefin','kilnhound','tidehollow','thunderveil','umbralisk','elderbramble','murkowl','duskwarden','sailfang','skybeak','geodrake'],
   boss:{n:'Thane Orrin',team:[['skybeak',45],['voltmoth',44],['cinderbun',43]],glints:500}},
- {id:'tallyholm',n:'Tallyholm',sc:'order',ord:5,locked:false,nb:['ridge','gloam','inkfells','lullmere'],lv:[46,58],subLv:[50,54],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+ {id:'tallyholm',n:'Tallyholm',sc:'order',ord:5,locked:false,play:true,nb:['ridge','gloam','inkfells','lullmere'],lv:[46,58],subLv:[50,54],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['hushling','tocklet'],night:['murkowl','shellby'],d:'Hedges cut to the inch. Even the crows queue.',bg:['#8aa6d6','#34598d'],market:[],map:null,kingdoms:[],landmarks:[]},
- {id:'inkfells',n:'The Inkfells',sc:'rune',ord:6,locked:false,nb:['ridge','tallyholm'],lv:[59,72],subLv:[62,66,69],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
+ {id:'inkfells',n:'The Inkfells',sc:'rune',ord:6,locked:false,play:true,nb:['ridge','tallyholm'],lv:[59,72],subLv:[62,66,69],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
   day:['scrivlet','marginalia'],night:['signet','geodrake'],d:'Every stone is written on. Some of it is rude.',bg:['#9a8ad0','#4b348d'],market:[],map:null,kingdoms:[],landmarks:[]},
  {id:'lullmere',n:'Lullmere',sc:'dream',ord:7,locked:false,nb:['tallyholm','heartmoor','nullreach'],lv:[73,88],subLv:[77,81,84],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['lullamb','noodlefin'],night:['fibbit','gloamgem'],d:'A lake that is never quite where you left it.',bg:['#c29ad6','#77348d'],market:[],map:null,kingdoms:[],landmarks:[]},
@@ -1272,27 +1272,55 @@ BOSSES.gloam={
    line:'The bell rings under the water every night. I am the one who answers it. She will not see you until I say so.'}
  ]
 };
-/* Stormcrown Ridge (Chaos, Lv 33-45). Thane Orrin moved here from regions.js, Chaos only.
-   Team and sub-bosses are placeholders until the regions 4 to 6 batch (C10). */
+/* Stormcrown Ridge (Chaos, Lv 33-45). Regions 4 to 6 batch (C10).
+   Thane Orrin keeps his name and fields Chaos only. Chaos is thin below Lv 90 (Voltmoth and Cinderbun are its only
+   second stages), so he fields two Voltmoth (a third distinct species tested 5 to 7 points softer). Sub-bosses draw from the ridge's wild list. */
 BOSSES.ridge={
- boss:{n:'Thane Orrin',title:'',rank:'',portrait:{seed:0,parts:{}},team:[['voltmoth',45],['cinderbun',44],['zapbean',43]],glints:500,line:''},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'Thane Orrin',title:'Thane of Stormcrown',rank:'Region boss',portrait:{seed:'orrin-thane',parts:{age:'old',hair:'long',hairCol:'#d6d2ca',beard:'braided',cloth:'mantle',head:'circlet',mark1:'scar',mood:'fierce'}},
+  team:[['voltmoth',45],['cinderbun',44],['voltmoth',43]],glints:500,
+  line:'The weather up here doesn\'t take turns. I\'ve always admired that about it.'},
+ subs:[
+  {n:'Kestrel Vane',title:'Keeper of the Lightning Rod',rank:'Sub-boss',portrait:{seed:'kestrel-vane',parts:{age:'young',hair:'swept',hairCol:'frost',beard:'none',cloth:'coat',head:'none',mark1:'paint',mark2:'earring',mood:'smirk'}},
+   team:[['voltmoth',37],['cinderfox',36],['zipwing',35]],glints:158,
+   line:'I stand on the highest rock in every storm. On purpose. Ask me why after.'},
+  {n:'Brannoch Hale',title:'Avalanche Warden',rank:'Sub-boss',portrait:{seed:'brannoch-hale',parts:{age:'prime',hair:'crop',hairCol:'#3a2618',beard:'full',cloth:'armour',head:'hood',mark1:'none',mark2:'none',mood:'stern'}},
+   team:[['cinderfox',41],['murkowl',40],['zipwing',39]],glints:174,
+   line:'Every rock on this ridge is waiting for a reason to fall. Don\'t be the reason.'}
+ ]
 };
-/* Tallyholm (Order, Lv 46-58). Stub: 2 sub-bosses and a boss, filled in by the regions 4 to 6 (C10) batch.
-   Until then the system builds placeholder teams at the design levels. */
+/* Tallyholm (Order, Lv 46-58). Regions 4 to 6 batch (C10). The boss fields Order only; sub-bosses draw from
+   Order and its neighbours' schools (Chaos, Hollow, Rune, Dream). */
 BOSSES.tallyholm={
- boss:{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'Provost Mirela Strand',title:'The Measured Hand',rank:'Region boss',portrait:{seed:'mirela-strand',parts:{age:'prime',hair:'bun',hairCol:'#1b1512',beard:'none',cloth:'robe',head:'circlet',mark1:'specs',mark2:'none',mood:'calm'}},
+  team:[['mainspring',58],['tallywall',57],['murkowl',56]],glints:640,
+  line:'Everything in Tallyholm has its place. I have been looking for yours. It is outside.'},
+ subs:[
+  {n:'Clerk Imbry Fosse',title:'Keeper of the Queue',rank:'Sub-boss',portrait:{seed:'imbry-fosse',parts:{age:'old',hair:'sidepart',beard:'moustache',cloth:'vest',head:'none',mark1:'monocle',mark2:'none',mood:'weary'}},
+   team:[['tallywall',50],['gloamgem',49],['voltmoth',48]],glints:210,
+   line:'Take a number. Yours is four thousand one hundred and twelve. We are serving six.'},
+  {n:'Odile Marchbank',title:'Clockwright of the Third Bell',rank:'Sub-boss',portrait:{seed:'odile-marchbank',parts:{age:'prime',hair:'ponytail',hairCol:'#9c4a24',beard:'none',cloth:'wrap',head:'band',mark1:'freckles',mark2:'none',mood:'wry'}},
+   team:[['mainspring',54],['barrowroot',53],['signet',52]],glints:226,
+   line:'You are eleven seconds late. I can prove it, and I will.'}
+ ]
 };
-/* The Inkfells (Rune, Lv 59-72). Stub: 3 sub-bosses and a boss, filled in by the regions 4 to 6 (C10) batch.
-   Until then the system builds placeholder teams at the design levels. */
+/* The Inkfells (Rune, Lv 59-72). Regions 4 to 6 batch (C10). The boss fields Rune only, never Backlink (that stays
+   Kessel's one-time gift), so Rune's pool below Lv 90 is Scrivlet, Marginalia and Signet. She fields two Marginalia; Scrivlet in that slot tested much softer. Sub-bosses draw from
+   Rune and its neighbours' schools (Chaos, Order). */
 BOSSES.inkfells={
- boss:{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'Archivist Ysolde Thorne',title:'Keeper of the Written Hills',rank:'Region boss',portrait:{seed:'ysolde-thorne',parts:{age:'old',hair:'long',hairCol:'ink',beard:'none',cloth:'stole',head:'hood',mark1:'rune',mark2:'none',mood:'smirk'}},
+  team:[['signet',72],['marginalia',71],['marginalia',70]],glints:790,
+  line:'Every stone here was carved by someone who lost to me. There is a blank one with your name pencilled in.'},
+ subs:[
+  {n:'Wren Ashlock',title:'Taker of Rubbings',rank:'Sub-boss',portrait:{seed:'wren-ashlock',parts:{age:'young',hair:'curly',hairCol:'#5c3b22',beard:'none',cloth:'coat',head:'hat',mark1:'freckles',mark2:'none',mood:'smirk'}},
+   team:[['marginalia',62],['voltmoth',61],['murkowl',60]],glints:258,
+   line:'Hold still. I\'m copying the rude bits first, then you.'},
+  {n:'Brother Cadmus Vell',title:'Monk of the Margins',rank:'Sub-boss',portrait:{seed:'cadmus-vell',parts:{age:'prime',hair:'bald',beard:'goatee',cloth:'robe',head:'none',mark1:'paint',mark2:'none',mood:'calm'}},
+   team:[['signet',66],['tallywall',65],['voltmoth',64]],glints:274,
+   line:'I have annotated your whole party. It is mostly question marks.'},
+  {n:'Sabine Overleaf',title:'Bearer of the Unbroken Seal',rank:'Sub-boss',portrait:{seed:'sabine-overleaf',parts:{age:'prime',hair:'braid',hairCol:'plum',beard:'none',cloth:'cloak',head:'circlet',mark1:'chinmark',mark2:'earring',mood:'stern'}},
+   team:[['marginalia',69],['tallywall',68],['signet',67]],glints:286,
+   line:'My seal has never been broken. I am told yours has a hinge.'}
+ ]
 };
 /* Lullmere (Dream, Lv 73-88). Stub: 3 sub-bosses and a boss, filled in by the regions 7 to 9 (C11) batch.
    Until then the system builds placeholder teams at the design levels. */
