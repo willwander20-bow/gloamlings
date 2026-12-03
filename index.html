@@ -106,6 +106,7 @@ nav.tabs button .dot{position:absolute;margin:-2px 0 0 18px;width:9px;height:9px
 .bar.xp i{background:var(--plum)}.bar.bond i{background:#d9578a}
 .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .acts .btn{flex-direction:column;gap:3px;padding:10px 6px;min-height:62px;font-size:13px}
+.btn svg{width:20px;height:20px;flex:none}
 .acts .btn svg{width:22px;height:22px}
 .evo{background:linear-gradient(90deg,var(--accent-soft),var(--panel));border:1px solid var(--accent);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
 .evreq{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;display:grid;gap:6px;font-size:13px}.evreq .eh{font-weight:700;font-size:13.5px}.evreq .er{display:flex;gap:8px;align-items:baseline}.evreq .er .ck{width:14px;color:var(--muted)}.evreq .er.ok .ck{color:var(--good)}.evreq .er.ok .grow{color:var(--muted)}
@@ -1597,14 +1598,14 @@ function renderGuide(m){
   $('#tcG').onclick=()=>showSchools();$('#gg').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const sp=SP[b.dataset.g];openSheetSimple(`<div class="big-sprite" style="width:min(50%,200px)">${draw(b.dataset.g,'ok')}</div><h3 class="center">${sp.n}</h3><div class="center" style="margin:6px 0">${scTag(sp.sc)} <span class="muted" style="font-size:12.5px">${TNAME[sp.t]}-touched${sp.rar?' · '+sp.rar:''}</span></div><p class="center muted">${sp.lore}</p>${sp.legend?'<p class="center" style="font-size:13px;color:#e8c36a"><b>Legendary.</b> Does not evolve. Coax Charms do not work on it.</p>':''}<p class="center muted" style="font-size:13px">${sp.evo?'Evolves into '+(S.seen[sp.evo]?SP[sp.evo].n:'something you haven’t met')+'.':'Final form.'}</p>`)};
   $('#reset').onclick=function(){if(this.dataset.s){try{localStorage.removeItem(KEY)}catch(e){}S=fresh();save();location.reload()}else{this.dataset.s=1;this.textContent='Tap again. This erases everything.';this.classList.remove('ghost')}}}
 /* ---- move a save between devices (no backend): copy a code, paste it elsewhere ---- */
-const SAVE_TAG='GLOAM1:';  // code format marker, not the save version; codes hold v1 or v2 saves
+const SAVE_TAG='GLOAM1:';  // code format marker, not the save version; codes hold any save from v1 up to SAVE_V
 function saveCode(){return SAVE_TAG+btoa(unescape(encodeURIComponent(JSON.stringify(S))))}
 function parseSaveCode(txt){
   txt=String(txt||'').replace(/\s+/g,'');
   if(!txt)return {err:'Paste a save code first.'};
   if(!txt.startsWith(SAVE_TAG))return {err:'That is not a Gloamlings save code.'};
   let r;try{r=JSON.parse(decodeURIComponent(escape(atob(txt.slice(SAVE_TAG.length)))))}catch(e){return {err:'That code is damaged or incomplete. Copy it again in full.'}}
-  if(!r||typeof r!=='object'||![1,2,3].includes(r.v)||!Array.isArray(r.crea)||!r.crea.length||!r.onboard||typeof r.glints!=='number'||!r.inv||!r.seen||!r.owned)return {err:'That code is not a usable Gloamlings save.'};
+  if(!r||typeof r!=='object'||!(Number.isInteger(r.v)&&r.v>=1&&r.v<=SAVE_V)||!Array.isArray(r.crea)||!r.crea.length||!r.onboard||typeof r.glints!=='number'||!r.inv||!r.seen||!r.owned)return {err:'That code is not a usable Gloamlings save.'};
   return {save:migrate(r)}}
 function exportSave(){
   save();const code=saveCode();
