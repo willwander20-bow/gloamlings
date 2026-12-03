@@ -9,5 +9,5 @@ const SPAWN_TUNE={
   day:{light:1.6,wild:1.6}},
  favour:2,                     // a region's own day/night species list doubles that creature's weight at that time
  gateSpread:3,                 // a gated creature spawns at its evolution level plus 0 to this many levels (or the region's roll, if higher)
- rarDefault:'Common'           // rarity for a species without one, until the region model tags every species
+ rarDefault:'Common'           // rarity for a species without one (the region model tags every species)
 };

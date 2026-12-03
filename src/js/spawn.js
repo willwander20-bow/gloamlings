@@ -1,6 +1,6 @@
 /* ============ spawn engine (B3) ============ */
 /* Who turns up in the wild, and at what level. Pure: everything comes in as arguments or from the data
-   globals (SP, REGIONS, SPAWN_MIX, RARITY, SPAWN_TUNE, MAX_LV), nothing reads S or the clock.
+   globals (SP, REGIONS, SPAWN_MIX, RARITY, SPAWN_TUNE, MAX_LV; data/regions.js and data/spawn-tune.js), nothing reads S or the clock.
 
    spawnOdds(region, {time, cleared}) -> [{id, sc, grp, p, lv:[lo,hi], gate}]   p sums to 1
    spawnWild(region, {time, cleared, rng}) -> {sp, lv}
@@ -21,30 +21,14 @@
    extra adds species to the region's own school group; ban removes species everywhere.
    Legendaries and specials never come from here: their roll stays in trials.js. */
 
-/* Until the region model (B1) lands REGIONS, the approved continent page's numbers live here under
-   another name. Once REGIONS exists this copy is ignored; delete it then. */
-const SPAWN_LOCAL=[
- {id:'reed',sc:'wild',ord:1,lv:[2,10],nb:['cinder','gloam']},
- {id:'cinder',sc:'ancestral',ord:2,lv:[11,20],nb:['reed','gloam','ridge']},
- {id:'gloam',sc:'hollow',ord:3,lv:[21,32],nb:['reed','cinder','ridge','tallyholm','nullreach','candlecoast']},
- {id:'ridge',sc:'chaos',ord:4,lv:[33,45],nb:['cinder','gloam','tallyholm','inkfells','sealed'],mix:{dom:.45,nb:.35,far:.20}},
- {id:'tallyholm',sc:'order',ord:5,lv:[46,58],nb:['ridge','gloam','inkfells','lullmere']},
- {id:'inkfells',sc:'rune',ord:6,lv:[59,72],nb:['ridge','tallyholm'],mix:{dom:.45,nb:.35,far:.20}},
- {id:'lullmere',sc:'dream',ord:7,lv:[73,88],nb:['tallyholm','heartmoor','nullreach']},
- {id:'heartmoor',sc:'blood',ord:8,lv:[89,104],nb:['lullmere','nullreach']},
- {id:'nullreach',sc:'void',ord:9,lv:[105,120],nb:['lullmere','heartmoor','gloam','candlecoast','veilwood']},
- {id:'candlecoast',sc:'light',ord:10,lv:[121,135],nb:['gloam','nullreach','veilwood'],mix:{dom:.45,nb:.35,far:.20}},
- {id:'veilwood',sc:'shadow',ord:11,lv:[136,150],nb:['candlecoast','nullreach']},
- {id:'sealed',sc:null,ord:null,locked:true,lv:[151,155],nb:['ridge']}
-];
-const spRegions=()=>typeof REGIONS!=='undefined'?REGIONS:SPAWN_LOCAL;
+const spRegions=()=>REGIONS;
 /* A region with every field the engine reads. Fields on the object passed in win (so today's ZONES bands
    and day/night lists are used); missing ones come from the region model or the local copy. */
 function spRegion(r){const id=typeof r==='string'?r:r.id,base=spRegions().find(x=>x.id===id)||{},o=typeof r==='string'?{}:r;
   const g=k=>o[k]!==undefined?o[k]:base[k];
   return {id,sc:g('sc')||null,lv:g('lv')||[1,1],nb:g('nb')||[],mix:g('mix')||null,extra:g('extra')||[],ban:g('ban')||[],day:g('day')||[],night:g('night')||[]}}
-const spMix=r=>r.mix||(typeof SPAWN_MIX!=='undefined'?SPAWN_MIX:{dom:.55,nb:.30,far:.15});
-const spRar=id=>{const R=typeof RARITY!=='undefined'?RARITY:{Common:60,Uncommon:28,Rare:10,'Very Rare':2};return R[SP[id].rar]||R[SPAWN_TUNE.rarDefault]||1};
+const spMix=r=>r.mix||SPAWN_MIX;
+const spRar=id=>RARITY[SP[id].rar]||RARITY[SPAWN_TUNE.rarDefault]||1;
 function spNight(t){if(t==='night')return true;if(t==='day'||t==null)return false;const h=typeof t==='number'?t:t.getHours();return h>=17||h<5}
 /* The level an evolved form needs before it can be wild: its earlier form's evoLv, or the stage minimum. */
 function spEvoLv(id){const sp=SP[id];if(sp.s<2)return 0;for(const k in SP)if(SP[k].evo===id&&SP[k].evoLv)return SP[k].evoLv;return (typeof EVO_WILD_MIN!=='undefined'&&EVO_WILD_MIN[sp.s])||0}
