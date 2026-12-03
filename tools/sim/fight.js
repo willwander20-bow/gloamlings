@@ -18,7 +18,7 @@ const POLICY = {
 
 // A fighter from a spec {sp, lv}. Uses mkB's foe path (best four moves, mood 1), then marks side A as the player.
 function fighter(G, spec, isA) {
-  const b = G.mkB({ sp: spec.sp, lv: spec.lv }, false);
+  const b = G.mkB({ sp: spec.sp, lv: spec.lv, edge: isA ? undefined : spec.edge }, false);
   b.isP = isA;
   if (spec.moves) b.moves = spec.moves.slice();
   return b;

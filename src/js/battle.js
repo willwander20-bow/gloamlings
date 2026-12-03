@@ -12,7 +12,7 @@ function hitRoll(m,a,d,rng=Math.random){if(rng()*100>=m.a*stMul(a,'acc'))return 
 /* Damage for move m from a to d. Returns {dmg,crit,e,pow,pierced}; does not change a or d.
    opt.crit:false turns crits off (confusion self-hits). Guard cuts damage to 40% unless the move has pierce. */
 function dmgCalc(m,a,d,rng=Math.random,opt={}){
-  const e=moveEff(m,a,d),stab=m.t===a.t?1.25:1,am=Math.pow(1.22,a.st.atk)*stMul(a,'atk'),dm=Math.pow(1.22,d.st.def)*stMul(d,'def');
+  const e=moveEff(m,a,d),stab=m.sc&&m.sc===a.sc?SCHOOL_BONUS:1,am=Math.pow(1.22,a.st.atk)*stMul(a,'atk'),dm=Math.pow(1.22,d.st.def)*stMul(d,'def');
   const pow=m.p*(m.sw?m.sw[0]+rng()*(m.sw[1]-m.sw[0]):1);
   let dmg=pow*(a.atk*am)/(d.def*dm)*.55*lvDmg(a.lv)*stab*e*a.mood*vsMul(m,d)*(.88+rng()*.24);
   const crit=opt.crit!==false&&rng()<.06;if(crit)dmg*=1.5;
@@ -21,7 +21,8 @@ function dmgCalc(m,a,d,rng=Math.random,opt={}){
 // Confusion: a fixed low-power neutral hit on yourself, no crit, no school, no guard
 const SELF_HIT={n:'Self-hit',t:'neutral',p:50,a:100};
 function selfHit(b,rng=Math.random){return dmgCalc(SELF_HIT,b,Object.assign({},b,{guard:false}),rng,{crit:false}).dmg}
-function mkB(spec,isP){const id=spec.sp,L=spec.lv,mood=isP?moodOf(spec).mult:1;const hp=stat(id,L,'hp');return {ref:spec,id:spec.id||uid(),sp:id,name:isP?spec.name:SP[id].n,lv:L,t:SP[id].t,sc:SP[id].sc,maxHp:hp,hp,atk:stat(id,L,'atk'),def:stat(id,L,'def'),spd:stat(id,L,'spd'),st:{atk:0,def:0},guard:false,moves:isP?ensureMoves(spec).moves.slice():bestFour(id,L),mood,fainted:false,isP,used:false,sts:[],last:null}}
+/* A boss character's edge (bosses/<region>.js, default 1) scales its creatures' HP, Attack and Defence; the challenge screen says so. */
+function mkB(spec,isP){const id=spec.sp,L=spec.lv,mood=isP?moodOf(spec).mult:1,eg=!isP&&spec.edge||1;const hp=Math.round(stat(id,L,'hp')*eg);return {ref:spec,id:spec.id||uid(),sp:id,name:isP?spec.name:SP[id].n,lv:L,t:SP[id].t,sc:SP[id].sc,maxHp:hp,hp,atk:Math.round(stat(id,L,'atk')*eg),def:Math.round(stat(id,L,'def')*eg),spd:stat(id,L,'spd'),st:{atk:0,def:0},guard:false,moves:isP?ensureMoves(spec).moves.slice():bestFour(id,L),mood,fainted:false,isP,used:false,sts:[],last:null}}
 function beginBattle(cfg){
   const all=S.party.map(byId).filter(Boolean),awake=all.filter(c=>!c.sleeping);
   if(!all.length){toast('Your party is empty.');return}
@@ -95,7 +96,7 @@ async function doMove(a,d,mk){const m=MV[mk],aSide=a.isP?'me':'foe',dSide=a.isP?
     if((m.fx==='guard'||m.fx==='focus')&&stFlag(a,'noBuff')){await say(`${a.name} can't steady itself.`,650)}
     else if(m.fx==='guard'){a.guard=true;SFX.buff();await say(`${a.name} braces.`,650)}
     else if(m.fx==='focus'){a.st.atk=Math.min(3,a.st.atk+1);SFX.buff();await say(`${a.name}'s attack rises.`,650)}
-    else if(m.fx==='mend'){const h=Math.round(a.maxHp*.35);a.hp=Math.min(a.maxHp,a.hp+h);SFX.buff();floatDmg(aSide,'+'+h);await say(`${a.name} recovers a little.`,650)}
+    else if(m.fx==='mend'){const h=Math.round(a.maxHp*(m.heal||.35));a.hp=Math.min(a.maxHp,a.hp+h);SFX.buff();floatDmg(aSide,'+'+h);await say(`${a.name} recovers a little.`,650)}
     else if(m.fx==='cleanse')await stCleanse(a);
     if(m.st){if(aimed&&m.fx){const r=hitRoll(m,a,d);if(r!=='hit'){paintHud();return missed(r)}}await stFromMove(a,d,m)}
     paintHud();return}

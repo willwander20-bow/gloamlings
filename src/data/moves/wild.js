@@ -12,7 +12,7 @@ Object.assign(MV,{
  wi_pounce:{n:'Feral Pounce',t:'neutral',p:62,a:95,sc:'wild',tier:2},
  wi_bud:{n:'Budding',t:'moss',p:0,a:100,st:{id:'wi_bloom',self:true},sc:'wild',tier:2,var:{sprig:'Photosynthesise',capling:'Spore Puff'},d:'Bloom: heals each round, stacks to 3'},
  wi_thicket:{n:'Thicket Lash',t:'moss',p:66,a:95,st:{id:'entangle',ch:40},sc:'wild',tier:3,d:'40%: Entangles'},
- wi_root:{n:'Take Root',t:'moss',p:0,a:100,st:{id:'wi_root',self:true},sc:'wild',tier:3,d:'Heals 8% a round, but no swapping'},
+ wi_root:{n:'Take Root',t:'moss',p:0,a:100,st:{id:'wi_root',self:true},sc:'wild',tier:3,d:'Heals 4% a round, but no swapping'},
  wi_sap:{n:'Sapdrink',t:'moss',p:68,a:95,st:{id:'wi_bloom',ch:50,self:true},sc:'wild',tier:4,d:'50%: Bloom on self'},
  wi_stampede:{n:'Stampede',t:'neutral',p:74,a:85,sc:'wild',tier:4,var:{solstag:'Solstice Charge'}},
  wi_howl:{n:'Pack Howl',t:'neutral',p:0,a:100,fx:'focus',sc:'wild',tier:5,d:'Raises Attack'},
@@ -21,7 +21,7 @@ Object.assign(MV,{
  wi_greentide:{n:'Green Tide',t:'moss',p:88,a:85,st:{id:'entangle',ch:50},sc:'wild',tier:6,var:{ashmere:'Grey Tide'},d:'50%: Entangles'}
 });
 Object.assign(STATUS,{
- wi_bloom:{n:'Bloom',i:'🌸',lbl:'Bloom',bad:false,dur:[3,3],stack:'stack',max:3,tick:-.035,txt:{on:'{n} starts to bloom.',tick:'{n} grows back a little.',off:'{n}\'s bloom wilts.'}},
- wi_root:{n:'Rooted',i:'🌳',lbl:'Rooted',bad:false,dur:[4,4],stack:'refresh',tick:-.08,trap:true,mod:{spd:.85},txt:{on:'{n} puts down roots.',tick:'{n} drinks from the ground.',off:'{n} pulls up its roots.'}}
+ wi_bloom:{n:'Bloom',i:'🌸',lbl:'Bloom',bad:false,dur:[3,3],stack:'stack',max:3,tick:-.02,txt:{on:'{n} starts to bloom.',tick:'{n} grows back a little.',off:'{n}\'s bloom wilts.'}},
+ wi_root:{n:'Rooted',i:'🌳',lbl:'Rooted',bad:false,dur:[4,4],stack:'refresh',tick:-.04,trap:true,mod:{spd:.85},txt:{on:'{n} puts down roots.',tick:'{n} drinks from the ground.',off:'{n} pulls up its roots.'}}
 });
 SC_LEARN.wild=[[1,'wi_seed'],[1,'wi_creep'],[8,'headbutt'],[12,'wi_pounce'],[14,'wi_bud'],[30,'wi_thicket'],[34,'wi_root'],[55,'wi_sap'],[58,'wi_stampede'],[85,'wi_howl'],[88,'wi_strangle'],[125,'wi_heartwood'],[128,'wi_greentide']];

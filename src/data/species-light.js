@@ -22,7 +22,7 @@ if(typeof FX!=='undefined')Object.assign(FX,{ // art parts; skipped when tools l
 if(typeof AURA!=='undefined')AURA.push('dawn');
 Object.assign(SP,{
  prismit:{n:'Prismit',t:'spark',sc:'light',s:1,evo:'candorel',evoLv:38,evoBond:30,rar:'Common',arch:'tank',body:'tiny',pal:['#e9c862','#fff4d2','#ff9f6b'],feat:['prism:.75','freckles'],lore:'Born with a sliver of glass in its head and no talent for lying. Sits in the window all afternoon and leaves rainbows on whatever you were hiding.'},
- candorel:{n:'Candorel',t:'spark',sc:'light',s:2,evo:'meridawn',evoLv:116,evoBond:60,rar:'Common',arch:'tank',body:'tall',pal:['#d9ad3c','#fbe8b8','#ff9f6b'],feat:['ears','tail','facets','prism:1','freckles'],lore:'Clear all the way through, which makes it a poor keeper of secrets and an excellent window. Tells you the truth about your haircut whether or not you asked.'},
+ candorel:{n:'Candorel',t:'spark',sc:'light',s:2,evo:'meridawn',evoLv:114,evoBond:60,rar:'Common',arch:'tank',body:'tall',pal:['#d9ad3c','#fbe8b8','#ff9f6b'],feat:['ears','tail','facets','prism:1','freckles'],lore:'Clear all the way through, which makes it a poor keeper of secrets and an excellent window. Tells you the truth about your haircut whether or not you asked.'},
  meridawn:{n:'Meridawn',t:'spark',sc:'light',s:3,rar:'Common',arch:'tank',body:'chunk',pal:['#c99428','#f7dfa6','#ff8f5e'],feat:['dawn','ears','facets','prism:1.05'],lore:'Stone that has been sitting in the sun since the first morning and has stored up every degree of it. Gets up early. Expects you to as well.'}
 });
 ORDER.push('prismit','candorel','meridawn');

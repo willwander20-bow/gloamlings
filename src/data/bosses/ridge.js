@@ -1,9 +1,10 @@
 /* Stormcrown Ridge (Chaos, Lv 33-45). Regions 4 to 6 batch (C10).
    Thane Orrin keeps his name and fields Chaos only. Chaos is thin below Lv 90 (Voltmoth and Cinderbun are its only
-   second stages), so he fields two Voltmoth (a third distinct species tested 5 to 7 points softer). Sub-bosses draw from the ridge's wild list. */
+   second stages). D1 number pass: the second Voltmoth made fights long (20 rounds) and still lost 9 in 10, so the
+   third slot is Zapbean and the team is trained (edge 1.25). Sub-bosses draw from the ridge's wild list. */
 BOSSES.ridge={
  boss:{n:'Thane Orrin',title:'Thane of Stormcrown',rank:'Region boss',portrait:{seed:'orrin-thane',parts:{age:'old',hair:'long',hairCol:'#d6d2ca',beard:'braided',cloth:'mantle',head:'circlet',mark1:'scar',mood:'fierce'}},
-  team:[['voltmoth',45],['cinderbun',44],['voltmoth',43]],glints:500,
+  team:[['voltmoth',45],['cinderbun',44],['zapbean',43]],edge:1.25,glints:500,
   line:'The weather up here doesn\'t take turns. I\'ve always admired that about it.'},
  subs:[
   {n:'Kestrel Vane',title:'Keeper of the Lightning Rod',rank:'Sub-boss',portrait:{seed:'kestrel-vane',parts:{age:'young',hair:'swept',hairCol:'frost',beard:'none',cloth:'coat',head:'none',mark1:'paint',mark2:'earring',mood:'smirk'}},

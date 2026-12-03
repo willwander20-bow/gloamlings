@@ -11,6 +11,9 @@ function mvName(k,spId){const m=MV[k];return (m.var&&m.var[spId])||m.n}
    of hits at Lv 5 or Lv 150. A 10-level edge then multiplies attack, defence, HP and damage by
    GROW10 each: about GROW10^4 (2x with 1.19) in power at any level. */
 const MAX_LV=LV_CAP,GROW10=1.19,DMG_K=.35;
+/* Same-school bonus: a move of the attacker's own school hits SCHOOL_BONUS times as hard. Shown in the Guide.
+   (Before 2.0's D1 pass this was a hidden 1.25 on the old element, which most Ancestral and Dream kits never got.) */
+const SCHOOL_BONUS=1.15;
 const lvGrow=L=>Math.pow(GROW10,(L-1)/10);
 const lvDmg=L=>DMG_K*lvGrow(L);
 function stat(id,L,k){const sp=SP[id];let v=STG[sp.s][k]*ARCH[sp.arch][k]*lvGrow(L)*(sp.boost||1);return Math.floor(k==='hp'?v+8:v)}

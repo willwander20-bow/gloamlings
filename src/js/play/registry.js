@@ -24,7 +24,7 @@ function playHi(id){return playState().hi[id]||0}
 function playGlintsLeft(){const p=playState();if(p.glDay!==todayKey()){p.glDay=todayKey();p.gl=0}return Math.max(0,PLAY_RULES.glintDay-p.gl)}
 /* rewards for a finished round; kind is 'fav', 'other' or 'stand' */
 function playRewards(c,g,score,kind){const R=PLAY_RULES,m=R[kind]||{joy:1,bond:1,xp:1},tier=Math.min(R.tierMax,Math.max(0,score/g.par));
-  const joy=Math.round(Math.min(R.joyCap*m.joy,(R.joyBase+R.joyTier*tier)*m.joy)),bond=+(R.bondTier*tier*m.bond).toFixed(1),xp=Math.round(tier*R.xpWin*foeXp(c.lv)*m.xp),want=Math.round(R.glintsTier*tier);
+  const joy=Math.round(Math.min(R.joyCap,(R.joyBase+R.joyTier*tier)*m.joy)),bond=+(R.bondTier*tier*m.bond).toFixed(1),xp=Math.round(tier*R.xpWin*foeXp(c.lv)*m.xp),want=Math.round(R.glintsTier*tier);
   return {tier,joy,bond,xp,want,gl:Math.min(want,playGlintsLeft())}}
 
 /* Play button: sleeping or exhausted creatures can't play; otherwise show the preferred game */

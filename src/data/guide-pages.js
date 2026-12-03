@@ -23,7 +23,7 @@ const GUIDE_PAGES=[
   <h4>Who goes first</h4><p>A move with priority goes first. Otherwise the faster creature goes first, almost always. Speed drops from statuses count.</p>
   <h4>Damage</h4><ul><li>Attack against Defence, times the move's power, times a level factor, so a fight at Lv 5 takes about as many hits as one at Lv 150.</li>
    <li><b>School matchup</b>: strong hits do 1.5 times damage, resisted hits about two thirds. Neutral moves ignore schools. See Schools.</li>
-   <li>A move cast in its user's old element (the Ember, Moss, Tide, Spark or Dusk flavour) does a quarter more.</li>
+   <li><b>Same school</b>: a move from its user's own school does ${Math.round((SCHOOL_BONUS-1)*100)} percent more. Neutral moves like Headbutt don't get it.</li>
    <li>About 1 hit in 16 is a sharp one: half again as hard.</li>
    <li><b>Guard</b> cuts the next hit to 40% until the round ends. Piercing moves ignore it.</li>
    <li>Attack and Defence can be raised or lowered up to 3 steps each. Each step is worth about a fifth.</li></ul>
@@ -50,7 +50,7 @@ const GUIDE_PAGES=[
   <h4>Where food comes from</h4><ul><li>Three staples are sold everywhere.</li><li>Each region grows two foods: a hearty one for the belly and a treat for joy. Its market opens in the Shop once the region opens.</li><li>A won wild fight drops local produce about ${Math.round(FOOD_DROP*100)}% of the time.</li><li>The daily basket brings Fenberries, a Honey Bun and a Coax Charm.</li></ul>`},
  {id:'play',n:'Play',i:'🎲',body:()=>{const R=PLAY_RULES;return `
   <p>Play opens the creature's favourite game. Each species has one. You find out which the first time it really enjoys a round, and the Guide remembers.</p>
-  <ul><li>It needs at least ${R.minEnergy} energy, and a round costs ${R.energy} energy and a little belly.</li><li>Rewards scale with your score against the game's par: joy, bond, XP and glints. Beating par pays up to ${Math.round(R.tierMax*100)}%.</li><li>Its favourite gives more joy and XP. "Try something else" is allowed, with less joy.</li><li>Games pay at most ${R.glintDay} glints a day in total. Joy, bond and XP have no cap.</li><li>Playing counts as care for the school that keeps a care streak.</li></ul>
+  <ul><li>It needs at least ${R.minEnergy} energy, and a round costs ${R.energy} energy and a little belly.</li><li>Rewards scale with your score against the game's par: joy, bond, XP and glints. Beating par pays up to ${Math.round(R.tierMax*100)}%.</li><li>Its favourite gives more joy and XP. "Try something else" is allowed, with less joy.</li><li>Games pay at most ${R.glintDay} glints a day in total. One round gives at most ${R.joyCap} joy. Bond and XP have no cap.</li><li>Playing counts as care for the school that keeps a care streak.</li></ul>
   <p>If its favourite isn't built yet, it plays Wisp chase instead and gets the plain rewards.</p>`}},
  {id:'regions',n:'Regions and bosses',i:'🗺️',body:()=>`
   <p>The continent is a chain of regions, each with its own school, level band, foods and boss. Open them from the map in Trials.</p>

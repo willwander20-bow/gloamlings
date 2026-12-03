@@ -73,6 +73,8 @@ function stWeigh(f,p,v,x){
   if((v.fx==='focus'||v.fx==='guard')&&stFlag(f,'noBuff'))return .05;
   if(!v.st)return x;const tg=v.st.self?f:p,w=stWould(tg,v.st.id),sd=STATUS[v.st.id];
   if(w!=='ok')return v.p||v.fx?x:.02;
+  // A pure status move whose status is still running (refresh type, more than a turn left) wastes the turn: D1 number pass
+  const on=stHas(tg,v.st.id);if(on&&!v.p&&!v.fx&&sd.stack==='refresh'&&on.left>1)return .05;
   const ch=(v.st.ch??100)/100,val=stValue(f,tg,v.st.id);
   // Self afflictions (Open Vein's bleed, Madcap Dive's frenzy) cost; heal-over-time scales with missing HP
   if(val<0)return v.p?x*(1-.3*ch):.02;
