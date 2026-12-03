@@ -7,11 +7,11 @@
    - SC_LEARN.ancestral is the learnset, [[level, moveId], ...] on the 155 scale, weakest first. */
 Object.assign(MV,{
  an_spark:{n:'Hearth Spark',t:'ember',p:40,a:100,sc:'ancestral',tier:1},
- an_call:{n:'Name Call',t:'neutral',p:0,a:100,st:{id:'an_ward',self:true},sc:'ancestral',tier:1,d:'Ward: Defence up for 3 turns'},
+ an_call:{n:'Name Call',t:'neutral',p:0,a:100,st:{id:'an_ward',self:true},sc:'ancestral',tier:1,var:{totemarch:'Totem Call'},d:'Ward: Defence up for 3 turns'},
  an_heirloom:{n:'Heirloom Strike',t:'neutral',p:62,a:95,sc:'ancestral',tier:2},
- an_tend:{n:'Tend the Fire',t:'ember',p:0,a:100,st:{id:'an_hearth',self:true},sc:'ancestral',tier:2,d:'Heals 6% a round for 5 turns'},
+ an_tend:{n:'Tend the Fire',t:'ember',p:0,a:100,st:{id:'an_hearth',self:true},sc:'ancestral',tier:2,var:{ingleward:'Inglenook'},d:'Heals 6% a round for 5 turns'},
  an_kinblow:{n:'Kinblow',t:'neutral',p:72,a:95,st:{id:'an_ward',ch:30,self:true},sc:'ancestral',tier:3,var:{cinderfox:'Fox-Kin Pounce'},d:'30%: Ward on self'},
- an_vigil:{n:'Vigil',t:'neutral',p:0,a:100,fx:'guard',pri:1,st:{id:'an_ward',self:true},sc:'ancestral',tier:3,d:'Blocks most damage, then Ward'},
+ an_vigil:{n:'Vigil',t:'neutral',p:0,a:100,fx:'guard',pri:1,st:{id:'an_ward',self:true},sc:'ancestral',tier:3,var:{cairnold:'Cairn Vigil'},d:'Blocks most damage, then Ward'},
  an_ashes:{n:'Ash of Elders',t:'ember',p:80,a:95,st:{id:'an_hearth',ch:40,self:true},sc:'ancestral',tier:4,d:'40%: Hearthwarm on self'},
  an_rest:{n:'Lay to Rest',t:'neutral',p:76,a:95,fx:'jinx',sc:'ancestral',tier:4,d:'Lowers Attack'},
  an_lineage:{n:'Long Lineage',t:'neutral',p:100,a:90,sc:'ancestral',tier:5},
