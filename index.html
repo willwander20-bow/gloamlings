@@ -106,6 +106,7 @@ nav.tabs button .dot{position:absolute;margin:-2px 0 0 18px;width:9px;height:9px
 .bar.xp i{background:var(--plum)}.bar.bond i{background:#d9578a}
 .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .acts .btn{flex-direction:column;gap:3px;padding:10px 6px;min-height:62px;font-size:13px}
+.btn svg{width:20px;height:20px;flex:none}
 .acts .btn svg{width:22px;height:22px}
 .evo{background:linear-gradient(90deg,var(--accent-soft),var(--panel));border:1px solid var(--accent);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
 .evreq{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;display:grid;gap:6px;font-size:13px}.evreq .eh{font-weight:700;font-size:13.5px}.evreq .er{display:flex;gap:8px;align-items:baseline}.evreq .er .ck{width:14px;color:var(--muted)}.evreq .er.ok .ck{color:var(--good)}.evreq .er.ok .grow{color:var(--muted)}
@@ -230,6 +231,46 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .pctl{display:flex;gap:4px;flex:none}.pctl .btn{min-width:36px;padding:6px 8px}
 .stat4.sm{gap:6px}.stat4.sm div{padding:5px 2px;background:var(--panel)}.stat4.sm b{font-size:15px}
 .stat4 .top{box-shadow:inset 0 0 0 2px var(--accent)}
+/* food rework: group headings in food lists, taste chips */
+.fgh{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 4px 2px}
+.list .fgh:first-child{padding-top:0}
+.chip.taste{padding:1px 7px;font-size:11.5px;font-weight:600;vertical-align:1px;gap:3px}
+.chip.taste.love{border-color:#e07a9a}.chip.taste.dislike{border-color:#c08a3a}.chip.taste.poison{border-color:#c0443a;color:#e06a5e}
+.taste-warn{color:#d08a3a}
+/* continent map (screens/map.js) */
+.mapbox{position:relative;height:min(76vw,62vh,560px);min-height:260px;border-radius:18px;overflow:hidden;border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;background:#8fb6c4;cursor:grab}
+.mapbox svg{display:block}
+.msea{fill:#8fb6c4}.misl path,.mland{fill:#e8dcbc}.mcoast{fill:none;stroke:#5d6f6a;stroke-width:2.4;stroke-linejoin:round}
+.misl path{stroke:#5d6f6a;stroke-width:1.6}
+.mrg{fill-opacity:.5;stroke:none;cursor:pointer}.mrg.cleared{fill-opacity:.62}
+.mbord path{fill:none;stroke:#3d4350;stroke-width:1.4;stroke-dasharray:5 3;stroke-linecap:round;opacity:.7;pointer-events:none}
+.mriv path{fill:none;stroke:#5f93b3;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.mlake{fill:#8fb6c4;stroke:#5d6f6a;stroke-width:1.4;pointer-events:none}
+.mfog{fill:url(#mfog);pointer-events:none}
+.mgl{pointer-events:none;opacity:0;transition:opacity .25s}
+#msvg.near .mgl{opacity:.9}
+.mlb{cursor:pointer}.mlb text{font-family:inherit;text-anchor:middle;paint-order:stroke;stroke:#f6f1e1;stroke-width:3.2px;stroke-linejoin:round;fill:#1f2a2a}
+.mlb .mn{fill:#fff;stroke:none;font-weight:800;font-size:12px}
+.mlb .mt1{font-weight:700;font-size:12px}.mlb .mt2{font-size:10.5px;fill:#4b5a57;display:none}
+#msvg.near .mlb .mt2{display:block}
+.mlb.locked text.mt1,.mlb.sealed text.mt1{fill:#5d6672}
+.mnext{fill:none;stroke:#f0b43a;stroke-width:3;animation:mpulse 1.8s ease-in-out infinite}
+@keyframes mpulse{50%{stroke-opacity:.25}}
+#msvg.anim #mw,#msvg.anim .ms{transition:transform .25s ease}
+.mapctl{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
+.mapctl .btn{width:40px;min-height:40px;padding:0;font-size:20px;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.mrow .ic{font-size:15px}.mtag{background:#7a8790}.mtag.open{background:var(--accent);color:var(--accent-ink)}.mtag.cleared{background:var(--good)}.mtag.sealed{background:#5b6170}
+.mrow.locked .nm,.mrow.sealed .nm{color:var(--muted)}
+.mhead{margin:-18px -16px 0;padding:18px 16px 12px;border-radius:22px 22px 0 0}
+.mnum{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font-weight:800;font-size:14px;flex:none}
+.mh{font-weight:700;font-size:14px;margin:16px 0 8px}
+.mfoe .ic{font-size:18px}
+.mdisc{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.md{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;text-align:center;min-width:0}
+.md .pic{width:56px;height:56px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;display:grid;place-items:center;color:var(--muted);font-weight:700}
+.md span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.md.unk span{color:var(--muted)}
+#msvg:not(.near) .mlb.cloud text{display:none}
 </style></head><body>
 
 <div id="app">
@@ -717,42 +758,43 @@ function ptCSS(){if(typeof document==='undefined'||document.getElementById('pcss
   document.head.appendChild(s)}
 /* ============ game data ============ */
 const STG={1:{hp:38,atk:9,def:9,spd:10},2:{hp:54,atk:13,def:13,spd:13},3:{hp:74,atk:18,def:17,spd:17}};
-/* Species that evolve carry evoLv (level, 155 scale) and evoBond; school conditions are in data/evolution.js. */
+/* rar: spawn rarity label (Common, Uncommon, Rare, Very Rare; legendaries are 'Legendary'). Weights live in RARITY (regions.js).
+   Species that evolve carry evoLv (level, 155 scale) and evoBond; school conditions are in data/evolution.js. */
 const ARCH={str:{hp:1,atk:1.2,def:.9,spd:1},tank:{hp:1.1,atk:.95,def:1.12,spd:.85},bal:{hp:1,atk:1,def:1,spd:1},spd:{hp:1,atk:1.12,def:1,spd:1.25},sneak:{hp:.95,atk:1.08,def:.9,spd:1.12}};
 const SP={
- smolt:{n:'Smolt',t:'ember',sc:'ancestral',s:1,evo:'cinderfox',evoLv:32,evoBond:30,arch:'str',body:'blob',pal:['#f08a4b','#ffe3bd','#ffb02e'],feat:['earsRound','crest:1'],lore:'A warm lump with ambitions. Leaves scorch marks on furniture and apologises with its whole face.'},
- cinderfox:{n:'Cinderfox',t:'ember',sc:'ancestral',s:2,evo:'kilnhound',evoLv:95,evoBond:60,arch:'str',body:'tall',pal:['#e8703a','#ffe0c0','#ffb02e'],feat:['ears','crest:2','tail','whiskers'],lore:'Quick, smug, faintly smoky. Believes every door is a challenge it has already won.'},
- kilnhound:{n:'Kilnhound',t:'ember',sc:'ancestral',s:3,arch:'str',body:'big',pal:['#d14e2c','#f6c9a0','#ffb02e'],feat:['ears','mane','crest:3','tail','spikes','whiskers'],lore:'Carries a furnace where a heart should be. Gentle with children, thorough with rivals.'},
- sprig:{n:'Sprig',t:'moss',sc:'wild',s:1,evo:'mossback',evoLv:36,evoBond:35,arch:'tank',body:'blob',pal:['#86c882','#eaf6d4','#3f9a52'],feat:['crest:2','spots'],lore:'Photosynthesises with great conviction. Naps are technically work.'},
- mossback:{n:'Mossback',t:'moss',sc:'wild',s:2,evo:'elderbramble',evoLv:102,evoBond:65,arch:'tank',body:'wide',pal:['#5ba56a','#dff0c8','#2f7d46'],feat:['crest:3','earsRound','spots','tail'],lore:'Slow, solid, and a small ecosystem. Things live on it. It has stopped asking who.'},
- elderbramble:{n:'Elderbramble',t:'moss',sc:'wild',s:3,arch:'tank',body:'big',pal:['#468c58','#cfe6b2','#9b6a3f'],feat:['horns','mane','crest:3','spikes','tail'],lore:'Roots go down three storeys. Has opinions about your lawn and the courtesy not to share them.'},
- drip:{n:'Drip',t:'tide',sc:'hollow',s:1,evo:'brinefin',evoLv:34,evoBond:30,arch:'bal',body:'blob',pal:['#6fbdea','#e3f5ff','#2f86c2'],feat:['crest:1','spots'],lore:'Mostly water, partly attitude. Leaves a damp patch wherever it feels strongly.'},
- brinefin:{n:'Brinefin',t:'tide',sc:'hollow',s:2,evo:'tidehollow',evoLv:98,evoBond:60,arch:'bal',body:'tall',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['fins','crest:2','tail','whiskers'],lore:'Swims through air with the confidence of someone who was never told otherwise.'},
- tidehollow:{n:'Tidehollow',t:'tide',sc:'hollow',s:3,arch:'bal',body:'big',pal:['#3a82c2','#c8e3f5','#17497a'],feat:['fins','mane','crest:3','tail','horns'],lore:'Sounds like the sea in a shell. Calm until the tide turns, then it is the tide.'},
- zipwing:{n:'Zipwing',t:'spark',sc:'chaos',s:1,evo:'voltmoth',evoLv:30,evoBond:30,arch:'spd',body:'blob',pal:['#f7dc55','#fff7c8','#e0a41c'],feat:['crest:1','wings'],lore:'Cannot sit still and has been asked to stop. Static cling on all your socks, forever.'},
- voltmoth:{n:'Voltmoth',t:'spark',sc:'chaos',s:2,evo:'thunderveil',evoLv:92,evoBond:55,arch:'spd',body:'tall',pal:['#f2c93a','#fff1b0','#8467e8'],feat:['crest:2','wings','earsRound','whiskers','tail'],lore:'Drawn to lamps, phones, and bad ideas. Surprisingly good company during blackouts.'},
- thunderveil:{n:'Thunderveil',t:'spark',sc:'chaos',s:3,arch:'spd',body:'big',pal:['#e8b62a','#ffe9a3','#5b3fd0'],feat:['crest:3','wings','mane','spikes','tail','ears'],lore:'Wears a storm like a cape. Please do not stand in the open and please do not tell it that.'},
- gloamlet:{n:'Gloamlet',t:'dusk',sc:'shadow',s:1,evo:'vesperling',evoLv:33,evoBond:35,arch:'sneak',body:'blob',pal:['#8f7fd0','#e3dcf8','#c9b8ff'],feat:['earsRound','crest:1','stars'],lore:'A small piece of evening that wandered off. Prefers rooms with the lights half down.'},
- vesperling:{n:'Vesperling',t:'dusk',sc:'shadow',s:2,evo:'umbralisk',evoLv:96,evoBond:65,arch:'sneak',body:'tall',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['ears','wings','crest:2','stars','tail'],lore:'Appears when you are not looking and judges what you were doing. Fondly.'},
- umbralisk:{n:'Umbralisk',t:'dusk',sc:'shadow',s:3,arch:'sneak',body:'big',pal:['#4f3f9a','#c9bde9','#c9b8ff'],feat:['horns','wings','mane','crest:3','stars','tail'],lore:'Eclipses things on purpose. Will return the sun once it has made its point.'},
- hushling:{n:'Hushling',t:'dusk',sc:'order',s:1,evo:'murkowl',evoLv:35,evoBond:35,arch:'bal',body:'blob',pal:['#a88b6a','#f1e6d4','#d9a441'],feat:['tufts','disc','barring'],lore:'Arrives in the quiet part of the evening and stays exactly as long as the quiet does. Blinks first.'},
- murkowl:{n:'Murkowl',t:'dusk',sc:'order',s:2,evo:'duskwarden',evoLv:100,evoBond:65,arch:'bal',body:'tall',pal:['#7f6a8f','#e9dff0','#d9a441'],feat:['tufts','disc','barring','wings'],lore:'Knows who ate the last of something. Will not say. Will look at you until you say it yourself.'},
- duskwarden:{n:'Duskwarden',t:'dusk',sc:'order',s:3,arch:'bal',body:'big',pal:['#4f4470','#d8cde8','#f0c15a'],feat:['tufts','disc','barring','wings','stars'],lore:'Keeps the hours between dusk and dawn, and keeps them strictly. Its stare has ended arguments, and a few friendships.'},
- backlink:{n:'Backlink',t:'dusk',sc:'rune',s:2,arch:'sneak',body:'tall',pal:['#2e3b52','#cfd9ec','#79e6d8'],feat:['ears','wings','link','stars'],special:true,lore:'Silas will not say where it came from. It connects things that had no business being connected, then looks pleased.'},
- noodlefin:{n:'Noodlefin',t:'tide',sc:'dream',s:1,arch:'bal',body:'noodle',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['fishtail','freckles','ombre'],lore:'Longer than it is tall and unbothered by either. Takes corners in two instalments.'},
- pipsprout:{n:'Pipsprout',t:'moss',sc:'wild',s:1,arch:'tank',body:'tiny',pal:['#6fb872','#dff0c8','#2f7d46'],feat:['sprout','pom','woodgrain'],lore:'The size of a thought and about as easy to hold on to. Grows toward whoever has the best window.'},
- zapbean:{n:'Zapbean',t:'spark',sc:'chaos',s:1,arch:'spd',body:'bean',pal:['#f2c93a','#fff1b0','#8467e8'],feat:['antennae','bolt','tabby'],lore:'A bean with opinions and a static charge. Rattles when it is happy, which is always, which is a problem.'},
- shellby:{n:'Shellby',t:'tide',sc:'order',s:1,arch:'tank',body:'squat',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['shell','nosering','pigtail'],lore:'Carries its house on its back and a small gold ring on its nose, and will not explain either.'},
- cindergourd:{n:'Cindergourd',t:'ember',sc:'light',s:2,arch:'str',body:'pear',pal:['#d96a3a','#ffe0c0','#ffb02e'],feat:['hornnub','lantern','rosettes','fangs'],lore:'Warm to the touch and warmer to the temper. The tail lantern has never once gone out, and it has been tested.'},
- cinderbun:{n:'Cinderbun',t:'ember',sc:'chaos',s:2,arch:'spd',body:'lumpy',pal:['#d96a3a','#ffe0c0','#ffb02e'],feat:['bunny','pom','calico'],lore:'Stacked like three smaller creatures in a coat. Hops in whichever order they agree on that day.'},
- gloamgem:{n:'Gloamgem',t:'dusk',sc:'dream',s:2,arch:'sneak',body:'teardrop',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['eye3','crystals','nightsky'],lore:'Keeps one eye on the evening and the third on you. Its crystals hum when you tell a lie.'},
- wickle:{n:'Wickle',t:'dusk',sc:'light',s:2,arch:'bal',body:'squat',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['floppy','lantern','fangs'],lore:'Ears like wet laundry, tail like a lamp, bite like a polite warning. Walks you home and judges the route.'},
- moonmoth:{n:'Moonmoth',t:'dusk',sc:'light',s:2,arch:'spd',body:'pear',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['moth','antennae','nightsky'],lore:'Wears the whole night sky as a coat and still goes straight for the nearest lamp. Priorities.'},
- sailfang:{n:'Sailfang',t:'tide',sc:'blood',s:3,arch:'str',body:'big',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['sail','fangs','tabby'],lore:'Cuts through fog like a rumour. The sail is for steering and, occasionally, for being dramatic.'},
- skybeak:{n:'Skybeak',t:'spark',sc:'chaos',s:3,arch:'spd',body:'big',pal:['#f2c93a','#fff1b0','#8467e8'],feat:['beak','moth','bolt','rosettes'],lore:'Announces its own thunder, which some call manners and others call a warning. Both are correct.'},
- geodrake:{n:'Geodrake',t:'moss',sc:'rune',s:3,arch:'tank',body:'lumpy',pal:['#6fb872','#dff0c8','#2f7d46'],feat:['crystals','hornnub','floppy'],lore:'Grew a small cave on its back and moved in. Sleeps through landslides and has strong views about hikers.'},
- ashmere:{n:'Ashmere',t:'tide',sc:'wild',s:3,legend:true,arch:'bal',boost:1.2,body:'big',pal:['#8591ad','#f5f2eb','#bfe4ff'],feet:'#f5f2eb',iris:['#5aa9e6','#7a4a24'],x:{dark:'#2a2d3d',white:'#f5f2eb',tan:'#c58a4a',ear:'#3c4259',tail:'#6f7a9c'},feat:['halo','aussieEars','plume','merle','ruff','blaze','tanpts','sparkle'],lore:'Marbled like a night sea, one eye the colour of a clear sky and one of a warm hearth. Watches a room the way a tide watches a shore.'},
- jaxen:{n:'Jaxen',t:'spark',sc:'chaos',s:3,legend:true,arch:'spd',boost:1.2,body:'chunk',pal:['#2a2a33','#f5f2eb','#ffe27a'],feet:'#b5733a',iris:['#8a5230','#8a5230'],x:{dark:'#1d1d24',white:'#f5f2eb',tan:'#b5733a',ear:'#2a2a33',tail:'#2a2a33'},feat:['halo','aussieEars:fluffy','plume','ruff','blaze','tanpts','sparkle'],lore:'Dark as the space between two lightning strikes, with the storm saved up in the ears. Fluffy, loyal, and absolutely certain you were about to share that.'}
+ smolt:{n:'Smolt',rar:'Common',t:'ember',sc:'ancestral',s:1,evo:'cinderfox',evoLv:32,evoBond:30,arch:'str',body:'blob',pal:['#f08a4b','#ffe3bd','#ffb02e'],feat:['earsRound','crest:1'],lore:'A warm lump with ambitions. Leaves scorch marks on furniture and apologises with its whole face.'},
+ cinderfox:{n:'Cinderfox',rar:'Common',t:'ember',sc:'ancestral',s:2,evo:'kilnhound',evoLv:95,evoBond:60,arch:'str',body:'tall',pal:['#e8703a','#ffe0c0','#ffb02e'],feat:['ears','crest:2','tail','whiskers'],lore:'Quick, smug, faintly smoky. Believes every door is a challenge it has already won.'},
+ kilnhound:{n:'Kilnhound',rar:'Common',t:'ember',sc:'ancestral',s:3,arch:'str',body:'big',pal:['#d14e2c','#f6c9a0','#ffb02e'],feat:['ears','mane','crest:3','tail','spikes','whiskers'],lore:'Carries a furnace where a heart should be. Gentle with children, thorough with rivals.'},
+ sprig:{n:'Sprig',rar:'Common',t:'moss',sc:'wild',s:1,evo:'mossback',evoLv:36,evoBond:35,arch:'tank',body:'blob',pal:['#86c882','#eaf6d4','#3f9a52'],feat:['crest:2','spots'],lore:'Photosynthesises with great conviction. Naps are technically work.'},
+ mossback:{n:'Mossback',rar:'Common',t:'moss',sc:'wild',s:2,evo:'elderbramble',evoLv:102,evoBond:65,arch:'tank',body:'wide',pal:['#5ba56a','#dff0c8','#2f7d46'],feat:['crest:3','earsRound','spots','tail'],lore:'Slow, solid, and a small ecosystem. Things live on it. It has stopped asking who.'},
+ elderbramble:{n:'Elderbramble',rar:'Common',t:'moss',sc:'wild',s:3,arch:'tank',body:'big',pal:['#468c58','#cfe6b2','#9b6a3f'],feat:['horns','mane','crest:3','spikes','tail'],lore:'Roots go down three storeys. Has opinions about your lawn and the courtesy not to share them.'},
+ drip:{n:'Drip',rar:'Common',t:'tide',sc:'hollow',s:1,evo:'brinefin',evoLv:34,evoBond:30,arch:'bal',body:'blob',pal:['#6fbdea','#e3f5ff','#2f86c2'],feat:['crest:1','spots'],lore:'Mostly water, partly attitude. Leaves a damp patch wherever it feels strongly.'},
+ brinefin:{n:'Brinefin',rar:'Common',t:'tide',sc:'hollow',s:2,evo:'tidehollow',evoLv:98,evoBond:60,arch:'bal',body:'tall',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['fins','crest:2','tail','whiskers'],lore:'Swims through air with the confidence of someone who was never told otherwise.'},
+ tidehollow:{n:'Tidehollow',rar:'Common',t:'tide',sc:'hollow',s:3,arch:'bal',body:'big',pal:['#3a82c2','#c8e3f5','#17497a'],feat:['fins','mane','crest:3','tail','horns'],lore:'Sounds like the sea in a shell. Calm until the tide turns, then it is the tide.'},
+ zipwing:{n:'Zipwing',rar:'Common',t:'spark',sc:'chaos',s:1,evo:'voltmoth',evoLv:30,evoBond:30,arch:'spd',body:'blob',pal:['#f7dc55','#fff7c8','#e0a41c'],feat:['crest:1','wings'],lore:'Cannot sit still and has been asked to stop. Static cling on all your socks, forever.'},
+ voltmoth:{n:'Voltmoth',rar:'Common',t:'spark',sc:'chaos',s:2,evo:'thunderveil',evoLv:92,evoBond:55,arch:'spd',body:'tall',pal:['#f2c93a','#fff1b0','#8467e8'],feat:['crest:2','wings','earsRound','whiskers','tail'],lore:'Drawn to lamps, phones, and bad ideas. Surprisingly good company during blackouts.'},
+ thunderveil:{n:'Thunderveil',rar:'Common',t:'spark',sc:'chaos',s:3,arch:'spd',body:'big',pal:['#e8b62a','#ffe9a3','#5b3fd0'],feat:['crest:3','wings','mane','spikes','tail','ears'],lore:'Wears a storm like a cape. Please do not stand in the open and please do not tell it that.'},
+ gloamlet:{n:'Gloamlet',rar:'Common',t:'dusk',sc:'shadow',s:1,evo:'vesperling',evoLv:33,evoBond:35,arch:'sneak',body:'blob',pal:['#8f7fd0','#e3dcf8','#c9b8ff'],feat:['earsRound','crest:1','stars'],lore:'A small piece of evening that wandered off. Prefers rooms with the lights half down.'},
+ vesperling:{n:'Vesperling',rar:'Common',t:'dusk',sc:'shadow',s:2,evo:'umbralisk',evoLv:96,evoBond:65,arch:'sneak',body:'tall',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['ears','wings','crest:2','stars','tail'],lore:'Appears when you are not looking and judges what you were doing. Fondly.'},
+ umbralisk:{n:'Umbralisk',rar:'Common',t:'dusk',sc:'shadow',s:3,arch:'sneak',body:'big',pal:['#4f3f9a','#c9bde9','#c9b8ff'],feat:['horns','wings','mane','crest:3','stars','tail'],lore:'Eclipses things on purpose. Will return the sun once it has made its point.'},
+ hushling:{n:'Hushling',rar:'Common',t:'dusk',sc:'order',s:1,evo:'murkowl',evoLv:35,evoBond:35,arch:'bal',body:'blob',pal:['#a88b6a','#f1e6d4','#d9a441'],feat:['tufts','disc','barring'],lore:'Arrives in the quiet part of the evening and stays exactly as long as the quiet does. Blinks first.'},
+ murkowl:{n:'Murkowl',rar:'Common',t:'dusk',sc:'order',s:2,evo:'duskwarden',evoLv:100,evoBond:65,arch:'bal',body:'tall',pal:['#7f6a8f','#e9dff0','#d9a441'],feat:['tufts','disc','barring','wings'],lore:'Knows who ate the last of something. Will not say. Will look at you until you say it yourself.'},
+ duskwarden:{n:'Duskwarden',rar:'Common',t:'dusk',sc:'order',s:3,arch:'bal',body:'big',pal:['#4f4470','#d8cde8','#f0c15a'],feat:['tufts','disc','barring','wings','stars'],lore:'Keeps the hours between dusk and dawn, and keeps them strictly. Its stare has ended arguments, and a few friendships.'},
+ backlink:{n:'Backlink',rar:'Very Rare',t:'dusk',sc:'rune',s:2,arch:'sneak',body:'tall',pal:['#2e3b52','#cfd9ec','#79e6d8'],feat:['ears','wings','link','stars'],special:true,lore:'Silas will not say where it came from. It connects things that had no business being connected, then looks pleased.'},
+ noodlefin:{n:'Noodlefin',rar:'Uncommon',t:'tide',sc:'dream',s:1,arch:'bal',body:'noodle',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['fishtail','freckles','ombre'],lore:'Longer than it is tall and unbothered by either. Takes corners in two instalments.'},
+ pipsprout:{n:'Pipsprout',rar:'Uncommon',t:'moss',sc:'wild',s:1,arch:'tank',body:'tiny',pal:['#6fb872','#dff0c8','#2f7d46'],feat:['sprout','pom','woodgrain'],lore:'The size of a thought and about as easy to hold on to. Grows toward whoever has the best window.'},
+ zapbean:{n:'Zapbean',rar:'Uncommon',t:'spark',sc:'chaos',s:1,arch:'spd',body:'bean',pal:['#f2c93a','#fff1b0','#8467e8'],feat:['antennae','bolt','tabby'],lore:'A bean with opinions and a static charge. Rattles when it is happy, which is always, which is a problem.'},
+ shellby:{n:'Shellby',rar:'Uncommon',t:'tide',sc:'order',s:1,arch:'tank',body:'squat',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['shell','nosering','pigtail'],lore:'Carries its house on its back and a small gold ring on its nose, and will not explain either.'},
+ cindergourd:{n:'Cindergourd',rar:'Uncommon',t:'ember',sc:'light',s:2,arch:'str',body:'pear',pal:['#d96a3a','#ffe0c0','#ffb02e'],feat:['hornnub','lantern','rosettes','fangs'],lore:'Warm to the touch and warmer to the temper. The tail lantern has never once gone out, and it has been tested.'},
+ cinderbun:{n:'Cinderbun',rar:'Uncommon',t:'ember',sc:'chaos',s:2,arch:'spd',body:'lumpy',pal:['#d96a3a','#ffe0c0','#ffb02e'],feat:['bunny','pom','calico'],lore:'Stacked like three smaller creatures in a coat. Hops in whichever order they agree on that day.'},
+ gloamgem:{n:'Gloamgem',rar:'Uncommon',t:'dusk',sc:'dream',s:2,arch:'sneak',body:'teardrop',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['eye3','crystals','nightsky'],lore:'Keeps one eye on the evening and the third on you. Its crystals hum when you tell a lie.'},
+ wickle:{n:'Wickle',rar:'Uncommon',t:'dusk',sc:'light',s:2,arch:'bal',body:'squat',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['floppy','lantern','fangs'],lore:'Ears like wet laundry, tail like a lamp, bite like a polite warning. Walks you home and judges the route.'},
+ moonmoth:{n:'Moonmoth',rar:'Uncommon',t:'dusk',sc:'light',s:2,arch:'spd',body:'pear',pal:['#6f5cb8','#d6cdf1','#c9b8ff'],feat:['moth','antennae','nightsky'],lore:'Wears the whole night sky as a coat and still goes straight for the nearest lamp. Priorities.'},
+ sailfang:{n:'Sailfang',rar:'Rare',t:'tide',sc:'blood',s:3,arch:'str',body:'big',pal:['#4aa5d8','#d6eefb','#2269a0'],feat:['sail','fangs','tabby'],lore:'Cuts through fog like a rumour. The sail is for steering and, occasionally, for being dramatic.'},
+ skybeak:{n:'Skybeak',rar:'Rare',t:'spark',sc:'chaos',s:3,arch:'spd',body:'big',pal:['#f2c93a','#fff1b0','#8467e8'],feat:['beak','moth','bolt','rosettes'],lore:'Announces its own thunder, which some call manners and others call a warning. Both are correct.'},
+ geodrake:{n:'Geodrake',rar:'Rare',t:'moss',sc:'rune',s:3,arch:'tank',body:'lumpy',pal:['#6fb872','#dff0c8','#2f7d46'],feat:['crystals','hornnub','floppy'],lore:'Grew a small cave on its back and moved in. Sleeps through landslides and has strong views about hikers.'},
+ ashmere:{n:'Ashmere',rar:'Legendary',t:'tide',sc:'wild',s:3,legend:true,arch:'bal',boost:1.2,body:'big',pal:['#8591ad','#f5f2eb','#bfe4ff'],feet:'#f5f2eb',iris:['#5aa9e6','#7a4a24'],x:{dark:'#2a2d3d',white:'#f5f2eb',tan:'#c58a4a',ear:'#3c4259',tail:'#6f7a9c'},feat:['halo','aussieEars','plume','merle','ruff','blaze','tanpts','sparkle'],lore:'Marbled like a night sea, one eye the colour of a clear sky and one of a warm hearth. Watches a room the way a tide watches a shore.'},
+ jaxen:{n:'Jaxen',rar:'Legendary',t:'spark',sc:'chaos',s:3,legend:true,arch:'spd',boost:1.2,body:'chunk',pal:['#2a2a33','#f5f2eb','#ffe27a'],feet:'#b5733a',iris:['#8a5230','#8a5230'],x:{dark:'#1d1d24',white:'#f5f2eb',tan:'#b5733a',ear:'#2a2a33',tail:'#2a2a33'},feat:['halo','aussieEars:fluffy','plume','ruff','blaze','tanpts','sparkle'],lore:'Dark as the space between two lightning strikes, with the storm saved up in the ears. Fluffy, loyal, and absolutely certain you were about to share that.'}
 };
 const SPX={silas:{n:'Silas',t:'dusk',s:2,body:'tall',glow:true,pal:['#c0562e','#e8946a','#f5b83a'],feat:['bigears','pencil','arms','slashes','kintsugi','strap','satchel','brows']}};
 const LINES={smolt:'cinderfox',sprig:'mossback',drip:'brinefin',zipwing:'voltmoth',gloamlet:'vesperling'};
@@ -1107,6 +1149,173 @@ const POOL={ember:['cinder','flare','singe','kindle','inferno'],moss:['leaf','sn
 /* Per-school learnsets, [[level, moveId], ...] on the 155 scale. Empty until the school move tickets
    fill them; a school with no list falls back to its species' old element pool. */
 const SC_LEARN={};
+/* ============ regions (2.0 continent) ============
+   Source of truth: the approved region design page (A2, approved 2026-12-02, sealed region above Stormcrown).
+   Array order = chain order. Ids reed, cinder, gloam and ridge are the 1.x zone ids, so old `cleared` flags,
+   the Stormcrown medal and the Backlink gift carry over with no mapping.
+   Fields: id, n name, sc school (null = none), ord chain position (null = off-chain), locked, nb borders (symmetric),
+   lv wild band (boss leads at lv[1]), subLv sub-boss lead levels (length = sub-boss count), legend {add,min},
+   mix spawn-odds override (null = SPAWN_MIX), extra/ban hand tweaks for the spawn engine, day/night extras,
+   d lore line, bg colours, market food ids (food rework fills), map (map ticket fills), kingdoms/landmarks (empty).
+   Boss and sub-boss characters live in src/data/bosses/<id>.js (boss system ticket). Until that lands, the four
+   1.x regions keep a transitional `boss` and `sp` pool so today's Trials screen and wild call site still work. */
+const LV_CAP=155;
+const SPAWN_MIX={dom:.55,nb:.30,far:.15};
+const THIN_MIX={dom:.45,nb:.35,far:.20};             // schools with few creatures today: Chaos, Rune, Light
+/* Spawn weights by rarity label. Legendaries carry rar:'Legendary', are not in this table and never roll as normal spawns. */
+const RARITY={Common:60,Uncommon:28,Rare:10,'Very Rare':2};
+
+const REGIONS=[
+ {id:'reed',n:'Reedbank',sc:'wild',ord:1,locked:false,nb:['cinder','gloam'],lv:[2,10],subLv:[6],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['zipwing','sprig'],night:['gloamlet','hushling'],d:'Shallow water, cattails, mild opinions.',bg:['#7cc0b0','#2f6b58'],market:[],map:null,kingdoms:[],landmarks:[],
+  sp:['sprig','drip','zipwing','smolt','gloamlet','hushling','noodlefin','pipsprout','zapbean','shellby'],
+  boss:{n:'Old Mudge',team:[['sprig',10],['capling',9],['pipsprout',8]],glints:70}},
+ {id:'cinder',n:'Cinder Flats',sc:'ancestral',ord:2,locked:false,nb:['reed','gloam','ridge'],lv:[11,20],subLv:[16],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['smolt','cinderfox'],night:['gloamlet','voltmoth'],d:'Warm ground. Do not lie down.',bg:['#e9a470','#8a4a35'],market:[],map:null,kingdoms:[],landmarks:[],
+  sp:['smolt','cinderfox','gloamlet','zipwing','voltmoth','sprig','hushling','cindergourd','cinderbun','zapbean'],
+  boss:{n:'Warden Kessel',team:[['smolt',20],['whittlin',19],['hoblet',18]],glints:140,gift:'backlink'}},
+ {id:'gloam',n:'Gloam Marsh',sc:'hollow',ord:3,locked:false,nb:['reed','cinder','ridge','tallyholm','nullreach','candlecoast'],lv:[21,32],subLv:[25,28],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['mossback','brinefin'],night:['vesperling','murkowl'],d:'Mist, lanterns, one very old frog.',bg:['#6c60a8','#2a2655'],market:[],map:null,kingdoms:[],landmarks:[],
+  sp:['gloamlet','vesperling','mossback','brinefin','voltmoth','cinderfox','murkowl','gloamgem','wickle','moonmoth'],
+  boss:{n:'The Lantern Widow',team:[['gutterglim',32],['drip',31],['shivlet',30]],glints:240}},
+ {id:'ridge',n:'Stormcrown Ridge',sc:'chaos',ord:4,locked:false,nb:['cinder','gloam','tallyholm','inkfells','sealed'],lv:[33,45],subLv:[37,41],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
+  day:['zipwing','zapbean'],night:['voltmoth','cinderbun'],d:'Thin air, thick weather.',bg:['#8aa0c8','#3a4a6e'],market:[],map:null,kingdoms:[],landmarks:[],
+  sp:['voltmoth','vesperling','cinderfox','mossback','brinefin','kilnhound','tidehollow','thunderveil','umbralisk','elderbramble','murkowl','duskwarden','sailfang','skybeak','geodrake'],
+  boss:{n:'Thane Orrin',team:[['skybeak',45],['voltmoth',44],['cinderbun',43]],glints:500}},
+ {id:'tallyholm',n:'Tallyholm',sc:'order',ord:5,locked:false,nb:['ridge','gloam','inkfells','lullmere'],lv:[46,58],subLv:[50,54],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['hushling','tocklet'],night:['murkowl','shellby'],d:'Hedges cut to the inch. Even the crows queue.',bg:['#8aa6d6','#34598d'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'inkfells',n:'The Inkfells',sc:'rune',ord:6,locked:false,nb:['ridge','tallyholm'],lv:[59,72],subLv:[62,66,69],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
+  day:['scrivlet','marginalia'],night:['signet','geodrake'],d:'Every stone is written on. Some of it is rude.',bg:['#9a8ad0','#4b348d'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'lullmere',n:'Lullmere',sc:'dream',ord:7,locked:false,nb:['tallyholm','heartmoor','nullreach'],lv:[73,88],subLv:[77,81,84],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['lullamb','noodlefin'],night:['fibbit','gloamgem'],d:'A lake that is never quite where you left it.',bg:['#c29ad6','#77348d'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'heartmoor',n:'Heartmoor',sc:'blood',ord:8,locked:false,nb:['lullmere','nullreach'],lv:[89,104],subLv:[93,97,100],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['lubdub','thrummox'],night:['swornet','tithewing'],d:'The ground has a pulse. Try not to count along.',bg:['#d68a80','#8d3c34'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'nullreach',n:'The Nullreach',sc:'void',ord:9,locked:false,nb:['lullmere','heartmoor','gloam','candlecoast','veilwood'],lv:[105,120],subLv:[108,111,114,117],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['nought','lacuna'],night:['mawkin','blank'],d:'Nothing for miles, and it is listening.',bg:['#9a9ab4','#55556d'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'candlecoast',n:'Candlecoast',sc:'light',ord:10,locked:false,nb:['gloam','nullreach','veilwood'],lv:[121,135],subLv:[124,127,129,132],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
+  day:['prismit','candorel'],night:['wickle','moonmoth'],d:'The sun sets late here and will not apologise.',bg:['#e6d27a','#aa8d18'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'veilwood',n:'Veilwood',sc:'shadow',ord:11,locked:false,nb:['candlecoast','nullreach'],lv:[136,150],subLv:[139,142,144,147],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['penumbit','mimmock'],night:['gloamlet','furtivore'],d:'You were followed in. You will be followed out.',bg:['#9298b8','#4f5572'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'sealed',n:'The Sealed Reach',sc:null,ord:null,locked:true,nb:['ridge'],lv:[151,155],subLv:[],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:[],night:[],d:'A cloud plateau above Stormcrown where the legendaries roost. Nobody has a map of it. That is the point.',bg:['#c8d0e0','#5a6478'],market:[],map:null,kingdoms:[],landmarks:[]}
+];
+const REGION=Object.fromEntries(REGIONS.map(r=>[r.id,r]));
+/* Transitional: the 1.x call sites (Trials list, wild and boss starts, simulator) index ZONES and read z.boss and z.sp,
+   so the alias holds the regions that are playable today. It becomes `ZONES=REGIONS` once the boss system and
+   spawn engine land and those call sites read REGIONS. */
+const ZONES=REGIONS.filter(r=>r.boss&&r.sp);
+
+/* A region opens when it isn't locked and the region before it in the chain is cleared (the first is always open). */
+const regionOpen=(r,cleared)=>{if(!r||r.locked)return false;if(r.ord===1)return true;const prev=REGIONS.find(x=>x.ord===r.ord-1);return !!(prev&&cleared&&cleared[prev.id])};
+/* Legendary encounter level: band top + add, never below min, never above the cap. */
+const legendLv=r=>{const g=r.legend||{add:4,min:22};return Math.min(LV_CAP,Math.max(r.lv[1]+g.add,g.min))};
+/* Spawn odds for a region: its own override, else the default. */
+const regionMix=r=>r.mix||SPAWN_MIX;
+/* ============ bosses: data root ============ */
+/* One file per region (src/data/bosses/<region id>.js) fills BOSSES.<id> = {boss, subs}. The boss batches
+   (C9 to C12) each edit only their own regions' files. A character:
+     {n, title, rank, portrait:{seed, parts}, team:[[species, level], ...], glints, line}
+   Empty fields fall back in src/js/bosses.js: no name or seed gives a placeholder, an empty team is built
+   from the region (sub-bosses: the region's pool; boss: its school only) at the design levels, glints 0 uses
+   the default pay. Set stub:true while a character is a placeholder. */
+const BOSSES={};
+/* Reedbank (Wild, Lv 2-10). Old Mudge moved here from regions.js and now fields Wild only.
+   Team and sub-boss are placeholders until the regions 1 to 3 batch (C9). */
+BOSSES.reed={
+ boss:{n:'Old Mudge',title:'',rank:'',portrait:{seed:0,parts:{}},team:[['sprig',10],['capling',9],['pipsprout',8]],glints:70,line:''},
+ subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+};
+/* Cinder Flats (Ancestral, Lv 11-20). Warden Kessel moved here from regions.js, Ancestral only; still gives Backlink once.
+   Team and sub-boss are placeholders until the regions 1 to 3 batch (C9). */
+BOSSES.cinder={
+ boss:{n:'Warden Kessel',title:'',rank:'',portrait:{seed:0,parts:{}},team:[['smolt',20],['whittlin',19],['hoblet',18]],glints:140,gift:'backlink',line:''},
+ subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+};
+/* Gloam Marsh (Hollow, Lv 21-32). The Lantern Widow moved here from regions.js, Hollow only.
+   Team and sub-bosses are placeholders until the regions 1 to 3 batch (C9). */
+BOSSES.gloam={
+ boss:{n:'The Lantern Widow',title:'',rank:'',portrait:{seed:0,parts:{}},team:[['gutterglim',32],['shivlet',31],['drip',30]],glints:240,line:''},
+ subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
+       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+};
+/* Stormcrown Ridge (Chaos, Lv 33-45). Thane Orrin moved here from regions.js, Chaos only.
+   Team and sub-bosses are placeholders until the regions 4 to 6 batch (C10). */
+BOSSES.ridge={
+ boss:{n:'Thane Orrin',title:'',rank:'',portrait:{seed:0,parts:{}},team:[['voltmoth',45],['cinderbun',44],['zapbean',43]],glints:500,line:''},
+ subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
+       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+};
+/* Tallyholm (Order, Lv 46-58). Stub: 2 sub-bosses and a boss, filled in by the regions 4 to 6 (C10) batch.
+   Until then the system builds placeholder teams at the design levels. */
+BOSSES.tallyholm={
+ boss:{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
+ subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
+       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+};
+/* The Inkfells (Rune, Lv 59-72). Stub: 3 sub-bosses and a boss, filled in by the regions 4 to 6 (C10) batch.
+   Until then the system builds placeholder teams at the design levels. */
+BOSSES.inkfells={
+ boss:{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
+ subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
+       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
+       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+};
+/* Lullmere (Dream, Lv 73-88). Stub: 3 sub-bosses and a boss, filled in by the regions 7 to 9 (C11) batch.
+   Until then the system builds placeholder teams at the design levels. */
+BOSSES.lullmere={
+ boss:{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
+ subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
+       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
+       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+};
+/* Heartmoor (Blood, Lv 89-104). Stub: 3 sub-bosses and a boss, filled in by the regions 7 to 9 (C11) batch.
+   Until then the system builds placeholder teams at the design levels. */
+BOSSES.heartmoor={
+ boss:{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
+ subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
+       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
+       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+};
+/* The Nullreach (Void, Lv 105-120). Stub: 4 sub-bosses and a boss, filled in by the regions 7 to 9 (C11) batch.
+   Until then the system builds placeholder teams at the design levels. */
+BOSSES.nullreach={
+ boss:{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
+ subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
+       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
+       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
+       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+};
+/* Candlecoast (Light, Lv 121-135). Stub: 4 sub-bosses and a boss, filled in by the regions 10 and 11 (C12) batch.
+   Until then the system builds placeholder teams at the design levels. */
+BOSSES.candlecoast={
+ boss:{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
+ subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
+       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
+       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
+       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+};
+/* Veilwood (Shadow, Lv 136-150). Stub: 4 sub-bosses and a boss, filled in by the regions 10 and 11 (C12) batch.
+   Until then the system builds placeholder teams at the design levels. */
+BOSSES.veilwood={
+ boss:{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
+ subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
+       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
+       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
+       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+};
+/* ============ spawn engine tuning (B3) ============ */
+/* Starting values for the simulator and final number passes. The engine is src/js/spawn.js.
+   SPAWN_MIX, RARITY and each region's mix/extra/ban/day/night are the region model's (data/regions.js);
+   these are only the knobs the spawn engine adds on top. */
+const SPAWN_TUNE={
+ stage:{1:1,2:.4,3:.15},      // later evolutions are rarer: multiplies the line's RARITY weight by stage
+ time:{                        // school weight multipliers; night is dusk and night (5 pm to 5 am), day is the rest
+  night:{shadow:1.6,hollow:1.6,dream:1.6},
+  day:{light:1.6,wild:1.6}},
+ favour:2,                     // a region's own day/night species list doubles that creature's weight at that time
+ gateSpread:3,                 // a gated creature spawns at its evolution level plus 0 to this many levels (or the region's roll, if higher)
+ rarDefault:'Common'           // rarity for a species without one (the region model tags every species)
+};
 function learnset(id){const sp=SP[id];if(sp.learn)return sp.learn;if(id==='backlink')return [[1,'wikilink'],[1,'dry'],[8,'headbutt'],[10,'xref'],[16,'shade'],[22,'graph']];const sl=SC_LEARN[sp.sc];if(sl&&sl.length)return [[1,'nuzzle']].concat(sl);const p=POOL[sp.t];return [[1,'nuzzle'],[1,p[0]],[4,p[1]],[7,'headbutt'],[9,p[2]],[14,p[3]],[20,p[4]]]}
 function learnedBy(id,L){return [...new Set(learnset(id).filter(x=>x[0]<=L).map(x=>x[1]))].filter(k=>MV[k])}
 /* Best four for wild creatures and bosses: the four most recently learned. Learnsets are ordered
@@ -1119,7 +1328,7 @@ function mvName(k,spId){const m=MV[k];return (m.var&&m.var[spId])||m.n}
    scales with the attacker's growth (lvDmg), so an equal-level fight takes about the same number
    of hits at Lv 5 or Lv 150. A 10-level edge then multiplies attack, defence, HP and damage by
    GROW10 each: about GROW10^4 (2x with 1.19) in power at any level. */
-const MAX_LV=155,GROW10=1.19,DMG_K=.35;
+const MAX_LV=LV_CAP,GROW10=1.19,DMG_K=.35;
 const lvGrow=L=>Math.pow(GROW10,(L-1)/10);
 const lvDmg=L=>DMG_K*lvGrow(L);
 function stat(id,L,k){const sp=SP[id];let v=STG[sp.s][k]*ARCH[sp.arch][k]*lvGrow(L)*(sp.boost||1);return Math.floor(k==='hp'?v+8:v)}
@@ -1129,24 +1338,142 @@ function stat(id,L,k){const sp=SP[id];let v=STG[sp.s][k]*ARCH[sp.arch][k]*lvGrow
 const foeXp=L=>7*L+8;
 const winsPerLv=L=>2.5+.1*L;
 const xpNeed=L=>Math.round(winsPerLv(L)*foeXp(L));
+/* ============ foods (2.0) ============ */
+/* Three staples sold everywhere, then two foods per region: a hearty one (mostly belly) and a delicacy (mostly joy).
+   r: the region that grows it (its market sells it once the region is open; wild fights there can drop it).
+   k: 'staple', 'hearty' or 'treat'. Prices and meter values are placeholders for the final number pass.
+   Who likes what lives in data/tastes.js. */
 const FOOD={
- berry:{n:'Fenberry',i:'🫐',belly:22,joy:2,price:6,d:'Plain, reliable, slightly tart.'},
- stew:{n:'Hearty Stew',i:'🍲',belly:44,joy:4,price:18,d:'Fills the belly and the silence.'},
- bun:{n:'Honey Bun',i:'🥮',belly:10,joy:18,price:12,d:'Mostly a mood.'},
- snEmber:{n:'Cinder Pepper',i:'🌶️',t:'ember',belly:18,joy:6,price:10,d:'Ember kin find it hilarious.'},
- snMoss:{n:'Moss Cake',i:'🍰',t:'moss',belly:18,joy:6,price:10,d:'Moss kin approve.'},
- snTide:{n:'Brine Crisp',i:'🥨',t:'tide',belly:18,joy:6,price:10,d:'Salt. Tide kin adore it.'},
- snSpark:{n:'Zing Drop',i:'🍬',t:'spark',belly:18,joy:6,price:10,d:'Fizzes. Spark kin vibrate.'},
- snDusk:{n:'Gloam Plum',i:'🍇',t:'dusk',belly:18,joy:6,price:10,d:'Best eaten after dark.'}
+ berry:{n:'Fenberry',i:'🫐',k:'staple',belly:22,joy:2,price:6,d:'Plain, reliable, slightly tart.'},
+ stew:{n:'Hearty Stew',i:'🍲',k:'staple',belly:44,joy:4,price:18,d:'Fills the belly and the silence.'},
+ bun:{n:'Honey Bun',i:'🥮',k:'staple',belly:10,joy:18,price:12,d:'Mostly a mood.'},
+ reedLoaf:{n:'Cattail Loaf',i:'🍞',r:'reed',k:'hearty',belly:36,joy:5,price:12,d:'Baked from reeds. Tastes like a riverbank, in a good way.'},
+ reedComb:{n:'Wild Honeycomb',i:'🍯',r:'reed',k:'treat',belly:14,joy:18,price:16,d:'Wild bees, wild prices, wilder looks from the bees.'},
+ cinderBake:{n:'Hearthstone Bake',i:'🥧',r:'cinder',k:'hearty',belly:38,joy:5,price:14,d:'Cooked on a stone that has been warm for nine hundred years.'},
+ cinderPepper:{n:'Ember Pepper',i:'🌶️',r:'cinder',k:'treat',belly:14,joy:19,price:18,d:'An old family recipe. The family were mostly volcanoes.'},
+ gloamBroth:{n:'Marsh Broth',i:'🥣',r:'gloam',k:'hearty',belly:40,joy:5,price:16,d:'Thick, grey, and better than it looks. It would have to be.'},
+ gloamPlum:{n:'Gloam Plum',i:'🍇',r:'gloam',k:'treat',belly:15,joy:20,price:20,d:'Ripens by lantern light. Best eaten after dark.'},
+ ridgeJerky:{n:'Stormcrown Jerky',i:'🥓',r:'ridge',k:'hearty',belly:40,joy:6,price:18,d:'Dried by lightning. Chewy in an exciting way.'},
+ ridgeZing:{n:'Zing Drop',i:'🍬',r:'ridge',k:'treat',belly:15,joy:21,price:22,d:'Fizzes, then changes flavour halfway through. Nobody is sure to what.'},
+ tallyBread:{n:'Tally Flatbread',i:'🫓',r:'tallyholm',k:'hearty',belly:42,joy:6,price:20,d:'Scored into exact squares. Breaking it unevenly is frowned upon.'},
+ tallyBiscuit:{n:'Ledger Biscuit',i:'🍪',r:'tallyholm',k:'treat',belly:15,joy:22,price:25,d:'Twelve crumbs exactly. Somebody counted.'},
+ inkMash:{n:'Inkroot Mash',i:'🍠',r:'inkfells',k:'hearty',belly:42,joy:6,price:22,d:'Stains the tongue a scholarly blue.'},
+ inkCandy:{n:'Glyph Candy',i:'🍭',r:'inkfells',k:'treat',belly:15,joy:22,price:28,d:'Each one spells a word. Most of the words are rude.'},
+ lullDumpling:{n:'Drowsy Dumplings',i:'🥟',r:'lullmere',k:'hearty',belly:44,joy:6,price:24,d:'Eat three and wake up somewhere comfortable.'},
+ lullPudding:{n:'Moonmilk Pudding',i:'🍮',r:'lullmere',k:'treat',belly:16,joy:23,price:30,d:'Tastes of whatever you dreamt last night. Results vary.'},
+ heartRoast:{n:'Moorbeet Roast',i:'🥩',r:'heartmoor',k:'hearty',belly:44,joy:7,price:26,d:'Red all the way through. The moor approves.'},
+ heartCherry:{n:'Pulse Cherry',i:'🍒',r:'heartmoor',k:'treat',belly:16,joy:23,price:32,d:'Beats faintly. Eat it before it gets attached.'},
+ nullBowl:{n:'Nullgrain Bowl',i:'🍚',r:'nullreach',k:'hearty',belly:46,joy:7,price:28,d:'Tastes of nothing at all and fills you right up.'},
+ nullCream:{n:'Quiet Cream',i:'🍦',r:'nullreach',k:'treat',belly:16,joy:24,price:34,d:'A cone of nothing in particular. Somehow the best thing all week.'},
+ candleFish:{n:'Sun-Crisp Fish',i:'🐟',r:'candlecoast',k:'hearty',belly:46,joy:7,price:30,d:'Cooked by the late sun, which took its time.'},
+ candleMelon:{n:'Glowmelon Slice',i:'🍉',r:'candlecoast',k:'treat',belly:16,joy:24,price:36,d:'Glows faintly. So will you, briefly.'},
+ veilMush:{n:'Veilcap Mushrooms',i:'🍄',r:'veilwood',k:'hearty',belly:48,joy:7,price:32,d:'Picked in the dark by someone you never saw.'},
+ veilTruffle:{n:'Nightshade Truffle',i:'🍫',r:'veilwood',k:'treat',belly:16,joy:25,price:38,d:'Nobody admits to selling it. Everyone admits to buying it.'}
 };
-/* Interim 2.0 rescale (A6): bands and boss levels stretched so playtests reach first evolutions (Lv 30-36).
-   The region model (B1) replaces these with the final 155-scale numbers. */
-const ZONES=[
- {id:'reed',day:['zipwing','sprig'],night:['gloamlet','hushling'],n:'Reedbank',d:'Shallow water, cattails, mild opinions.',lv:[2,10],sp:['sprig','drip','zipwing','smolt','gloamlet','hushling','noodlefin','pipsprout','zapbean','shellby'],bg:['#7cc0b0','#2f6b58'],boss:{n:'Old Mudge',team:[['sprig',9],['drip',9],['mossback',10]],glints:70}},
- {id:'cinder',day:['smolt','cinderfox'],night:['gloamlet','voltmoth'],n:'Cinder Flats',d:'Warm ground. Do not lie down.',lv:[10,20],sp:['smolt','cinderfox','gloamlet','zipwing','voltmoth','sprig','hushling','cindergourd','cinderbun','zapbean'],bg:['#e9a470','#8a4a35'],boss:{n:'Warden Kessel',team:[['cinderfox',19],['voltmoth',19],['vesperling',20]],glints:140,gift:'backlink'}},
- {id:'gloam',day:['mossback','brinefin'],night:['vesperling','murkowl'],n:'Gloam Marsh',d:'Mist, lanterns, one very old frog.',lv:[20,32],sp:['gloamlet','vesperling','mossback','brinefin','voltmoth','cinderfox','murkowl','gloamgem','wickle','moonmoth'],bg:['#6c60a8','#2a2655'],boss:{n:'The Lantern Widow',team:[['mossback',31],['brinefin',31],['vesperling',32]],glints:240}},
- {id:'ridge',n:'Stormcrown Ridge',d:'Thin air, thick weather.',lv:[32,45],sp:['voltmoth','vesperling','cinderfox','mossback','brinefin','kilnhound','tidehollow','thunderveil','umbralisk','elderbramble','murkowl','duskwarden','sailfang','skybeak','geodrake'],bg:['#8aa0c8','#3a4a6e'],boss:{n:'Thane Orrin',team:[['kilnhound',44],['elderbramble',44],['tidehollow',45],['thunderveil',45]].slice(0,3),glints:500}}
-];
+/* The five 1.x snacks, converted on load to the nearest new food of their old element's school, keeping the name where
+   a new food has it: Ember to Ancestral (Ember Pepper), Moss to Wild (Wild Honeycomb), Tide to Hollow (Marsh Broth),
+   Spark to Chaos (Zing Drop, same name), and Gloam Plum stays Gloam Plum (its name outranks Dusk's move to Shadow). */
+const OLD_SNACK={snEmber:'cinderPepper',snMoss:'reedComb',snTide:'gloamBroth',snSpark:'ridgeZing',snDusk:'gloamPlum'};
+/* What each reaction does on top of the food's own belly and joy (dislike and poison give none of the food's joy). Floors stop a bad meal from pushing a meter below a
+   recoverable level (it never lifts a value already below the floor). Poison fills only `belly`, not the food's own value. */
+const TASTE_FX={
+ love:{joy:14,bond:3,lbl:'Loves',i:'💗'},
+ like:{joy:6,bond:1,lbl:'Likes',i:'🙂'},
+ neutral:{joy:0,bond:.6,lbl:'Neutral',i:'·'},
+ dislike:{joy:-10,bond:-1,floor:20,lbl:'Dislikes',i:'😖'},
+ poison:{belly:5,joy:-15,energy:-15,bond:-4,floor:20,lbl:'Poison',i:'☠️'}
+};
+const FOOD_DROP=.25;/* chance a won wild fight drops one of the region's foods */
+/* ============ tastes (2.0) ============ */
+/* Per species: love (favourite: fills belly, big joy, bond +3), dislike (fills belly, drains joy, bond -1) and poison
+   (a little belly, drains joy and energy, bond -4). Foods from the species' home region that it doesn't love are 'like';
+   everything else is neutral. Seeded by tools/gen-tastes.js from school and region (see its header), then hand-edited:
+   edit this table freely. A species missing here gets the reed-region default from tasteOf(). */
+const TASTE={
+ smolt:{love:'cinderPepper',dislike:['veilMush','reedLoaf'],poison:'veilTruffle'},
+ cinderfox:{love:'cinderPepper',dislike:['veilMush','reedLoaf'],poison:'veilTruffle'},
+ kilnhound:{love:'cinderPepper',dislike:['veilMush','reedLoaf'],poison:'veilTruffle'},
+ sprig:{love:'reedComb',dislike:['gloamBroth','tallyBread'],poison:'gloamPlum'},
+ mossback:{love:'reedComb',dislike:['gloamBroth','tallyBread'],poison:'gloamPlum'},
+ elderbramble:{love:'reedComb',dislike:['gloamBroth','tallyBread'],poison:'gloamPlum'},
+ drip:{love:'gloamPlum',dislike:['veilMush','cinderPepper'],poison:'veilTruffle'},
+ brinefin:{love:'gloamPlum',dislike:['veilMush','cinderPepper'],poison:'veilTruffle'},
+ tidehollow:{love:'gloamPlum',dislike:['veilMush','cinderPepper'],poison:'veilTruffle'},
+ zipwing:{love:'ridgeZing',dislike:['cinderPepper','tallyBread'],poison:'cinderBake'},
+ voltmoth:{love:'ridgeZing',dislike:['cinderPepper','tallyBread'],poison:'cinderBake'},
+ thunderveil:{love:'ridgeZing',dislike:['cinderPepper','tallyBread'],poison:'cinderBake'},
+ gloamlet:{love:'veilTruffle',dislike:['heartCherry','candleMelon'],poison:'heartRoast'},
+ vesperling:{love:'veilTruffle',dislike:['heartCherry','candleMelon'],poison:'heartRoast'},
+ umbralisk:{love:'veilTruffle',dislike:['heartCherry','candleMelon'],poison:'heartRoast'},
+ hushling:{love:'tallyBiscuit',dislike:['lullDumpling','inkMash'],poison:'lullPudding'},
+ murkowl:{love:'tallyBiscuit',dislike:['lullDumpling','inkMash'],poison:'lullPudding'},
+ duskwarden:{love:'tallyBiscuit',dislike:['lullDumpling','inkMash'],poison:'lullPudding'},
+ backlink:{love:'inkCandy',dislike:['ridgeJerky','reedComb'],poison:'ridgeZing'},
+ noodlefin:{love:'lullPudding',dislike:['candleFish','nullCream'],poison:'candleMelon'},
+ pipsprout:{love:'cinderPepper',dislike:['tallyBiscuit','gloamBroth'],poison:'tallyBread'},
+ zapbean:{love:'inkMash',dislike:['cinderBake','tallyBiscuit'],poison:'cinderPepper'},
+ shellby:{love:'gloamBroth',dislike:['inkCandy','lullDumpling'],poison:'inkMash'},
+ cindergourd:{love:'candleMelon',dislike:['nullBowl','gloamPlum'],poison:'nullCream'},
+ cinderbun:{love:'ridgeJerky',dislike:['cinderBake','tallyBiscuit'],poison:'cinderPepper'},
+ gloamgem:{love:'heartRoast',dislike:['nullBowl','candleMelon'],poison:'nullCream'},
+ wickle:{love:'veilMush',dislike:['gloamBroth','nullCream'],poison:'gloamPlum'},
+ moonmoth:{love:'candleFish',dislike:['nullCream','gloamPlum'],poison:'nullBowl'},
+ sailfang:{love:'heartCherry',dislike:['lullPudding','ridgeZing'],poison:'lullDumpling'},
+ skybeak:{love:'nullCream',dislike:['cinderBake','tallyBiscuit'],poison:'cinderPepper'},
+ geodrake:{love:'tallyBiscuit',dislike:['reedComb','ridgeZing'],poison:'reedLoaf'},
+ ashmere:{love:'reedLoaf',dislike:['tallyBread','gloamBroth'],poison:'tallyBiscuit'},
+ jaxen:{love:'ridgeZing',dislike:['cinderPepper','tallyBread'],poison:'cinderBake'},
+ nought:{love:'nullCream',dislike:['heartCherry','inkCandy'],poison:'heartRoast'},
+ lacuna:{love:'nullCream',dislike:['heartCherry','inkCandy'],poison:'heartRoast'},
+ nadirax:{love:'nullCream',dislike:['heartCherry','inkCandy'],poison:'heartRoast'},
+ mawkin:{love:'veilMush',dislike:['inkCandy','heartCherry'],poison:'inkMash'},
+ gulfmaw:{love:'veilMush',dislike:['inkCandy','heartCherry'],poison:'inkMash'},
+ blank:{love:'nullBowl',dislike:['heartCherry','inkMash'],poison:'heartRoast'},
+ erasure:{love:'nullBowl',dislike:['heartCherry','inkMash'],poison:'heartRoast'},
+ absentee:{love:'gloamBroth',dislike:['inkCandy','heartRoast'],poison:'inkMash'},
+ penumbit:{love:'nullCream',dislike:['candleMelon','heartRoast'],poison:'candleFish'},
+ furtivore:{love:'nullCream',dislike:['candleMelon','heartRoast'],poison:'candleFish'},
+ ambushade:{love:'nullCream',dislike:['candleMelon','heartRoast'],poison:'candleFish'},
+ mimmock:{love:'veilMush',dislike:['heartCherry','candleFish'],poison:'heartRoast'},
+ fauxlith:{love:'veilMush',dislike:['heartCherry','candleFish'],poison:'heartRoast'},
+ glimpsel:{love:'tallyBread',dislike:['candleMelon','heartRoast'],poison:'candleFish'},
+ whittlin:{love:'ridgeJerky',dislike:['veilTruffle','reedLoaf'],poison:'veilMush'},
+ kinpost:{love:'ridgeJerky',dislike:['veilTruffle','reedLoaf'],poison:'veilMush'},
+ totemarch:{love:'ridgeJerky',dislike:['veilTruffle','reedLoaf'],poison:'veilMush'},
+ hoblet:{love:'cinderBake',dislike:['veilTruffle','reedLoaf'],poison:'veilMush'},
+ ingleward:{love:'cinderBake',dislike:['veilTruffle','reedLoaf'],poison:'veilMush'},
+ cairnold:{love:'gloamPlum',dislike:['veilMush','reedComb'],poison:'veilTruffle'},
+ capling:{love:'ridgeZing',dislike:['gloamBroth','tallyBread'],poison:'gloamPlum'},
+ puffgill:{love:'ridgeZing',dislike:['gloamBroth','tallyBread'],poison:'gloamPlum'},
+ myconarch:{love:'ridgeZing',dislike:['gloamBroth','tallyBread'],poison:'gloamPlum'},
+ solstag:{love:'reedComb',dislike:['tallyBiscuit','gloamBroth'],poison:'tallyBread'},
+ prismit:{love:'heartCherry',dislike:['nullBowl','gloamPlum'],poison:'nullCream'},
+ candorel:{love:'heartCherry',dislike:['nullBowl','gloamPlum'],poison:'nullCream'},
+ meridawn:{love:'heartCherry',dislike:['nullBowl','gloamPlum'],poison:'nullCream'},
+ shivlet:{love:'candleFish',dislike:['cinderBake','veilTruffle'],poison:'cinderPepper'},
+ rimewraith:{love:'candleFish',dislike:['cinderBake','veilTruffle'],poison:'cinderPepper'},
+ hoarmourn:{love:'candleFish',dislike:['cinderBake','veilTruffle'],poison:'cinderPepper'},
+ droopkin:{love:'gloamBroth',dislike:['cinderPepper','veilTruffle'],poison:'cinderBake'},
+ barrowroot:{love:'gloamBroth',dislike:['cinderPepper','veilTruffle'],poison:'cinderBake'},
+ gutterglim:{love:'ridgeZing',dislike:['cinderPepper','veilTruffle'],poison:'cinderBake'},
+ lubdub:{love:'nullCream',dislike:['lullPudding','ridgeZing'],poison:'lullDumpling'},
+ thrummox:{love:'nullCream',dislike:['lullPudding','ridgeZing'],poison:'lullDumpling'},
+ cardiarch:{love:'nullCream',dislike:['lullPudding','ridgeZing'],poison:'lullDumpling'},
+ swornet:{love:'heartRoast',dislike:['lullDumpling','ridgeZing'],poison:'lullPudding'},
+ tithewing:{love:'heartRoast',dislike:['lullDumpling','ridgeZing'],poison:'lullPudding'},
+ ichorn:{love:'nullBowl',dislike:['lullPudding','ridgeJerky'],poison:'lullDumpling'},
+ scrivlet:{love:'inkMash',dislike:['reedLoaf','ridgeJerky'],poison:'reedComb'},
+ marginalia:{love:'inkMash',dislike:['reedLoaf','ridgeJerky'],poison:'reedComb'},
+ signet:{love:'cinderBake',dislike:['reedComb','ridgeJerky'],poison:'reedLoaf'},
+ tocklet:{love:'tallyBread',dislike:['inkCandy','lullPudding'],poison:'inkMash'},
+ mainspring:{love:'tallyBread',dislike:['inkCandy','lullPudding'],poison:'inkMash'},
+ tallywall:{love:'nullBowl',dislike:['lullDumpling','inkMash'],poison:'lullPudding'},
+ lullamb:{love:'lullDumpling',dislike:['nullCream','candleFish'],poison:'nullBowl'},
+ nodwool:{love:'lullDumpling',dislike:['nullCream','candleFish'],poison:'nullBowl'},
+ reverram:{love:'lullDumpling',dislike:['nullCream','candleFish'],poison:'nullBowl'},
+ fibbit:{love:'ridgeJerky',dislike:['nullCream','candleFish'],poison:'nullBowl'},
+ mirajack:{love:'ridgeJerky',dislike:['nullCream','candleFish'],poison:'nullBowl'}
+};
 const MEDALS=[
  {id:'hatch',i:'🥚',n:'First hatch',d:'Something is alive because of you.',f:s=>s.stats.hatched>=1},
  {id:'five',i:'📖',n:'Five kinds',d:'Own five different species.',f:s=>Object.keys(s.owned).length>=5},
@@ -1164,7 +1491,7 @@ const MEDALS=[
 /* Each species that evolves carries its own evoLv and evoBond (155-level scale) in species.js.
    A school can add one flavoured condition on top. Progress lives on the creature (c.ev) and
    starts again from zero each time it evolves. Built: Dream, Blood, Order, Shadow, Chaos, Void, Light.
-   Rune waits on the school moves, Hollow on the care statuses; Ancestral and Wild wait for regions.
+   Rune waits on the school moves, Hollow on the care statuses. Ancestral and Wild use regions (B5).
    The numbers are starting values for the simulator pass. */
 const EVO_COND={
  dream:{k:'sleep',need:{1:24,2:60}},   // hours actually asleep (counted until it wakes)
@@ -1173,8 +1500,15 @@ const EVO_COND={
  shadow:{k:'night',need:{1:3,2:5}},    // level-ups after dark at or above its evolution level
  chaos:{k:'luck',need:{1:8,2:8}},      // once level and bond are met, each win has a 1 in N chance
  void:{k:'away',need:{1:7,2:14}},      // days in a row left in the Den, out of the party and not at home (best stretch)
- light:{k:'light',need:{1:1,2:1}}      // favourite food discovered, and it evolves in daylight (8 am to 5 pm)
+ light:{k:'light',need:{1:1,2:1}},     // favourite food discovered, and it evolves in daylight (8 am to 5 pm)
+ ancestral:{k:'homeb',need:{1:25,2:50}}, // battles fought to the end (won or lost) in its home region, with it in the party
+ wild:{k:'roam',need:{1:3,2:6}}        // different regions where it was in the party for a wild encounter
 };
+/* Home region per school, from the approved continent page. Used only while a region lacks its own sc
+   (the region data model adds sc to every region); a region's sc always wins. */
+const EVO_HOME={wild:['reed','Reedbank'],ancestral:['cinder','Cinder Flats'],hollow:['gloam','Gloam Marsh'],chaos:['ridge','Stormcrown Ridge'],
+ order:['tallyholm','Tallyholm'],rune:['inkfells','The Inkfells'],dream:['lullmere','Lullmere'],blood:['heartmoor','Heartmoor'],
+ void:['nullreach','The Nullreach'],light:['candlecoast','Candlecoast'],shadow:['veilwood','Veilwood']};
 /* The 1.x rule (one level and bond per stage, on the old 30-level scale). Kept only so a creature that
    had already met it when 2.0 arrived can still evolve. Nothing new is judged by it. */
 const EVO_OLD={1:{lv:10,bond:30},2:{lv:22,bond:60}};
@@ -1219,14 +1553,18 @@ const PLAY_RULES={
 };
 /* ============ state ============ */
 const KEY='gloamlings.v1';  // storage key stays put; the save's own version is S.v
-const SAVE_V=4;
-/* v1: level cap 30. v2: level cap 155 (levels carry over unchanged). v3: learned moves and an equipped four. v4: play state (per-game high scores, daily glint cap, favourites found). A save from a newer game is left as it is. */
+const SAVE_V=5;
+/* v1: level cap 30. v2: level cap 155 (levels carry over unchanged). v3: learned moves and an equipped four. v4: play state (per-game high scores, daily glint cap, favourites found). v5: 2.0 regions (Wave B step: cleared flags normalised; the food rework adds its snack conversion here). A save from a newer game is left as it is. */
 function migrate(s){if(!s||typeof s!=='object')return s;const v=s.v||1;if(v>SAVE_V)return s;
   if(v<2){for(const c of s.crea||[]){c.lv=clamp(Math.floor(+c.lv||1),1,MAX_LV);c.xp=Math.max(0,+c.xp||0)}}
   if(v<3){for(const c of s.crea||[]){if(c&&SP[c.sp])ensureMoves(c)}}
   if(v<4){s.play=s.play||{hi:{},gl:0,glDay:'',loved:{}}}
+  if(v<5){/* region ids reed, cinder, gloam, ridge are unchanged, so cleared flags carry over as they are; only the shape is checked */
+    if(!s.cleared||typeof s.cleared!=='object')s.cleared={};for(const k in s.cleared)if(!s.cleared[k])delete s.cleared[k];
+    /* food rework: old snack conversion is foodMigrate (js/food.js), run on every load just below: it only rewrites keys that are no longer foods, so a v5 save made before it shipped converts too */}
   /* evolution progress (no version bump: it only fills in creatures that lack it, so it composes with other steps) */
   for(const c of s.crea||[])if(c&&SP[c.sp])evT(c);
+  foodMigrate(s);/* food rework: old snacks and favourites (js/food.js), same no-bump pattern */
   s.v=SAVE_V;return s}
 let S=null;
 function fresh(){return {v:SAVE_V,glints:30,inv:{berry:4,bun:1,charm:2},crea:[],active:null,party:[],seen:{},owned:{},cleared:{},stats:{wins:0,hatched:0,evolves:0,plays:0,fed:0},day:'',streak:null,errand:null,eggs:[],bed:false,last:Date.now(),sound:true,music:false,onboard:false,medals:{},saved:0,silasNote:'',play:{hi:{},gl:0,glDay:'',loved:{}}}}
@@ -1238,7 +1576,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S&&S.on
 /* ============ creature logic ============ */
 const byId=id=>S.crea.find(c=>c.id===id);
 const act=()=>byId(S.active);
-function newCreature(sp,lv=1,extra={}){const c=Object.assign({id:uid(),sp,name:SP[sp].n,lv,xp:0,belly:80,joy:70,energy:90,bond:5,sleeping:false,born:Date.now(),ev:evNew(),fav:pick(['berry','stew','bun','snEmber','snMoss','snTide','snSpark','snDusk']),favKnown:false},extra);ensureMoves(c);S.owned[sp]=1;S.seen[sp]=1;return c}
+function newCreature(sp,lv=1,extra={}){const c=Object.assign({id:uid(),sp,name:SP[sp].n,lv,xp:0,belly:80,joy:70,energy:90,bond:5,sleeping:false,born:Date.now(),ev:evNew(),fav:tasteOf(sp).love,favKnown:false},extra);ensureMoves(c);S.owned[sp]=1;S.seen[sp]=1;return c}
 /* learned: every move it knows; moves: the (up to) four it takes into battle. A save without them gets
    the moves its level would have taught, with its old automatic four equipped. */
 function ensureMoves(c){const all=learnedBy(c.sp,c.lv);if(!Array.isArray(c.learned))c.learned=[];c.learned=c.learned.filter(k=>MV[k]);for(const k of all)if(!c.learned.includes(k))c.learned.push(k);
@@ -1265,10 +1603,66 @@ function moodOf(c){const m=Math.min(c.belly,c.joy,c.energy);
 function giveXp(c,amt){const out=[];ensureMoves(c);if(c.lv>=MAX_LV)return out;c.xp+=amt;while(c.lv<MAX_LV&&c.xp>=xpNeed(c.lv)){c.xp-=xpNeed(c.lv);c.lv++;out.push('lv');evoLevelled(c);const ml=learnset(c.sp).filter(x=>x[0]===c.lv&&learnMove(c,x[1])).map(x=>mvName(x[1],c.sp));if(ml.length)out.push('learn:'+ml.join(', '))}if(c.lv>=MAX_LV)c.xp=0;return out}
 function checkMedals(){let n=0;for(const m of MEDALS){if(!S.medals[m.id]&&m.f(S)){S.medals[m.id]=Date.now();toast(m.i+' Medal: '+m.n);n++}}if(n)save()}
 
+/* ============ food: tastes, feeding, markets, drops (2.0) ============ */
+/* Data: FOOD, TASTE_FX, OLD_SNACK (data/foods.js) and TASTE (data/tastes.js).
+   The Field Guide keeps what you've learned per species in S.tastes[species][food] = reaction. */
+const foodRegionN=id=>{const r=REGIONS.find(z=>z.id===id);return r?r.n:id};
+const foodRegionOrder=()=>REGIONS.filter(r=>r.sc).map(r=>r.id);/* chain order */
+function tasteOf(sp){return TASTE[sp]||{love:'reedComb',dislike:[],poison:null}}
+function homeRegionOf(sp){const s=SP[sp],r=s&&REGIONS.find(z=>z.sc===s.sc);return r?r.id:null}
+function reactionOf(sp,k){const t=tasteOf(sp);if(t.love===k)return 'love';if(t.poison===k)return 'poison';if(t.dislike.includes(k))return 'dislike';
+  if(FOOD[k]&&FOOD[k].r&&FOOD[k].r===homeRegionOf(sp))return 'like';return 'neutral'}
+const tasteBook=()=>S.tastes||(S.tastes={});
+const knownTaste=(sp,k)=>(tasteBook()[sp]||{})[k]||null;
+function learnTaste(sp,k,r){const b=tasteBook();(b[sp]=b[sp]||{})[k]=r;
+  if(r==='love')for(const c of S.crea)if(c.sp===sp)c.favKnown=true}
+const tasteChip=r=>r?`<span class="chip taste ${r}">${TASTE_FX[r].i} ${TASTE_FX[r].lbl}</span>`:'';
+/* feeds one creature from the pantry; returns its line, or null if it was not hungry */
+function feedOne(c,k){const f=FOOD[k];if(!f||c.belly>=96||!(S.inv[k]>0))return null;
+  S.inv[k]--;evoCared(c);c.fav=tasteOf(c.sp).love;const r=reactionOf(c.sp,k),x=TASTE_FX[r];
+  const dn=(v,amt)=>Math.max(Math.min(x.floor,v),v+amt);/* a bad meal stops at the floor, never lifts a value under it */
+  c.belly=Math.min(100,c.belly+(x.belly!=null?x.belly:f.belly));
+  if(x.joy<0)c.joy=dn(c.joy,x.joy);else c.joy=Math.min(100,c.joy+f.joy+x.joy);/* disliked food gives none of its own joy */
+  if(x.energy)c.energy=dn(c.energy,x.energy);
+  c.bond=clamp(c.bond+x.bond,0,100);learnTaste(c.sp,k,r);S.stats.fed++;
+  return pick(FEED_LINE[r])}
+const FEED_LINE={
+ love:['That is its favourite. It looks personally vindicated.','Its favourite. It ate the crumbs, then the plate, then looked at you.'],
+ like:['A taste of home. It approves.','Right at home with that one.'],
+ neutral:['Nom.','Eaten. No review given.'],
+ dislike:['It ate it, but it wants you to know it ate it under protest.','A full belly and a long look. Not that one again.'],
+ poison:['That did not agree with it. At all. It needs a lie down.','It went a funny colour. Noted: never that again.']
+};
+/* pantry foods grouped for a sheet: staples, then each region in chain order */
+function foodGroups(keys){const g=[],st=keys.filter(k=>!FOOD[k].r);if(st.length)g.push(['Staples',st]);
+  for(const id of foodRegionOrder()){const ks=keys.filter(k=>FOOD[k].r===id);if(ks.length)g.push([foodRegionN(id),ks])}return g}
+const foodGroupHtml=(keys,row)=>foodGroups(keys).map(([h,ks])=>`<div class="fgh">${esc(h)}</div>${ks.map(row).join('')}`).join('');
+/* a region's market: its REGIONS `market` list if filled in, else every food grown there */
+function marketOf(id){const r=REGIONS.find(z=>z.id===id);return r&&Array.isArray(r.market)&&r.market.length?r.market.filter(k=>FOOD[k]):Object.keys(FOOD).filter(k=>FOOD[k].r===id)}
+const regionOpenById=id=>regionOpen(REGIONS.find(z=>z.id===id),S.cleared);
+/* one of the region's foods after a won wild fight, hearty more often; returns a line for the victory card */
+function foodDrop(z){if(!z||Math.random()>=FOOD_DROP)return '';const ks=marketOf(z.id);if(!ks.length)return '';
+  const k=Math.random()<.65?(ks.find(x=>FOOD[x].k==='hearty')||ks[0]):pick(ks);S.inv[k]=(S.inv[k]||0)+1;return `Found some local produce: ${FOOD[k].i} ${FOOD[k].n}.`}
+/* Field Guide: what you've learned about a species' tastes */
+function tasteNote(sp){const b=tasteBook()[sp]||{},ks=Object.keys(b).filter(k=>FOOD[k]);
+  if(!ks.length)return '<p class="center muted" style="font-size:13px">Tastes: nothing learned yet. Feed one and find out.</p>';
+  const order=['love','like','neutral','dislike','poison'];ks.sort((a,c)=>order.indexOf(b[a])-order.indexOf(b[c]));
+  return `<div class="center" style="font-size:13px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0">${ks.map(k=>`<span class="chip taste ${b[k]}">${FOOD[k].i} ${FOOD[k].n}: ${TASTE_FX[b[k]].lbl}</span>`).join('')}</div>`}
+/* Old saves: snacks convert to the nearest school food, and every creature takes its species' favourite.
+   No version bump: it only rewrites keys that are no longer foods, so it composes with any migrate step.
+   A creature that had found its old favourite keeps favKnown (Light evolution progress), and the guide learns the new one. */
+function foodMigrate(s){if(!s||typeof s!=='object')return s;const inv=s.inv||(s.inv={});
+  for(const o in OLD_SNACK)if(inv[o]){inv[OLD_SNACK[o]]=(inv[OLD_SNACK[o]]||0)+inv[o];delete inv[o]}else if(o in inv)delete inv[o];
+  const book=s.tastes||(s.tastes={});
+  for(const c of s.crea||[]){if(!c||!SP[c.sp])continue;const love=tasteOf(c.sp).love;
+    if(c.fav!==love){c.fav=love;if(c.favKnown)(book[c.sp]=book[c.sp]||{})[love]='love'}
+    else if(c.favKnown&&!(book[c.sp]||{})[love])(book[c.sp]=book[c.sp]||{})[love]='love';
+    if((book[c.sp]||{})[love]==='love')c.favKnown=true}
+  return s}
 /* ============ evolution ============ */
 /* Requirements per species (evoLv, evoBond) plus the school's condition from EVO_COND.
    Progress sits on the creature as c.ev and is reset when it evolves. */
-function evNew(){return {sleep:0,wins:0,care:0,careBest:0,careDay:0,night:0,luck:0,home:Date.now(),awayBest:0,seen:{},grand:false}}
+function evNew(){return {sleep:0,wins:0,care:0,careBest:0,careDay:0,night:0,luck:0,home:Date.now(),awayBest:0,homeB:0,roam:{},seen:{},grand:false}}
 /* A creature without c.ev comes from a save made before evolution requirements existed.
    If it had already met the 1.x rule for its stage, it keeps the right to evolve (grand).
    Fields added later are filled in so older c.ev objects keep working. */
@@ -1283,6 +1677,11 @@ const atHome=c=>S.party.includes(c.id)||c.id===S.active;
    stretch (or the one that just ended, if it was brought home since the last tick). */
 function awayDays(c){const t=evT(c);return Math.max(t.awayBest,(Date.now()-t.home)/864e5)}
 const isDaylight=()=>dayPhase()==='day';
+/* regions: the region list is REGIONS once the region data model lands, ZONES until then */
+const evRegions=()=>typeof REGIONS!=='undefined'?REGIONS:ZONES;
+/* home region of a school: the region whose sc matches it, else the approved page's mapping */
+function homeRegion(sc){const r=evRegions().find(z=>z.sc===sc);return r?r.id:(EVO_HOME[sc]||[])[0]||null}
+function regionName(id){const r=evRegions().find(z=>z.id===id);return r?r.n:(Object.values(EVO_HOME).find(h=>h[0]===id)||[,id])[1]}
 /* The school condition: [requirement text, progress text, met, progress worth noticing].
    lvOk/bdOk are whether level and bond are already met. */
 function condRow(c,cd,L,lvOk,bdOk){const t=evT(c),N=cd.need,f1=x=>Math.floor(x*10)/10;
@@ -1293,6 +1692,8 @@ function condRow(c,cd,L,lvOk,bdOk){const t=evT(c),N=cd.need,f1=x=>Math.floor(x*1
    case 'night':return [(N===1?'A level-up':N+' level-ups')+' after dark, at level '+L+' or above',t.night+' so far',t.night>=N,t.night>=1];
    case 'luck':return ['Something unpredictable, after a win','not yet',t.luck>=1,lvOk&&bdOk];
    case 'away':{const d=awayDays(c);return [N+' days in a row left alone in the Den',f1(d)+' days at best',d>=N,d>=1]}
+   case 'homeb':{const h=regionName(homeRegion(SP[c.sp].sc));return [N+' battles in '+h+', its home ground, with it in the party',t.homeB+' so far',t.homeB>=N,t.homeB>=1]}
+   case 'roam':{const ks=Object.keys(t.roam),n=ks.length;return ['Wild encounters in '+N+' different regions, with it in the party'+(n&&n<N?' (so far: '+ks.map(regionName).join(', ')+')':''),n+' so far',n>=N,n>=1]}
    case 'light':{const ok=!!c.favKnown,day=isDaylight();return ['Its favourite food found, then evolve in daylight (8 am to 5 pm)',!ok?'favourite unknown':day?'':'wait for daylight',ok&&day,ok]}
   }
   return ['','',true,false]}
@@ -1329,6 +1730,11 @@ function evoWon(c){const t=evT(c),sp=SP[c.sp];t.wins++;const cd=sp&&sp.evo&&evCo
   if(cd&&cd.k==='luck'&&!t.luck&&c.lv>=(sp.evoLv||MAX_LV)&&c.bond>=(sp.evoBond||0)&&Math.random()<1/cd.need)t.luck=1}
 function evoCared(c){const t=evT(c),d=dayNum(todayKey());if(t.careDay===d)return;t.care=t.careDay===d-1?t.care+1:1;t.careDay=d;t.careBest=Math.max(t.careBest,t.care)}
 function evoLevelled(c){const sp=SP[c.sp];if(sp&&sp.evo&&isNight()&&c.lv>=(sp.evoLv||MAX_LV))evT(c).night++}
+/* A battle fought to the end (won or lost) in region rid: party members whose home it is count one (Ancestral).
+   Fleeing doesn't count, so a battle can't be farmed by running from it. */
+function evoBattled(party,rid){for(const c of party){if(!c)continue;const sp=SP[c.sp],cd=sp&&sp.evo&&evCond(sp);if(cd&&cd.k==='homeb'&&homeRegion(sp.sc)===rid)evT(c).homeB++}}
+/* A wild encounter in region rid: every party member notes the region (Wild). */
+function evoEncounter(party,rid){if(!rid)return;for(const c of party){if(!c)continue;const sp=SP[c.sp],cd=sp&&sp.evo&&evCond(sp);if(cd&&cd.k==='roam')evT(c).roam[rid]=1}}
 /* called from tick: while in the party or at home, close any Den stretch and restart the clock */
 function evoAway(c){if(!atHome(c))return;const t=evT(c),now=Date.now();t.awayBest=Math.max(t.awayBest,(now-t.home)/864e5);t.home=now}
 function evoReset(c){c.ev=evNew()}
@@ -1447,14 +1853,9 @@ function petIt(){const c=act();petCool=Date.now();ac();if(c.sleeping){setSilas('
 const onHome=c=>view==='home'&&c===act()&&!!$('#pet');
 function feedSheet(c=act(),after){if(c.sleeping){toast(c.name+' is asleep. Wake it first.');return}
   const items=Object.keys(FOOD).filter(k=>(S.inv[k]||0)>0);
-  const el=openSheet(`<h3>Feed ${esc(c.name)}</h3>${items.length?`<div class="list">${items.map(k=>{const f=FOOD[k];return `<button class="item" data-food="${k}"><span class="ic">${f.i}</span><span><div class="nm">${f.n}</div><div class="ds">${f.d}${c.favKnown&&c.fav===k?' <b>Its favourite.</b>':''}</div></span><span class="ct">×${S.inv[k]}</span></button>`}).join('')}</div>`:`<p class="muted">The pantry is empty. The Shop sells food. Sorry.</p>`}<div style="height:12px"></div><button class="btn grow" style="width:100%" data-close>Close</button>`);
+  const el=openSheet(`<h3>Feed ${esc(c.name)}</h3>${items.length?`<div class="list">${foodGroupHtml(items,k=>{const f=FOOD[k];return `<button class="item" data-food="${k}"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${f.n} ${tasteChip(knownTaste(c.sp,k))}</div><div class="ds">${f.d}</div></span><span class="ct">×${S.inv[k]}</span></button>`})}</div>`:`<p class="muted">The pantry is empty. The Shop sells food. Sorry.</p>`}<div style="height:12px"></div><button class="btn grow" style="width:100%" data-close>Close</button>`);
   el.addEventListener('click',e=>{const b=e.target.closest('[data-food]');if(b){feed(b.dataset.food,c);el.close();after&&after()}if(e.target.closest('[data-close]'))el.close()})}
-/* feeds one creature from the pantry; returns its line, or null if it was not hungry */
-function feedOne(c,k){const f=FOOD[k];if(c.belly>=96||!(S.inv[k]>0))return null;
-  S.inv[k]--;evoCared(c);c.belly=Math.min(100,c.belly+f.belly);c.joy=Math.min(100,c.joy+f.joy);c.bond=Math.min(100,c.bond+.6);let msg='Nom.';
-  if(f.t&&f.t===SP[c.sp].t){c.joy=Math.min(100,c.joy+10);c.bond=Math.min(100,c.bond+1);msg='Right at home with that one.'}
-  if(c.fav===k){c.joy=Math.min(100,c.joy+14);c.bond=Math.min(100,c.bond+2);c.favKnown=true;msg='That is its favourite. It looks personally vindicated.'}
-  S.stats.fed++;return msg}
+/* feedOne (one creature, one food, its taste reaction) lives in js/food.js */
 function feed(k,c=act()){if(c.belly>=96){if(onHome(c))setSilas(c.name+' is full. Forcing food on it is how rumours start.');toast('Not hungry right now.');return}
   const msg=feedOne(c,k);SFX.eat();toast(msg);save();
   if(onHome(c)){hearts(3);hop();setSilas(msg);paintHome();setTemp('eating',2400)}else paintHome();checkMedals()}
@@ -1468,7 +1869,7 @@ function careParty(){const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(
    <div class="list" style="margin-bottom:12px">${ps.map(c=>{const w=careState(c);return `<div class="item"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':moodOf(c).k)}</span><span class="grow"><div class="nm">${esc(c.name)} <span class="pw ${w.k}" style="font-size:12px">${w.i?w.i+' ':''}${w.l}</span></div><div class="ds mono">Belly ${Math.round(c.belly)} · Joy ${Math.round(c.joy)} · Energy ${Math.round(c.energy)}</div></span></div>`}).join('')}</div>
    <button class="btn pri" style="width:100%" data-petall ${awake.length?'':'disabled'}>${ICON.play}Pet everyone awake (${awake.length})</button>
    <h3 style="font-size:16px;margin:14px 0 8px">Feed everyone</h3>
-   ${!hungry.length?`<p class="muted">Nobody awake is hungry.</p>`:items.length?`<p class="muted" style="margin:0 0 8px;font-size:13px">One each for the ${hungry.length} hungry, hungriest first.</p><div class="list">${items.map(k=>{const f=FOOD[k],n=Math.min(S.inv[k],hungry.length);return `<button class="item" data-feedall="${k}"><span class="ic">${f.i}</span><span><div class="nm">${f.n}</div><div class="ds">Feeds ${n} of ${hungry.length}</div></span><span class="ct">×${S.inv[k]}</span></button>`}).join('')}</div>`:`<p class="muted">The pantry is empty. The Shop sells food.</p>`}
+   ${!hungry.length?`<p class="muted">Nobody awake is hungry.</p>`:items.length?`<p class="muted" style="margin:0 0 8px;font-size:13px">One each for the ${hungry.length} hungry, hungriest first.</p><div class="list">${foodGroupHtml(items,k=>{const f=FOOD[k],n=Math.min(S.inv[k],hungry.length),bad=hungry.filter(c=>['dislike','poison'].includes(knownTaste(c.sp,k))).length;return `<button class="item" data-feedall="${k}"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${f.n}</div><div class="ds">Feeds ${n} of ${hungry.length}${bad?` · <span class="taste-warn">${bad} won’t like it</span>`:''}</div></span><span class="ct">×${S.inv[k]}</span></button>`})}</div>`:`<p class="muted">The pantry is empty. The Shop sells food.</p>`}
    <div style="height:12px"></div><button class="btn" style="width:100%" data-close>Close</button>`);
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}
     if(e.target.closest('[data-petall]')){const n=ps.filter(petOne).length;SFX.pet();if(view==='home'&&act()&&!act().sleeping){hearts(2);hop()}toast(n===1?'Petted.':`Petted all ${n}. Nobody was left out.`);save();el.close();paintHome();return}
@@ -1488,7 +1889,7 @@ async function evolve(){const c=act(),from=c.sp,to=SP[from].evo;ac();
 
 /* ============ DEN ============ */
 const EGG_H={wild:6,boss:8};
-function maybeEgg(kind,z){S.eggs=S.eggs||[];if(S.eggs.length>=3||Math.random()>(kind==='boss'?.6:.12))return null;let pool=(z.sp||[]).filter(id=>SP[id].s===1&&!SP[id].legend);if(!pool.length)pool=ORDER.filter(id=>SP[id].s===1&&!SP[id].legend);const e={id:uid(),sp:pick(pool),at:Date.now()+EGG_H[kind]*3.6e6,ping:false};S.eggs.push(e);return e}
+function maybeEgg(kind,z){S.eggs=S.eggs||[];if(S.eggs.length>=3||Math.random()>(kind==='boss'?.6:.12))return null;const e={id:uid(),sp:spawnEgg(z,{time:new Date(),cleared:S.cleared}),at:Date.now()+EGG_H[kind]*3.6e6,ping:false};S.eggs.push(e);return e}
 function timeLeft(ms){const tm=Math.max(1,Math.ceil(ms/6e4)),h=Math.floor(tm/60),mi=tm%60;return h>0?h+'h '+mi+'m':mi+'m'}
 function paintEggs(){const el=$('#eggs');if(!el||view!=='den')return;const es=S.eggs||[];if(!es.length){el.innerHTML='';return}const now=Date.now();
   el.innerHTML=`<div class="sectionh"><h2 style="font-size:17px">Eggs</h2><span class="muted">${es.length}/3 · species is a surprise</span></div><div class="grid" style="margin-bottom:16px">${es.map(e=>{const left=e.at-now,ready=left<=0;return `<button class="cc" data-egg2="${e.id}" ${ready?'':'disabled'} style="align-items:center;text-align:center"><div style="width:64px">${eggArt(SP[e.sp].t,ready)}</div><div class="nm">${ready?'Ready to hatch':'Unknown egg'}</div><span class="mt">${ready?'Tap to hatch':timeLeft(left)+' left'}</span></button>`}).join('')}</div>`}
@@ -1573,7 +1974,10 @@ function movePicker(c,onClose){ensureMoves(c);const fresh=new Set(c.newMv||[]);d
   paint();return el}
 /* ============ SHOP ============ */
 function renderShop(m){
-  const rows=Object.keys(FOOD).map(k=>{const f=FOOD[k];return `<div class="item"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${f.n}</div><div class="ds">${f.d}</div></span><span class="mono muted">×${S.inv[k]||0}</span><button class="btn sm" data-buy="${k}" ${S.glints<f.price?'disabled':''}><i class="glint"></i>${f.price}</button></div>`}).join('');
+  const row=k=>{const f=FOOD[k];return `<div class="item"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${f.n}</div><div class="ds">${f.d}</div></span><span class="mono muted">×${S.inv[k]||0}</span><button class="btn sm" data-buy="${k}" ${S.glints<f.price?'disabled':''}><i class="glint"></i>${f.price}</button></div>`};
+  /* staples everywhere, then each open region's market (per region, so a city market can slot in later) */
+  const markets=foodRegionOrder().filter(regionOpenById).map(id=>[foodRegionN(id),marketOf(id)]).filter(x=>x[1].length);
+  const rows=`<div class="fgh">Staples</div>${Object.keys(FOOD).filter(k=>!FOOD[k].r).map(row).join('')}${markets.map(([n,ks])=>`<div class="fgh">${esc(n)} market</div>${ks.map(row).join('')}`).join('')}<div class="fgh">Supplies</div>`;
   m.innerHTML=`<div class="sectionh"><h2>Shop</h2><span class="muted">The stall keeper is a heron. It sighs a lot.</span></div>
    <div class="list">${rows}
    <div class="item"><span class="ic">🧿</span><span class="grow"><div class="nm">Coax Charm</div><div class="ds">Used in a wild encounter. Works best on tired creatures.</div></span><span class="mono muted">×${S.inv.charm||0}</span><button class="btn sm" data-buy="charm" ${S.glints<25?'disabled':''}><i class="glint"></i>25</button></div>
@@ -1594,17 +1998,17 @@ function renderGuide(m){
    <div class="row" style="gap:8px"><button class="btn sm" id="expSave">Export save</button><button class="btn sm" id="impSave">Import save</button></div>
    <div style="margin-top:18px"><button class="btn sm ghost" id="reset">Start over</button></div>`;
   $('#expSave').onclick=exportSave;$('#impSave').onclick=importSave;
-  $('#tcG').onclick=()=>showSchools();$('#gg').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const sp=SP[b.dataset.g];openSheetSimple(`<div class="big-sprite" style="width:min(50%,200px)">${draw(b.dataset.g,'ok')}</div><h3 class="center">${sp.n}</h3><div class="center" style="margin:6px 0">${scTag(sp.sc)} <span class="muted" style="font-size:12.5px">${TNAME[sp.t]}-touched${sp.rar?' · '+sp.rar:''}</span></div><p class="center muted">${sp.lore}</p>${sp.legend?'<p class="center" style="font-size:13px;color:#e8c36a"><b>Legendary.</b> Does not evolve. Coax Charms do not work on it.</p>':''}<p class="center muted" style="font-size:13px">${sp.evo?'Evolves into '+(S.seen[sp.evo]?SP[sp.evo].n:'something you haven’t met')+'.':'Final form.'}</p>`)};
+  $('#tcG').onclick=()=>showSchools();$('#gg').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const sp=SP[b.dataset.g];openSheetSimple(`<div class="big-sprite" style="width:min(50%,200px)">${draw(b.dataset.g,'ok')}</div><h3 class="center">${sp.n}</h3><div class="center" style="margin:6px 0">${scTag(sp.sc)} <span class="muted" style="font-size:12.5px">${TNAME[sp.t]}-touched${sp.rar?' · '+sp.rar:''}</span></div><p class="center muted">${sp.lore}</p>${tasteNote(b.dataset.g)}${sp.legend?'<p class="center" style="font-size:13px;color:#e8c36a"><b>Legendary.</b> Does not evolve. Coax Charms do not work on it.</p>':''}<p class="center muted" style="font-size:13px">${sp.evo?'Evolves into '+(S.seen[sp.evo]?SP[sp.evo].n:'something you haven’t met')+'.':'Final form.'}</p>`)};
   $('#reset').onclick=function(){if(this.dataset.s){try{localStorage.removeItem(KEY)}catch(e){}S=fresh();save();location.reload()}else{this.dataset.s=1;this.textContent='Tap again. This erases everything.';this.classList.remove('ghost')}}}
 /* ---- move a save between devices (no backend): copy a code, paste it elsewhere ---- */
-const SAVE_TAG='GLOAM1:';  // code format marker, not the save version; codes hold v1 or v2 saves
+const SAVE_TAG='GLOAM1:';  // code format marker, not the save version; codes hold any save from v1 up to SAVE_V
 function saveCode(){return SAVE_TAG+btoa(unescape(encodeURIComponent(JSON.stringify(S))))}
 function parseSaveCode(txt){
   txt=String(txt||'').replace(/\s+/g,'');
   if(!txt)return {err:'Paste a save code first.'};
   if(!txt.startsWith(SAVE_TAG))return {err:'That is not a Gloamlings save code.'};
   let r;try{r=JSON.parse(decodeURIComponent(escape(atob(txt.slice(SAVE_TAG.length)))))}catch(e){return {err:'That code is damaged or incomplete. Copy it again in full.'}}
-  if(!r||typeof r!=='object'||![1,2,3].includes(r.v)||!Array.isArray(r.crea)||!r.crea.length||!r.onboard||typeof r.glints!=='number'||!r.inv||!r.seen||!r.owned)return {err:'That code is not a usable Gloamlings save.'};
+  if(!r||typeof r!=='object'||!(Number.isInteger(r.v)&&r.v>=1&&r.v<=SAVE_V)||!Array.isArray(r.crea)||!r.crea.length||!r.onboard||typeof r.glints!=='number'||!r.inv||!r.seen||!r.owned)return {err:'That code is not a usable Gloamlings save.'};
   return {save:migrate(r)}}
 function exportSave(){
   save();const code=saveCode();
@@ -1622,25 +2026,79 @@ function importSave(){
       S=Object.assign(fresh(),p.save);S.saved=Date.now();catchUp();save();el.close();route('home');toast('Save imported.')}})}
 function openSheetSimple(h){const el=openSheet(h+'<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-close>Close</button></div>');el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()})}
 
+/* ============ spawn engine (B3) ============ */
+/* Who turns up in the wild, and at what level. Pure: everything comes in as arguments or from the data
+   globals (SP, REGIONS, SPAWN_MIX, RARITY, SPAWN_TUNE, MAX_LV; data/regions.js and data/spawn-tune.js), nothing reads S or the clock.
+
+   spawnOdds(region, {time, cleared}) -> [{id, sc, grp, p, lv:[lo,hi], gate}]   p sums to 1
+   spawnWild(region, {time, cleared, rng}) -> {sp, lv}
+   spawnEgg(region, {time, cleared, rng}) -> species id (first stage only)
+
+   region: a region object or its id. time: a Date, an hour (0-23), or 'day' / 'night'.
+   cleared: the save's cleared map ({regionId: 1}). rng: () => [0,1), defaults to Math.random.
+
+   How the odds are built:
+   1. Groups. The region's school gets SPAWN_MIX.dom (or the region's own mix), split over its creatures.
+      Bordering regions' schools share .nb equally, every other school shares .far equally.
+   2. Within a school, a creature's weight is RARITY[its rarity] x SPAWN_TUNE.stage[its stage].
+   3. Evolution gate. An evolved form (stage 2 or 3) only spawns once the boss of the region whose band
+      holds its evolution level is beaten, and then at that level or higher. Gating is wild only:
+      owned creatures still evolve whenever they qualify.
+   4. Time of day multiplies school weights (night: Shadow, Hollow, Dream; day: Light, Wild), and the
+      region's own day/night list favours those creatures. Then everything is normalised.
+   extra adds species to the region's own school group; ban removes species everywhere.
+   Legendaries and specials never come from here: their roll stays in trials.js. */
+
+const spRegions=()=>REGIONS;
+/* A region with every field the engine reads. Fields on the object passed in win (so today's ZONES bands
+   and day/night lists are used); missing ones come from the region model or the local copy. */
+function spRegion(r){const id=typeof r==='string'?r:r.id,base=spRegions().find(x=>x.id===id)||{},o=typeof r==='string'?{}:r;
+  const g=k=>o[k]!==undefined?o[k]:base[k];
+  return {id,sc:g('sc')||null,lv:g('lv')||[1,1],nb:g('nb')||[],mix:g('mix')||null,extra:g('extra')||[],ban:g('ban')||[],day:g('day')||[],night:g('night')||[]}}
+const spMix=r=>r.mix||SPAWN_MIX;
+const spRar=id=>RARITY[SP[id].rar]||RARITY[SPAWN_TUNE.rarDefault]||1;
+function spNight(t){if(t==='night')return true;if(t==='day'||t==null)return false;const h=typeof t==='number'?t:t.getHours();return h>=17||h<5}
+/* The level an evolved form needs before it can be wild: its earlier form's evoLv, or the stage minimum. */
+function spEvoLv(id){const sp=SP[id];if(sp.s<2)return 0;for(const k in SP)if(SP[k].evo===id&&SP[k].evoLv)return SP[k].evoLv;return (typeof EVO_WILD_MIN!=='undefined'&&EVO_WILD_MIN[sp.s])||0}
+/* The chain region whose band holds level L; its boss gates creatures that evolve at L. */
+function spGateRegion(L){return L?spRegions().find(r=>r.ord&&!r.locked&&r.lv[0]<=L&&L<=r.lv[1])||null:null}
+const spWildable=id=>SP[id]&&!SP[id].legend&&!SP[id].special;
+function spawnOdds(region,o={}){const r=spRegion(region),cl=o.cleared||{},night=spNight(o.time),T=SPAWN_TUNE,mix=spMix(r),ban=new Set(r.ban);
+  const schools=[...new Set(Object.keys(SP).filter(spWildable).map(id=>SP[id].sc))];
+  const nbSc=[...new Set(r.nb.map(n=>(spRegions().find(x=>x.id===n)||{}).sc).filter(s=>s&&s!==r.sc))];
+  const grpOf=s=>s===r.sc?'dom':nbSc.includes(s)?'nb':'far';
+  const top=typeof MAX_LV!=='undefined'?MAX_LV:155,fav=new Set(night?r.night:r.day),tm=T.time[night?'night':'day']||{};
+  /* eligible creatures, by school; extra joins the region's own school */
+  const by={};
+  const add=(id,sc,extra)=>{if(!spWildable(id)||ban.has(id))return;const e=spEvoLv(id),gr=spGateRegion(e);if(gr&&!cl[gr.id])return;
+    const lo=Math.min(top,Math.max(r.lv[0],e)),hi=Math.min(top,Math.max(r.lv[1],e+T.gateSpread));
+    (by[sc]=by[sc]||[]).push({id,sc:SP[id].sc,w:spRar(id)*(T.stage[SP[id].s]||1)*(fav.has(id)?T.favour:1),lv:[lo,hi],gate:gr?gr.id:null,extra})};
+  for(const id of Object.keys(SP))add(id,SP[id].sc,false);
+  for(const id of r.extra)if(SP[id]&&!(by[r.sc]||[]).some(x=>x.id===id)){add(id,r.sc||SP[id].sc,true)}
+  /* group shares split evenly over the schools that have anyone eligible; an empty group's share drops out */
+  const live=schools.concat(r.sc&&!schools.includes(r.sc)?[r.sc]:[]).filter(s=>by[s]&&by[s].length);
+  const nIn=g=>live.filter(s=>grpOf(s)===g).length,out=[];
+  for(const s of live){const g=grpOf(s),share=mix[g]/nIn(g)*(tm[s]||1),sum=by[s].reduce((a,x)=>a+x.w,0);
+    for(const x of by[s])out.push({id:x.id,sc:x.sc,grp:x.extra?'extra':g,p:share*x.w/sum,lv:x.lv,gate:x.gate})}
+  const tot=out.reduce((a,x)=>a+x.p,0)||1;out.forEach(x=>x.p/=tot);
+  return out.sort((a,b)=>b.p-a.p)}
+function spDraw(list,rng){let u=(rng||Math.random)(),last=null;for(const x of list){last=x;if((u-=x.p)<0)return x}return last}
+const spRoll=(lo,hi,rng)=>lo+Math.floor((rng||Math.random)()*(hi-lo+1));
+function spawnWild(region,o={}){const x=spDraw(spawnOdds(region,o),o.rng);if(!x)return null;return {sp:x.id,lv:spRoll(x.lv[0],x.lv[1],o.rng)}}
+/* Eggs: first-stage creatures from the same odds, renormalised. Falls back to any first stage. */
+function spawnEgg(region,o={}){let l=spawnOdds(region,o).filter(x=>SP[x.id].s===1);
+  if(!l.length)l=Object.keys(SP).filter(id=>spWildable(id)&&SP[id].s===1).map(id=>({id,p:1}));
+  const t=l.reduce((a,x)=>a+x.p,0);return spDraw(l.map(x=>({id:x.id,p:x.p/t})),o.rng).id}
 /* ============ TRIALS ============ */
-function zoneOpen(i){return i===0||S.cleared[ZONES[i-1].id]}
-function renderTrials(m){
-  const lead=S.crea.find(c=>c.id===S.party[0])||act();
-  m.innerHTML=`<div class="sectionh"><h2>Trials</h2><span class="muted">Lead: ${esc(lead.name)} · Lv ${lead.lv}</span></div><div class="zones">${ZONES.map((z,i)=>{const open=zoneOpen(i);const done=S.cleared[z.id];return `<div class="card zone ${open?'':'locked'}" style="background:linear-gradient(135deg,${z.bg[0]}33,var(--panel) 60%)"><div class="zt"><h3>${z.n}</h3><span class="mono muted">Lv ${z.lv[0]}–${z.lv[1]}</span></div><div class="muted">${z.d}</div>
-    <div class="row" style="gap:6px">${[...new Set(z.sp.slice(0,6).map(s=>SP[s].sc))].map(scTag).join('')}${done?'<span class="tag" style="background:var(--good)">Cleared</span>':''}</div>
-    ${(isNight()?z.night:z.day)?`<div class="muted" style="font-size:12.5px">${isNight()?'After dark':'By day'}: more ${[...new Set(isNight()?z.night:z.day)].map(id=>S.seen[id]?SP[id].n:'???').join(', ')}</div>`:''}
-    ${open?`<div class="row"><button class="btn pri grow" data-wander="${i}">Wander</button><button class="btn grow" data-boss="${i}">${done?'Rematch':'Challenge'} ${z.boss.n}</button></div>`:`<div class="muted">Beat ${ZONES[i-1].boss.n} to open this.</div>`}</div>`}).join('')}</div>
-   <p class="muted" style="font-size:13px;margin-top:14px">Every school is strong against two schools and weak to two: see the <button class="btn sm ghost" data-web style="padding:2px 8px">School web</button>. Your party is chosen in the Den. Health restores after every fight, so nothing is lost but dignity.</p>`;
-  m.onclick=e=>{if(e.target.closest('[data-web]')){showSchools(act()&&SP[act().sp].sc);return}const w=e.target.closest('[data-wander]'),b=e.target.closest('[data-boss]');if(w)startWild(+w.dataset.wander);if(b)startBoss(+b.dataset.boss)}}
+function zoneOpen(i){return regionOpen(ZONES[i],S.cleared)}
+function renderTrials(m){renderMap(m)} /* the continent map (screens/map.js) replaces the zone list */
 const isNight=()=>{const p=dayPhase();return p==='dusk'||p==='night'};
-function wildPool(z){return z.sp.concat((isNight()?z.night:z.day)||[])}
-function wildSpec(z){const id=pick(wildPool(z)),sp=SP[id];let lv=rnd(z.lv[0],z.lv[1]);lv=Math.max(lv,Math.min(wildFloor(id),z.lv[1]));/* evolved forms sit no lower than their line evolves, capped at the zone's top until zones move to the 155 scale */return {sp:id,lv:Math.min(lv,MAX_LV)}}
+function wildSpec(z){return spawnWild(z,{time:new Date(),cleared:S.cleared})} /* odds, gates and levels: js/spawn.js */
 function legendChance(){const n=S.streak?S.streak.n:0;return Math.min(2.5,.5+.2*Math.max(0,n-1))}
 function startWild(i){fightGate('wild',()=>startWildNow(i))}
 function startWildNow(i){const z=ZONES[i];const spec=Math.random()*100<legendChance()?{sp:pick(['ashmere','jaxen']),lv:Math.min(MAX_LV,Math.max(z.lv[1]+4,22))}:wildSpec(z);beginBattle({kind:'wild',zone:z,foes:[spec]})}
 const LEGEND_SILAS={ashmere:'Silas, from somewhere behind you: "Do not move. Do not blink. That is not a wild thing. That is a story, and it has noticed you."',jaxen:'Silas, from somewhere behind you: "Ah. The dark one. Do not offer it anything. It will assume the whole pantry was always its idea."'};
-function startBoss(i){fightGate('boss',()=>startBossNow(i))}
-function startBossNow(i){const z=ZONES[i];beginBattle({kind:'boss',zone:z,foes:z.boss.team.map(([sp,lv])=>({sp,lv}))})}
+function startBoss(i){bossChallenge(ZONES[i].id,-1)} /* bosses and sub-bosses: js/bosses.js */
 /* Pre-fight check for wild fights, sub-bosses and bosses: sleeping members sit out, and care problems
    (hungry, tired, sulky, groggy; see careOf) get a warning first. A party with nothing wrong goes straight in. */
 const andList=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0]||'';
@@ -1658,6 +2116,278 @@ function fightGate(kind,go){const ps=S.party.map(byId).filter(Boolean);if(!ps.le
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}
     if(e.target.closest('[data-ed]')){el.close();partyEditor();return}
     if(e.target.closest('[data-go]')){el.remove();go()}})}
+/* ============ bosses and sub-bosses (2.0) ============ */
+/* Each region has sub-bosses and a boss (data in src/data/bosses/<id>.js). Every sub-boss must be beaten before
+   the boss can be challenged. Everyone can be rematched for 40 percent of the glints. Beating a boss sets
+   S.cleared[region id], the one flag that opens the next region (zoneOpen) and that region's evolution gate
+   (the spawn engine reads the same map). Sub-boss wins live in S.subWins[region id][index]; that field is filled
+   in lazily, so it needs no save step, and a region cleared before sub-bosses existed counts them all as beaten. */
+const BOSS_REMATCH=.4;
+const bossRegions=()=>typeof REGIONS!=='undefined'?REGIONS:ZONES;
+const bossData=z=>BOSSES[z.id]||{boss:z.boss||{},subs:[]};
+const bossSubCount=z=>(bossData(z).subs||[]).length;
+/* Sub-boss lead levels: the region's subLv when the region model provides it, else spread evenly through the band */
+function bossSubLv(z,k){if(z.subLv&&z.subLv[k]!=null)return z.subLv[k];const n=bossSubCount(z);return z.lv[0]+Math.round((z.lv[1]-z.lv[0])*(k+1)/(n+1))}
+/* Pool a team is drawn from. Boss: its region's school only. Sub-boss: the region's wild list, or its school and its neighbours' schools. */
+const bossSchool=z=>{if(z.sc)return z.sc;const t=bossData(z).boss.team;return t&&t[0]&&SP[t[0][0]]?SP[t[0][0]].sc:null};/* until the region model adds sc */
+function bossPool(z,isBoss){const sc=bossSchool(z);
+  if(isBoss)return ORDER.filter(id=>SP[id].sc===sc&&!SP[id].legend);
+  if(z.sp&&z.sp.length)return z.sp.filter(id=>SP[id]&&!SP[id].legend);
+  const nbSc=(z.nb||[]).map(id=>(bossRegions().find(r=>r.id===id)||{}).sc).filter(Boolean),scs=new Set([sc,...nbSc]);
+  return ORDER.filter(id=>scs.has(SP[id].sc)&&!SP[id].legend)}
+/* A creature never sits below the level its line evolves into it: an evolved form under that level steps back to its earlier form.
+   This is what made the old bosses near-unbeatable (a Lv 8 Mossback has Mossback's stats against a Lv 8 party). */
+function bossFit(id,lv){let k=id;while(SP[k]&&SP[k].s>1&&wildFloor(k)>lv){const p=prevoOf(k);if(!p)break;k=p}return k}
+/* Placeholder team: lead level, then one and two below; prefers the most evolved form allowed at each level (a pool creature
+   too evolved for the level is fielded as its earlier form). Deterministic per character. */
+function bossAutoTeam(z,lead,isBoss,seed){const r=ptRng(seed+':team'),pool=bossPool(z,isBoss),n=isBoss||lead>=20?3:2,out=[],used=new Set();
+  for(let i=0;i<n;i++){const lv=Math.max(1,lead-i),ok=[...new Set(pool.map(id=>bossFit(id,lv)))].filter(id=>!used.has(id)&&wildFloor(id)<=lv);if(!ok.length)break;
+    const top=Math.max(...ok.map(id=>SP[id].s)),best=ok.filter(id=>SP[id].s===top),id=best[Math.floor(r()*best.length)];used.add(id);out.push([id,lv])}
+  return out}
+/* Resolve a character. k = -1 for the boss, else the sub-boss index. Returns everything the screens and the battle need. */
+function bossChar(z,k){const d=bossData(z),isBoss=k<0,c=(isBoss?d.boss:(d.subs||[])[k])||{},lead=isBoss?z.lv[1]:bossSubLv(z,k);
+  const seed=c.portrait&&c.portrait.seed?c.portrait.seed:z.id+(isBoss?'-boss':'-sub-'+k);
+  const team=(c.team&&c.team.length?c.team:bossAutoTeam(z,lead,isBoss,seed)).map(([sp,lv])=>[bossFit(sp,lv),lv]);
+  return {z,k,isBoss,n:c.n||(isBoss?'Warden of '+z.n:z.n+' challenger'+(bossSubCount(z)>1?' '+(k+1):'')),
+    title:c.title||'',rank:c.rank||(isBoss?'Region boss':'Sub-boss'),seed,parts:(c.portrait&&c.portrait.parts)||{},school:bossSchool(z),
+    team,lead,line:c.line||'',gift:isBoss?c.gift||null:null,glints:c.glints||(isBoss?Math.round(lead*11):10+Math.round(lead*4)),stub:!!c.stub||!c.n}}
+/* progress */
+function subBeaten(z,k){return !!(S.cleared[z.id]||(S.subWins&&S.subWins[z.id]&&S.subWins[z.id][k]))}
+const subsLeft=z=>Array.from({length:bossSubCount(z)},(_,k)=>k).filter(k=>!subBeaten(z,k));
+const bossBeaten=(z,k)=>k<0?!!S.cleared[z.id]:subBeaten(z,k);
+const bossName=z=>bossChar(z,-1).n;
+/* Is the evolution gate for a creature that evolves at level L open? Gate = the boss of the region whose band holds L. */
+function evoGateOpen(L){const r=bossRegions().find(r=>!r.locked&&r.lv[0]<=L&&L<=r.lv[1]);return !r||!!S.cleared[r.id]}
+
+/* ---- battle hooks (one line each in battle.js) ---- */
+const bossIntro=cfg=>cfg.who?`${cfg.who.n} wants a word. With creatures.`:`${bossName(cfg.zone)} wants a word. With creatures.`;
+const bossFoeName=b=>b.who?b.who.n:bossName(b.zone);
+function bossPay(b){const w=b.who||bossChar(b.zone,-1);return w.glints*(bossBeaten(b.zone,w.k)?BOSS_REMATCH:1)}
+/* Records the win. Returns the gift creature id on a first boss clear that carries one (the gift stays one-time), else ''. */
+function bossWin(b){const z=b.zone,w=b.who||bossChar(z,-1);
+  if(!w.isBoss){S.subWins=S.subWins||{};const m=S.subWins[z.id]=S.subWins[z.id]||{};if(!m[w.k])m[w.k]=Date.now();return ''}
+  if(S.cleared[z.id])return '';S.cleared[z.id]=Date.now();
+  if(w.gift&&!S.owned[w.gift]){const g=newCreature(w.gift,8);S.crea.push(g);if(S.party.length<3)S.party.push(g.id);return g.id}return ''}
+
+/* ---- screens ---- */
+const bossRegion=id=>bossRegions().find(r=>r.id===id);
+function bossFight(id,k){const z=bossRegion(id),w=bossChar(z,k);beginBattle({kind:'boss',zone:z,who:w,foes:w.team.map(([sp,lv])=>({sp,lv}))})}
+function bossStatus(z,k){if(bossBeaten(z,k))return {t:'Beaten · rematch',ok:true};if(k<0&&subsLeft(z).length)return {t:`Beat ${subsLeft(z).length===1?'the sub-boss':'all sub-bosses'} first`,ok:false};return {t:'Ready',ok:true}}
+/* Sub-boss and boss rows for the region sheet on the map (screens/map.js). playable: the region can be fought in today
+   (it has wild creatures); otherwise the rows show without buttons. Tapping a row opens the challenge screen. */
+function bossRowsHtml(z,playable){ptCSS();const n=bossSubCount(z);
+  const row=k=>{const w=bossChar(z,k),st=bossStatus(z,k),can=playable&&st.ok;return `<button class="item mfoe" data-bk="${k}" ${can?'':'disabled'} style="text-align:left;width:100%"><span class="ic" style="width:46px;height:55px;padding:0;overflow:hidden;border-radius:8px;flex:none">${portrait(w)}</span><span class="grow"><div class="ds" style="text-transform:uppercase;letter-spacing:.06em;font-size:11px">${esc(w.rank)}</div><div class="nm">${esc(w.n)} <span class="mono muted" style="font-size:12px">Lv ${w.lead}</span></div><div class="ds">${bossBeaten(z,k)?'✓ ':''}${playable?st.t:'Opens with the region'}</div></span></button>`};
+  return `<div class="mh">Sub-boss${n>1?'es':''} <span class="mono muted" style="font-weight:400">${n-subsLeft(z).length}/${n}</span></div><div class="list">${Array.from({length:n},(_,k)=>row(k)).join('')}</div>
+    <div class="mh">Boss</div><div class="list">${row(-1)}</div><p class="muted" style="font-size:12.5px;margin:6px 0 0">Beat every sub-boss to reach the boss. Rematches pay ${Math.round(BOSS_REMATCH*100)} percent.</p>`}
+/* Click handler for those rows; returns true when it handled the click */
+function bossRowClick(e,z,sheet){const b=e.target.closest('[data-bk]');if(!b)return false;if(!b.disabled){sheet.remove();bossChallenge(z.id,+b.dataset.bk)}return true}
+/* Challenge screen: portrait, name, title, rank, their team, the pay, and the party's care warnings */
+function bossChallenge(id,k){const z=bossRegion(id),w=bossChar(z,k),again=bossBeaten(z,k),pay=Math.round(w.glints*(again?BOSS_REMATCH:1));
+  const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(c=>!c.sleeping);
+  const warn=c=>c.sleeping?'Asleep, sits this one out':(careOf(c).filter(id=>STATUS[id].bad).map(id=>STATUS[id].i+' '+STATUS[id].lbl).join(' · ')||'Ready');
+  const bad=ps.filter(c=>c.sleeping||careOf(c).some(id=>STATUS[id].bad)).length;
+  const foe=([sp,lv])=>`<span style="display:inline-flex;flex-direction:column;align-items:center;width:64px"><span class="ic pic" style="width:52px;height:52px">${S.seen[sp]?draw(sp,'fierce'):'<span class="muted" style="font-size:24px">?</span>'}</span><span class="mono" style="font-size:11.5px">${S.seen[sp]?esc(SP[sp].n):'???'} · Lv ${lv}</span></span>`;
+  const el=openSheet(`<div style="max-width:150px;margin:0 auto 6px">${portraitCard(w)}</div>
+    ${w.line?`<p style="margin:4px 0 8px;text-align:center"><i>"${esc(w.line)}"</i></p>`:''}
+    <div class="row" style="justify-content:center;gap:6px;margin-bottom:8px">${w.team.map(foe).join('')}</div>
+    <p class="muted center" style="margin:0 0 10px;font-size:13px">${again?`Rematch pays ${pay} glints (${Math.round(BOSS_REMATCH*100)} percent).`:`Pays ${pay} glints.`}${w.isBoss&&!again?' Opens the next region.':''}</p>
+    <div class="ds" style="font-weight:600;margin-bottom:4px">${bad?'Your party: check before you go':'Your party'}</div>
+    <div class="list" style="margin-bottom:12px">${ps.map(c=>`<div class="item"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':moodOf(c).k)}</span><span class="grow"><div class="nm">${esc(c.name)} <span class="mono muted" style="font-size:12px">Lv ${c.lv}</span></div><div class="ds">${warn(c)}</div></span></div>`).join('')||'<div class="muted">Your party is empty.</div>'}</div>
+    <div class="row">${awake.length?`<button class="btn pri grow" data-go>${bad?'Challenge anyway':'Challenge'}</button>`:''}<button class="btn grow" data-ed>Edit party</button><button class="btn" data-close>Not now</button></div>`);
+  el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}
+    if(e.target.closest('[data-ed]')){el.close();partyEditor();return}
+    if(e.target.closest('[data-go]')){el.remove();bossFight(id,k)}})}
+/* ============ continent map geometry ============ */
+/* Baked from hand-placed control points that follow the approved continent schematic (A2):
+   borders are shared polylines, so neighbours meet exactly. Coordinates are in a 960 x 640 box.
+   regions: outline path and label point per region id; REGIONS[i].map can name an id here.
+   cities and landmarks are empty slots for later batches: {id, n, x, y, region}. */
+const MAP_SVG={w:960,h:640,
+ coast:"M70 215L71.4 210.8L73.2 206.8L73.9 202.3L73 198L72.3 193.6L70.6 189.6L68.7 185.6L66 182.1L64.7 178.1L64.3 174L65 169.7L63.8 165.6L62.9 161.4L60.1 158.1L59.1 154L58 150L61.9 147.2L64.2 142.9L67.9 140L70.8 136.3L74.6 133.1L75.9 128.3L76.8 123.7L78.1 119.1L77.9 114.1L80.5 109.9L81.4 105.1L84.4 101.2L88.8 99.1L92.8 96.2L95.6 92.3L98 88L103 86.1L108.4 86.3L113.6 87.2L118.6 89.1L123.1 86.7L127.6 84.2L131.3 80.3L136.4 78.7L140.2 75.4L143.9 71.9L146.1 67L150.7 64.3L155.2 61.9L160.3 61L164.7 58L170 58L175.8 59.3L181.8 59.3L186.6 62.7L190.7 67L196.4 68.9L202.3 67.7L207.9 66.3L213.1 63.6L218.7 64.8L224.4 65.9L230.3 66L235.7 63.8L240.5 60.2L243.7 55.2L249.1 52.9L255 52L260.2 51.8L264.3 48.7L269.1 47.6L274.1 47.6L279.1 47.6L283.6 45.2L288.1 43.2L292.5 40.9L297 38.9L301.5 36.7L306.3 35.4L311.4 35.8L316.5 36.8L321.2 34.7L325.4 32L330 30L334.5 31.7L339.2 33.1L342.6 36.6L346.4 39.6L350.3 42.7L352.9 47.1L357.6 48.7L362.4 49.8L367.2 49.4L372 49L376.8 49.6L381.6 49.3L386.2 47.6L391 47.5L395.1 44.7L400 44L404.6 43.4L409 45L413.1 43.1L417.6 42.2L422.3 42.4L426.4 44.6L430.6 42.5L435.2 41.9L439.8 42.2L443.7 44.7L447.9 46.3L452.4 46.2L457.2 46.7L461.5 44.5L466.3 44.9L470 48L475 51.7L480.6 54.4L486.8 52.8L492.9 54.7L498.8 57.3L505.2 56.3L510.5 52.9L516.7 51.7L520.1 46.4L525.6 43.3L530.3 39.3L535.7 36.5L541.7 39L548.2 38.2L553.9 35.6L560 34L563.5 37.1L568.1 38.5L572.3 40.6L577.1 40.2L581.7 41.9L584.7 45.6L589.5 45.5L593.9 47.2L598.4 49.2L601.9 52.5L606.8 52.8L611.3 54.7L616.1 55.5L621 55.8L625.5 53.8L630 52L633.8 52.9L637 55.2L640.9 55.5L644.6 56.3L648.1 58.3L651.6 60.2L655.5 59.6L659.5 59.7L663.4 59.2L667.1 60.2L670.9 61.1L674.8 60.1L678.6 60.3L682.4 60L686.2 60.9L690 60L696.4 61.3L702.8 63L709.5 63.4L715.3 66.8L721.7 69.1L728.4 67.6L734.8 65.5L741.5 66.6L747.4 62.6L754.5 62.6L761.3 61.4L768 63.1L773.9 59.6L780.6 57.9L785.6 53.2L790 48L796.5 49L801.3 53.4L807.5 55L812.9 58.3L818.6 61.4L825 61.9L831.2 63.1L837.3 64.5L839.8 70.8L838.7 77.4L843.5 82.2L845.4 88.7L848.9 94.4L855.2 97.1L858.6 102.5L862 108L865.5 112.8L865.7 118.8L867.8 124.2L871.8 128.5L871.8 134.2L870.3 139.8L871.5 145.4L871.2 151.1L872.7 156.6L875.4 161.5L878.9 165.9L883 169.8L883.7 175.5L886.7 180.3L889 185.3L892 190L896 193.7L898.9 198.3L899.3 203.8L901.5 208.8L902.4 214L902.1 219.3L899.5 224.2L900.1 229.8L897.3 234L895.5 238.8L894.1 243.8L891.1 247.9L889.8 253.1L886.1 256.9L882.4 260.4L880 265L881 269.2L883.6 272.7L883.5 277L882.1 281.1L882.1 285.4L883.3 289.5L886.6 292.1L888.9 295.8L891.7 298.9L895.1 301.2L899.3 302.1L902.6 304.7L906.3 306.8L908.5 310.5L910 314.4L912 318L909.1 321.2L905.4 323.4L904.6 327.8L902 331.3L898.5 333.5L894.9 335.6L891.7 338.4L887.7 339.9L886.4 343.8L885.3 347.7L883.4 351.4L881.5 355L880.8 359.1L879.9 363.2L877.5 366.7L875 370L879.8 373.2L883.7 377.4L885.4 382.9L888.4 387.9L891.3 393.1L890.7 399L889.3 404.5L889.4 410.2L889.5 415.8L891.8 420.8L891.3 426.4L893.4 431.6L896.5 436.3L897.4 441.9L901.1 446.1L905 450L904 456.2L899.6 460.7L894.7 464.2L889.2 466.8L886.3 471.8L882.2 476L881.2 481.8L877.6 486.6L874.9 492L871.2 496.8L868.5 502.4L869 508.6L868.8 514.7L871.3 520.2L869.9 526.2L872 532L868.5 536.3L864.5 540.3L859.4 543L856.7 548.2L851.6 550.8L846 551.7L841.8 555.5L836.7 558.1L832 561.1L826.6 562.4L822.7 566.5L817.4 568.5L814 573L810.3 577.3L805 579.4L800 582L793.1 582.2L786.9 585L782.5 590.2L776.8 594L770.2 592.1L763.6 593.7L757.8 597.5L750.9 597.4L744.1 599.4L737.2 597.5L732.1 592.9L726.1 589.6L719.3 590.3L713.1 592.8L706.6 591.1L700 590L694.3 592L689.6 595.7L684.9 599.2L680.4 603.1L674.5 604.1L668.6 602.9L662.7 602.3L656.9 603.9L651.4 605.9L645.5 605L639.8 606.1L634.1 604.7L628.1 605.9L623.8 610.4L617.9 611.5L612 610L606.6 606L602.3 600.9L595.7 599.8L589.1 598.6L583.8 594.7L578 591.6L574.1 586.4L570.5 581L564.2 578.9L557.9 576.8L551.3 575.9L544.7 575.6L539.5 580.2L532.9 581.9L526.2 582.5L520 585L517.8 584.4L515.7 583.6L513.6 582.6L511.4 582.1L509.1 581.7L507.1 580.6L504.9 580L502.8 579.1L500.7 578.2L498.5 577.4L496.3 576.6L494.1 576.3L492.1 575.2L489.9 574.4L487.9 573.3L486 572L483.7 573.4L481.4 574.6L479 575.7L476.3 576.2L473.7 576.4L471.1 577L468.7 578L466.1 578.5L464.1 580.2L462.3 582.2L459.9 583.4L457.9 585.1L456.3 587.2L454.5 589.1L452.4 590.8L450 592L443.3 593.6L436.5 594.4L431.2 598.6L425.6 602.6L421.5 608L417.1 613.3L411 616.5L404.5 618.7L399.7 613.2L392.9 610.8L385.6 611.9L378.9 608.9L371.9 609.2L365.7 612.6L358.6 611.3L352 614L346.6 608.1L340 603.7L332 604L324.2 602.3L319 596.2L311.4 593.6L308.5 586.3L303.8 580.1L295.7 579.1L287.9 580.9L280.1 583.7L275 590.2L267.3 590L259.6 590L252.3 587.5L245 585L238.2 586.1L231.7 584L226.1 587.7L219.8 590L213.2 591.4L206.7 589.9L200.3 588.2L194.7 584.5L189.4 580.7L182.9 579.5L177.6 575.9L172.8 571.6L166.4 571.3L160 570.5L153.9 568.7L148 566L146.1 560.2L144.1 554.4L140.4 549.4L135.4 545.7L131.3 541.4L128.2 536.2L126 530.5L122 526L116.9 522.8L112 519.1L105.9 518.3L100.6 515.2L95.5 511.8L91.8 507L86.3 504.3L82 500L82.3 492.4L86 485.7L81.6 479.3L81.6 471.6L84.1 464.6L82.8 457.3L85.8 450.7L87.5 443.7L83.1 437.8L82.5 430.4L80.4 423.4L80.9 416.2L76.7 410.4L73.9 403.7L73.3 396.5L70 390L65.7 385.6L64.3 379.7L64.5 373.6L62.4 368L58.2 363.4L56.4 357.5L58 351.5L56.4 345.4L56.3 339.5L54.4 333.8L53.7 328L54 322.1L51.7 316.7L50 311.1L49.7 304.9L46 300L48.6 294.6L51.4 289.2L56.6 286.1L61.6 282.7L63.7 276.9L67.9 272.3L68.4 266.3L67.7 260.2L68 254.4L68 248.6L65.1 243.4L64.7 237.4L64.1 231.5L66.6 226L68.6 220.6Z",
+ lake:"M480 193L483.3 195.2L487.1 196.2L490.4 198.5L492.6 201.8L496.3 202.7L500 203.5L503.7 204.8L507.4 205.7L508.6 208.9L508.6 212.3L509.8 215.5L509.7 218.8L509.3 222.2L509.6 225.6L511.1 228.7L512 232L511.6 233.8L511.6 235.6L510.9 237.2L510.1 238.8L509.6 240.5L508.9 242.1L508.4 243.8L508.1 245.6L506.5 247.2L504.7 248.6L503.2 250.2L501.6 251.9L500.1 253.5L498.5 255.2L497 256.9L495 258L491.4 256.6L487.5 256.1L484.1 254.2L480.3 253.3L476.5 253.9L472.6 254.4L468.8 254.1L464.9 253.8L464.3 250.4L462.9 247.3L461.2 244.4L459.5 241.5L457 239.3L454.7 236.8L452.2 234.6L450 232L450.5 228.7L451.8 225.7L451.2 222.4L451.4 219.1L452.5 216L452.8 212.8L453.3 209.6L453.9 206.4L456.9 204.1L460.2 202.4L463.4 200.6L466.1 198L469.8 197.5L473.4 196.4L476.4 194.2Z",
+ islands:["M946.2 300L940.9 304.6L937.3 310.1L928 311.3L919.6 309.1L911.6 305.9L909.7 300L911 293.9L919.9 291.3L928 289.6L934.1 293.4L938.9 296.1Z","M946.5 478L942.8 481.7L939.3 484.7L934 484.8L928.7 484.7L922.8 482.7L923.7 478L926.5 474.9L929.1 471.8L934 471.9L939.6 470.9L944.8 473.5Z","M38 330L37.1 335.3L35.7 342.9L30 339.9L26.1 338.8L19.5 337.9L21.6 330L22.7 324.5L25.7 320.3L30 319.1L34.8 319.1L37.7 324.2Z","M54.5 86L53.2 89.7L50.9 94.3L44 93.7L37.9 93.4L31.9 90.9L28.1 86L33.9 82L36 76.4L44 79L49.1 79.9L56.7 80.9Z","M625.8 628L621.1 630.6L617.3 632.6L612 633.4L605.9 633.3L601.5 631L596.1 628L600.8 624.8L603.8 620.9L612 620.9L618.8 622.1L623.4 624.7Z"],
+ borders:["M255 52L257.2 62L262.8 70.5L263.8 80.5L263.2 90.6L262.5 100.5L264.1 110.3L262.4 120.1L262 130L257.2 137.9L252.3 145.8L249.4 154.7L249.3 164.1L252.3 172.7L253.9 181.8L252.9 191L255 200","M470 48L472.4 57.4L474.4 66.8L478.4 75.9L485.7 82.6L486.2 92.1L489 101.3L491.8 110.4L492 120L491.6 129.4L489.8 138.6L491.4 147.9L490.9 157.3L487.1 166.1L487.2 175.7L485 184.9L480 193","M690 60L691.9 69.4L694 78.8L698.5 87.5L699.4 97.2L699 106.9L699.7 116.6L701 126.5L706 135L706.7 144.5L704.8 153.9L703.8 163.5L706.5 172.8L704.8 182.5L699.4 190.7L701.8 200.3L700 210","M880 265L867.3 264.7L854.6 265.2L842.6 260.7L830 258.7L822.2 248.5L812.4 240.2L802.2 232.3L790 228L778.3 229.5L767.1 225.9L755.7 224.1L744.6 220.8L733.3 218L721.6 218.5L710.1 215.9L700 210","M875 370L864 370.7L853.4 373.3L842.8 376.5L833.7 382.8L826.3 390.9L816.8 396.4L807.5 402L800 410L789.3 411.5L778.9 414.5L769.2 419.3L759.9 424.7L749.4 427.6L740.5 433.7L730.9 439.1L720 440","M700 590L701.7 579.8L701.1 569.6L702.2 559.4L702.2 549.1L697.4 539.8L692 530.8L692 520.3L690 510L692.6 500.5L695.5 491L697.7 481.2L696.2 471.2L702.4 463.4L710.4 457.4L716.1 449.2L720 440","M520 585L522.7 574.2L525.4 563.3L531.6 554L536.7 544.1L536.6 533L536.2 521.9L537.8 510.9L540 500L541.7 489.7L543.4 479.4L542.5 468.9L544.2 458.6L545.7 448.1L550.5 438.6L555.5 429.5L560 420","M450 592L443.8 580.2L436.5 569L433.4 556L428.2 543.7L417.3 535.9L409 525.4L399.1 516.4L392 505L385.9 490.6L379.2 476.3L367.8 465.6L356 455.2L343.6 445.7L330.2 437.6L315.6 432L300 430","M245 585L250.8 575.9L253.4 565.4L259.6 556.7L265 547.5L264.1 536.7L266.4 526.2L266.2 515.5L268 505L271.2 495.1L278 487.1L281.5 477.4L283.7 467.4L287.6 457.7L294.4 449.8L296.1 439.6L300 430","M70 390L82.3 393.7L95 395.7L107.6 393.2L120.2 391L132.8 392.5L145.5 391.9L157.9 394.4L170 398L183.6 395.6L197.4 393.9L211.2 396.3L225.1 394.9L239.1 393.3L252.1 387.6L265.9 391L280 390","M70 215L80.9 211.3L92.1 208.3L103.7 207.7L115.1 205.9L126.9 204.1L138.6 206L149.7 201.9L160 196L171.9 193.1L184.1 194.7L195.3 199.5L207.4 200.9L219.5 200.2L231.2 203.5L242.8 199.5L255 200","M255 200L261.4 209.4L269.5 217.3L277.1 225.9L287.4 231L296.5 238.1L307.2 242.6L318.7 242.6L330 245","M330 245L338.1 246.2L346.3 245.9L354.5 245.6L362.3 242.7L369.8 239.1L375.2 232.8L383.2 230.7L390 226L398 226L405.9 227.2L413.5 224.9L420.7 221.6L427.9 224.7L435.2 227.3L442.6 229.7L450 232","M330 245L328.4 254.9L323.8 263.8L323.8 273.7L325.2 283.5L320.6 292.1L318.2 301.6L314.4 310.6L312 320L307.3 328.5L304.6 337.8L302 347.1L297.5 355.7L292.3 363.9L289.8 373.4L284.5 381.5L280 390","M280 390L282.3 395.5L285.9 400.1L289.8 404.7L295.1 407.4L295.8 413.3L295.8 419.1L296.8 425L300 430","M512 232L523.7 232L534.6 227.9L544.2 221.4L555.2 217.9L566.8 216L578.1 219.1L589.3 221.8L600 226L612.7 224.9L624.8 221L637.4 219L649.7 216L662.4 213.6L674.3 208.4L687.1 210.3L700 210","M495 258L498.2 269.1L497.8 280.6L501.5 291.4L504.3 302.5L511.2 311.5L517.1 321.3L524.9 329.7L530 340L534.3 349.9L540 359L540.9 369.9L545.9 379.7L552.4 388.4L556.1 398.7L557.8 409.4L560 420","M560 420L570.9 419.1L581.5 416.5L591.4 421.4L602.6 421.7L612.8 425L621.5 431.5L630.5 437.1L640 442L650.1 441.1L660.2 441.8L670 439.2L679.9 437.5L689.7 440.1L699.8 441.8L709.9 441.3L720 440"],
+ rivers:["M236 318L241.8 325.3L249.3 330.8L257.5 335L265.6 339.5L274.3 343.2L281.6 349L291.1 348.9L300 352L309.2 357.4L315.8 365.6L324.9 371L335.2 373.4L344.1 378.8L352.6 384.6L362.4 388.1L372 392L378.7 400.2L387.5 406.1L393.9 414.5L397.6 424.4L406.6 429.6L415.1 435.6L422.6 442.8L430 450L434.7 459.6L440.1 468.9L446.4 477.5L454.3 484.8L457.3 495L459.7 505.4L463.7 515.3L468 525L470.4 531.5L473.3 537.7L476.9 543.7L482.3 548.1L483.3 554.9L486 561.3L485.3 568.1L486 575","M484 258L482.3 265.3L483 272.7L481.9 280.1L478.7 286.8L476.3 293.9L475.2 301.2L474.8 308.7L476 316L470.3 325L468.7 335.5L461.8 343.3L454.9 351.1L454.8 361.5L452.4 371.5L451.8 381.7L452 392L447.2 397.7L444.3 404.4L440.3 410.6L437.3 417.3L436.1 424.5L433.3 431.4L431.8 438.6L432 446","M790 462L783.4 467.8L777.6 474.5L774.6 482.8L770.2 490.5L764.3 497L760.9 505.1L756.5 512.6L752 520L747.4 528.4L745.2 537.8L741 546.4L736.3 554.7L732.2 563.5L726.2 571.1L720.3 578.9L712 584","M178 176L178.5 167.9L181.1 160.3L179.7 152.3L180.1 144.3L185.5 138.3L191.4 132.8L195.9 125.9L198 118L201 111L206.3 105.6L209.2 98.7L210.3 91.2L213 84.2L214.2 76.9L214 69.4L214 62","M770 170L775.9 177.1L783.9 181.6L791.7 186.2L798.4 192.3L806.6 196.3L814.8 200.1L823.2 203.9L830 210L835.9 214L842.1 217.4L848.4 220.8L853.4 226L859.7 229.7L867 230.7L872.6 235.2L878 240"],
+ regions:{
+  inkfells:{d:"M70 215L71.4 210.8L73.2 206.8L73.9 202.3L73 198L72.3 193.6L70.6 189.6L68.7 185.6L66 182.1L64.7 178.1L64.3 174L65 169.7L63.8 165.6L62.9 161.4L60.1 158.1L59.1 154L58 150L61.9 147.2L64.2 142.9L67.9 140L70.8 136.3L74.6 133.1L75.9 128.3L76.8 123.7L78.1 119.1L77.9 114.1L80.5 109.9L81.4 105.1L84.4 101.2L88.8 99.1L92.8 96.2L95.6 92.3L98 88L103 86.1L108.4 86.3L113.6 87.2L118.6 89.1L123.1 86.7L127.6 84.2L131.3 80.3L136.4 78.7L140.2 75.4L143.9 71.9L146.1 67L150.7 64.3L155.2 61.9L160.3 61L164.7 58L170 58L175.8 59.3L181.8 59.3L186.6 62.7L190.7 67L196.4 68.9L202.3 67.7L207.9 66.3L213.1 63.6L218.7 64.8L224.4 65.9L230.3 66L235.7 63.8L240.5 60.2L243.7 55.2L249.1 52.9L255 52L257.2 62L262.8 70.5L263.8 80.5L263.2 90.6L262.5 100.5L264.1 110.3L262.4 120.1L262 130L257.2 137.9L252.3 145.8L249.4 154.7L249.3 164.1L252.3 172.7L253.9 181.8L252.9 191L255 200L242.8 199.5L231.2 203.5L219.5 200.2L207.4 200.9L195.3 199.5L184.1 194.7L171.9 193.1L160 196L149.7 201.9L138.6 206L126.9 204.1L115.1 205.9L103.7 207.7L92.1 208.3L80.9 211.3Z",label:[148,128]},
+  tallyholm:{d:"M255 52L260.2 51.8L264.3 48.7L269.1 47.6L274.1 47.6L279.1 47.6L283.6 45.2L288.1 43.2L292.5 40.9L297 38.9L301.5 36.7L306.3 35.4L311.4 35.8L316.5 36.8L321.2 34.7L325.4 32L330 30L334.5 31.7L339.2 33.1L342.6 36.6L346.4 39.6L350.3 42.7L352.9 47.1L357.6 48.7L362.4 49.8L367.2 49.4L372 49L376.8 49.6L381.6 49.3L386.2 47.6L391 47.5L395.1 44.7L400 44L404.6 43.4L409 45L413.1 43.1L417.6 42.2L422.3 42.4L426.4 44.6L430.6 42.5L435.2 41.9L439.8 42.2L443.7 44.7L447.9 46.3L452.4 46.2L457.2 46.7L461.5 44.5L466.3 44.9L470 48L472.4 57.4L474.4 66.8L478.4 75.9L485.7 82.6L486.2 92.1L489 101.3L491.8 110.4L492 120L491.6 129.4L489.8 138.6L491.4 147.9L490.9 157.3L487.1 166.1L487.2 175.7L485 184.9L480 193L476.4 194.2L473.4 196.4L469.8 197.5L466.1 198L463.4 200.6L460.2 202.4L456.9 204.1L453.9 206.4L453.3 209.6L452.8 212.8L452.5 216L451.4 219.1L451.2 222.4L451.8 225.7L450.5 228.7L450 232L442.6 229.7L435.2 227.3L427.9 224.7L420.7 221.6L413.5 224.9L405.9 227.2L398 226L390 226L383.2 230.7L375.2 232.8L369.8 239.1L362.3 242.7L354.5 245.6L346.3 245.9L338.1 246.2L330 245L318.7 242.6L307.2 242.6L296.5 238.1L287.4 231L277.1 225.9L269.5 217.3L261.4 209.4L255 200L252.9 191L253.9 181.8L252.3 172.7L249.3 164.1L249.4 154.7L252.3 145.8L257.2 137.9L262 130L262.4 120.1L264.1 110.3L262.5 100.5L263.2 90.6L263.8 80.5L262.8 70.5L257.2 62Z",label:[360,128]},
+  lullmere:{d:"M470 48L475 51.7L480.6 54.4L486.8 52.8L492.9 54.7L498.8 57.3L505.2 56.3L510.5 52.9L516.7 51.7L520.1 46.4L525.6 43.3L530.3 39.3L535.7 36.5L541.7 39L548.2 38.2L553.9 35.6L560 34L563.5 37.1L568.1 38.5L572.3 40.6L577.1 40.2L581.7 41.9L584.7 45.6L589.5 45.5L593.9 47.2L598.4 49.2L601.9 52.5L606.8 52.8L611.3 54.7L616.1 55.5L621 55.8L625.5 53.8L630 52L633.8 52.9L637 55.2L640.9 55.5L644.6 56.3L648.1 58.3L651.6 60.2L655.5 59.6L659.5 59.7L663.4 59.2L667.1 60.2L670.9 61.1L674.8 60.1L678.6 60.3L682.4 60L686.2 60.9L690 60L691.9 69.4L694 78.8L698.5 87.5L699.4 97.2L699 106.9L699.7 116.6L701 126.5L706 135L706.7 144.5L704.8 153.9L703.8 163.5L706.5 172.8L704.8 182.5L699.4 190.7L701.8 200.3L700 210L687.1 210.3L674.3 208.4L662.4 213.6L649.7 216L637.4 219L624.8 221L612.7 224.9L600 226L589.3 221.8L578.1 219.1L566.8 216L555.2 217.9L544.2 221.4L534.6 227.9L523.7 232L512 232L511.1 228.7L509.6 225.6L509.3 222.2L509.7 218.8L509.8 215.5L508.6 212.3L508.6 208.9L507.4 205.7L503.7 204.8L500 203.5L496.3 202.7L492.6 201.8L490.4 198.5L487.1 196.2L483.3 195.2L480 193L485 184.9L487.2 175.7L487.1 166.1L490.9 157.3L491.4 147.9L489.8 138.6L491.6 129.4L492 120L491.8 110.4L489 101.3L486.2 92.1L485.7 82.6L478.4 75.9L474.4 66.8L472.4 57.4Z",label:[590,122]},
+  heartmoor:{d:"M690 60L696.4 61.3L702.8 63L709.5 63.4L715.3 66.8L721.7 69.1L728.4 67.6L734.8 65.5L741.5 66.6L747.4 62.6L754.5 62.6L761.3 61.4L768 63.1L773.9 59.6L780.6 57.9L785.6 53.2L790 48L796.5 49L801.3 53.4L807.5 55L812.9 58.3L818.6 61.4L825 61.9L831.2 63.1L837.3 64.5L839.8 70.8L838.7 77.4L843.5 82.2L845.4 88.7L848.9 94.4L855.2 97.1L858.6 102.5L862 108L865.5 112.8L865.7 118.8L867.8 124.2L871.8 128.5L871.8 134.2L870.3 139.8L871.5 145.4L871.2 151.1L872.7 156.6L875.4 161.5L878.9 165.9L883 169.8L883.7 175.5L886.7 180.3L889 185.3L892 190L896 193.7L898.9 198.3L899.3 203.8L901.5 208.8L902.4 214L902.1 219.3L899.5 224.2L900.1 229.8L897.3 234L895.5 238.8L894.1 243.8L891.1 247.9L889.8 253.1L886.1 256.9L882.4 260.4L880 265L867.3 264.7L854.6 265.2L842.6 260.7L830 258.7L822.2 248.5L812.4 240.2L802.2 232.3L790 228L778.3 229.5L767.1 225.9L755.7 224.1L744.6 220.8L733.3 218L721.6 218.5L710.1 215.9L700 210L701.8 200.3L699.4 190.7L704.8 182.5L706.5 172.8L703.8 163.5L704.8 153.9L706.7 144.5L706 135L701 126.5L699.7 116.6L699 106.9L699.4 97.2L698.5 87.5L694 78.8L691.9 69.4Z",label:[790,150]},
+  nullreach:{d:"M880 265L881 269.2L883.6 272.7L883.5 277L882.1 281.1L882.1 285.4L883.3 289.5L886.6 292.1L888.9 295.8L891.7 298.9L895.1 301.2L899.3 302.1L902.6 304.7L906.3 306.8L908.5 310.5L910 314.4L912 318L909.1 321.2L905.4 323.4L904.6 327.8L902 331.3L898.5 333.5L894.9 335.6L891.7 338.4L887.7 339.9L886.4 343.8L885.3 347.7L883.4 351.4L881.5 355L880.8 359.1L879.9 363.2L877.5 366.7L875 370L864 370.7L853.4 373.3L842.8 376.5L833.7 382.8L826.3 390.9L816.8 396.4L807.5 402L800 410L789.3 411.5L778.9 414.5L769.2 419.3L759.9 424.7L749.4 427.6L740.5 433.7L730.9 439.1L720 440L709.9 441.3L699.8 441.8L689.7 440.1L679.9 437.5L670 439.2L660.2 441.8L650.1 441.1L640 442L630.5 437.1L621.5 431.5L612.8 425L602.6 421.7L591.4 421.4L581.5 416.5L570.9 419.1L560 420L557.8 409.4L556.1 398.7L552.4 388.4L545.9 379.7L540.9 369.9L540 359L534.3 349.9L530 340L524.9 329.7L517.1 321.3L511.2 311.5L504.3 302.5L501.5 291.4L497.8 280.6L498.2 269.1L495 258L497 256.9L498.5 255.2L500.1 253.5L501.6 251.9L503.2 250.2L504.7 248.6L506.5 247.2L508.1 245.6L508.4 243.8L508.9 242.1L509.6 240.5L510.1 238.8L510.9 237.2L511.6 235.6L511.6 233.8L512 232L523.7 232L534.6 227.9L544.2 221.4L555.2 217.9L566.8 216L578.1 219.1L589.3 221.8L600 226L612.7 224.9L624.8 221L637.4 219L649.7 216L662.4 213.6L674.3 208.4L687.1 210.3L700 210L710.1 215.9L721.6 218.5L733.3 218L744.6 220.8L755.7 224.1L767.1 225.9L778.3 229.5L790 228L802.2 232.3L812.4 240.2L822.2 248.5L830 258.7L842.6 260.7L854.6 265.2L867.3 264.7Z",label:[700,318]},
+  veilwood:{d:"M875 370L879.8 373.2L883.7 377.4L885.4 382.9L888.4 387.9L891.3 393.1L890.7 399L889.3 404.5L889.4 410.2L889.5 415.8L891.8 420.8L891.3 426.4L893.4 431.6L896.5 436.3L897.4 441.9L901.1 446.1L905 450L904 456.2L899.6 460.7L894.7 464.2L889.2 466.8L886.3 471.8L882.2 476L881.2 481.8L877.6 486.6L874.9 492L871.2 496.8L868.5 502.4L869 508.6L868.8 514.7L871.3 520.2L869.9 526.2L872 532L868.5 536.3L864.5 540.3L859.4 543L856.7 548.2L851.6 550.8L846 551.7L841.8 555.5L836.7 558.1L832 561.1L826.6 562.4L822.7 566.5L817.4 568.5L814 573L810.3 577.3L805 579.4L800 582L793.1 582.2L786.9 585L782.5 590.2L776.8 594L770.2 592.1L763.6 593.7L757.8 597.5L750.9 597.4L744.1 599.4L737.2 597.5L732.1 592.9L726.1 589.6L719.3 590.3L713.1 592.8L706.6 591.1L700 590L701.7 579.8L701.1 569.6L702.2 559.4L702.2 549.1L697.4 539.8L692 530.8L692 520.3L690 510L692.6 500.5L695.5 491L697.7 481.2L696.2 471.2L702.4 463.4L710.4 457.4L716.1 449.2L720 440L730.9 439.1L740.5 433.7L749.4 427.6L759.9 424.7L769.2 419.3L778.9 414.5L789.3 411.5L800 410L807.5 402L816.8 396.4L826.3 390.9L833.7 382.8L842.8 376.5L853.4 373.3L864 370.7Z",label:[800,478]},
+  candlecoast:{d:"M700 590L694.3 592L689.6 595.7L684.9 599.2L680.4 603.1L674.5 604.1L668.6 602.9L662.7 602.3L656.9 603.9L651.4 605.9L645.5 605L639.8 606.1L634.1 604.7L628.1 605.9L623.8 610.4L617.9 611.5L612 610L606.6 606L602.3 600.9L595.7 599.8L589.1 598.6L583.8 594.7L578 591.6L574.1 586.4L570.5 581L564.2 578.9L557.9 576.8L551.3 575.9L544.7 575.6L539.5 580.2L532.9 581.9L526.2 582.5L520 585L522.7 574.2L525.4 563.3L531.6 554L536.7 544.1L536.6 533L536.2 521.9L537.8 510.9L540 500L541.7 489.7L543.4 479.4L542.5 468.9L544.2 458.6L545.7 448.1L550.5 438.6L555.5 429.5L560 420L570.9 419.1L581.5 416.5L591.4 421.4L602.6 421.7L612.8 425L621.5 431.5L630.5 437.1L640 442L650.1 441.1L660.2 441.8L670 439.2L679.9 437.5L689.7 440.1L699.8 441.8L709.9 441.3L720 440L716.1 449.2L710.4 457.4L702.4 463.4L696.2 471.2L697.7 481.2L695.5 491L692.6 500.5L690 510L692 520.3L692 530.8L697.4 539.8L702.2 549.1L702.2 559.4L701.1 569.6L701.7 579.8Z",label:[610,520]},
+  gloam:{d:"M520 585L517.8 584.4L515.7 583.6L513.6 582.6L511.4 582.1L509.1 581.7L507.1 580.6L504.9 580L502.8 579.1L500.7 578.2L498.5 577.4L496.3 576.6L494.1 576.3L492.1 575.2L489.9 574.4L487.9 573.3L486 572L483.7 573.4L481.4 574.6L479 575.7L476.3 576.2L473.7 576.4L471.1 577L468.7 578L466.1 578.5L464.1 580.2L462.3 582.2L459.9 583.4L457.9 585.1L456.3 587.2L454.5 589.1L452.4 590.8L450 592L443.8 580.2L436.5 569L433.4 556L428.2 543.7L417.3 535.9L409 525.4L399.1 516.4L392 505L385.9 490.6L379.2 476.3L367.8 465.6L356 455.2L343.6 445.7L330.2 437.6L315.6 432L300 430L296.8 425L295.8 419.1L295.8 413.3L295.1 407.4L289.8 404.7L285.9 400.1L282.3 395.5L280 390L284.5 381.5L289.8 373.4L292.3 363.9L297.5 355.7L302 347.1L304.6 337.8L307.3 328.5L312 320L314.4 310.6L318.2 301.6L320.6 292.1L325.2 283.5L323.8 273.7L323.8 263.8L328.4 254.9L330 245L338.1 246.2L346.3 245.9L354.5 245.6L362.3 242.7L369.8 239.1L375.2 232.8L383.2 230.7L390 226L398 226L405.9 227.2L413.5 224.9L420.7 221.6L427.9 224.7L435.2 227.3L442.6 229.7L450 232L452.2 234.6L454.7 236.8L457 239.3L459.5 241.5L461.2 244.4L462.9 247.3L464.3 250.4L464.9 253.8L468.8 254.1L472.6 254.4L476.5 253.9L480.3 253.3L484.1 254.2L487.5 256.1L491.4 256.6L495 258L498.2 269.1L497.8 280.6L501.5 291.4L504.3 302.5L511.2 311.5L517.1 321.3L524.9 329.7L530 340L534.3 349.9L540 359L540.9 369.9L545.9 379.7L552.4 388.4L556.1 398.7L557.8 409.4L560 420L555.5 429.5L550.5 438.6L545.7 448.1L544.2 458.6L542.5 468.9L543.4 479.4L541.7 489.7L540 500L537.8 510.9L536.2 521.9L536.6 533L536.7 544.1L531.6 554L525.4 563.3L522.7 574.2Z",label:[420,330]},
+  reed:{d:"M450 592L443.3 593.6L436.5 594.4L431.2 598.6L425.6 602.6L421.5 608L417.1 613.3L411 616.5L404.5 618.7L399.7 613.2L392.9 610.8L385.6 611.9L378.9 608.9L371.9 609.2L365.7 612.6L358.6 611.3L352 614L346.6 608.1L340 603.7L332 604L324.2 602.3L319 596.2L311.4 593.6L308.5 586.3L303.8 580.1L295.7 579.1L287.9 580.9L280.1 583.7L275 590.2L267.3 590L259.6 590L252.3 587.5L245 585L250.8 575.9L253.4 565.4L259.6 556.7L265 547.5L264.1 536.7L266.4 526.2L266.2 515.5L268 505L271.2 495.1L278 487.1L281.5 477.4L283.7 467.4L287.6 457.7L294.4 449.8L296.1 439.6L300 430L315.6 432L330.2 437.6L343.6 445.7L356 455.2L367.8 465.6L379.2 476.3L385.9 490.6L392 505L399.1 516.4L409 525.4L417.3 535.9L428.2 543.7L433.4 556L436.5 569L443.8 580.2Z",label:[352,540]},
+  cinder:{d:"M245 585L238.2 586.1L231.7 584L226.1 587.7L219.8 590L213.2 591.4L206.7 589.9L200.3 588.2L194.7 584.5L189.4 580.7L182.9 579.5L177.6 575.9L172.8 571.6L166.4 571.3L160 570.5L153.9 568.7L148 566L146.1 560.2L144.1 554.4L140.4 549.4L135.4 545.7L131.3 541.4L128.2 536.2L126 530.5L122 526L116.9 522.8L112 519.1L105.9 518.3L100.6 515.2L95.5 511.8L91.8 507L86.3 504.3L82 500L82.3 492.4L86 485.7L81.6 479.3L81.6 471.6L84.1 464.6L82.8 457.3L85.8 450.7L87.5 443.7L83.1 437.8L82.5 430.4L80.4 423.4L80.9 416.2L76.7 410.4L73.9 403.7L73.3 396.5L70 390L82.3 393.7L95 395.7L107.6 393.2L120.2 391L132.8 392.5L145.5 391.9L157.9 394.4L170 398L183.6 395.6L197.4 393.9L211.2 396.3L225.1 394.9L239.1 393.3L252.1 387.6L265.9 391L280 390L282.3 395.5L285.9 400.1L289.8 404.7L295.1 407.4L295.8 413.3L295.8 419.1L296.8 425L300 430L296.1 439.6L294.4 449.8L287.6 457.7L283.7 467.4L281.5 477.4L278 487.1L271.2 495.1L268 505L266.2 515.5L266.4 526.2L264.1 536.7L265 547.5L259.6 556.7L253.4 565.4L250.8 575.9Z",label:[160,478]},
+  ridge:{d:"M70 390L65.7 385.6L64.3 379.7L64.5 373.6L62.4 368L58.2 363.4L56.4 357.5L58 351.5L56.4 345.4L56.3 339.5L54.4 333.8L53.7 328L54 322.1L51.7 316.7L50 311.1L49.7 304.9L46 300L48.6 294.6L51.4 289.2L56.6 286.1L61.6 282.7L63.7 276.9L67.9 272.3L68.4 266.3L67.7 260.2L68 254.4L68 248.6L65.1 243.4L64.7 237.4L64.1 231.5L66.6 226L68.6 220.6L70 215L80.9 211.3L92.1 208.3L103.7 207.7L115.1 205.9L126.9 204.1L138.6 206L149.7 201.9L160 196L171.9 193.1L184.1 194.7L195.3 199.5L207.4 200.9L219.5 200.2L231.2 203.5L242.8 199.5L255 200L261.4 209.4L269.5 217.3L277.1 225.9L287.4 231L296.5 238.1L307.2 242.6L318.7 242.6L330 245L328.4 254.9L323.8 263.8L323.8 273.7L325.2 283.5L320.6 292.1L318.2 301.6L314.4 310.6L312 320L307.3 328.5L304.6 337.8L302 347.1L297.5 355.7L292.3 363.9L289.8 373.4L284.5 381.5L280 390L265.9 391L252.1 387.6L239.1 393.3L225.1 394.9L211.2 396.3L197.4 393.9L183.6 395.6L170 398L157.9 394.4L145.5 391.9L132.8 392.5L120.2 391L107.6 393.2L95 395.7L82.3 393.7Z",label:[222,352]},
+  sealed:{d:"M193.5 268L188.6 275.3L188 283.8L176.7 288.3L165.3 291.2L154.8 297L141.3 296.7L130 292.2L120 287.8L110 283L108.1 275.2L98.5 268L103.8 260L115 255L116 245.3L130 243.8L142 242.3L153.6 244.3L168.1 241L175.4 248.6L188 252.2L195.4 259.5Z",label:[148,268],cloud:true}
+ },
+ glyphs:[["hedge",332,52],["hedge",308,60],["tree",557,60],["field",437,62],["tree",578,62],["field",287,69],["hedge",386,69],["tree",499,70],["stone",250,72],["heather",825,73],["tree",659,76],["stone",174,77],["ripple",614,77],["peak2",225,81],["hedge",328,82],["heather",750,82],["ripple",564,84],["heather",794,84],["hedge",468,86],["ripple",682,89],["stone",197,91],["tree",508,92],["ripple",597,92],["ripple",531,93],["stone",251,94],["hill",814,95],["stone",147,97],["stone",170,98],["heather",717,98],["heather",765,98],["hedge",293,99],["stone",116,101],["peak2",231,105],["ripple",648,110],["hill",840,110],["hill",745,111],["peak2",211,114],["heather",787,114],["heather",819,116],["peak2",94,117],["field",430,118],["hill",718,120],["stone",245,121],["tree",679,122],["ripple",530,123],["heather",763,123],["hedge",305,125],["ripple",656,130],["field",474,134],["peak2",215,135],["hill",736,135],["heather",850,137],["stone",237,141],["hedge",418,141],["tree",672,148],["field",304,150],["stone",207,157],["peak2",83,157],["tree",554,157],["hedge",467,158],["tree",530,158],["tree",638,160],["hill",732,160],["heather",860,162],["stone",103,164],["stone",228,165],["peak2",157,167],["hedge",287,168],["stone",134,169],["hedge",381,169],["stone",189,170],["tree",614,170],["field",422,172],["field",320,173],["tree",523,178],["field",357,182],["stone",213,183],["stone",109,185],["ripple",550,185],["hill",827,185],["heather",732,186],["stone",236,187],["ripple",633,187],["stone",86,188],["stone",145,191],["field",291,194],["hedge",428,194],["tree",660,196],["hedge",335,197],["field",403,198],["ripple",533,198],["heather",773,198],["tree",598,199],["field",376,200],["hill",868,203],["hill",717,203],["tree",556,206],["heather",751,209],["peak",172,211],["field",316,212],["hill",887,214],["peak",203,216],["hill",809,217],["peak",251,217],["field",359,230],["dot",573,232],["peak",93,232],["hill",826,233],["peak2",224,233],["hill",856,239],["peak",257,245],["crater",795,246],["dot",656,247],["lantern",388,247],["dot",559,250],["tuft",410,256],["peak",215,261],["tuft",455,263],["peak",81,267],["peak",251,268],["lantern",388,270],["crater",785,271],["lantern",354,271],["dot",627,272],["dot",676,280],["crater",545,282],["crater",808,288],["peak2",234,288],["peak",265,289],["peak",305,294],["peak",210,295],["crater",789,299],["tuft",338,300],["dot",838,301],["crater",869,301],["crater",584,303],["peak",285,317],["peak",188,322],["peak",116,322],["peak",165,324],["peak",265,324],["crater",635,325],["dot",568,325],["peak2",217,325],["tuft",335,326],["peak",74,328],["crater",833,336],["lantern",501,338],["tuft",366,339],["peak2",102,344],["dot",549,351],["peak2",168,352],["peak",127,354],["tuft",352,356],["crater",592,358],["tuft",501,360],["dot",638,367],["peak",79,368],["crater",769,373],["dot",569,378],["lantern",316,378],["peak2",155,378],["peak",133,378],["crater",799,383],["dot",679,383],["lantern",405,384],["tuft",339,387],["dot",707,389],["lantern",434,397],["lantern",494,398],["tuft",473,399],["pine",857,401],["crater",652,405],["dune",150,406],["crack",270,408],["crack",240,408],["crack",115,408],["crack",183,412],["tree",838,414],["lantern",374,414],["crater",729,418],["lantern",407,418],["pine",873,420],["tuft",336,426],["dune",203,426],["tuft",462,433],["tree",768,434],["tree",841,436],["candle",576,436],["tuft",504,436],["tree",818,438],["crack",278,440],["crack",188,441],["tree",787,443],["candle",615,443],["crack",238,445],["pine",742,447],["lantern",413,447],["dune",115,450],["crack",147,450],["candle",680,452],["dune",645,454],["dune",565,454],["dune",258,455],["tree",877,456],["reed",322,457],["dune",586,462],["tree",721,473],["crack",236,473],["candle",633,474],["dune",215,474],["tuft",511,475],["reed",360,475],["reed",337,475],["tree",304,477],["pine",742,479],["candle",557,480],["candle",674,480],["candle",591,482],["tuft",410,482],["crack",100,482],["tree",857,484],["dune",615,489],["crack",260,491],["candle",645,494],["tree",357,496],["tree",332,496],["candle",556,502],["pine",719,504],["reed",286,504],["crack",222,504],["tuft",523,509],["reed",380,510],["tree",346,514],["reed",309,514],["pine",817,515],["crack",142,516],["dune",250,516],["tree",771,518],["dune",663,518],["tree",739,520],["dune",173,520],["tree",839,523],["crack",225,526],["tree",709,531],["candle",550,531],["pine",790,537],["tree",813,538],["dune",187,538],["crack",149,540],["tree",295,542],["pine",762,543],["tree",722,548],["candle",682,549],["reed",413,550],["dune",249,551],["dune",591,554],["dune",621,557],["tree",797,558],["candle",544,558],["candle",645,560],["dune",226,560],["tree",754,563],["pine",775,563],["candle",667,566],["crack",203,566],["tree",287,567],["candle",575,570],["pine",715,572],["reed",425,572],["reed",266,572],["candle",605,575],["reed",362,578],["candle",683,582],["tree",321,585],["tree",403,585],["candle",651,591],["reed",347,593],["dune",626,595],["tree",382,598]],
+ cities:[],landmarks:[]
+};
+/* ============ CONTINENT MAP (Trials) ============ */
+/* The Trials tab is a map of the continent: tap a region for its sheet (Wander, sub-bosses, boss,
+   discoveries). Pinch, wheel, the +/- buttons or a double tap zoom; drag pans. Fine detail (forests,
+   peaks, marsh tufts) only draws when zoomed in. The plain region list under the map is the
+   accessibility fallback and opens the same sheets. Geometry lives in data/map-svg.js. */
+
+/* ---- region helpers (read REGIONS from data/regions.js; ZONES still carries the pools and bosses of the playable regions) ---- */
+const mapZone=r=>ZONES.find(z=>z.id===r.id)||null;
+const mapZi=r=>ZONES.findIndex(z=>z.id===r.id);
+const mapPrev=r=>{const i=REGIONS.indexOf(r);return i>0?REGIONS[i-1]:null};
+const mapRegionOpen=r=>regionOpen(r,S.cleared);
+function mapState(r){return r.locked?'sealed':S.cleared[r.id]?'cleared':mapRegionOpen(r)?'open':'locked'}
+const mapBossOf=r=>r&&r.sc?{n:bossName(r)}:null; /* characters: js/bosses.js */
+/* Who lives here, for "discovered": the spawn engine's pool when it exists, else the old zone pool,
+   else the region's own school plus its hand tweaks. */
+function mapPool(r){
+  if(typeof spawnPool==='function')return spawnPool(r);
+  const z=mapZone(r);if(z&&z.sp)return [...new Set(z.sp.concat(z.day||[],z.night||[]))];
+  if(!r.sc)return [];
+  const ban=new Set(r.ban||[]);return [...new Set(Object.keys(SP).filter(id=>SP[id].sc===r.sc&&!SP[id].legend).concat(r.extra||[]))].filter(id=>!ban.has(id))}
+const mapCol=r=>r.sc?SC[r.sc].c:'#8a93a6';
+
+/* ---- view state survives leaving and coming back to the tab ---- */
+const MAPV={k:0,tx:0,ty:0,W:0,H:0};
+const MAP_ZMAX=5,MAP_NEAR=1.7;
+
+const MAP_GLYPH={
+ peak:'<path d="M-8 5L0-7L8 5Z" fill="#7d7f8f"/><path d="M-3-2.5L0-7L3-2.5L1-1.5L0-3L-1-1.5Z" fill="#f4f4f6"/>',
+ peak2:'<path d="M-6 4L0-5L6 4Z" fill="#8a8273"/>',
+ tree:'<path d="M0 2V6" stroke="#4b3a26" stroke-width="1.6"/><circle r="4.6" cy="-1" fill="#2f6a3e"/>',
+ pine:'<path d="M0-7L5 4H-5Z" fill="#26473a"/><path d="M0 4V6.5" stroke="#3a2c1c" stroke-width="1.4"/>',
+ reed:'<path d="M-3 5Q-3 0-4-5M0 5Q0-1 1-6M3 5Q3 1 4-3" stroke="#2f6b58" stroke-width="1.3" fill="none"/><ellipse cx="1" cy="-6" rx="1.2" ry="2.4" fill="#6b4a2a"/>',
+ tuft:'<path d="M-4 3Q-3-1-5-3M0 3Q0-2 0-4M4 3Q3-1 5-3" stroke="#245a52" stroke-width="1.2" fill="none"/>',
+ lantern:'<circle r="4.5" fill="#ffd27a" opacity=".35"/><circle r="1.8" fill="#ffcf5e"/>',
+ crack:'<path d="M-6-1L-2 1L1-2L6 1" stroke="#6b3a24" stroke-width="1.2" fill="none"/>',
+ dune:'<path d="M-6 2Q0-4 6 2" stroke="#9a6a3a" stroke-width="1.3" fill="none"/>',
+ hedge:'<rect x="-6" y="-2.5" width="12" height="5" rx="2.5" fill="#2e5a3b"/>',
+ field:'<rect x="-6" y="-4" width="12" height="8" fill="none" stroke="#3a5a7a" stroke-width="1"/><path d="M-6 0H6M0-4V4" stroke="#3a5a7a" stroke-width=".7"/>',
+ stone:'<rect x="-1.8" y="-6" width="3.6" height="10" rx="1.2" fill="#5d5a7a"/><path d="M-1 -3H1M-1 0H1" stroke="#d9d4f0" stroke-width=".7"/>',
+ ripple:'<path d="M-6 0Q-3-3 0 0T6 0M-4 3Q-2 1 0 3T4 3" stroke="#5a7fb0" stroke-width="1" fill="none"/>',
+ hill:'<path d="M-7 3Q0-6 7 3Z" fill="#7a3a3a" opacity=".55"/>',
+ heather:'<circle cx="-3" r="1.4" fill="#a8507a"/><circle cx="1" cy="-2" r="1.4" fill="#a8507a"/><circle cx="3" cy="2" r="1.4" fill="#a8507a"/>',
+ crater:'<circle r="4.5" fill="none" stroke="#3b3b52" stroke-width="1.3"/><circle r="1.5" fill="#3b3b52" opacity=".6"/>',
+ dot:'<circle r="1.6" fill="#3b3b52"/>',
+ candle:'<rect x="-1.5" y="-2" width="3" height="7" fill="#f6eedc" stroke="#8a6a18" stroke-width=".6"/><circle cy="-4" r="1.6" fill="#ffb53a"/>'
+};
+
+function mapSvg(){
+  const G=MAP_SVG,rs=REGIONS.filter(r=>G.regions[r.map||r.id]);
+  const defs=`<defs><pattern id="mfog" width="130" height="86" patternUnits="userSpaceOnUse"><rect width="130" height="86" fill="#e4e9ec" opacity=".62"/><g fill="#fff"><ellipse cx="22" cy="20" rx="26" ry="10" opacity=".75"/><ellipse cx="40" cy="14" rx="14" ry="9" opacity=".7"/><ellipse cx="92" cy="54" rx="30" ry="11" opacity=".7"/><ellipse cx="74" cy="48" rx="13" ry="9" opacity=".65"/><ellipse cx="18" cy="70" rx="16" ry="6" opacity=".55"/><ellipse cx="118" cy="16" rx="12" ry="5" opacity=".5"/></g></pattern>
+    ${Object.entries(MAP_GLYPH).map(([k,v])=>`<g id="mg-${k}">${v}</g>`).join('')}</defs>`;
+  const reg=rs.map(r=>{const g=G.regions[r.map||r.id],st=mapState(r);
+    if(g.cloud)return `<g class="mrg sealed" data-r="${r.id}"><path d="${g.d}" fill="#f4f6f8" stroke="#b9c4cc" stroke-width="2"/><path d="${g.d}" fill="url(#mfog)" opacity=".9"/></g>`;
+    return `<path class="mrg ${st}" data-r="${r.id}" d="${g.d}" fill="${mapCol(r)}"/>`}).join('');
+  const fog=rs.filter(r=>!G.regions[r.map||r.id].cloud&&mapState(r)==='locked').map(r=>`<path class="mfog" d="${G.regions[r.map||r.id].d}" data-r="${r.id}"/>`).join('');
+  const gl=G.glyphs.map(([k,x,y])=>`<use href="#mg-${k}" x="${x}" y="${y}"/>`).join('');
+  return `<svg id="msvg" width="100%" height="100%" role="img" aria-label="Map of the continent. The region list below opens the same region sheets.">${defs}
+   <rect class="msea" x="-5000" y="-5000" width="10960" height="10640"/>
+   <g id="mw">
+    <g class="misl">${G.islands.map(d=>`<path d="${d}"/>`).join('')}</g>
+    <path class="mland" d="${G.coast}"/>
+    <g class="mregs">${reg}</g>
+    <g class="mriv">${G.rivers.map(d=>`<path d="${d}"/>`).join('')}</g>
+    <path class="mlake" d="${G.lake}"/>
+    <g class="dt mgl">${gl}</g>
+    <g class="mbord">${G.borders.map(d=>`<path d="${d}"/>`).join('')}</g>
+    <path class="mcoast" d="${G.coast}"/>
+    <g class="mfogs">${fog}</g>
+    <g id="mlabels">${rs.map(r=>mapLabel(r)).join('')}</g>
+   </g></svg>`}
+function mapLabel(r){const [x,y]=MAP_SVG.regions[r.map||r.id].label,st=mapState(r),num=r.ord||'';
+  const up=!!MAP_SVG.regions[r.map||r.id].cloud,ty=up?[-17,-30]:[25,38];
+  const next=st==='open'?'<circle class="mnext" r="15"/>':'';
+  const lock=st==='locked'||st==='sealed'?'<g transform="translate(9,-9)"><rect x="-4.5" y="-1.5" width="9" height="7" rx="1.5" fill="#3a4152"/><path d="M-2.6-1.5V-3.6a2.6 2.6 0 0 1 5.2 0V-1.5" stroke="#3a4152" stroke-width="1.6" fill="none"/></g>':'';
+  const done=st==='cleared'?'<g transform="translate(9,-9)"><circle r="5.5" fill="#2f8a55" stroke="#fff" stroke-width="1.2"/><path d="M-2.5 0L-.6 2L2.6-1.8" stroke="#fff" stroke-width="1.5" fill="none"/></g>':'';
+  return `<g class="mlb ${st}${up?" cloud":""}" data-r="${r.id}" data-x="${x}" data-y="${y}" transform="translate(${x},${y})"><g class="ms">${next}
+    <circle r="11" fill="${mapCol(r)}" stroke="#fff" stroke-width="2"/><text class="mn" y="4">${r.sc?num:'?'}</text>${lock}${done}
+    <text class="mt1" y="${ty[0]}">${esc(r.n)}</text><text class="mt2" y="${ty[1]}">Lv ${r.lv[0]}–${r.lv[1]}</text></g></g>`}
+
+function renderMap(m){
+  const lead=S.crea.find(c=>c.id===S.party[0])||act();
+  m.innerHTML=`<div class="sectionh"><h2>Trials</h2><span class="muted">Lead: ${esc(lead.name)} · Lv ${lead.lv}</span></div>
+   <div class="mapbox" id="mapbox">${mapSvg()}
+    <div class="mapctl"><button class="btn sm" data-z="in" aria-label="Zoom in">+</button><button class="btn sm" data-z="out" aria-label="Zoom out">−</button><button class="btn sm" data-z="fit" aria-label="Show the whole map">⤢</button></div></div>
+   <p class="muted" style="font-size:12.5px;margin:6px 2px 0">Tap a region to wander or challenge. Pinch, double tap or use + and − to zoom.</p>
+   <div class="sectionh" style="margin-top:16px"><h3 style="font-size:17px">Regions</h3><span class="muted mono" style="font-size:12px">${REGIONS.filter(r=>S.cleared[r.id]).length}/${REGIONS.filter(r=>!r.locked).length} cleared</span></div>
+   <div class="list" id="rlist">${REGIONS.map(r=>mapRow(r)).join('')}</div>
+   <p class="muted" style="font-size:13px;margin-top:14px">Every school is strong against two schools and weak to two: see the <button class="btn sm ghost" data-web style="padding:2px 8px">School web</button>. Your party is chosen in the Den. Health restores after every fight, so nothing is lost but dignity.</p>`;
+  m.onclick=e=>{if(e.target.closest('[data-web]')){showSchools(act()&&SP[act().sp].sc);return}
+    const o=e.target.closest('[data-open]');if(o)openRegion(o.dataset.open);
+    const z=e.target.closest('[data-z]');if(z){const b=$('#mapbox').getBoundingClientRect();z.dataset.z==='fit'?mapFit(true):mapZoomAt(z.dataset.z==='in'?1.6:1/1.6,b.width/2,b.height/2,true)}};
+  mapInit()}
+function mapRow(r){const st=mapState(r),lbl={open:'Open',cleared:'Cleared',locked:'Locked',sealed:'Sealed'}[st];
+  return `<button class="item mrow ${st}" data-open="${r.id}"><span class="ic mono" style="background:${mapCol(r)};color:#fff;font-weight:700">${r.ord||'?'}</span><span class="grow"><div class="nm">${esc(r.n)}</div><div class="ds">${r.sc?SC[r.sc].n+' · ':''}Lv ${r.lv[0]}–${r.lv[1]}</div></span><span class="tag mtag ${st}">${lbl}</span></button>`}
+
+/* ---- region sheet ---- */
+function openRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;
+  const st=mapState(r),z=mapZone(r),zi=mapZi(r),p=mapPrev(r);
+  const head=`<div class="mhead" style="background:linear-gradient(135deg,${mapCol(r)}55,transparent 70%)"><div class="row" style="gap:8px;align-items:center"><span class="mnum" style="background:${mapCol(r)}">${r.ord||'?'}</span><h3 style="margin:0">${esc(r.n)}</h3></div>
+    <div class="row" style="gap:6px;margin-top:6px">${r.sc?scTag(r.sc):'<span class="tag" style="background:#6b7280">No school</span>'}<span class="mono muted" style="font-size:12.5px">Lv ${r.lv[0]}–${r.lv[1]}</span>${st==='cleared'?'<span class="tag" style="background:var(--good)">Cleared</span>':''}</div>
+    <p class="muted" style="margin:8px 0 0">${esc(r.d||'')}</p></div>`;
+  let body='';
+  if(st==='sealed')body=`<p style="margin:12px 0">Sealed. The clouds don't part for anyone yet.</p>`;
+  else if(st==='locked'){const pb=mapBossOf(p);body=`<p style="margin:12px 0">Fog over everything. Beat ${pb?esc(pb.n):'the boss of '+esc(p.n)} in ${esc(p.n)} to open this.</p>
+    <div class="muted" style="font-size:13px">${r.subLv.length} sub-boss${r.subLv.length>1?'es':''} and a boss wait here.</div>`}
+  else{
+    const tw=z&&(isNight()?z.night:z.day);
+    body=`<div style="margin:12px 0 4px">${zi>=0?`<button class="btn pri" style="width:100%" data-wander>Wander</button>`:`<button class="btn" style="width:100%" disabled>Wander</button><div class="muted" style="font-size:12.5px;margin-top:4px">Wild creatures arrive here with the region update.</div>`}
+      ${tw?`<div class="muted" style="font-size:12.5px;margin-top:6px">${isNight()?'After dark':'By day'}: more ${[...new Set(tw)].map(i=>S.seen[i]?SP[i].n:'???').join(', ')}</div>`:''}</div>
+     ${bossRowsHtml(r,zi>=0)}`}
+  let disc='';
+  if(st==='open'||st==='cleared'){const pool=mapPool(r),seen=pool.filter(i=>S.seen[i]);
+    disc=`<div class="mh">Discovered here <span class="mono muted" style="font-weight:400">${seen.length}/${pool.length}</span></div>
+     <div class="mdisc">${pool.map(i=>S.seen[i]?`<div class="md" title="${esc(SP[i].n)}"><div class="pic">${draw(i,'ok')}</div><span>${esc(SP[i].n)}</span></div>`:'<div class="md unk"><div class="pic">?</div><span>???</span></div>').join('')}</div>`}
+  const el=openSheet(head+body+disc+'<div class="row" style="justify-content:center;margin-top:14px"><button class="btn" data-close>Close</button></div>');
+  el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}
+    if(e.target.closest('[data-wander]')){el.remove();startWild(zi);return}
+    if(bossRowClick(e,r,el))return})}
+
+/* ---- pan and zoom ---- */
+function mapK0(){return Math.min(MAPV.W/MAP_SVG.w,MAPV.H/MAP_SVG.h)}
+function mapClamp(){const k0=mapK0();MAPV.k=Math.max(k0,Math.min(k0*MAP_ZMAX,MAPV.k));
+  const cw=MAP_SVG.w*MAPV.k,ch=MAP_SVG.h*MAPV.k,pad=24;
+  MAPV.tx=cw<=MAPV.W?(MAPV.W-cw)/2:Math.min(pad,Math.max(MAPV.W-cw-pad,MAPV.tx));
+  MAPV.ty=ch<=MAPV.H?(MAPV.H-ch)/2:Math.min(pad,Math.max(MAPV.H-ch-pad,MAPV.ty))}
+let mapRaf=0;
+function mapApply(anim){const w=$('#mw');if(!w)return;mapClamp();
+  const svg=$('#msvg');svg.classList.toggle('anim',!!anim);
+  if(mapRaf)return;mapRaf=requestAnimationFrame(()=>{mapRaf=0;const w=$('#mw');if(!w)return;
+    w.setAttribute('transform',`translate(${MAPV.tx.toFixed(1)},${MAPV.ty.toFixed(1)}) scale(${MAPV.k.toFixed(4)})`);
+    const rel=MAPV.k/mapK0(),s=Math.min(1.25,.85+.1*rel)/MAPV.k;
+    $('#msvg').classList.toggle('near',rel>=MAP_NEAR);
+    w.querySelectorAll('.ms').forEach(g=>g.setAttribute('transform',`scale(${s.toFixed(4)})`))})}
+function mapFit(anim){MAPV.k=mapK0();MAPV.tx=MAPV.ty=0;mapApply(anim)}
+function mapZoomAt(f,x,y,anim){const k=MAPV.k,k0=mapK0(),nk=Math.max(k0,Math.min(k0*MAP_ZMAX,k*f));
+  MAPV.tx=x-(x-MAPV.tx)*nk/k;MAPV.ty=y-(y-MAPV.ty)*nk/k;MAPV.k=nk;mapApply(anim)}
+function mapInit(){const box=$('#mapbox');if(!box)return;const b=box.getBoundingClientRect();
+  const first=!MAPV.k||Math.abs(b.width-MAPV.W)>2;
+  MAPV.W=b.width;MAPV.H=b.height;if(first)MAPV.k=0;mapApply(false);mapGestures(box)}
+window.addEventListener('resize',()=>{if(view==='trials'&&$('#mapbox')){MAPV.k=0;mapInit()}});
+function mapGestures(box){
+  const pts=new Map();let start=null,pinch=null,lastTap=null,tapTimer=0;
+  const loc=e=>{const b=box.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+  box.addEventListener('pointerdown',e=>{if(e.target.closest('.mapctl'))return;box.setPointerCapture(e.pointerId);
+    const p=loc(e);pts.set(e.pointerId,p);
+    if(pts.size===1)start={p,t:Date.now(),tx:MAPV.tx,ty:MAPV.ty,moved:false,r:(e.target.closest('[data-r]')||{}).dataset};
+    if(pts.size===2){const [a,c]=[...pts.values()];pinch={d:Math.hypot(a[0]-c[0],a[1]-c[1]),k:MAPV.k,m:[(a[0]+c[0])/2,(a[1]+c[1])/2],tx:MAPV.tx,ty:MAPV.ty};if(start)start.moved=true}});
+  box.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=loc(e);pts.set(e.pointerId,p);
+    if(pinch&&pts.size>=2){const [a,c]=[...pts.values()],d=Math.hypot(a[0]-c[0],a[1]-c[1]),m=[(a[0]+c[0])/2,(a[1]+c[1])/2];
+      const nk=Math.max(mapK0(),Math.min(mapK0()*MAP_ZMAX,pinch.k*d/pinch.d));
+      MAPV.tx=m[0]-(pinch.m[0]-pinch.tx)*nk/pinch.k;MAPV.ty=m[1]-(pinch.m[1]-pinch.ty)*nk/pinch.k;MAPV.k=nk;mapApply(false);return}
+    if(start&&pts.size===1){const dx=p[0]-start.p[0],dy=p[1]-start.p[1];if(!start.moved&&Math.hypot(dx,dy)>8)start.moved=true;
+      if(start.moved){MAPV.tx=start.tx+dx;MAPV.ty=start.ty+dy;mapApply(false)}}});
+  const up=e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);pts.delete(e.pointerId);
+    if(pts.size<2)pinch=null;
+    if(pts.size===0&&start&&e.type==='pointerup'&&!start.moved&&Date.now()-start.t<500){
+      const now=Date.now();
+      if(lastTap&&now-lastTap.t<300&&Math.hypot(p[0]-lastTap.p[0],p[1]-lastTap.p[1])<36){clearTimeout(tapTimer);lastTap=null;
+        MAPV.k>=mapK0()*MAP_ZMAX*.98?mapFit(true):mapZoomAt(2,p[0],p[1],true)}
+      else{lastTap={t:now,p};const r=start.r&&start.r.r;tapTimer=setTimeout(()=>{lastTap=null;if(r)openRegion(r)},260)}}
+    if(pts.size===0)start=null;else if(pts.size===1){const [q]=[...pts.values()];start={p:q,t:0,tx:MAPV.tx,ty:MAPV.ty,moved:true}}};
+  box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+  box.addEventListener('wheel',e=>{e.preventDefault();const p=loc(e);mapZoomAt(Math.exp(-e.deltaY*.0018),p[0],p[1],false)},{passive:false})}
 /* ============ play: game registry ============ */
 /* Play launches the creature's preferred game. Each game lives in its own file under js/play/
    and registers itself:
@@ -2218,14 +2948,14 @@ function beginBattle(cfg){
   // Sleeping members sit the fight out. Care is now statuses (careApply), so the old moodOf multiplier is neutral here.
   const party=awake.map(c=>{const b=mkB(c,true);b.mood=1;careApply(b);delete c.wokeAt;return b});
   B=Object.assign({},cfg,{party,foes:cfg.foes.map(f=>mkB(f,false)),pi:0,fi:0,busy:true,over:false,xpGain:{},seenFoes:{}});
-  B.party[0].used=true;B.first=B.foes.map(f=>f.sp).find(id=>SP[id].legend&&!S.seen[id]);B.foes.forEach(f=>{S.seen[f.sp]=1});save();checkMedals();
+  if(cfg.kind==='wild')evoEncounter(all,cfg.zone&&cfg.zone.id);B.party[0].used=true;B.first=B.foes.map(f=>f.sp).find(id=>SP[id].legend&&!S.seen[id]);B.foes.forEach(f=>{S.seen[f.sp]=1});save();checkMedals();
   const z=cfg.zone,el=document.createElement('div');el.className='ov';el.id='bt';
   el.innerHTML=`<div class="bt"><div class="arena"><div class="bg" style="background:linear-gradient(180deg,${z.bg[0]},${z.bg[1]})"></div><div class="gr" style="background:${shade(z.bg[1],-.15)}"></div>
     <div class="fighter foe" id="ffoe"></div><div class="fighter me" id="fme"></div>
     <div class="hud foe" id="hfoe"></div><div class="hud me" id="hme"></div></div>
     <div class="log" id="blog" aria-live="polite"></div><div id="bmenu"></div></div>`;
   $('#layer').appendChild(el);paintB();
-  (async()=>{ac();const LG=SP[B.foes[0].sp].legend;await say(cfg.kind==='boss'?`${cfg.zone.boss.n} wants a word. With creatures.`:LG?`A legendary ${B.foes[0].name} steps out of the mist.`:`A wild ${B.foes[0].name} appears.`,LG?1500:850);if(B.first)await say(LEGEND_SILAS[B.first],3000);const cl=careLine(cur());if(cl)await say(cl,1000);B.busy=false;mainMenu()})()}
+  (async()=>{ac();const LG=SP[B.foes[0].sp].legend;await say(cfg.kind==='boss'?`${bossIntro(cfg)}`:LG?`A legendary ${B.foes[0].name} steps out of the mist.`:`A wild ${B.foes[0].name} appears.`,LG?1500:850);if(B.first)await say(LEGEND_SILAS[B.first],3000);const cl=careLine(cur());if(cl)await say(cl,1000);B.busy=false;mainMenu()})()}
 const cur=()=>B.party[B.pi],foe=()=>B.foes[B.fi];
 function hudHtml(b,showHp){const pct=Math.max(0,b.hp/b.maxHp*100);const stg=[];if(b.st.atk)stg.push('Atk '+(b.st.atk>0?'+':'')+b.st.atk);if(b.st.def)stg.push('Def '+(b.st.def>0?'+':'')+b.st.def);if(b.guard)stg.push('Guarding');return `<div class="n"><span>${esc(b.name)}</span><span class="mono">Lv${b.lv}</span></div><div class="bar ${pct<25?'low':pct<50?'mid':''}"><i style="width:${pct}%"></i></div><div class="hp mono">${showHp?`${Math.max(0,b.hp)}/${b.maxHp}`:''}</div><div class="stg">${stg.join(' · ')}</div>${stChips(b)}`}
 function paintB(){const p=cur(),f=foe();B.pm='ok';B.fm='fierce';clearFx($('#ffoe'));clearFx($('#fme'));$('#ffoe').innerHTML=draw(f.sp,'fierce');$('#fme').innerHTML=draw(p.sp,'ok');$('#hfoe').innerHTML=hudHtml(f,false)+`<div class="stg">${B.kind==='boss'?`Foe ${B.fi+1}/${B.foes.length}`:'Wild'}</div>`;$('#hme').innerHTML=hudHtml(p,true)}
@@ -2294,17 +3024,18 @@ async function doMove(a,d,mk){const m=MV[mk],aSide=a.isP?'me':'foe',dSide=a.isP?
   if(m.st)await stFromMove(a,d,m)}
 async function foeDown(){const f=foe();f.sts=[];SFX.faint();fx($('#ffoe'),'faint');await say(`${f.name} is spent.`,900);
   const xp=Math.round(foeXp(f.lv)*(B.kind==='boss'?1.6:1));B.xp=(B.xp||0)+xp;
-  if(B.fi<B.foes.length-1){B.fi++;paintB();await say(`${B.zone.boss.n} sends out ${foe().name}.`,900);B.busy=false;return mainMenu()}
+  if(B.fi<B.foes.length-1){B.fi++;paintB();await say(`${bossFoeName(B)} sends out ${foe().name}.`,900);B.busy=false;return mainMenu()}
   return victory()}
 async function playerDown(){const p=cur();p.fainted=true;p.sts=[];SFX.faint();fx($('#fme'),'faint');await say(`${p.name} can't go on.`,900);
   if(B.party.some(x=>!x.fainted)){await say('Choose who goes in.',500);$('#fme').innerHTML='';swapMenu(true);B.busy=false;
     const m=$('#bmenu');const h=m.onclick;m.onclick=async e=>{if(B.busy)return;const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;B.busy=true;m.innerHTML='';B.pi=+b.dataset.sw;cur().used=true;paintB();await say(`${cur().name}, you're up.`,700);B.busy=false;mainMenu()}}
   else return defeat()}
-async function victory(){B.over=true;$('#bmenu').innerHTML='';SFX.win();await say('Victory.',900);
-  const gl=B.kind==='boss'?(B.zone.boss.glints*(S.cleared[B.zone.id]?.4:1)):8+B.foes[0].lv*2;S.glints+=Math.round(gl);S.stats.wins++;
+async function victory(){B.over=true;evoBattled(B.party.map(bp=>byId(bp.ref.id)),B.zone&&B.zone.id);$('#bmenu').innerHTML='';SFX.win();await say('Victory.',900);
+  const gl=B.kind==='boss'?bossPay(B):8+B.foes[0].lv*2;S.glints+=Math.round(gl);S.stats.wins++;
   const msgs=[];let evo=false;
   for(const bp of B.party){const c=byId(bp.ref.id);if(!c)continue;const amt=bp.used&&!bp.fainted?B.xp:bp.used?Math.round(B.xp*.7):Math.round(B.xp*.4);if(bp.used)evoWon(c);const r=giveXp(c,amt);c.bond=Math.min(100,c.bond+(bp.used?1.2:.4));c.joy=Math.min(100,c.joy+6);c.energy=Math.max(0,c.energy-6);c.belly=Math.max(0,c.belly-5);if(r.includes('lv'))msgs.push(`${c.name} grew to level ${c.lv}.`);r.filter(x=>x.startsWith('learn:')).forEach(x=>msgs.push(`${c.name} learned ${x.slice(6)}.`));if(canEvolve(c))evo=true}
-  let gift='';if(B.kind==='boss'&&!S.cleared[B.zone.id]){S.cleared[B.zone.id]=Date.now();if(B.zone.boss.gift&&!S.owned[B.zone.boss.gift]){const g=newCreature(B.zone.boss.gift,8);S.crea.push(g);if(S.party.length<3)S.party.push(g.id);gift=g.id}}
+  if(B.kind==='wild'){const dp=foodDrop(B.zone);if(dp)msgs.push(dp)}/* food rework: local produce (js/food.js) */
+  let gift=B.kind==='boss'?bossWin(B):'';
   S.last=Date.now();save();checkMedals();
   const egg=maybeEgg(B.kind,B.zone);if(egg)save();
   $('#bt').querySelector('.bt').innerHTML=`<div class="card pad center" style="display:grid;gap:10px"><h2>${B.kind==='boss'?'Trial cleared':'Victory'}</h2><p style="margin:0">+${Math.round(gl)} glints · +${B.xp} XP</p>${msgs.length?`<div class="muted">${msgs.map(esc).join('<br>')}</div>`:''}${evo?'<div><b>Someone at home is ready to evolve.</b></div>':''}${B.party.map(bp=>byId(bp.ref.id)).filter(c=>c&&c.newMv&&c.newMv.length).map(c=>`<button class="btn sm" data-mvpick="${c.id}">${esc(c.name)} learned something new: choose moves</button>`).join('')}${egg?`<div class="card pad" style="background:var(--accent-soft)"><b>You found an egg.</b><div class="muted" style="font-size:13px">It will hatch in ${EGG_H[B.kind]} hours. Check the Den.</div></div>`:''}
@@ -2312,7 +3043,7 @@ async function victory(){B.over=true;$('#bmenu').innerHTML='';SFX.win();await sa
     <div class="row" style="justify-content:center"><button class="btn pri" id="bdone">Back to the fen</button>${B.kind==='wild'?'<button class="btn" id="bagain">Wander on</button>':''}</div></div>`;
   S.silasNote=silasLine('win');
   $('#bt').querySelectorAll('[data-mvpick]').forEach(b=>b.onclick=()=>{const c=byId(b.dataset.mvpick);if(c)movePicker(c,()=>{b.remove()})});$('#bdone').onclick=()=>{endBattle()};const ag=$('#bagain');if(ag)ag.onclick=()=>{const z=B.zone;endBattle();startWild(ZONES.indexOf(z))}}
-async function defeat(){B.over=true;$('#bmenu').innerHTML='';await say('Everyone is down.',900);
+async function defeat(){B.over=true;evoBattled(B.party.map(bp=>byId(bp.ref.id)),B.zone&&B.zone.id);$('#bmenu').innerHTML='';await say('Everyone is down.',900);
   for(const bp of B.party){const c=byId(bp.ref.id);if(c){c.joy=Math.max(0,c.joy-8)}}S.last=Date.now();S.silasNote=silasLine('lose');save();
   $('#bt').querySelector('.bt').innerHTML=`<div class="card pad center" style="display:grid;gap:10px"><h2>Not today</h2><p class="muted" style="margin:0">Silas drags you out by the collar. Nothing lost but a little joy. Feed them something, level up, try again.</p><button class="btn pri" id="bdone">Back to the fen</button></div>`;$('#bdone').onclick=endBattle}
 function endBattle(){const el=$('#bt');if(el)el.remove();B=null;if(view==='trials')renderTrials($('#view'));else route(view);checkMedals()}
@@ -2373,6 +3104,31 @@ function debugHatch(sp,lv=1){if(!SP[sp])return 'no such species: '+sp;if(S.crea.
 /* debugPortraits(48) opens a gallery of boss portraits from seeds 'boss-0'...; tap it to close. debugPortraits(48,'x') uses seeds 'x-0'... */
 function debugPortraits(n=48,pre='boss'){ptCSS();const sc=SC_ORDER,el=document.createElement('div');el.id='ptGallery';el.style.cssText='position:fixed;inset:0;z-index:99;overflow:auto;background:var(--bg);padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;align-content:start';
   el.innerHTML=Array.from({length:n},(_,i)=>portraitCard({seed:pre+'-'+i,school:sc[i%sc.length],n:pre+'-'+i,rank:i%4?'Sub-boss':'Boss',title:SC[sc[i%sc.length]].n})).join('');el.onclick=()=>el.remove();document.body.appendChild(el);return n+' portraits'}
+/* ============ debug: spawn odds ============ */
+/* debugOdds('gloam') opens the spawn odds for a region (id or chain index; default the first).
+   Pick a region, day or night, and which bosses count as beaten (your save, none, or all).
+   Not reachable from the game UI; tap Close to leave. */
+function debugOdds(r=0,time,clr='save'){const regs=spRegions().filter(x=>x.ord&&!x.locked);
+  let id=typeof r==='number'?(regs[r]||regs[0]).id:r,night=time?time==='night':spNight(new Date()),mode=clr;
+  const el=document.createElement('div');el.id='oddsView';el.style.cssText='position:fixed;inset:0;z-index:99;overflow:auto;background:var(--bg);color:var(--ink);padding:12px 12px 40px;font-size:13px';
+  const clearedFor=m=>m==='none'?{}:m==='all'?Object.fromEntries(spRegions().map(x=>[x.id,1])):(S.cleared||{});
+  const pct=p=>(p*100).toFixed(p<.01?2:1)+'%';
+  const chip=(k,v,on,lab)=>`<button class="btn sm ${on?'pri':''}" data-${k}="${v}" style="padding:3px 8px">${lab}</button>`;
+  const paint=()=>{const reg=spRegion(ZONES.find(z=>z.id===id)||id),odds=spawnOdds(reg,{time:night?'night':'day',cleared:clearedFor(mode)});
+    const grp={};odds.forEach(x=>grp[x.grp]=(grp[x.grp]||0)+x.p);
+    const bySc={};odds.forEach(x=>bySc[x.sc]=(bySc[x.sc]||0)+x.p);
+    const gated=Object.keys(SP).filter(k=>spWildable(k)&&!odds.some(x=>x.id===k)&&spGateRegion(spEvoLv(k)));
+    el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">Spawn odds</h3><button class="btn sm" data-x>Close</button></div>
+    <div class="row" style="gap:4px;flex-wrap:wrap;margin-bottom:6px">${regs.map(x=>chip('r',x.id,x.id===id,x.ord+' '+x.id)).join('')}</div>
+    <div class="row" style="gap:4px;flex-wrap:wrap;margin-bottom:10px">${chip('t','day',!night,'Day')}${chip('t','night',night,'Night')}<span style="width:8px"></span>${['save','none','all'].map(m=>chip('c',m,mode===m,{save:'Bosses: my save',none:'Bosses: none',all:'Bosses: all'}[m])).join('')}</div>
+    <div class="muted" style="margin-bottom:8px">${reg.sc?SC[reg.sc].n:'No school'} · Lv ${reg.lv[0]}–${reg.lv[1]} · groups: ${Object.entries(grp).map(([g,p])=>g+' '+pct(p)).join(', ')}</div>
+    <div class="muted" style="margin-bottom:10px">By school: ${Object.entries(bySc).sort((a,b)=>b[1]-a[1]).map(([s,p])=>SC[s].n+' '+pct(p)).join(' · ')}</div>
+    <table style="width:100%;border-collapse:collapse"><tr style="text-align:left" class="muted"><th>Creature</th><th>School</th><th>Grp</th><th style="text-align:right">Odds</th><th style="text-align:right">Lv</th></tr>
+    ${odds.map(x=>`<tr style="border-top:1px solid var(--line)"><td>${SP[x.id].n}<span class="muted"> s${SP[x.id].s} ${SP[x.id].rar||''}</span>${x.gate?` <span class="muted">⛓${x.gate}</span>`:''}</td><td>${SC[x.sc].n}</td><td>${x.grp}</td><td class="mono" style="text-align:right">${pct(x.p)}</td><td class="mono" style="text-align:right">${x.lv[0]}–${x.lv[1]}</td></tr>`).join('')}</table>
+    <p class="muted" style="margin-top:10px">Gated out (boss not beaten): ${gated.map(k=>SP[k].n+' ('+spGateRegion(spEvoLv(k)).id+')').join(', ')||'none'}</p>`};
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('x' in b.dataset){el.remove();return}
+    if(b.dataset.r)id=b.dataset.r;if(b.dataset.t)night=b.dataset.t==='night';if(b.dataset.c)mode=b.dataset.c;paint()};
+  paint();document.body.appendChild(el);return id}
 /* ============ boot ============ */
 function start(){route('home');setMusic();dailyBasket();checkMedals()}
 function boot(){
