@@ -3,18 +3,18 @@
    Nightmare hits a sleeping or drowsy target harder (vs field).
    Learnset is weakest first, because bestFour takes the last four learned. */
 Object.assign(MV,{
- dr_wisp:{n:'Mist Tap',t:'dusk',p:38,a:100,sc:'dream',tier:1},
+ dr_wisp:{n:'Mist Tap',t:'dusk',p:48,a:100,sc:'dream',tier:1},
  dr_lull:{n:'Lullaby',t:'dusk',p:0,a:70,sc:'dream',tier:1,st:{id:'sleep'},d:'Puts the foe to sleep'},
- dr_haze:{n:'Haze Wash',t:'tide',p:55,a:95,sc:'dream',tier:2,st:{id:'dr_daze',ch:25},d:'May daze'},
+ dr_haze:{n:'Haze Wash',t:'tide',p:58,a:95,sc:'dream',tier:2,st:{id:'dr_daze',ch:25},d:'May daze'},
  dr_lucid:{n:'Lucid Turn',t:'dusk',p:0,a:100,sc:'dream',tier:2,st:{id:'dr_lucid',self:true},d:'Raises aim and speed'},
- dr_drift:{n:'Drift Strike',t:'dusk',p:72,a:95,sc:'dream',tier:3,st:{id:'dr_drowse',ch:30},d:'May make drowsy'},
+ dr_drift:{n:'Drift Strike',t:'dusk',p:66,a:95,sc:'dream',tier:3,st:{id:'dr_drowse',ch:30},d:'May make drowsy'},
  dr_mirage:{n:'Mirage',t:'dusk',p:0,a:90,sc:'dream',tier:3,st:{id:'dr_daze'},d:'Dazes the foe'},
- dr_reverie:{n:'Reverie Lash',t:'tide',p:86,a:90,sc:'dream',tier:4,fx:'jinx',d:'Lowers Attack'},
+ dr_reverie:{n:'Reverie Lash',t:'tide',p:73,a:90,sc:'dream',tier:4,fx:'jinx',d:'Lowers Attack'},
  dr_lids:{n:'Heavy Lids',t:'dusk',p:0,a:95,sc:'dream',tier:4,st:{id:'dr_drowse'},d:'Makes the foe drowsy'},
- dr_phantasm:{n:'Phantasm',t:'dusk',p:100,a:90,sc:'dream',tier:5,st:{id:'dr_daze',ch:30},d:'May daze',var:{gloamgem:'Third-Eye Phantasm'}},
+ dr_phantasm:{n:'Phantasm',t:'dusk',p:80,a:90,sc:'dream',tier:5,st:{id:'dr_daze',ch:30},d:'May daze',var:{gloamgem:'Third-Eye Phantasm'}},
  dr_cradle:{n:'Cradle Song',t:'dusk',p:0,a:85,sc:'dream',tier:5,st:{id:'sleep'},d:'Puts the foe to sleep'},
- dr_nightmare:{n:'Nightmare',t:'dusk',p:125,a:85,sc:'dream',tier:6,st:{id:'dr_drowse',ch:40},vs:{sleep:1.5,dr_drowse:1.25},d:'Worse for the sleepy, may make drowsy'},
- dr_dreamfall:{n:'Dreamfall',t:'tide',p:134,a:80,sc:'dream',tier:6,st:{id:'dr_daze',ch:30},d:'May daze',var:{noodlefin:'Long Dream'}}
+ dr_nightmare:{n:'Nightmare',t:'dusk',p:93,a:85,sc:'dream',tier:6,st:{id:'dr_drowse',ch:40},vs:{sleep:1.5,dr_drowse:1.25},d:'Worse for the sleepy, may make drowsy'},
+ dr_dreamfall:{n:'Dreamfall',t:'tide',p:97,a:80,sc:'dream',tier:6,st:{id:'dr_daze',ch:30},d:'May daze',var:{noodlefin:'Long Dream'}}
 });
 Object.assign(STATUS,{
  dr_daze:{n:'Daze',i:'💫',lbl:'Dazed',bad:true,dur:[2,3],stack:'refresh',confuse:.33,txt:{on:'{n} looks lost.',confuse:'{n} lashes out at itself.',off:'{n} snaps out of it.'}},

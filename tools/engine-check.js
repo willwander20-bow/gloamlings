@@ -39,8 +39,8 @@ const pct = x => (100 * x).toFixed(1) + '%';
     const a = mk('chaos'), d = mk('order'); const m = E.MV.ch_entropy; const pw = [];
     for (let i = 0; i < N; i++) pw.push(E.dmgCalc(m, a, d).pow);
     const lo = Math.min(...pw), hi = Math.max(...pw), mean = pw.reduce((x, y) => x + y) / N;
-    ok(lo >= m.p * m.sw[0] && hi <= m.p * m.sw[1] && lo < m.p * .2 && hi > m.p * 1.9, `swingy: Entropy power spread ${lo.toFixed(0)} to ${hi.toFixed(0)} (range ${m.p * m.sw[0]}-${m.p * m.sw[1]}), mean ${mean.toFixed(1)}`);
-    ok(E.mvPow(m) === m.p * 1.05, `swingy: foe AI counts Entropy at ${E.mvPow(m)} (middle of range)`);
+    ok(lo >= m.p * m.sw[0] && hi <= m.p * m.sw[1] && lo < m.p * (m.sw[0] + .05) && hi > m.p * (m.sw[1] - .05), `swingy: Entropy power spread ${lo.toFixed(0)} to ${hi.toFixed(0)} (range ${m.p * m.sw[0]}-${m.p * m.sw[1]}), mean ${mean.toFixed(1)}`);
+    ok(Math.abs(E.mvPow(m) - m.p * (m.sw[0] + m.sw[1]) / 2) < 1e-9, `swingy: foe AI counts Entropy at ${E.mvPow(m)} (middle of range)`);
   }
   // 4. evasion
   {
