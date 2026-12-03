@@ -2485,11 +2485,89 @@ playRegister({id:'wisp-chase',n:'Wisp chase',unit:'caught',par:14,sec:12,
    w.addEventListener('pointerdown',e=>{e.preventDefault();if(hit||ctx.over())return;hit=true;score+=gold?3:1;ctx.score(score);gold?ctx.sfx.gold():ctx.sfx.wisp();w.classList.add('pop');setTimeout(()=>w.remove(),250)});
    wa.appendChild(w);setTimeout(()=>{if(!hit)w.remove()},900)}
   ctx.every(spawn,520);ctx.countdown(12);spawn()}});
-/* ============ play: Dodge runner (stub) ============ */
-/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
-   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
-   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
-playRegister({id:'dodge-runner',n:'Dodge runner',ready:false,how:'Swipe between lanes to avoid hazards.'});
+/* ============ play: Lantern slip (dodge runner, Shadow's game) ============ */
+/* Three lanes. Lantern light falls down them; the creature slips between lanes to stay in the dark.
+   Score = rows of light slipped past. Three catches in the light end the round early.
+   Controls: swipe left/right anywhere, or tap the left/right side of the creature. Arrow keys on desktop.
+   Rows never close all three lanes, and a two-lane row always leaves a lane reachable in time. */
+playRegister({id:'dodge-runner',n:'Lantern slip',unit:'slipped',par:32,sec:30,
+ line:'The lamplighters of Veilwood walk their rounds at dusk. A shadow’s whole art is not being where the light lands.',
+ how:'Swipe or tap left and right to change lanes. Stay out of the lantern light. Three catches and you’re seen.',
+ run(ctx){
+  const A=ctx.area,L=3,lives0=3,CY=.84,CH=.13,HH=.12;
+  if(!document.getElementById('lslip-css')){const st=document.createElement('style');st.id='lslip-css';st.textContent=
+   `.lslip{background:linear-gradient(#141633,#1d1f3d 60%,#262848);touch-action:none}
+    .lslip .ln{position:absolute;top:0;bottom:0;width:1px;background:rgba(170,175,230,.12)}
+    .lslip .lamp{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;will-change:transform;
+     background:radial-gradient(circle,rgba(255,226,150,.95) 0 14%,rgba(255,200,110,.55) 30%,rgba(255,190,90,.18) 58%,rgba(255,190,90,0) 72%)}
+    .lslip .me{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;transition:transform .11s ease-out}
+    .lslip .me svg{width:100%;height:100%;display:block}
+    .lslip .me.hit{animation:lslipHit .5s steps(2) 2}
+    .lslip .flash{position:absolute;inset:0;background:rgba(255,210,120,.35);opacity:0;pointer-events:none;transition:opacity .25s}
+    .lslip .flash.on{opacity:1;transition:none}
+    .lslip .pips{position:absolute;left:10px;top:8px;font:600 13px/1 ui-monospace,monospace;color:#c9cdf5;letter-spacing:2px;pointer-events:none}
+    .lslip .hint{position:absolute;left:0;right:0;bottom:4%;text-align:center;font-size:12.5px;color:rgba(200,205,245,.7);pointer-events:none;transition:opacity .6s}
+    @keyframes lslipHit{50%{opacity:.25}}`;document.head.appendChild(st)}
+  A.classList.add('lslip');A.innerHTML='';
+  for(let i=1;i<L;i++){const d=document.createElement('div');d.className='ln';d.style.left=(i*100/L)+'%';A.appendChild(d)}
+  const flash=document.createElement('div');flash.className='flash';A.appendChild(flash);
+  const pips=document.createElement('div');pips.className='pips';A.appendChild(pips);
+  const hint=document.createElement('div');hint.className='hint';hint.textContent='swipe or tap a side';A.appendChild(hint);
+  const me=document.createElement('div');me.className='me';me.innerHTML=draw(ctx.c.sp,'ok');A.appendChild(me);
+
+  let W=A.clientWidth||300,H=A.clientHeight||300,lane=1,lives=lives0,score=0,t=0,nextRow=.9,safeUntil=0,last=0,lastOpen=1;
+  const rows=[]; // {y, lanes:[i...], els:[...], passed}
+  const laneX=i=>(i+.5)*W/L, size=()=>Math.min(W/L*.9,H*.26);
+  function place(){const s=size();me.style.width=me.style.height=s+'px';me.style.transform=`translate(${laneX(lane)-s/2}px,${CY*H-s/2}px)`}
+  function showLives(){pips.textContent='●'.repeat(lives)+'○'.repeat(lives0-lives)}
+  function move(d){if(ctx.over())return;const n=Math.max(0,Math.min(L-1,lane+d));if(n===lane)return;lane=n;place();ctx.sfx.tap();if(hint.style.opacity!=='0')hint.style.opacity='0'}
+  place();showLives();ctx.score(0);
+
+  const ctx_sec=PLAY['dodge-runner'].sec;
+  /* difficulty over the round: fall speed (areas per second) and gap between rows (seconds) */
+  const speed=()=>.55+Math.min(1,t/ctx_sec)*.55, gap=()=>Math.max(.48,1-.5*Math.min(1,t/ctx_sec));
+  function spawnRow(){
+   /* two lanes closed only if the open lane is at most one lane from the last row's open lane, and after the first few seconds */
+   let lanes;const two=t>4&&Math.random()<Math.min(.55,.15+t/ctx_sec*.5);
+   if(two){const open=Math.max(0,Math.min(L-1,lastOpen+(Math.floor(Math.random()*3)-1)));lanes=[0,1,2].filter(i=>i!==open);lastOpen=open}
+   else{const k=Math.floor(Math.random()*L);lanes=[k];lastOpen=[0,1,2].filter(i=>i!==k)[Math.floor(Math.random()*2)]}
+   const s=W/L*.92,els=lanes.map(i=>{const e=document.createElement('div');e.className='lamp';e.style.width=e.style.height=s+'px';A.insertBefore(e,me);return e});
+   rows.push({y:-HH,lanes,els,passed:false})}
+
+  function hit(){lives--;showLives();safeUntil=t+1.1;ctx.sfx.hit();me.classList.remove('hit');void me.offsetWidth;me.classList.add('hit');
+   flash.classList.add('on');requestAnimationFrame(()=>flash.classList.remove('on'));
+   if(lives<=0){ctx.sfx.fail();ctx.later(()=>ctx.end(score),450);dead=true}}
+  let dead=false;
+
+  function frame(now){
+   if(ctx.over()||!A.isConnected){cleanup();return}
+   const dt=last?Math.min(.05,(now-last)/1000):0;last=now;
+   if(!dead){t+=dt;
+    W=A.clientWidth||W;H=A.clientHeight||H;
+    nextRow-=dt;if(nextRow<=0){spawnRow();nextRow=gap()}
+    const v=speed(),s=W/L*.92;
+    for(let r=rows.length-1;r>=0;r--){const R=rows[r];R.y+=v*dt;
+     R.els.forEach((e,k)=>{e.style.transform=`translate(${laneX(R.lanes[k])-s/2}px,${R.y*H-s/2}px)`});
+     /* overlap with the creature's band */
+     if(!R.passed&&Math.abs(R.y-CY)<(HH+CH)/2*.8&&R.lanes.includes(lane)&&t>=safeUntil){R.passed=true;R.caught=true;hit()}
+     if(!R.passed&&R.y-HH/2>CY+CH/2){R.passed=true;score++;ctx.score(score);if(score%10===0)ctx.sfx.buff()}
+     if(R.y>1+HH){R.els.forEach(e=>e.remove());rows.splice(r,1)}}}
+   requestAnimationFrame(frame)}
+  requestAnimationFrame(frame);
+
+  /* input: swipe, or tap left/right of the creature */
+  let sx=0,sy=0,down=false;
+  A.addEventListener('pointerdown',e=>{e.preventDefault();down=true;sx=e.clientX;sy=e.clientY});
+  A.addEventListener('pointerup',e=>{if(!down)return;down=false;const dx=e.clientX-sx,dy=e.clientY-sy;
+   if(Math.abs(dx)>24&&Math.abs(dx)>Math.abs(dy)){move(dx<0?-1:1);return}
+   const r=A.getBoundingClientRect(),x=e.clientX-r.left;move(x<laneX(lane)?-1:1)});
+  A.addEventListener('pointercancel',()=>{down=false});
+  const key=e=>{if(ctx.over()||!A.isConnected){cleanup();return}if(e.key==='ArrowLeft'){e.preventDefault();move(-1)}else if(e.key==='ArrowRight'){e.preventDefault();move(1)}};
+  document.addEventListener('keydown',key);
+  function cleanup(){document.removeEventListener('keydown',key);if(ro)ro.disconnect()}
+  const ro=window.ResizeObserver?new ResizeObserver(()=>{W=A.clientWidth||W;H=A.clientHeight||H;place()}):null;if(ro)ro.observe(A);
+  ctx.countdown(ctx_sec);
+ }});
 /* ============ play: Match and merge (stub) ============ */
 /* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
    set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
@@ -2505,21 +2583,115 @@ playRegister({id:'memory-sequence',n:'Memory sequence',ready:false,how:'Repeat a
    set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
    See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
 playRegister({id:'rhythm-tap',n:'Rhythm tap',ready:false,how:'Tap in time with the beat.'});
-/* ============ play: Shell game (stub) ============ */
-/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
-   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
-   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
-playRegister({id:'shell-game',n:'Shell game',ready:false,how:'Keep your eye on the right shell.'});
+/* ============ play: Toadstool shuffle (shell game) ============ */
+/* The creature hides under one of three toadstool caps; the caps shuffle; tap the cap it's under.
+   Each find makes the next shuffle longer and faster, and adds a fourth cap at 3 finds and a fifth
+   at 7. A miss drops the pace back two steps. Score = creatures found before the clock runs out.
+   Styles live here (injected once) so this game stays inside its own file. */
+function shellCss(){if(document.getElementById('shell-css'))return;const s=document.createElement('style');s.id='shell-css';
+ s.textContent=`.shellarea{background:radial-gradient(ellipse 90% 40% at 50% 84%,#3d6b4c 0,#2b4d3a 55%,rgba(0,0,0,0) 56%),linear-gradient(#24304a,#1a2a2a 70%);touch-action:manipulation}
+.sh-msg{position:absolute;left:0;right:0;top:9%;text-align:center;font-weight:700;font-size:17px;color:#f2ead6;text-shadow:0 1px 2px rgba(0,0,0,.5);pointer-events:none}
+.sh-cap,.sh-crit{position:absolute;transform:translate(-50%,-100%);transition-property:left,top,opacity;transition-timing-function:ease-in-out}
+.sh-cap{border:0;padding:0;background:none;z-index:2;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 4px 3px rgba(0,0,0,.35))}
+.sh-cap svg{display:block;width:100%;height:auto}
+.sh-crit{z-index:1;opacity:0;pointer-events:none;transition-duration:.15s}
+.sh-crit svg{display:block;width:100%;height:auto}
+.shellarea.pick .sh-cap{animation:shbob 1.2s ease-in-out infinite}
+.shellarea.pick .sh-cap:nth-child(odd){animation-delay:.3s}
+.sh-cap.good{filter:drop-shadow(0 0 10px #7fe0a0) drop-shadow(0 0 3px #7fe0a0)}
+.sh-cap.bad{filter:drop-shadow(0 0 10px #f08572) drop-shadow(0 0 3px #f08572)}
+@keyframes shbob{50%{margin-top:-4px}}`;
+ document.head.appendChild(s)}
+function shellCapSvg(){return `<svg viewBox="0 0 100 82" aria-hidden="true"><path d="M5 78C5 30 24 4 50 4S95 30 95 78Q50 88 5 78Z" fill="#c0473a" stroke="#6e2219" stroke-width="3"/>
+ <path d="M14 70Q50 79 86 70" fill="none" stroke="#e8c9a0" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+ <circle cx="34" cy="28" r="8" fill="#f6ead2"/><circle cx="62" cy="20" r="6" fill="#f6ead2"/><circle cx="72" cy="46" r="9" fill="#f6ead2"/><circle cx="26" cy="54" r="6" fill="#f6ead2"/><circle cx="48" cy="46" r="4.5" fill="#f6ead2"/></svg>`}
+
+playRegister({id:'shell-game',n:'Toadstool shuffle',unit:'found',par:6,sec:40,
+ line:'Chaos creatures hide under toadstools and swear the caps move on their own. They don’t. Mostly.',
+ how:'Watch which cap it hides under, follow it through the shuffle, then tap that cap.',
+ run(ctx){shellCss();const A=ctx.area,Y=80;A.classList.add('shellarea');
+  A.innerHTML=`<div class="sh-msg" aria-live="polite">Get ready…</div><div class="sh-crit">${draw(ctx.c.sp,'happy')}</div>`;
+  const msg=A.querySelector('.sh-msg'),crit=A.querySelector('.sh-crit');
+  let found=0,lvl=0,n=0,caps=[],slot=[],hid=0,phase='wait';
+  const X=i=>(i+.5)/n*100;
+  function put(el,i,lift=0,ms=0){el.style.transitionDuration=ms+'ms';el.style.left=X(i)+'%';el.style.top=(Y-lift)+'%'}
+  function build(k){caps.forEach(b=>b.remove());n=k;caps=[];slot=[];const w=Math.min(84/n,27);
+   for(let i=0;i<n;i++){const b=document.createElement('button');b.className='sh-cap';b.style.width=w+'%';b.innerHTML=shellCapSvg();b.setAttribute('aria-label','Cap '+(i+1));
+    b.addEventListener('pointerdown',e=>{e.preventDefault();pickCap(i)});b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickCap(i)}});
+    A.insertBefore(b,crit);caps.push(b);slot.push(i);put(b,i)}
+   crit.style.width=(w*.72)+'%'}
+  function trial(){if(ctx.over())return;const k=lvl>=7?5:lvl>=3?4:3;if(k!==n)build(k);
+   hid=Math.floor(Math.random()*n);phase='show';put(crit,slot[hid],1,0);crit.style.opacity=1;put(caps[hid],slot[hid],30,220);msg.textContent='It hides here.';ctx.sfx.pet();
+   ctx.later(()=>{put(caps[hid],slot[hid],0,220)},700);
+   ctx.later(()=>{crit.style.opacity=0;shuffle(Math.min(11,3+lvl),Math.max(190,460-lvl*32))},950)}
+  function shuffle(k,d){msg.textContent='Watch…';let done=0;
+   (function step(){if(done++>=k){phase='pick';A.classList.add('pick');msg.textContent='Which cap?';return}
+    const a=Math.floor(Math.random()*n);let b=Math.floor(Math.random()*(n-1));if(b>=a)b++;
+    const ca=slot.indexOf(a),cb=slot.indexOf(b),mid=(a+b)/2,arc=Math.abs(a-b)*5+6;
+    put(caps[ca],mid,arc,d/2);put(caps[cb],mid,-arc*.4,d/2);ctx.sfx.tap();
+    ctx.later(()=>{put(caps[ca],b,0,d/2);put(caps[cb],a,0,d/2)},d/2);
+    slot[ca]=b;slot[cb]=a;ctx.later(step,d+40)})()}
+  function pickCap(i){if(phase!=='pick'||ctx.over())return;phase='reveal';A.classList.remove('pick');const ok=i===hid;
+   put(crit,slot[hid],1,0);crit.style.opacity=1;put(caps[hid],slot[hid],30,200);
+   if(ok){found++;ctx.score(found);lvl++;caps[i].classList.add('good');msg.textContent=pick(['Found it!','There it is.','Sharp eyes.','Caught you.']);ctx.sfx.gold()}
+   else{lvl=Math.max(0,lvl-2);caps[i].classList.add('bad');put(caps[i],slot[i],18,200);msg.textContent='Not that one.';ctx.sfx.miss()}
+   ctx.later(()=>{caps.forEach((b,j)=>{b.classList.remove('good','bad');put(b,slot[j],0,200)})},850);
+   ctx.later(()=>{crit.style.opacity=0},1000);ctx.later(trial,1150)}
+  ctx.countdown(40);ctx.later(trial,500)}});
 /* ============ play: Stack and balance (stub) ============ */
 /* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
    set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
    See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
 playRegister({id:'stack-balance',n:'Stack and balance',ready:false,how:'Stack pieces without toppling the pile.'});
-/* ============ play: Timing stop (stub) ============ */
-/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
-   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
-   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
-playRegister({id:'timing-stop',n:'Timing stop',ready:false,how:'Stop the moving mark in the target.'});
+/* ============ play: Lamp watch (timing stop) ============ */
+/* A lighthouse beam sweeps the bay. Tap anywhere to stop it; if it stops on the boat's lit lane
+   the boat gets home. Dead centre (the bright inner lane) is worth 3, the rest of the lane 1.
+   Each boat brought home speeds the beam up and narrows the next lane; a miss eases it back.
+   Feedback is all on screen (text, flash, boat), so it plays the same with sound off. */
+playRegister({id:'timing-stop',n:'Lamp watch',unit:'points',par:38,sec:30,
+ line:'On Candlecoast one lamp swings over the whole bay. Stop the beam on a boat and it finds the harbour. Miss, and it finds a story.',
+ how:'Tap anywhere to stop the beam on the boat. Dead centre is worth three.',
+ run(ctx){const pa=ctx.area,NS='http://www.w3.org/2000/svg',OX=50,OY=96,R=150,BR=50,SWEEP=58,BEAM=2.6;
+  /* tuning: lane half-width (deg) and beam speed (deg/s) */
+  const W0=13,WMIN=5.5,WSTEP=.75,V0=70,VMAX=175,VUP=7,VDOWN=12,PERFECT=.36,PAUSE=620;
+  let score=0,a=-SWEEP,dir=1,v=V0,w=W0,tgt=0,state='run',last=0,hits=0,streak=0;
+  const rad=d=>d*Math.PI/180,pt=(d,r)=>[(OX+r*Math.sin(rad(d))).toFixed(2),(OY-r*Math.cos(rad(d))).toFixed(2)];
+  const wedge=(c,h,r)=>{const p=pt(c-h,r),q=pt(c+h,r);return `M${OX},${OY}L${p[0]},${p[1]}A${r},${r} 0 0 1 ${q[0]},${q[1]}Z`};
+  let stars='';for(let i=0;i<26;i++)stars+=`<circle cx="${(Math.random()*100).toFixed(1)}" cy="${(Math.random()*34).toFixed(1)}" r="${(.25+Math.random()*.45).toFixed(2)}" fill="#fff" opacity="${(.35+Math.random()*.5).toFixed(2)}"/>`;
+  pa.style.background='linear-gradient(#0c1330 0,#1a2552 38%,#123049 40%,#0b1e30 100%)';
+  pa.innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%;display:block" aria-hidden="true">
+   <defs><radialGradient id="tsBeam" cx="${OX}" cy="${OY}" r="${R}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff6c4" stop-opacity=".95"/><stop offset=".55" stop-color="#ffd75a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd75a" stop-opacity="0"/></radialGradient></defs>
+   ${stars}<path d="M0,40 Q25,38.6 50,40 T100,40" stroke="#3f5f8a" stroke-width=".5" fill="none" opacity=".7"/>
+   <g data-lane><path data-lw fill="#9be7ff" opacity=".16"/><path data-lp fill="#9be7ff" opacity=".28"/><path data-le fill="none" stroke="#9be7ff" stroke-width=".5" stroke-dasharray="1.5 1.5" opacity=".75"/></g>
+   <g data-boat><path d="M-5,0 L5,0 L3.4,2.6 L-3.4,2.6Z" fill="#e9d8b4"/><path d="M0,-.2 L0,-7.5 L4,-1.2Z" fill="#f4efe1"/><path d="M-.6,-.2 L-.6,-6 L-3.6,-1.2Z" fill="#c9b78f"/><circle data-blamp cx="0" cy="-8.3" r=".9" fill="#ffd75a" opacity=".4"/></g>
+   <path data-beam fill="url(#tsBeam)"/>
+   <path d="M44.5,100 L55.5,100 L53.6,87 L46.4,87Z" fill="#e8e1d1"/><path d="M45.3,94.6 L54.7,94.6 L54.3,92.2 L45.7,92.2Z" fill="#b5483f"/><path d="M46.2,89.6 L53.8,89.6 L53.5,88.2 L46.5,88.2Z" fill="#b5483f"/>
+   <rect x="46.2" y="83.6" width="7.6" height="3.6" rx=".6" fill="#2a3150"/><circle data-lamp cx="${OX}" cy="85.4" r="2.2" fill="#fff6c4"/><path d="M45.4,83.8 L54.6,83.8 L50,80.2Z" fill="#b5483f"/>
+  </svg>
+  <div data-pet style="position:absolute;left:3%;bottom:2%;width:23%;pointer-events:none">${draw(ctx.c.sp,'happy')}</div>
+  <div data-msg aria-live="polite" style="position:absolute;left:0;right:0;top:20%;text-align:center;font-weight:800;font-size:clamp(20px,6vw,28px);color:#fff6c4;text-shadow:0 2px 8px #000a;pointer-events:none;transition:opacity .25s;opacity:0"></div>
+  <div data-hint style="position:absolute;left:0;right:0;top:6%;text-align:center;font-size:13px;color:#cfe3ff;opacity:.85;pointer-events:none">Tap anywhere when the beam crosses the boat</div>`;
+  const $q=s=>pa.querySelector(s),beam=$q('[data-beam]'),boat=$q('[data-boat]'),lw=$q('[data-lw]'),lp=$q('[data-lp]'),le=$q('[data-le]'),msg=$q('[data-msg]'),lamp=$q('[data-blamp]');let hint=$q('[data-hint]');
+  function place(){/* a new boat at least 22 degrees from where the beam is now, within reach */
+   let t;do t=-44+Math.random()*88;while(Math.abs(t-a)<22);tgt=t;
+   lw.setAttribute('d',wedge(tgt,w,R));lp.setAttribute('d',wedge(tgt,w*PERFECT,R));le.setAttribute('d',wedge(tgt,w,R));
+   const b=pt(tgt,BR);boat.setAttribute('transform',`translate(${b[0]},${b[1]}) scale(.9)`);lamp.setAttribute('opacity','.4');boat.style.opacity=1}
+  function show(t,col){msg.textContent=t;msg.style.color=col;msg.style.opacity=1;ctx.later(()=>{msg.style.opacity=0},PAUSE-120)}
+  function stop(){if(state!=='run'||ctx.over())return;state='hold';if(hint){hint.remove();hint=null}
+   const off=Math.abs(a-tgt);let pts=0;
+   if(off<=w*PERFECT){pts=3;streak++;show(streak>2?`Dead centre +3 · ${streak} in a row`:'Dead centre +3','#fff6c4');ctx.sfx.gold()}
+   else if(off<=w){pts=1;streak=0;show('Home +1','#cfe3ff');ctx.sfx.wisp()}
+   else{streak=0;show('Missed','#ff9d8a');ctx.sfx.miss()}
+   if(pts){score+=pts;hits++;ctx.score(score);lamp.setAttribute('opacity','1');w=Math.max(WMIN,w-WSTEP);v=Math.min(VMAX,v+VUP)}
+   else{w=Math.min(W0,w+WSTEP);v=Math.max(V0,v-VDOWN);boat.style.opacity=.45}
+   beam.setAttribute('opacity',pts?'1':'.55');
+   ctx.later(()=>{beam.setAttribute('opacity','1');place();last=0;state='run'},PAUSE)}
+  function frame(now){if(ctx.over()||!pa.isConnected){document.removeEventListener('keydown',key);return}
+   if(state==='run'){if(last){a+=dir*v*Math.min(.05,(now-last)/1000);if(a>SWEEP){a=SWEEP;dir=-1}if(a<-SWEEP){a=-SWEEP;dir=1}}last=now}
+   beam.setAttribute('d',wedge(a,BEAM,R));requestAnimationFrame(frame)}
+  function key(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();stop()}}
+  pa.addEventListener('pointerdown',e=>{e.preventDefault();stop()});document.addEventListener('keydown',key);
+  place();requestAnimationFrame(frame);ctx.countdown(30)}});
 /* ============ play: Toss and aim (stub) ============ */
 /* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
    set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
