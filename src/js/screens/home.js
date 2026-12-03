@@ -65,14 +65,9 @@ function petIt(){const c=act();petCool=Date.now();ac();if(c.sleeping){setSilas('
 const onHome=c=>view==='home'&&c===act()&&!!$('#pet');
 function feedSheet(c=act(),after){if(c.sleeping){toast(c.name+' is asleep. Wake it first.');return}
   const items=Object.keys(FOOD).filter(k=>(S.inv[k]||0)>0);
-  const el=openSheet(`<h3>Feed ${esc(c.name)}</h3>${items.length?`<div class="list">${items.map(k=>{const f=FOOD[k];return `<button class="item" data-food="${k}"><span class="ic">${f.i}</span><span><div class="nm">${f.n}</div><div class="ds">${f.d}${c.favKnown&&c.fav===k?' <b>Its favourite.</b>':''}</div></span><span class="ct">×${S.inv[k]}</span></button>`}).join('')}</div>`:`<p class="muted">The pantry is empty. The Shop sells food. Sorry.</p>`}<div style="height:12px"></div><button class="btn grow" style="width:100%" data-close>Close</button>`);
+  const el=openSheet(`<h3>Feed ${esc(c.name)}</h3>${items.length?`<div class="list">${foodGroupHtml(items,k=>{const f=FOOD[k];return `<button class="item" data-food="${k}"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${f.n} ${tasteChip(knownTaste(c.sp,k))}</div><div class="ds">${f.d}</div></span><span class="ct">×${S.inv[k]}</span></button>`})}</div>`:`<p class="muted">The pantry is empty. The Shop sells food. Sorry.</p>`}<div style="height:12px"></div><button class="btn grow" style="width:100%" data-close>Close</button>`);
   el.addEventListener('click',e=>{const b=e.target.closest('[data-food]');if(b){feed(b.dataset.food,c);el.close();after&&after()}if(e.target.closest('[data-close]'))el.close()})}
-/* feeds one creature from the pantry; returns its line, or null if it was not hungry */
-function feedOne(c,k){const f=FOOD[k];if(c.belly>=96||!(S.inv[k]>0))return null;
-  S.inv[k]--;evoCared(c);c.belly=Math.min(100,c.belly+f.belly);c.joy=Math.min(100,c.joy+f.joy);c.bond=Math.min(100,c.bond+.6);let msg='Nom.';
-  if(f.t&&f.t===SP[c.sp].t){c.joy=Math.min(100,c.joy+10);c.bond=Math.min(100,c.bond+1);msg='Right at home with that one.'}
-  if(c.fav===k){c.joy=Math.min(100,c.joy+14);c.bond=Math.min(100,c.bond+2);c.favKnown=true;msg='That is its favourite. It looks personally vindicated.'}
-  S.stats.fed++;return msg}
+/* feedOne (one creature, one food, its taste reaction) lives in js/food.js */
 function feed(k,c=act()){if(c.belly>=96){if(onHome(c))setSilas(c.name+' is full. Forcing food on it is how rumours start.');toast('Not hungry right now.');return}
   const msg=feedOne(c,k);SFX.eat();toast(msg);save();
   if(onHome(c)){hearts(3);hop();setSilas(msg);paintHome();setTemp('eating',2400)}else paintHome();checkMedals()}
@@ -86,7 +81,7 @@ function careParty(){const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(
    <div class="list" style="margin-bottom:12px">${ps.map(c=>{const w=careState(c);return `<div class="item"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':moodOf(c).k)}</span><span class="grow"><div class="nm">${esc(c.name)} <span class="pw ${w.k}" style="font-size:12px">${w.i?w.i+' ':''}${w.l}</span></div><div class="ds mono">Belly ${Math.round(c.belly)} · Joy ${Math.round(c.joy)} · Energy ${Math.round(c.energy)}</div></span></div>`}).join('')}</div>
    <button class="btn pri" style="width:100%" data-petall ${awake.length?'':'disabled'}>${ICON.play}Pet everyone awake (${awake.length})</button>
    <h3 style="font-size:16px;margin:14px 0 8px">Feed everyone</h3>
-   ${!hungry.length?`<p class="muted">Nobody awake is hungry.</p>`:items.length?`<p class="muted" style="margin:0 0 8px;font-size:13px">One each for the ${hungry.length} hungry, hungriest first.</p><div class="list">${items.map(k=>{const f=FOOD[k],n=Math.min(S.inv[k],hungry.length);return `<button class="item" data-feedall="${k}"><span class="ic">${f.i}</span><span><div class="nm">${f.n}</div><div class="ds">Feeds ${n} of ${hungry.length}</div></span><span class="ct">×${S.inv[k]}</span></button>`}).join('')}</div>`:`<p class="muted">The pantry is empty. The Shop sells food.</p>`}
+   ${!hungry.length?`<p class="muted">Nobody awake is hungry.</p>`:items.length?`<p class="muted" style="margin:0 0 8px;font-size:13px">One each for the ${hungry.length} hungry, hungriest first.</p><div class="list">${foodGroupHtml(items,k=>{const f=FOOD[k],n=Math.min(S.inv[k],hungry.length),bad=hungry.filter(c=>['dislike','poison'].includes(knownTaste(c.sp,k))).length;return `<button class="item" data-feedall="${k}"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${f.n}</div><div class="ds">Feeds ${n} of ${hungry.length}${bad?` · <span class="taste-warn">${bad} won’t like it</span>`:''}</div></span><span class="ct">×${S.inv[k]}</span></button>`})}</div>`:`<p class="muted">The pantry is empty. The Shop sells food.</p>`}
    <div style="height:12px"></div><button class="btn" style="width:100%" data-close>Close</button>`);
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}
     if(e.target.closest('[data-petall]')){const n=ps.filter(petOne).length;SFX.pet();if(view==='home'&&act()&&!act().sleeping){hearts(2);hop()}toast(n===1?'Petted.':`Petted all ${n}. Nobody was left out.`);save();el.close();paintHome();return}
