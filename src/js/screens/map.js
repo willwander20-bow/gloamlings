@@ -4,33 +4,11 @@
    peaks, marsh tufts) only draws when zoomed in. The plain region list under the map is the
    accessibility fallback and opens the same sheets. Geometry lives in data/map-svg.js. */
 
-/* Until the region data model (B1) lands, REGIONS comes from this copy of the approved continent page.
-   It only fills the gap: once data/regions.js declares REGIONS, this does nothing and can be deleted. */
-if(typeof REGIONS==='undefined')window.REGIONS=(()=>{
-  const R=[
-   ['reed','Reedbank','wild',[2,10],1,['cinder','gloam'],'Shallow water, cattails, mild opinions.'],
-   ['cinder','Cinder Flats','ancestral',[11,20],1,['reed','gloam','ridge'],'Warm ground. Do not lie down.'],
-   ['gloam','Gloam Marsh','hollow',[21,32],2,['reed','cinder','ridge','tallyholm','nullreach','candlecoast'],'Mist, lanterns, one very old frog.'],
-   ['ridge','Stormcrown Ridge','chaos',[33,45],2,['cinder','gloam','tallyholm','inkfells','sealed'],'Thin air, thick weather.'],
-   ['tallyholm','Tallyholm','order',[46,58],2,['ridge','gloam','inkfells','lullmere'],'Hedges cut to the inch. Even the crows queue.'],
-   ['inkfells','The Inkfells','rune',[59,72],3,['ridge','tallyholm'],'Every stone is written on. Some of it is rude.'],
-   ['lullmere','Lullmere','dream',[73,88],3,['tallyholm','heartmoor','nullreach'],'A lake that is never quite where you left it.'],
-   ['heartmoor','Heartmoor','blood',[89,104],3,['lullmere','nullreach'],'The ground has a pulse. Try not to count along.'],
-   ['nullreach','The Nullreach','void',[105,120],4,['lullmere','heartmoor','gloam','candlecoast','veilwood'],'Nothing for miles, and it is listening.'],
-   ['candlecoast','Candlecoast','light',[121,135],4,['gloam','nullreach','veilwood'],'The sun sets late here and will not apologise.'],
-   ['veilwood','Veilwood','shadow',[136,150],4,['candlecoast','nullreach'],'You were followed in. You will be followed out.']];
-  const thin={ridge:1,inkfells:1,candlecoast:1};
-  return R.map(([id,n,sc,lv,subs,nb,d],i)=>({id,n,sc,ord:i+1,locked:false,nb,lv,
-      subLv:Array.from({length:subs},(_,k)=>lv[0]+Math.round((lv[1]-lv[0])*(k+1)/(subs+1))),
-      legend:{add:4,min:22},mix:thin[id]?{dom:.45,nb:.35,far:.20}:null,extra:[],ban:[],d,market:[],map:id,kingdoms:[],landmarks:[]}))
-    .concat([{id:'sealed',n:'The Sealed Reach',sc:null,ord:null,locked:true,nb:['ridge'],lv:[151,155],subLv:[],
-      d:'A cloud plateau above Stormcrown. Nobody has a map of it. That is the point.',map:'sealed',kingdoms:[],landmarks:[]}])})();
-
-/* ---- region helpers (read REGIONS; the old ZONES entries still carry pools and the four bosses) ---- */
+/* ---- region helpers (read REGIONS from data/regions.js; ZONES still carries the pools and bosses of the playable regions) ---- */
 const mapZone=r=>ZONES.find(z=>z.id===r.id)||null;
 const mapZi=r=>ZONES.findIndex(z=>z.id===r.id);
 const mapPrev=r=>{const i=REGIONS.indexOf(r);return i>0?REGIONS[i-1]:null};
-function mapRegionOpen(r){if(r.locked)return false;const p=mapPrev(r);return !p||!!S.cleared[p.id]}
+const mapRegionOpen=r=>regionOpen(r,S.cleared);
 function mapState(r){return r.locked?'sealed':S.cleared[r.id]?'cleared':mapRegionOpen(r)?'open':'locked'}
 const mapBossOf=r=>(typeof BOSSES!=='undefined'&&BOSSES[r.id]&&BOSSES[r.id].boss)||(mapZone(r)||{}).boss||null;
 const mapSubsOf=r=>(typeof BOSSES!=='undefined'&&BOSSES[r.id]&&BOSSES[r.id].subs)||null;

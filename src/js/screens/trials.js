@@ -1,5 +1,5 @@
 /* ============ TRIALS ============ */
-function zoneOpen(i){return i===0||S.cleared[ZONES[i-1].id]}
+function zoneOpen(i){return regionOpen(ZONES[i],S.cleared)}
 function renderTrials(m){renderMap(m)} /* the continent map (screens/map.js) replaces the zone list */
 const isNight=()=>{const p=dayPhase();return p==='dusk'||p==='night'};
 function wildPool(z){return z.sp.concat((isNight()?z.night:z.day)||[])}
