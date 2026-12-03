@@ -1,7 +1,7 @@
 /* ============ evolution ============ */
 /* Requirements per species (evoLv, evoBond) plus the school's condition from EVO_COND.
    Progress sits on the creature as c.ev and is reset when it evolves. */
-function evNew(){return {sleep:0,wins:0,care:0,careBest:0,careDay:0,night:0,luck:0,home:Date.now(),awayBest:0,seen:{},grand:false}}
+function evNew(){return {sleep:0,wins:0,care:0,careBest:0,careDay:0,night:0,luck:0,home:Date.now(),awayBest:0,homeB:0,roam:{},seen:{},grand:false}}
 /* A creature without c.ev comes from a save made before evolution requirements existed.
    If it had already met the 1.x rule for its stage, it keeps the right to evolve (grand).
    Fields added later are filled in so older c.ev objects keep working. */
@@ -16,6 +16,11 @@ const atHome=c=>S.party.includes(c.id)||c.id===S.active;
    stretch (or the one that just ended, if it was brought home since the last tick). */
 function awayDays(c){const t=evT(c);return Math.max(t.awayBest,(Date.now()-t.home)/864e5)}
 const isDaylight=()=>dayPhase()==='day';
+/* regions: the region list is REGIONS once the region data model lands, ZONES until then */
+const evRegions=()=>typeof REGIONS!=='undefined'?REGIONS:ZONES;
+/* home region of a school: the region whose sc matches it, else the approved page's mapping */
+function homeRegion(sc){const r=evRegions().find(z=>z.sc===sc);return r?r.id:(EVO_HOME[sc]||[])[0]||null}
+function regionName(id){const r=evRegions().find(z=>z.id===id);return r?r.n:(Object.values(EVO_HOME).find(h=>h[0]===id)||[,id])[1]}
 /* The school condition: [requirement text, progress text, met, progress worth noticing].
    lvOk/bdOk are whether level and bond are already met. */
 function condRow(c,cd,L,lvOk,bdOk){const t=evT(c),N=cd.need,f1=x=>Math.floor(x*10)/10;
@@ -26,6 +31,8 @@ function condRow(c,cd,L,lvOk,bdOk){const t=evT(c),N=cd.need,f1=x=>Math.floor(x*1
    case 'night':return [(N===1?'A level-up':N+' level-ups')+' after dark, at level '+L+' or above',t.night+' so far',t.night>=N,t.night>=1];
    case 'luck':return ['Something unpredictable, after a win','not yet',t.luck>=1,lvOk&&bdOk];
    case 'away':{const d=awayDays(c);return [N+' days in a row left alone in the Den',f1(d)+' days at best',d>=N,d>=1]}
+   case 'homeb':{const h=regionName(homeRegion(SP[c.sp].sc));return [N+' battles in '+h+', its home ground, with it in the party',t.homeB+' so far',t.homeB>=N,t.homeB>=1]}
+   case 'roam':{const ks=Object.keys(t.roam),n=ks.length;return ['Wild encounters in '+N+' different regions, with it in the party'+(n&&n<N?' (so far: '+ks.map(regionName).join(', ')+')':''),n+' so far',n>=N,n>=1]}
    case 'light':{const ok=!!c.favKnown,day=isDaylight();return ['Its favourite food found, then evolve in daylight (8 am to 5 pm)',!ok?'favourite unknown':day?'':'wait for daylight',ok&&day,ok]}
   }
   return ['','',true,false]}
@@ -62,6 +69,11 @@ function evoWon(c){const t=evT(c),sp=SP[c.sp];t.wins++;const cd=sp&&sp.evo&&evCo
   if(cd&&cd.k==='luck'&&!t.luck&&c.lv>=(sp.evoLv||MAX_LV)&&c.bond>=(sp.evoBond||0)&&Math.random()<1/cd.need)t.luck=1}
 function evoCared(c){const t=evT(c),d=dayNum(todayKey());if(t.careDay===d)return;t.care=t.careDay===d-1?t.care+1:1;t.careDay=d;t.careBest=Math.max(t.careBest,t.care)}
 function evoLevelled(c){const sp=SP[c.sp];if(sp&&sp.evo&&isNight()&&c.lv>=(sp.evoLv||MAX_LV))evT(c).night++}
+/* A battle fought to the end (won or lost) in region rid: party members whose home it is count one (Ancestral).
+   Fleeing doesn't count, so a battle can't be farmed by running from it. */
+function evoBattled(party,rid){for(const c of party){if(!c)continue;const sp=SP[c.sp],cd=sp&&sp.evo&&evCond(sp);if(cd&&cd.k==='homeb'&&homeRegion(sp.sc)===rid)evT(c).homeB++}}
+/* A wild encounter in region rid: every party member notes the region (Wild). */
+function evoEncounter(party,rid){if(!rid)return;for(const c of party){if(!c)continue;const sp=SP[c.sp],cd=sp&&sp.evo&&evCond(sp);if(cd&&cd.k==='roam')evT(c).roam[rid]=1}}
 /* called from tick: while in the party or at home, close any Den stretch and restart the clock */
 function evoAway(c){if(!atHome(c))return;const t=evT(c),now=Date.now();t.awayBest=Math.max(t.awayBest,(now-t.home)/864e5);t.home=now}
 function evoReset(c){c.ev=evNew()}
