@@ -1220,24 +1220,54 @@ const regionMix=r=>r.mix||SPAWN_MIX;
    from the region (sub-bosses: the region's pool; boss: its school only) at the design levels, glints 0 uses
    the default pay. Set stub:true while a character is a placeholder. */
 const BOSSES={};
-/* Reedbank (Wild, Lv 2-10). Old Mudge moved here from regions.js and now fields Wild only.
-   Team and sub-boss are placeholders until the regions 1 to 3 batch (C9). */
+/* Reedbank (Wild, Lv 2-10). Boss and sub-boss written in the regions 1 to 3 batch (C9).
+   Old Mudge keeps his name and his Wild team; the sub-boss draws from the Reedbank wild list. */
 BOSSES.reed={
- boss:{n:'Old Mudge',title:'',rank:'',portrait:{seed:0,parts:{}},team:[['sprig',10],['capling',9],['pipsprout',8]],glints:70,line:''},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'Old Mudge',title:'Elder of the Shallows',rank:'Boss of Reedbank',
+  portrait:{seed:'old-mudge',parts:{age:'old',face:'round',hair:'bald',beard:'full',hairCol:'#d6d2ca',head:'hat',cloth:'coat',clothCol:'school',mood:'wry',mark1:'freckles',mark2:'none'}},
+  team:[['sprig',10],['capling',9],['pipsprout',8]],glints:70,
+  line:'Sit down a minute. The reeds have been watching you, and so have I. Let us see what you have grown.'},
+ subs:[
+  {n:'Pell Rushwick',title:'Keeper of the Low Ferry',rank:'Sub-boss',
+   portrait:{seed:'pell-rushwick',parts:{age:'young',hair:'ponytail',beard:'none',cloth:'vest',head:'band',mood:'smirk',mark1:'paint'}},
+   team:[['zipwing',6],['shellby',5]],glints:34,
+   line:'The ferry is free. Getting off it costs a fight. Old Mudge says that is how you learn to swim.'}
+ ]
 };
-/* Cinder Flats (Ancestral, Lv 11-20). Warden Kessel moved here from regions.js, Ancestral only; still gives Backlink once.
-   Team and sub-boss are placeholders until the regions 1 to 3 batch (C9). */
+/* Cinder Flats (Ancestral, Lv 11-20). Boss and sub-boss written in the regions 1 to 3 batch (C9).
+   Warden Kessel keeps his name and his one-time Backlink gift (never on a team). His team is two creatures, not three:
+   Ancestral's Lv 14+ kit (Name Call ward, Tend the Fire heal) made a three-creature team run about 24 rounds in the
+   simulator; two at Lv 20 run about 16 (target 12 to 18). The sub-boss draws from the Cinder Flats wild list. */
 BOSSES.cinder={
- boss:{n:'Warden Kessel',title:'',rank:'',portrait:{seed:0,parts:{}},team:[['smolt',20],['whittlin',19],['hoblet',18]],glints:140,gift:'backlink',line:''},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'Warden Kessel',title:'Keeper of the Long Hearth',rank:'Boss of Cinder Flats',
+  portrait:{seed:'warden-kessel',parts:{age:'prime',face:'square',hair:'crop',beard:'braided',cloth:'armour',clothCol:'school',head:'band',mood:'stern',mark1:'scar',mark2:'none'}},
+  team:[['smolt',20],['whittlin',20]],glints:140,gift:'backlink',
+  line:'Every name on these stones was somebody\'s. Earn yours, and I will hand you something that remembers.'},
+ subs:[
+  {n:'Hollis Vey',title:'Kiln-Tender of the Flats',rank:'Sub-boss',
+   portrait:{seed:'hollis-vey',parts:{age:'prime',hair:'sidepart',beard:'stubble',cloth:'wrap',head:'none',mood:'calm',mark1:'paint',mark2:'none'}},
+   team:[['smolt',16],['zapbean',15]],glints:74,
+   line:'Mind the ground, it is warm. Mind me more. The Warden only sees those who get past the kilns.'}
+ ]
 };
-/* Gloam Marsh (Hollow, Lv 21-32). The Lantern Widow moved here from regions.js, Hollow only.
-   Team and sub-bosses are placeholders until the regions 1 to 3 batch (C9). */
+/* Gloam Marsh (Hollow, Lv 21-32). Boss and sub-bosses written in the regions 1 to 3 batch (C9).
+   The Lantern Widow keeps her name and fields Hollow only. Sub-bosses draw from the Gloam Marsh wild list; at Lv 25 to 28
+   the marsh's evolved forms are not reachable yet, so they field the first forms (the data lists those, not the evolved names). */
 BOSSES.gloam={
- boss:{n:'The Lantern Widow',title:'',rank:'',portrait:{seed:0,parts:{}},team:[['gutterglim',32],['shivlet',31],['drip',30]],glints:240,line:''},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'The Lantern Widow',title:'She Who Keeps the Lights',rank:'Boss of Gloam Marsh',
+  portrait:{seed:'lantern-widow',parts:{age:'old',face:'long',hair:'long',hairCol:'#d6d2ca',beard:'none',cloth:'mantle',clothCol:'school',head:'hood',mood:'calm',mark1:'none',mark2:'none'}},
+  team:[['gutterglim',32],['shivlet',31],['drip',30]],glints:240,
+  line:'Every light on this marsh is someone I am waiting for. You are not one of them. Not yet.'},
+ subs:[
+  {n:'Wren Halloway',title:'Lamplighter of the Causeway',rank:'Sub-boss',
+   portrait:{seed:'wren-halloway',parts:{age:'young',hair:'bob',beard:'none',cloth:'cloak',head:'none',mood:'weary',mark1:'freckles',mark2:'none'}},
+   team:[['gloamlet',25],['drip',24]],glints:110,
+   line:'Somebody has to walk the lanterns out past the causeway. Tonight that is me, and you are in the way.'},
+  {n:'Brother Sallow',title:'Bellkeeper of the Sunken Chapel',rank:'Sub-boss',
+   portrait:{seed:'brother-sallow',parts:{age:'old',hair:'buzz',beard:'none',cloth:'robe',head:'hood',mood:'fierce',mark1:'rune',mark2:'none'}},
+   team:[['zipwing',28],['smolt',27],['gloamlet',26]],glints:122,
+   line:'The bell rings under the water every night. I am the one who answers it. She will not see you until I say so.'}
+ ]
 };
 /* Stormcrown Ridge (Chaos, Lv 33-45). Thane Orrin moved here from regions.js, Chaos only.
    Team and sub-bosses are placeholders until the regions 4 to 6 batch (C10). */
