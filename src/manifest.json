@@ -38,6 +38,8 @@
   "js/screens/guide.js",
   "js/save-codes.js",
   "js/screens/trials.js",
+  "data/map-svg.js",
+  "js/screens/map.js",
   "js/play/registry.js",
   "js/play/wisp-chase.js",
   "js/play/dodge-runner.js",
