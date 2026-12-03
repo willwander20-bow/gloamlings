@@ -2,8 +2,7 @@
 function zoneOpen(i){return regionOpen(ZONES[i],S.cleared)}
 function renderTrials(m){renderMap(m)} /* the continent map (screens/map.js) replaces the zone list */
 const isNight=()=>{const p=dayPhase();return p==='dusk'||p==='night'};
-function wildPool(z){return z.sp.concat((isNight()?z.night:z.day)||[])}
-function wildSpec(z){const id=pick(wildPool(z)),sp=SP[id];let lv=rnd(z.lv[0],z.lv[1]);lv=Math.max(lv,Math.min(wildFloor(id),z.lv[1]));/* evolved forms sit no lower than their line evolves, capped at the zone's top until zones move to the 155 scale */return {sp:id,lv:Math.min(lv,MAX_LV)}}
+function wildSpec(z){return spawnWild(z,{time:new Date(),cleared:S.cleared})} /* odds, gates and levels: js/spawn.js */
 function legendChance(){const n=S.streak?S.streak.n:0;return Math.min(2.5,.5+.2*Math.max(0,n-1))}
 function startWild(i){fightGate('wild',()=>startWildNow(i))}
 function startWildNow(i){const z=ZONES[i];const spec=Math.random()*100<legendChance()?{sp:pick(['ashmere','jaxen']),lv:Math.min(MAX_LV,Math.max(z.lv[1]+4,22))}:wildSpec(z);beginBattle({kind:'wild',zone:z,foes:[spec]})}

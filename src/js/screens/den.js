@@ -1,6 +1,6 @@
 /* ============ DEN ============ */
 const EGG_H={wild:6,boss:8};
-function maybeEgg(kind,z){S.eggs=S.eggs||[];if(S.eggs.length>=3||Math.random()>(kind==='boss'?.6:.12))return null;let pool=(z.sp||[]).filter(id=>SP[id].s===1&&!SP[id].legend);if(!pool.length)pool=ORDER.filter(id=>SP[id].s===1&&!SP[id].legend);const e={id:uid(),sp:pick(pool),at:Date.now()+EGG_H[kind]*3.6e6,ping:false};S.eggs.push(e);return e}
+function maybeEgg(kind,z){S.eggs=S.eggs||[];if(S.eggs.length>=3||Math.random()>(kind==='boss'?.6:.12))return null;const e={id:uid(),sp:spawnEgg(z,{time:new Date(),cleared:S.cleared}),at:Date.now()+EGG_H[kind]*3.6e6,ping:false};S.eggs.push(e);return e}
 function timeLeft(ms){const tm=Math.max(1,Math.ceil(ms/6e4)),h=Math.floor(tm/60),mi=tm%60;return h>0?h+'h '+mi+'m':mi+'m'}
 function paintEggs(){const el=$('#eggs');if(!el||view!=='den')return;const es=S.eggs||[];if(!es.length){el.innerHTML='';return}const now=Date.now();
   el.innerHTML=`<div class="sectionh"><h2 style="font-size:17px">Eggs</h2><span class="muted">${es.length}/3 · species is a surprise</span></div><div class="grid" style="margin-bottom:16px">${es.map(e=>{const left=e.at-now,ready=left<=0;return `<button class="cc" data-egg2="${e.id}" ${ready?'':'disabled'} style="align-items:center;text-align:center"><div style="width:64px">${eggArt(SP[e.sp].t,ready)}</div><div class="nm">${ready?'Ready to hatch':'Unknown egg'}</div><span class="mt">${ready?'Tap to hatch':timeLeft(left)+' left'}</span></button>`}).join('')}</div>`}
