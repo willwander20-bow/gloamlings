@@ -193,6 +193,7 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .mv small{opacity:.85;font-size:11.5px}
 .mv.ember{border-color:var(--t-ember)}.mv.moss{border-color:var(--t-moss)}.mv.tide{border-color:var(--t-tide)}.mv.spark{border-color:var(--t-spark)}.mv.dusk{border-color:var(--t-dusk)}.mv.neutral{border-color:var(--muted)}
 .mv:disabled{opacity:.45;cursor:not-allowed}
+.playarea{position:relative;width:100%;aspect-ratio:1/1;max-height:60vh;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--panel);touch-action:none;user-select:none;-webkit-user-select:none}
 .wisparea{position:relative;width:100%;aspect-ratio:1/1;max-height:60vh;border-radius:20px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#2a3b72,#101a3a);border:1px solid var(--line);touch-action:manipulation}
 .wisp{position:absolute;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;border:0;background:radial-gradient(circle,#fff6c4 0,#ffd75a 38%,rgba(255,215,90,0) 70%);animation:wisp .9s ease-out forwards}
 .wisp.gold{background:radial-gradient(circle,#fff 0,#9be7ff 38%,rgba(155,231,255,0) 70%);width:50px;height:50px;margin:-25px 0 0 -25px}
@@ -949,18 +950,54 @@ const EVO_OLD={1:{lv:10,bond:30},2:{lv:22,bond:60}};
 const EVO_SEE={lv:.75,bond:.6};
 /* Wild minimum level for an evolved species that has no earlier form (lines use the earlier form's evoLv). */
 const EVO_WILD_MIN={2:30,3:90};
+/* ============ play: preferred games and rewards (2.0) ============ */
+/* Each species has one preferred game, fixed so the Guide can teach it: its school's default
+   below, unless PLAY_OVERRIDE names one for that species. Game ids match src/js/play/<id>.js.
+   Until a game is built (Wave C), a creature that prefers it plays Wisp chase as a stand-in. */
+const PLAY_SCHOOL={
+ order:'stack-balance',     // structure: things held where they belong
+ chaos:'shell-game',        // unpredictable outcomes
+ rune:'match-merge',        // exact pieces that only work combined right
+ dream:'wisp-chase',        // lights that may not be there
+ blood:'rhythm-tap',        // a heartbeat
+ void:'toss-aim',           // things thrown into nothing
+ light:'timing-stop',       // catching the flash
+ shadow:'dodge-runner',     // slipping away unseen
+ hollow:'wisp-chase',       // it hunts what shines
+ ancestral:'memory-sequence', // names and rites, repeated exactly
+ wild:'toss-aim'            // instinct and the pounce
+};
+/* species id -> game id, where one creature breaks from its school */
+const PLAY_OVERRIDE={
+ cinderfox:'wisp-chase'     // a fox; it chases lights
+};
+/* Rewards scale with tier = score / the game's par (a "great" round), capped at PLAY_RULES.tierMax.
+   fav: the creature's preferred game (bonus, and the "it loved that" moment the first time).
+   other: picked with "Try something else" while the favourite exists (less joy).
+   Stand-in (favourite not built yet) uses the plain numbers. */
+const PLAY_RULES={
+ minEnergy:12, energy:14, belly:5,  // energy cost stays as it was
+ tierMax:1.2,
+ joyBase:6, joyTier:39, joyCap:45,
+ bondTier:3,
+ xpWin:.5,       // XP at par = half a same-level battle win (foeXp), so it scales with level
+ glintsTier:14,  // glints at par
+ glintDay:40,    // daily glint cap across all play
+ fav:{joy:1.3,bond:1,xp:1.2}, other:{joy:.7,bond:.7,xp:1}
+};
 /* ============ state ============ */
 const KEY='gloamlings.v1';  // storage key stays put; the save's own version is S.v
-const SAVE_V=3;
-/* v1: level cap 30. v2: level cap 155 (levels carry over unchanged). v3: learned moves and an equipped four. A save from a newer game is left as it is. */
+const SAVE_V=4;
+/* v1: level cap 30. v2: level cap 155 (levels carry over unchanged). v3: learned moves and an equipped four. v4: play state (per-game high scores, daily glint cap, favourites found). A save from a newer game is left as it is. */
 function migrate(s){if(!s||typeof s!=='object')return s;const v=s.v||1;if(v>SAVE_V)return s;
   if(v<2){for(const c of s.crea||[]){c.lv=clamp(Math.floor(+c.lv||1),1,MAX_LV);c.xp=Math.max(0,+c.xp||0)}}
   if(v<3){for(const c of s.crea||[]){if(c&&SP[c.sp])ensureMoves(c)}}
+  if(v<4){s.play=s.play||{hi:{},gl:0,glDay:'',loved:{}}}
   /* evolution progress (no version bump: it only fills in creatures that lack it, so it composes with other steps) */
   for(const c of s.crea||[])if(c&&SP[c.sp])evT(c);
   s.v=SAVE_V;return s}
 let S=null;
-function fresh(){return {v:SAVE_V,glints:30,inv:{berry:4,bun:1,charm:2},crea:[],active:null,party:[],seen:{},owned:{},cleared:{},stats:{wins:0,hatched:0,evolves:0,plays:0,fed:0},day:'',streak:null,errand:null,eggs:[],bed:false,last:Date.now(),sound:true,music:false,onboard:false,medals:{},saved:0,silasNote:''}}
+function fresh(){return {v:SAVE_V,glints:30,inv:{berry:4,bun:1,charm:2},crea:[],active:null,party:[],seen:{},owned:{},cleared:{},stats:{wins:0,hatched:0,evolves:0,plays:0,fed:0},day:'',streak:null,errand:null,eggs:[],bed:false,last:Date.now(),sound:true,music:false,onboard:false,medals:{},saved:0,silasNote:'',play:{hi:{},gl:0,glDay:'',loved:{}}}}
 function loadLocal(){try{const j=localStorage.getItem(KEY);return j?migrate(JSON.parse(j)):null}catch(e){return null}}
 function save(){S.saved=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 window.addEventListener('pagehide',()=>{if(S){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}});
@@ -1206,17 +1243,7 @@ function careParty(){const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(
     const b=e.target.closest('[data-feedall]');if(b){const k=b.dataset.feedall;let n=0;for(const c of hungry.slice().sort((a,b)=>a.belly-b.belly))if(feedOne(c,k))n++;
       SFX.eat();if(view==='home'&&hungry.includes(act())){hearts(3);hop()}toast(n?`Fed ${n} with ${FOOD[k].n}.${n<hungry.length?' Ran out before everyone ate.':''}`:'Nobody ate.');save();el.close();paintHome();checkMedals()}})}
 
-/* ---- mini game ---- */
-function playGame(c=act()){if(c.sleeping){toast(c.name+' is asleep.');return}if(c.energy<12){toast(c.name+' is too tired to play. Let it rest.');return}
-  let score=0,time=12,ended=false;
-  const el=document.createElement('div');el.className='ov';el.innerHTML=`<div class="in"><div class="row" style="justify-content:space-between"><h3>Wisp chase</h3><span class="chip mono" id="wt">12s</span><span class="chip mono">Caught <b id="ws">0</b></span></div><p class="muted" style="margin:0">Tap the wisps before they fade. Pale blue ones are worth three.</p><div class="wisparea" id="wa"></div></div>`;$('#layer').appendChild(el);
-  const wa=$('#wa',el);
-  function spawn(){if(ended)return;const gold=Math.random()<.14,w=document.createElement('button');w.className='wisp'+(gold?' gold':'');w.setAttribute('aria-label','Wisp');w.style.left=(10+Math.random()*80)+'%';w.style.top=(12+Math.random()*76)+'%';let hit=false;
-    const down=e=>{e.preventDefault();if(hit)return;hit=true;score+=gold?3:1;$('#ws',el).textContent=score;gold?SFX.gold():SFX.wisp();w.classList.add('pop');setTimeout(()=>w.remove(),250)};w.addEventListener('pointerdown',down);wa.appendChild(w);setTimeout(()=>{if(!hit)w.remove()},900)}
-  const sp=setInterval(spawn,520),tm=setInterval(()=>{time--;$('#wt',el).textContent=time+'s';if(time<=0){clearInterval(sp);clearInterval(tm);ended=true;finish()}},1000);spawn();
-  function finish(){const joy=Math.min(45,6+score*3),xp=score*3,gl=score;c.joy=Math.min(100,c.joy+joy);c.energy=Math.max(0,c.energy-14);c.belly=Math.max(0,c.belly-5);c.bond=Math.min(100,c.bond+Math.min(3,score*.4));S.glints+=gl;S.stats.plays++;evoCared(c);const r=giveXp(c,xp);save();SFX.win();
-    $('.in',el).innerHTML=`<div class="center"><h3>${score>=14?'Excellent chaos':score>=7?'Respectable chasing':'A start'}</h3><p>${score} caught. Joy +${joy}, XP +${xp}, ${gl} glints.</p>${r.includes('lv')?`<p><b>${esc(c.name)} reached level ${c.lv}.</b></p>`:''}<div class="big-sprite">${draw(c.sp,'dizzy')}</div><button class="btn pri" id="done" style="margin-top:10px">Back home</button></div>`;
-    $('#done',el).onclick=()=>{el.remove();petKey='';paintHome(true);setTemp('dizzy',3200);checkMedals();if(r.includes('lv'))SFX.lvl()}}}
+/* ---- mini games: see js/play/registry.js (playGame) ---- */
 
 /* ---- evolution ---- */
 async function evolve(){const c=act(),from=c.sp,to=SP[from].evo;ac();
@@ -1329,7 +1356,7 @@ function renderGuide(m){
    <div class="sectionh" style="margin-top:22px"><h2>Medals</h2><span class="muted mono">${Object.keys(S.medals).length}/${MEDALS.length}</span></div>
    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${MEDALS.map(x=>`<div class="medal ${S.medals[x.id]?'got':''}"><span class="m">${x.i}</span><span><b>${x.n}</b><div class="muted" style="font-size:12.5px">${x.d}</div></span></div>`).join('')}</div>
    <div class="sectionh" style="margin-top:22px"><h2>Ledger</h2></div>
-   <div class="card pad mono" style="font-size:13px;display:grid;gap:4px"><div>Battles won: ${S.stats.wins}</div><div>Meals served: ${S.stats.fed}</div><div>Wisps chased: ${S.stats.plays} sessions</div><div>Evolutions: ${S.stats.evolves}</div></div>
+   <div class="card pad mono" style="font-size:13px;display:grid;gap:4px"><div>Battles won: ${S.stats.wins}</div><div>Meals served: ${S.stats.fed}</div>${playLedger()}<div>Evolutions: ${S.stats.evolves}</div></div>
    <div class="sectionh" style="margin-top:22px"><h2>Move your save</h2></div>
    <p class="muted" style="margin:-4px 0 8px;font-size:13px">Copy your save as a code, then paste it on another device to carry on there.</p>
    <div class="row" style="gap:8px"><button class="btn sm" id="expSave">Export save</button><button class="btn sm" id="impSave">Import save</button></div>
@@ -1399,6 +1426,139 @@ function fightGate(kind,go){const ps=S.party.map(byId).filter(Boolean);if(!ps.le
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}
     if(e.target.closest('[data-ed]')){el.close();partyEditor();return}
     if(e.target.closest('[data-go]')){el.remove();go()}})}
+/* ============ play: game registry ============ */
+/* Play launches the creature's preferred game. Each game lives in its own file under js/play/
+   and registers itself:
+     playRegister({id, n, line, how, unit, par, sec, ready, run(ctx)})
+       id    matches the file name and PLAY_SCHOOL / PLAY_OVERRIDE
+       n     the game's name; line: Silas's fiction line; how: one line of rules
+       unit  word after the score ("caught"); par: a great round's score (sets rewards)
+       sec   round length in seconds (under 60); ready:false shows "Coming soon"
+       run(ctx) starts a round. ctx gives:
+         ctx.area   the square play area (an element; draw anything in it)
+         ctx.c      the creature playing; ctx.sfx = SFX
+         ctx.score(n)   set the shown score; ctx.time(s) set the shown clock
+         ctx.every(fn,ms) / ctx.later(fn,ms)  timers that stop when the round ends
+         ctx.countdown(sec)  runs the clock and ends the round at 0 with the current score
+         ctx.end(score)  ends the round once; rewards, high score and the result screen follow
+         ctx.over()  true once the round has ended
+   Rewards (joy, bond, XP, glints) and the daily glint cap are handled here from PLAY_RULES. */
+const PLAY={},PLAY_IDS=[];
+function playRegister(g){if(!PLAY[g.id])PLAY_IDS.push(g.id);PLAY[g.id]=Object.assign({ready:true,unit:'points',par:10,sec:30,line:'',how:''},g)}
+function playState(){const p=S.play||(S.play={});p.hi=p.hi||{};p.loved=p.loved||{};p.glDay=p.glDay||'';p.gl=+p.gl||0;return p}
+/* the species' preferred game, whether built yet or not */
+function playFav(sp){return PLAY_OVERRIDE[sp]||PLAY_SCHOOL[SP[sp]&&SP[sp].sc]||'wisp-chase'}
+function playHi(id){return playState().hi[id]||0}
+function playGlintsLeft(){const p=playState();if(p.glDay!==todayKey()){p.glDay=todayKey();p.gl=0}return Math.max(0,PLAY_RULES.glintDay-p.gl)}
+/* rewards for a finished round; kind is 'fav', 'other' or 'stand' */
+function playRewards(c,g,score,kind){const R=PLAY_RULES,m=R[kind]||{joy:1,bond:1,xp:1},tier=Math.min(R.tierMax,Math.max(0,score/g.par));
+  const joy=Math.round(Math.min(R.joyCap*m.joy,(R.joyBase+R.joyTier*tier)*m.joy)),bond=+(R.bondTier*tier*m.bond).toFixed(1),xp=Math.round(tier*R.xpWin*foeXp(c.lv)*m.xp),want=Math.round(R.glintsTier*tier);
+  return {tier,joy,bond,xp,want,gl:Math.min(want,playGlintsLeft())}}
+
+/* Play button: sleeping or exhausted creatures can't play; otherwise show the preferred game */
+function playGame(c=act()){if(!c)return;if(c.sleeping){toast(c.name+' is asleep.');return}if(c.energy<PLAY_RULES.minEnergy){toast(c.name+' is too tired to play. Let it rest.');return}
+  const fav=playFav(c.sp);if(PLAY[fav]&&PLAY[fav].ready)playIntro(c,fav,'fav');else playIntro(c,'wisp-chase','stand')}
+
+function playIntro(c,id,kind){const g=PLAY[id],fav=playFav(c.sp),p=playState();
+  const el=document.createElement('div');el.className='ov';$('#layer').appendChild(el);
+  const note=kind==='fav'?(p.loved[c.sp]?`<span class="chip" style="font-size:12.5px">${esc(c.name)}’s favourite</span>`:'')
+   :kind==='stand'?`<p class="muted" style="margin:0;font-size:13px">${esc(c.name)} has a favourite game I haven’t built yet. Wisp chase will do for now.</p>`
+   :`<p class="muted" style="margin:0;font-size:13px">Not its favourite. Less joy than ${PLAY[fav]&&PLAY[fav].ready?esc(PLAY[fav].n):'the real thing'}, but a change is a change.</p>`;
+  el.innerHTML=`<div class="in center play-intro"><div class="big-sprite" style="width:min(40%,160px)">${draw(c.sp,'happy')}</div><h3 style="margin:0">${esc(g.n)}</h3>
+   ${g.line?`<p style="margin:0">${g.line}</p>`:''}<p class="muted" style="margin:0;font-size:13.5px">${g.how}</p>${note}
+   <div class="muted mono" style="font-size:12.5px">Best ${playHi(id)} ${esc(g.unit)} · ${g.sec}s · ${playGlintsLeft()} glints left today</div>
+   <button class="btn pri" data-go style="width:100%">Play</button>
+   <div class="row" style="gap:8px;justify-content:center"><button class="btn sm ghost" data-try>Try something else</button><button class="btn sm ghost" data-x>Not now</button></div></div>`;
+  el.addEventListener('click',e=>{if(e.target.closest('[data-x]')){el.remove();return}
+    if(e.target.closest('[data-try]')){el.remove();playPicker(c,id);return}
+    if(e.target.closest('[data-go]')){ac();playRound(el,c,id,kind)}})}
+
+/* every other game; unbuilt ones show Coming soon */
+function playPicker(c,cur){const fav=playFav(c.sp),favReady=PLAY[fav]&&PLAY[fav].ready;
+  const rows=PLAY_IDS.filter(id=>id!==cur).map(id=>{const g=PLAY[id];return `<button class="btn" style="width:100%;justify-content:space-between" data-pick="${id}" ${g.ready?'':'disabled'}><span>${esc(g.n)}</span><span class="muted mono" style="font-size:12px">${g.ready?'Best '+playHi(id):'Coming soon'}</span></button>`}).join('');
+  const sh=openSheet(`<h3 style="margin-top:0">Try something else</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">${esc(c.name)} gets less out of a game that isn’t its favourite.</p><div style="display:grid;gap:8px">${rows}</div><div style="height:10px"></div><button class="btn" style="width:100%" data-close>Back</button>`,null);
+  sh.addEventListener('click',e=>{if(e.target.closest('[data-close]')){sh.close();playGame(c);return}const b=e.target.closest('[data-pick]');if(!b||b.disabled)return;sh.close();
+    const id=b.dataset.pick;playIntro(c,id,id===fav&&favReady?'fav':favReady?'other':'stand')})}
+
+/* run one round inside the overlay el */
+function playRound(el,c,id,kind){const g=PLAY[id];
+  if(!g.ready){el.innerHTML=`<div class="in center"><h3>${esc(g.n)}</h3><p class="muted">Coming soon. I’m still working out the rules, and the rules keep arguing back.</p><button class="btn pri" data-x style="width:100%">Back</button></div>`;el.onclick=e=>{if(e.target.closest('[data-x]'))el.remove()};return}
+  el.innerHTML=`<div class="in"><div class="row" style="justify-content:space-between"><h3>${esc(g.n)}</h3><span class="chip mono" data-pt>${g.sec}s</span><span class="chip mono">${esc(g.unit[0].toUpperCase()+g.unit.slice(1))} <b data-ps>0</b></span></div><p class="muted" style="margin:0">${g.how}</p><div class="playarea" data-pa></div></div>`;
+  const timers=[];let ended=false,cur=0;
+  const ctx={area:$('[data-pa]',el),c,sfx:SFX,over:()=>ended,
+    score(n){cur=n;$('[data-ps]',el).textContent=n},time(s){$('[data-pt]',el).textContent=s+'s'},
+    every(fn,ms){const t=setInterval(()=>{if(!ended)fn()},ms);timers.push(()=>clearInterval(t));return t},
+    later(fn,ms){const t=setTimeout(()=>{if(!ended)fn()},ms);timers.push(()=>clearTimeout(t));return t},
+    countdown(sec){let t=sec;ctx.time(t);ctx.every(()=>{t--;ctx.time(Math.max(0,t));if(t<=0)ctx.end(cur)},1000)},
+    end(score){if(ended)return;ended=true;timers.forEach(f=>f());playFinish(el,c,g,Math.max(0,Math.floor(+score||0)),kind)}};
+  try{g.run(ctx)}catch(err){console.error(err);ctx.end(0)}}
+
+function playFinish(el,c,g,score,kind){const R=PLAY_RULES,p=playState(),r=playRewards(c,g,score,kind);
+  c.joy=Math.min(100,c.joy+r.joy);c.energy=Math.max(0,c.energy-R.energy);c.belly=Math.max(0,c.belly-R.belly);c.bond=Math.min(100,c.bond+r.bond);
+  S.glints+=r.gl;p.gl+=r.gl;S.stats.plays++;evoCared(c);const lv=giveXp(c,r.xp);
+  const best=score>playHi(g.id)&&score>0;if(best)p.hi[g.id]=score;
+  const loved=kind==='fav'&&!p.loved[c.sp]&&r.tier>0;if(loved)p.loved[c.sp]=1;
+  save();SFX.win();
+  const head=r.tier>=1?'Excellent chaos':r.tier>=.5?'Respectable':'A start';
+  $('.in',el).innerHTML=`<div class="center"><h3>${head}</h3><p>${score} ${esc(g.unit)}${best?' · <b>new best</b>':''}. Joy +${r.joy}, XP +${r.xp}, ${r.gl} glint${r.gl===1?'':'s'}${r.gl<r.want?' (daily cap reached)':''}.</p>
+   ${loved?`<p><b>${esc(c.name)} loved that.</b> ${esc(g.n)} is its favourite game.</p>`:''}${lv.includes('lv')?`<p><b>${esc(c.name)} reached level ${c.lv}.</b></p>`:''}
+   <div class="big-sprite">${draw(c.sp,loved?'happy':'dizzy')}</div><button class="btn pri" data-done style="margin-top:10px">Back home</button></div>`;
+  $('[data-done]',el).onclick=()=>{el.remove();petKey='';paintHome(true);setTemp(loved?'happy':'dizzy',3200);checkMedals();if(lv.includes('lv'))SFX.lvl()}}
+
+/* Ledger rows: one per game with a high score */
+function playLedger(){const p=playState();return `<div>Play sessions: ${S.stats.plays}</div>`+PLAY_IDS.filter(id=>PLAY[id].ready).map(id=>`<div>${esc(PLAY[id].n)} best: ${p.hi[id]||0}</div>`).join('')}
+
+/* debug: debugPlay('dodge-runner') opens any game for the active creature, ignoring energy */
+function debugPlay(id='wisp-chase',kind='stand'){if(!PLAY[id])return 'no such game: '+id+' ('+PLAY_IDS.join(', ')+')';playIntro(act(),id,kind);return 'ok'}
+/* ============ play: Wisp chase (the original game) ============ */
+playRegister({id:'wisp-chase',n:'Wisp chase',unit:'caught',par:14,sec:12,
+ line:'Wisps drift in from the marsh at dusk. Nobody knows what they are. Everybody chases them.',
+ how:'Tap the wisps before they fade. Pale blue ones are worth three.',
+ run(ctx){let score=0;const wa=ctx.area;wa.classList.add('wisparea');
+  function spawn(){const gold=Math.random()<.14,w=document.createElement('button');w.className='wisp'+(gold?' gold':'');w.setAttribute('aria-label','Wisp');w.style.left=(10+Math.random()*80)+'%';w.style.top=(12+Math.random()*76)+'%';let hit=false;
+   w.addEventListener('pointerdown',e=>{e.preventDefault();if(hit||ctx.over())return;hit=true;score+=gold?3:1;ctx.score(score);gold?ctx.sfx.gold():ctx.sfx.wisp();w.classList.add('pop');setTimeout(()=>w.remove(),250)});
+   wa.appendChild(w);setTimeout(()=>{if(!hit)w.remove()},900)}
+  ctx.every(spawn,520);ctx.countdown(12);spawn()}});
+/* ============ play: Dodge runner (stub) ============ */
+/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
+   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
+   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
+playRegister({id:'dodge-runner',n:'Dodge runner',ready:false,how:'Swipe between lanes to avoid hazards.'});
+/* ============ play: Match and merge (stub) ============ */
+/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
+   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
+   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
+playRegister({id:'match-merge',n:'Match and merge',ready:false,how:'A small match or merge puzzle.'});
+/* ============ play: Memory sequence (stub) ============ */
+/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
+   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
+   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
+playRegister({id:'memory-sequence',n:'Memory sequence',ready:false,how:'Repeat a growing pattern of lights and sounds.'});
+/* ============ play: Rhythm tap (stub) ============ */
+/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
+   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
+   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
+playRegister({id:'rhythm-tap',n:'Rhythm tap',ready:false,how:'Tap in time with the beat.'});
+/* ============ play: Shell game (stub) ============ */
+/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
+   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
+   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
+playRegister({id:'shell-game',n:'Shell game',ready:false,how:'Keep your eye on the right shell.'});
+/* ============ play: Stack and balance (stub) ============ */
+/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
+   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
+   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
+playRegister({id:'stack-balance',n:'Stack and balance',ready:false,how:'Stack pieces without toppling the pile.'});
+/* ============ play: Timing stop (stub) ============ */
+/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
+   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
+   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
+playRegister({id:'timing-stop',n:'Timing stop',ready:false,how:'Stop the moving mark in the target.'});
+/* ============ play: Toss and aim (stub) ============ */
+/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
+   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
+   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
+playRegister({id:'toss-aim',n:'Toss and aim',ready:false,how:'Aim and toss into the target.'});
 /* ============ status effects (battle only, never saved) ============
    Each status is data. Fields:
    n: name, i: icon, lbl: short HUD label, bad: true for afflictions (cleanse removes them), false for boons (strip removes them)
@@ -1906,7 +2066,7 @@ function streakLine(k){const n=S.streak?S.streak.n:0;
   return t?`<p class="muted" style="margin-top:-4px">🔥 ${t}</p>`:''}
 const ERRANDS=[
   {id:'feed',k:'fed',n:3,t:'Serve 3 meals',gl:35},
-  {id:'play',k:'plays',n:1,t:'Chase wisps once',charm:1},
+  {id:'play',k:'plays',n:1,t:'Play a game once',charm:1},
   {id:'win',k:'wins',n:2,t:'Win 2 battles',gl:60}];
 function ensureErrand(){if(S.errand&&S.errand.day===todayKey())return false;const e=ERRANDS[dayNum(todayKey())%ERRANDS.length];S.errand={day:todayKey(),id:e.id,base:S.stats[e.k]||0,claimed:false};return true}
 function errandNow(){if(!S.errand)return null;const e=ERRANDS.find(x=>x.id===S.errand.id);if(!e)return null;const prog=Math.max(0,Math.min(e.n,(S.stats[e.k]||0)-S.errand.base));return {e,prog,done:prog>=e.n,claimed:!!S.errand.claimed}}
