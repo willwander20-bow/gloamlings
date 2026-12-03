@@ -73,7 +73,14 @@ async function endRound(){if(B.over)return;cur().guard=false;foe().guard=false;
   paintHud();B.busy=false;mainMenu()}
 function fx(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
 const FX_CLS=['faint','lunge-me','lunge-foe','shake','flash'];function clearFx(el){if(el)el.classList.remove(...FX_CLS)}
-function floatDmg(side,txt){const a=$('.arena');if(!a)return;const t=$(side==='foe'?'#ffoe':'#fme');const r=t.getBoundingClientRect(),ar=a.getBoundingClientRect();const d=document.createElement('div');d.className='dmg';d.textContent=txt;d.style.left=(r.left-ar.left+r.width*.4)+'px';d.style.top=(r.top-ar.top+r.height*.25)+'px';a.appendChild(d);setTimeout(()=>d.remove(),1000)}
+/* Damage/heal numbers pop, hold long enough to read, then drift up and fade (playtest: 1s was too quick).
+   DMG_MS must match the .dmg animation in style.css. A new number on the same side stacks above the ones
+   still showing instead of on top of them; at most DMG_MAX per side. */
+const DMG_MS=2200,DMG_MAX=3;
+function floatDmg(side,txt){const a=$('.arena');if(!a)return;const t=$(side==='foe'?'#ffoe':'#fme');const r=t.getBoundingClientRect(),ar=a.getBoundingClientRect();
+  const live=[...a.querySelectorAll('.dmg')].filter(x=>x.dataset.side===side);while(live.length>=DMG_MAX)live.shift().remove();
+  const used=live.map(x=>+x.dataset.slot);let slot=0;while(used.includes(slot))slot++;
+  const d=document.createElement('div');d.className='dmg';d.dataset.side=side;d.dataset.slot=slot;d.textContent=txt;d.style.left=(r.left-ar.left+r.width*.4)+'px';d.style.top=(r.top-ar.top+r.height*.25-slot*30)+'px';a.appendChild(d);setTimeout(()=>d.remove(),DMG_MS)}
 /* One move. Order: name it, then
    - utility moves (p 0): self effects (Guard, focus, mend, cleanse, a self status) always happen; a status aimed at the foe
      then needs its own accuracy and chance roll, so Unbending Law keeps its Guard when the shackle misses;
