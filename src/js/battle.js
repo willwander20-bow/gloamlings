@@ -29,7 +29,7 @@ function beginBattle(cfg){
   // Sleeping members sit the fight out. Care is now statuses (careApply), so the old moodOf multiplier is neutral here.
   const party=awake.map(c=>{const b=mkB(c,true);b.mood=1;careApply(b);delete c.wokeAt;return b});
   B=Object.assign({},cfg,{party,foes:cfg.foes.map(f=>mkB(f,false)),pi:0,fi:0,busy:true,over:false,xpGain:{},seenFoes:{}});
-  if(cfg.kind==='wild')evoEncounter(all,cfg.zone&&cfg.zone.id);B.party[0].used=true;B.first=B.foes.map(f=>f.sp).find(id=>SP[id].legend&&!S.seen[id]);B.foes.forEach(f=>{S.seen[f.sp]=1});save();checkMedals();
+  if(cfg.kind==='wild')evoEncounter(all,cfg.zone&&cfg.zone.id);B.party[0].used=true;B.first=B.foes.map(f=>f.sp).find(id=>SP[id].legend&&!S.seen[id]);B.foes.forEach(f=>{S.seen[f.sp]=1});guideMet(B.foes,cfg.zone);save();checkMedals();
   const z=cfg.zone,el=document.createElement('div');el.className='ov';el.id='bt';
   el.innerHTML=`<div class="bt"><div class="arena"><div class="bg" style="background:linear-gradient(180deg,${z.bg[0]},${z.bg[1]})"></div><div class="gr" style="background:${shade(z.bg[1],-.15)}"></div>
     <div class="fighter foe" id="ffoe"></div><div class="fighter me" id="fme"></div>
@@ -73,7 +73,14 @@ async function endRound(){if(B.over)return;cur().guard=false;foe().guard=false;
   paintHud();B.busy=false;mainMenu()}
 function fx(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
 const FX_CLS=['faint','lunge-me','lunge-foe','shake','flash'];function clearFx(el){if(el)el.classList.remove(...FX_CLS)}
-function floatDmg(side,txt){const a=$('.arena');if(!a)return;const t=$(side==='foe'?'#ffoe':'#fme');const r=t.getBoundingClientRect(),ar=a.getBoundingClientRect();const d=document.createElement('div');d.className='dmg';d.textContent=txt;d.style.left=(r.left-ar.left+r.width*.4)+'px';d.style.top=(r.top-ar.top+r.height*.25)+'px';a.appendChild(d);setTimeout(()=>d.remove(),1000)}
+/* Damage/heal numbers pop, hold long enough to read, then drift up and fade (playtest: 1s was too quick).
+   DMG_MS must match the .dmg animation in style.css. A new number on the same side stacks above the ones
+   still showing instead of on top of them; at most DMG_MAX per side. */
+const DMG_MS=2200,DMG_MAX=3;
+function floatDmg(side,txt){const a=$('.arena');if(!a)return;const t=$(side==='foe'?'#ffoe':'#fme');const r=t.getBoundingClientRect(),ar=a.getBoundingClientRect();
+  const live=[...a.querySelectorAll('.dmg')].filter(x=>x.dataset.side===side);while(live.length>=DMG_MAX)live.shift().remove();
+  const used=live.map(x=>+x.dataset.slot);let slot=0;while(used.includes(slot))slot++;
+  const d=document.createElement('div');d.className='dmg';d.dataset.side=side;d.dataset.slot=slot;d.textContent=txt;d.style.left=(r.left-ar.left+r.width*.4)+'px';d.style.top=(r.top-ar.top+r.height*.25-slot*30)+'px';a.appendChild(d);setTimeout(()=>d.remove(),DMG_MS)}
 /* One move. Order: name it, then
    - utility moves (p 0): self effects (Guard, focus, mend, cleanse, a self status) always happen; a status aimed at the foe
      then needs its own accuracy and chance roll, so Unbending Law keeps its Guard when the shackle misses;

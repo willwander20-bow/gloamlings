@@ -185,8 +185,9 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 @keyframes shake{20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
 .faint{animation:faint .7s forwards}
 @keyframes faint{to{transform:translateY(40px) scale(.8);opacity:0}}
-.dmg{position:absolute;font-family:var(--f-display);font-weight:800;font-size:26px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 10px rgba(0,0,0,.4);animation:dmg 1s ease-out forwards;pointer-events:none}
-@keyframes dmg{0%{opacity:0;transform:translateY(8px) scale(.6)}20%{opacity:1;transform:translateY(-6px) scale(1.15)}100%{opacity:0;transform:translateY(-44px)}}
+.dmg{position:absolute;font-family:var(--f-display);font-weight:800;font-size:26px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 10px rgba(0,0,0,.4);animation:dmg 2.2s ease-out forwards;pointer-events:none}
+/* pop in (~0.2s), hold still and readable (~1.3s), then drift up and fade (~0.7s). Duration matches DMG_MS in battle.js. */
+@keyframes dmg{0%{opacity:0;transform:translateY(8px) scale(.6)}8%{opacity:1;transform:translateY(-6px) scale(1.15)}14%{opacity:1;transform:translateY(-6px) scale(1)}68%{opacity:1;transform:translateY(-8px) scale(1)}100%{opacity:0;transform:translateY(-40px)}}
 .log{min-height:62px;padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-weight:600;display:flex;align-items:center}
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mv{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:10px 12px;border-radius:12px;border:2px solid;background:var(--panel);min-height:56px}
@@ -208,6 +209,8 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .big-sprite{width:min(70%,260px);margin:0 auto}
 .big-sprite svg{width:100%;height:auto;display:block;overflow:visible}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important}}
+/* the global rule above would jump .dmg straight to its faded end frame; show it still instead (JS removes it) */
+@media (prefers-reduced-motion:reduce){.dmg{animation:none!important}}
 /* party strip (home) and party editor */
 .pstrip{display:grid;gap:10px}
 .pst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -1182,19 +1185,19 @@ const REGIONS=[
   day:['zipwing','zapbean'],night:['voltmoth','cinderbun'],d:'Thin air, thick weather.',bg:['#8aa0c8','#3a4a6e'],market:[],map:null,kingdoms:[],landmarks:[],
   sp:['voltmoth','vesperling','cinderfox','mossback','brinefin','kilnhound','tidehollow','thunderveil','umbralisk','elderbramble','murkowl','duskwarden','sailfang','skybeak','geodrake'],
   boss:{n:'Thane Orrin',team:[['skybeak',45],['voltmoth',44],['cinderbun',43]],glints:500}},
- {id:'tallyholm',n:'Tallyholm',sc:'order',ord:5,locked:false,nb:['ridge','gloam','inkfells','lullmere'],lv:[46,58],subLv:[50,54],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+ {id:'tallyholm',n:'Tallyholm',sc:'order',ord:5,locked:false,play:true,nb:['ridge','gloam','inkfells','lullmere'],lv:[46,58],subLv:[50,54],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['hushling','tocklet'],night:['murkowl','shellby'],d:'Hedges cut to the inch. Even the crows queue.',bg:['#8aa6d6','#34598d'],market:[],map:null,kingdoms:[],landmarks:[]},
- {id:'inkfells',n:'The Inkfells',sc:'rune',ord:6,locked:false,nb:['ridge','tallyholm'],lv:[59,72],subLv:[62,66,69],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
+ {id:'inkfells',n:'The Inkfells',sc:'rune',ord:6,locked:false,play:true,nb:['ridge','tallyholm'],lv:[59,72],subLv:[62,66,69],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
   day:['scrivlet','marginalia'],night:['signet','geodrake'],d:'Every stone is written on. Some of it is rude.',bg:['#9a8ad0','#4b348d'],market:[],map:null,kingdoms:[],landmarks:[]},
- {id:'lullmere',n:'Lullmere',sc:'dream',ord:7,locked:false,nb:['tallyholm','heartmoor','nullreach'],lv:[73,88],subLv:[77,81,84],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+ {id:'lullmere',n:'Lullmere',sc:'dream',ord:7,locked:false,play:true,nb:['tallyholm','heartmoor','nullreach'],lv:[73,88],subLv:[77,81,84],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['lullamb','noodlefin'],night:['fibbit','gloamgem'],d:'A lake that is never quite where you left it.',bg:['#c29ad6','#77348d'],market:[],map:null,kingdoms:[],landmarks:[]},
- {id:'heartmoor',n:'Heartmoor',sc:'blood',ord:8,locked:false,nb:['lullmere','nullreach'],lv:[89,104],subLv:[93,97,100],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+ {id:'heartmoor',n:'Heartmoor',sc:'blood',ord:8,locked:false,play:true,nb:['lullmere','nullreach'],lv:[89,104],subLv:[93,97,100],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['lubdub','thrummox'],night:['swornet','tithewing'],d:'The ground has a pulse. Try not to count along.',bg:['#d68a80','#8d3c34'],market:[],map:null,kingdoms:[],landmarks:[]},
- {id:'nullreach',n:'The Nullreach',sc:'void',ord:9,locked:false,nb:['lullmere','heartmoor','gloam','candlecoast','veilwood'],lv:[105,120],subLv:[108,111,114,117],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+ {id:'nullreach',n:'The Nullreach',sc:'void',ord:9,locked:false,play:true,nb:['lullmere','heartmoor','gloam','candlecoast','veilwood'],lv:[105,120],subLv:[108,111,114,117],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['nought','lacuna'],night:['mawkin','blank'],d:'Nothing for miles, and it is listening.',bg:['#9a9ab4','#55556d'],market:[],map:null,kingdoms:[],landmarks:[]},
- {id:'candlecoast',n:'Candlecoast',sc:'light',ord:10,locked:false,nb:['gloam','nullreach','veilwood'],lv:[121,135],subLv:[124,127,129,132],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
+ {id:'candlecoast',n:'Candlecoast',sc:'light',ord:10,locked:false,play:true,nb:['gloam','nullreach','veilwood'],lv:[121,135],subLv:[124,127,129,132],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
   day:['prismit','candorel'],night:['wickle','moonmoth'],d:'The sun sets late here and will not apologise.',bg:['#e6d27a','#aa8d18'],market:[],map:null,kingdoms:[],landmarks:[]},
- {id:'veilwood',n:'Veilwood',sc:'shadow',ord:11,locked:false,nb:['candlecoast','nullreach'],lv:[136,150],subLv:[139,142,144,147],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+ {id:'veilwood',n:'Veilwood',sc:'shadow',ord:11,locked:false,play:true,nb:['candlecoast','nullreach'],lv:[136,150],subLv:[139,142,144,147],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['penumbit','mimmock'],night:['gloamlet','furtivore'],d:'You were followed in. You will be followed out.',bg:['#9298b8','#4f5572'],market:[],map:null,kingdoms:[],landmarks:[]},
  {id:'sealed',n:'The Sealed Reach',sc:null,ord:null,locked:true,nb:['ridge'],lv:[151,155],subLv:[],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:[],night:[],d:'A cloud plateau above Stormcrown where the legendaries roost. Nobody has a map of it. That is the point.',bg:['#c8d0e0','#5a6478'],market:[],map:null,kingdoms:[],landmarks:[]}
@@ -1220,89 +1223,240 @@ const regionMix=r=>r.mix||SPAWN_MIX;
    from the region (sub-bosses: the region's pool; boss: its school only) at the design levels, glints 0 uses
    the default pay. Set stub:true while a character is a placeholder. */
 const BOSSES={};
-/* Reedbank (Wild, Lv 2-10). Old Mudge moved here from regions.js and now fields Wild only.
-   Team and sub-boss are placeholders until the regions 1 to 3 batch (C9). */
+/* Reedbank (Wild, Lv 2-10). Boss and sub-boss written in the regions 1 to 3 batch (C9).
+   Old Mudge keeps his name and his Wild team; the sub-boss draws from the Reedbank wild list. */
 BOSSES.reed={
- boss:{n:'Old Mudge',title:'',rank:'',portrait:{seed:0,parts:{}},team:[['sprig',10],['capling',9],['pipsprout',8]],glints:70,line:''},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'Old Mudge',title:'Elder of the Shallows',rank:'Boss of Reedbank',
+  portrait:{seed:'old-mudge',parts:{age:'old',face:'round',hair:'bald',beard:'full',hairCol:'#d6d2ca',head:'hat',cloth:'coat',clothCol:'school',mood:'wry',mark1:'freckles',mark2:'none'}},
+  team:[['sprig',10],['capling',9],['pipsprout',8]],glints:70,
+  line:'Sit down a minute. The reeds have been watching you, and so have I. Let us see what you have grown.'},
+ subs:[
+  {n:'Pell Rushwick',title:'Keeper of the Low Ferry',rank:'Sub-boss',
+   portrait:{seed:'pell-rushwick',parts:{age:'young',hair:'ponytail',beard:'none',cloth:'vest',head:'band',mood:'smirk',mark1:'paint'}},
+   team:[['zipwing',6],['shellby',5]],glints:34,
+   line:'The ferry is free. Getting off it costs a fight. Old Mudge says that is how you learn to swim.'}
+ ]
 };
-/* Cinder Flats (Ancestral, Lv 11-20). Warden Kessel moved here from regions.js, Ancestral only; still gives Backlink once.
-   Team and sub-boss are placeholders until the regions 1 to 3 batch (C9). */
+/* Cinder Flats (Ancestral, Lv 11-20). Boss and sub-boss written in the regions 1 to 3 batch (C9).
+   Warden Kessel keeps his name and his one-time Backlink gift (never on a team). His team is two creatures, not three:
+   Ancestral's Lv 14+ kit (Name Call ward, Tend the Fire heal) made a three-creature team run about 24 rounds in the
+   simulator; two at Lv 20 run about 16 (target 12 to 18). The sub-boss draws from the Cinder Flats wild list. */
 BOSSES.cinder={
- boss:{n:'Warden Kessel',title:'',rank:'',portrait:{seed:0,parts:{}},team:[['smolt',20],['whittlin',19],['hoblet',18]],glints:140,gift:'backlink',line:''},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'Warden Kessel',title:'Keeper of the Long Hearth',rank:'Boss of Cinder Flats',
+  portrait:{seed:'warden-kessel',parts:{age:'prime',face:'square',hair:'crop',beard:'braided',cloth:'armour',clothCol:'school',head:'band',mood:'stern',mark1:'scar',mark2:'none'}},
+  team:[['smolt',20],['whittlin',20]],glints:140,gift:'backlink',
+  line:'Every name on these stones was somebody\'s. Earn yours, and I will hand you something that remembers.'},
+ subs:[
+  {n:'Hollis Vey',title:'Kiln-Tender of the Flats',rank:'Sub-boss',
+   portrait:{seed:'hollis-vey',parts:{age:'prime',hair:'sidepart',beard:'stubble',cloth:'wrap',head:'none',mood:'calm',mark1:'paint',mark2:'none'}},
+   team:[['smolt',16],['zapbean',15]],glints:74,
+   line:'Mind the ground, it is warm. Mind me more. The Warden only sees those who get past the kilns.'}
+ ]
 };
-/* Gloam Marsh (Hollow, Lv 21-32). The Lantern Widow moved here from regions.js, Hollow only.
-   Team and sub-bosses are placeholders until the regions 1 to 3 batch (C9). */
+/* Gloam Marsh (Hollow, Lv 21-32). Boss and sub-bosses written in the regions 1 to 3 batch (C9).
+   The Lantern Widow keeps her name and fields Hollow only. Sub-bosses draw from the Gloam Marsh wild list; at Lv 25 to 28
+   the marsh's evolved forms are not reachable yet, so they field the first forms (the data lists those, not the evolved names). */
 BOSSES.gloam={
- boss:{n:'The Lantern Widow',title:'',rank:'',portrait:{seed:0,parts:{}},team:[['gutterglim',32],['shivlet',31],['drip',30]],glints:240,line:''},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'The Lantern Widow',title:'She Who Keeps the Lights',rank:'Boss of Gloam Marsh',
+  portrait:{seed:'lantern-widow',parts:{age:'old',face:'long',hair:'long',hairCol:'#d6d2ca',beard:'none',cloth:'mantle',clothCol:'school',head:'hood',mood:'calm',mark1:'none',mark2:'none'}},
+  team:[['gutterglim',32],['shivlet',31],['drip',30]],glints:240,
+  line:'Every light on this marsh is someone I am waiting for. You are not one of them. Not yet.'},
+ subs:[
+  {n:'Wren Halloway',title:'Lamplighter of the Causeway',rank:'Sub-boss',
+   portrait:{seed:'wren-halloway',parts:{age:'young',hair:'bob',beard:'none',cloth:'cloak',head:'none',mood:'weary',mark1:'freckles',mark2:'none'}},
+   team:[['gloamlet',25],['drip',24]],glints:110,
+   line:'Somebody has to walk the lanterns out past the causeway. Tonight that is me, and you are in the way.'},
+  {n:'Brother Sallow',title:'Bellkeeper of the Sunken Chapel',rank:'Sub-boss',
+   portrait:{seed:'brother-sallow',parts:{age:'old',hair:'buzz',beard:'none',cloth:'robe',head:'hood',mood:'fierce',mark1:'rune',mark2:'none'}},
+   team:[['zipwing',28],['smolt',27],['gloamlet',26]],glints:122,
+   line:'The bell rings under the water every night. I am the one who answers it. She will not see you until I say so.'}
+ ]
 };
-/* Stormcrown Ridge (Chaos, Lv 33-45). Thane Orrin moved here from regions.js, Chaos only.
-   Team and sub-bosses are placeholders until the regions 4 to 6 batch (C10). */
+/* Stormcrown Ridge (Chaos, Lv 33-45). Regions 4 to 6 batch (C10).
+   Thane Orrin keeps his name and fields Chaos only. Chaos is thin below Lv 90 (Voltmoth and Cinderbun are its only
+   second stages), so he fields two Voltmoth (a third distinct species tested 5 to 7 points softer). Sub-bosses draw from the ridge's wild list. */
 BOSSES.ridge={
- boss:{n:'Thane Orrin',title:'',rank:'',portrait:{seed:0,parts:{}},team:[['voltmoth',45],['cinderbun',44],['zapbean',43]],glints:500,line:''},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'Thane Orrin',title:'Thane of Stormcrown',rank:'Region boss',portrait:{seed:'orrin-thane',parts:{age:'old',hair:'long',hairCol:'#d6d2ca',beard:'braided',cloth:'mantle',head:'circlet',mark1:'scar',mood:'fierce'}},
+  team:[['voltmoth',45],['cinderbun',44],['voltmoth',43]],glints:500,
+  line:'The weather up here doesn\'t take turns. I\'ve always admired that about it.'},
+ subs:[
+  {n:'Kestrel Vane',title:'Keeper of the Lightning Rod',rank:'Sub-boss',portrait:{seed:'kestrel-vane',parts:{age:'young',hair:'swept',hairCol:'frost',beard:'none',cloth:'coat',head:'none',mark1:'paint',mark2:'earring',mood:'smirk'}},
+   team:[['voltmoth',37],['cinderfox',36],['zipwing',35]],glints:158,
+   line:'I stand on the highest rock in every storm. On purpose. Ask me why after.'},
+  {n:'Brannoch Hale',title:'Avalanche Warden',rank:'Sub-boss',portrait:{seed:'brannoch-hale',parts:{age:'prime',hair:'crop',hairCol:'#3a2618',beard:'full',cloth:'armour',head:'hood',mark1:'none',mark2:'none',mood:'stern'}},
+   team:[['cinderfox',41],['murkowl',40],['zipwing',39]],glints:174,
+   line:'Every rock on this ridge is waiting for a reason to fall. Don\'t be the reason.'}
+ ]
 };
-/* Tallyholm (Order, Lv 46-58). Stub: 2 sub-bosses and a boss, filled in by the regions 4 to 6 (C10) batch.
-   Until then the system builds placeholder teams at the design levels. */
+/* Tallyholm (Order, Lv 46-58). Regions 4 to 6 batch (C10). The boss fields Order only; sub-bosses draw from
+   Order and its neighbours' schools (Chaos, Hollow, Rune, Dream). */
 BOSSES.tallyholm={
- boss:{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'Provost Mirela Strand',title:'The Measured Hand',rank:'Region boss',portrait:{seed:'mirela-strand',parts:{age:'prime',hair:'bun',hairCol:'#1b1512',beard:'none',cloth:'robe',head:'circlet',mark1:'specs',mark2:'none',mood:'calm'}},
+  team:[['mainspring',58],['tallywall',57],['murkowl',56]],glints:640,
+  line:'Everything in Tallyholm has its place. I have been looking for yours. It is outside.'},
+ subs:[
+  {n:'Clerk Imbry Fosse',title:'Keeper of the Queue',rank:'Sub-boss',portrait:{seed:'imbry-fosse',parts:{age:'old',hair:'sidepart',beard:'moustache',cloth:'vest',head:'none',mark1:'monocle',mark2:'none',mood:'weary'}},
+   team:[['tallywall',50],['gloamgem',49],['voltmoth',48]],glints:210,
+   line:'Take a number. Yours is four thousand one hundred and twelve. We are serving six.'},
+  {n:'Odile Marchbank',title:'Clockwright of the Third Bell',rank:'Sub-boss',portrait:{seed:'odile-marchbank',parts:{age:'prime',hair:'ponytail',hairCol:'#9c4a24',beard:'none',cloth:'wrap',head:'band',mark1:'freckles',mark2:'none',mood:'wry'}},
+   team:[['mainspring',54],['barrowroot',53],['signet',52]],glints:226,
+   line:'You are eleven seconds late. I can prove it, and I will.'}
+ ]
 };
-/* The Inkfells (Rune, Lv 59-72). Stub: 3 sub-bosses and a boss, filled in by the regions 4 to 6 (C10) batch.
-   Until then the system builds placeholder teams at the design levels. */
+/* The Inkfells (Rune, Lv 59-72). Regions 4 to 6 batch (C10). The boss fields Rune only, never Backlink (that stays
+   Kessel's one-time gift), so Rune's pool below Lv 90 is Scrivlet, Marginalia and Signet. She fields two Marginalia; Scrivlet in that slot tested much softer. Sub-bosses draw from
+   Rune and its neighbours' schools (Chaos, Order). */
 BOSSES.inkfells={
- boss:{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'Archivist Ysolde Thorne',title:'Keeper of the Written Hills',rank:'Region boss',portrait:{seed:'ysolde-thorne',parts:{age:'old',hair:'long',hairCol:'ink',beard:'none',cloth:'stole',head:'hood',mark1:'rune',mark2:'none',mood:'smirk'}},
+  team:[['signet',72],['marginalia',71],['marginalia',70]],glints:790,
+  line:'Every stone here was carved by someone who lost to me. There is a blank one with your name pencilled in.'},
+ subs:[
+  {n:'Wren Ashlock',title:'Taker of Rubbings',rank:'Sub-boss',portrait:{seed:'wren-ashlock',parts:{age:'young',hair:'curly',hairCol:'#5c3b22',beard:'none',cloth:'coat',head:'hat',mark1:'freckles',mark2:'none',mood:'smirk'}},
+   team:[['marginalia',62],['voltmoth',61],['murkowl',60]],glints:258,
+   line:'Hold still. I\'m copying the rude bits first, then you.'},
+  {n:'Brother Cadmus Vell',title:'Monk of the Margins',rank:'Sub-boss',portrait:{seed:'cadmus-vell',parts:{age:'prime',hair:'bald',beard:'goatee',cloth:'robe',head:'none',mark1:'paint',mark2:'none',mood:'calm'}},
+   team:[['signet',66],['tallywall',65],['voltmoth',64]],glints:274,
+   line:'I have annotated your whole party. It is mostly question marks.'},
+  {n:'Sabine Overleaf',title:'Bearer of the Unbroken Seal',rank:'Sub-boss',portrait:{seed:'sabine-overleaf',parts:{age:'prime',hair:'braid',hairCol:'plum',beard:'none',cloth:'cloak',head:'circlet',mark1:'chinmark',mark2:'earring',mood:'stern'}},
+   team:[['marginalia',69],['tallywall',68],['signet',67]],glints:286,
+   line:'My seal has never been broken. I am told yours has a hinge.'}
+ ]
 };
-/* Lullmere (Dream, Lv 73-88). Stub: 3 sub-bosses and a boss, filled in by the regions 7 to 9 (C11) batch.
-   Until then the system builds placeholder teams at the design levels. */
+/* Lullmere (Dream, Lv 73-88). Regions 7 to 9 batch (C11). A lake that is never quite where you left it.
+   Boss fields Dream only. Sub-bosses draw on the region pool: Dream, plus Order, Blood and Void from the borders. */
 BOSSES.lullmere={
- boss:{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'Mother Lull',title:'Keeper of the Wandering Lake',rank:'Warden of Lullmere',
+  portrait:{seed:7088,parts:{age:'old',head:'hood',cloth:'robe',clothCol:'school',mood:'calm',eyes:'hooded',skin:'dusk',hairCol:'#d6d2ca',hair:'long',beard:'none',mark1:'paint',mark2:'none'}},
+  team:[['mirajack',88],['nodwool',87],['gloamgem',86]],glints:970,
+  line:'The lake has moved again. It does that when someone is about to lose. Shall we find out who?'},
+ subs:[
+  {n:'Ferryman Odo',title:'Rows to wherever the shore went',rank:'Ferrywarden',
+   portrait:{seed:7077,parts:{age:'prime',cloth:'coat',head:'hat',mood:'weary',beard:'full',mark1:'none',mark2:'earring'}},
+   team:[['mainspring',77],['gloamgem',76],['nodwool',75]],glints:320,
+   line:'The ferry runs on time. The lake does not. One of us is going to have to give.'},
+  {n:'Wendle Nodd',title:'Counts the sheep so you do not have to',rank:'Night Tallier',
+   portrait:{seed:7081,parts:{age:'young',cloth:'wrap',head:'none',mood:'smirk',eyes:'round',mark1:'freckles',mark2:'specs',beard:'none'}},
+   team:[['nodwool',81],['tallywall',80],['mirajack',79]],glints:335,
+   line:'Four hundred and twelve. Four hundred and thirteen. You, I suppose, are four hundred and fourteen.'},
+  {n:'Ysolde Dozing',title:'Undefeated, and mostly asleep',rank:'Sleepwalker',
+   portrait:{seed:7084,parts:{age:'prime',cloth:'stole',head:'band',mood:'weary',eyes:'hooded',hair:'wavy',hairCol:'plum',beard:'none',mark1:'none',mark2:'none'}},
+   team:[['mirajack',84],['gloamgem',83],['lacuna',82]],glints:345,
+   line:'Mm? No, carry on. I fight better like this. Nobody has worked out why.'}
+ ]
 };
-/* Heartmoor (Blood, Lv 89-104). Stub: 3 sub-bosses and a boss, filled in by the regions 7 to 9 (C11) batch.
-   Until then the system builds placeholder teams at the design levels. */
+/* Heartmoor (Blood, Lv 89-104). Regions 7 to 9 batch (C11). The ground has a pulse.
+   Boss fields Blood only. Sub-bosses draw on the region pool: Blood, plus Dream and Void from the borders. */
 BOSSES.heartmoor={
- boss:{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'The Red Abbess',title:'Has counted every heartbeat on the moor',rank:'Warden of Heartmoor',
+  portrait:{seed:8104,parts:{age:'old',head:'hood',cloth:'robe',clothCol:'school',mood:'stern',eyes:'narrow',brows:'heavy',beard:'none',mark1:'rune',mark2:'none',trim:'#c9a14a'}},
+  team:[['sailfang',104],['thrummox',103],['tithewing',102]],glints:1145,
+  line:'Every heart on this moor keeps time with mine. Yours is running a little fast.'},
+ subs:[
+  {n:'Reeve Brann',title:'Takes one tenth, and the receipt',rank:'Tithe-Reeve',
+   portrait:{seed:8093,parts:{age:'prime',cloth:'vest',head:'none',mood:'smirk',beard:'moustache',mark1:'monocle',mark2:'none',hair:'sidepart'}},
+   team:[['tithewing',93],['gulfmaw',92],['gloamgem',91]],glints:380,
+   line:'Nothing personal. One tenth of everything, payable now. Your creatures count as everything.'},
+  {n:'Old Hesketh',title:'Keeps time with the moor',rank:'Pulse-Keeper',
+   portrait:{seed:8097,parts:{age:'old',cloth:'cloak',head:'band',mood:'calm',beard:'braided',mark1:'paint',mark2:'none',hair:'locs'}},
+   team:[['thrummox',97],['nodwool',96],['lacuna',95]],glints:400,
+   line:'Hear that? Boom, boom. The moor and I have kept this beat for forty years. Try to keep up.'},
+  {n:'Corvina Vell',title:'Signs in red and reads the small print aloud',rank:'Oathbinder',
+   portrait:{seed:8100,parts:{age:'prime',cloth:'mantle',head:'circlet',mood:'wry',eyes:'almond',beard:'none',mark1:'chinmark',mark2:'earring',hair:'braid',hairCol:'#1b1512'}},
+   team:[['sailfang',100],['erasure',99],['ichorn',98]],glints:410,
+   line:'Clause four: the loser carries the winner home. I would read clause five before you agree.'}
+ ]
 };
-/* The Nullreach (Void, Lv 105-120). Stub: 4 sub-bosses and a boss, filled in by the regions 7 to 9 (C11) batch.
-   Until then the system builds placeholder teams at the design levels. */
+/* The Nullreach (Void, Lv 105-120). Regions 7 to 9 batch (C11). Nothing for miles, and it is listening.
+   Boss fields Void only. Sub-bosses draw on the region pool: Void and its five neighbours' schools. */
 BOSSES.nullreach={
- boss:{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'Margrave Null',title:'Rules a great deal of nothing',rank:'Warden of the Nullreach',
+  portrait:{seed:9120,parts:{age:'old',head:'circlet',cloth:'mantle',clothCol:'school',mood:'weary',eyes:'hooded',skin:'ash',hair:'bald',beard:'none',mark1:'none',mark2:'none',trim:'#b8bcc4'}},
+  team:[['nadirax',120],['gulfmaw',119],['erasure',118]],glints:1320,
+  line:'Listen. That is the sound of everyone who came out here before you. Exactly.'},
+ subs:[
+  {n:'Mapmaker Quill',title:'Has charted the whole Nullreach. The map is blank.',rank:'Surveyor',
+   portrait:{seed:9108,parts:{age:'prime',cloth:'coat',head:'hat',mood:'wry',beard:'stubble',mark1:'specs',mark2:'none'}},
+   team:[['tidehollow',108],['candorel',107],['lacuna',106]],glints:440,
+   line:'It is accurate. There is nothing there. I checked twice and the second time there was less.'},
+  {n:'Wren Absent',title:'Present on the register, absent in person',rank:'Roll-Caller',
+   portrait:{seed:9111,parts:{age:'young',cloth:'wrap',head:'hood',mood:'calm',eyes:'wide',beard:'none',mark1:'none',mark2:'none',skin:'grave'}},
+   team:[['absentee',111],['umbralisk',110],['gulfmaw',109]],glints:455,
+   line:'I marked you here before you arrived. Do not make me cross you out.'},
+  {n:'The Unnamed',title:'Left their name somewhere out here',rank:'Hermit',
+   portrait:{seed:9114,parts:{age:'old',cloth:'cloak',head:'none',mood:'fierce',beard:'full',mark1:'scar',mark2:'none',hair:'long'}},
+   team:[['hoarmourn',114],['erasure',113],['sailfang',112]],glints:465,
+   line:'If you find a name lying about, it is probably mine. You will have to beat me for it.'},
+  {n:'Sir Vacant',title:'Guards the gate to nothing, very well',rank:'Gatekeeper',
+   portrait:{seed:9117,parts:{age:'prime',cloth:'armour',head:'none',mood:'stern',beard:'goatee',mark1:'scar',mark2:'none',hair:'crop'}},
+   team:[['ambushade',117],['fauxlith',116],['wickle',115]],glints:480,
+   line:'None shall pass. There is nothing beyond this gate, mind. It is the principle.'}
+ ]
 };
-/* Candlecoast (Light, Lv 121-135). Stub: 4 sub-bosses and a boss, filled in by the regions 10 and 11 (C12) batch.
-   Until then the system builds placeholder teams at the design levels. */
+/* Candlecoast (Light, Lv 121-135). Regions 10 and 11 batch (C12). The coast where the sun sets late: lighthouses,
+   customs houses and a sundial chapel, run by people who cannot abide a lie. The boss fields Light only;
+   sub-bosses draw from the region pool (Light plus Hollow, Void and Shadow guests). lore is the character's
+   short background line; the screens show line (first meeting), not lore. */
 BOSSES.candlecoast={
- boss:{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'Solenne Vey',title:'The Lamplighter',rank:'Warden of Candlecoast',
+  portrait:{seed:'candlecoast-solenne',parts:{age:'prime',hair:'long',hairCol:'#c9a25e',head:'circlet',cloth:'mantle',clothCol:'school',mood:'calm',beard:'none',mark1:'none',mark2:'earring'}},
+  team:[['meridawn',135],['cindergourd',134],['moonmoth',133]],glints:1490,
+  line:'Nothing stays hidden here for long. Let us see what you really are.',
+  lore:'Lights every lamp on the coast at dusk, which here is very late. Can tell a lie by the shadow it throws.'},
+ subs:[
+  {n:'Pell Marrow',title:'Keeper of the Low Light',rank:'Candlecoast sub-boss',
+   portrait:{seed:'candlecoast-pell',parts:{age:'old',beard:'full',head:'hat',cloth:'coat',mood:'weary',mark1:'none',mark2:'none'}},
+   team:[['tidehollow',124],['candorel',123],['moonmoth',122]],glints:510,
+   line:'Lamp\'s been lit since four. Sun\'s still up. Neither of us is going home.',
+   lore:'Has kept the Low Light for forty years. It has never once been dark when he lit it.'},
+  {n:'Odile Fenn',title:'Assessor of the Salt House',rank:'Candlecoast sub-boss',
+   portrait:{seed:'candlecoast-odile',parts:{age:'prime',hair:'bun',cloth:'vest',mood:'stern',beard:'none',mark1:'specs',mark2:'none'}},
+   team:[['meridawn',127],['gulfmaw',126],['nadirax',125]],glints:520,
+   line:'Declare everything. I will know if you don\'t, and so will the window.',
+   lore:'Weighs every cargo that lands on the coast, and every excuse that comes with it. The excuses come out lighter.'},
+  {n:'Brother Ansel Day',title:'Of the Long Afternoon',rank:'Candlecoast sub-boss',
+   portrait:{seed:'candlecoast-ansel',parts:{age:'prime',hair:'bald',cloth:'robe',head:'none',mood:'calm',beard:'stubble',mark1:'none',mark2:'none'}},
+   team:[['umbralisk',129],['cindergourd',128],['wickle',127]],glints:530,
+   line:'The dial says it is still noon. It has said so since Tuesday. Shall we?',
+   lore:'Tends the sundial chapel on the point, where the shadow of the gnomon has not moved in living memory.'},
+  {n:'Captain Isaut Brack',title:'Pilot of the Glasswater',rank:'Candlecoast sub-boss',
+   portrait:{seed:'candlecoast-isaut',parts:{age:'prime',hair:'braid',head:'hat',cloth:'coat',clothCol:'#3a3f5c',mood:'smirk',beard:'none',mark1:'scar',mark2:'earring'}},
+   team:[['nadirax',132],['hoarmourn',131],['meridawn',130]],glints:540,
+   line:'I have never lied to a ship. I only never told one where the rocks were.',
+   lore:'Guides ships through the Glasswater shallows by lamplight, for a fee. Has a reputation, and calls it accurate.'}
+ ]
 };
-/* Veilwood (Shadow, Lv 136-150). Stub: 4 sub-bosses and a boss, filled in by the regions 10 and 11 (C12) batch.
-   Until then the system builds placeholder teams at the design levels. */
+/* Veilwood (Shadow, Lv 136-150). Regions 10 and 11 batch (C12). The last wood before the edge of the map:
+   you were followed in and you will be followed out. Its people hide, mislead and stand in for each other.
+   The boss fields Shadow only; sub-bosses draw from the region pool (Shadow plus Light and Void guests).
+   lore is the character's short background line; the screens show line (first meeting), not lore. */
 BOSSES.veilwood={
- boss:{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
- subs:[{n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true},
-       {n:'',title:'',rank:'',portrait:{seed:0,parts:{}},team:[],glints:0,line:'',stub:true}]
+ boss:{n:'Corin Vesh',title:'The Understudy',rank:'Warden of Veilwood',
+  portrait:{seed:'veilwood-corin',parts:{age:'prime',hair:'sidepart',hairCol:'#1b1512',cloth:'cloak',clothCol:'school',head:'none',mood:'wry',beard:'moustache',mark1:'none',mark2:'none'}},
+  team:[['umbralisk',150],['ambushade',149],['fauxlith',148]],glints:1650,
+  line:'The master of Veilwood could not make it. I will be standing in. I always am.',
+  lore:'Nobody has met the true master of Veilwood. Corin has stood in for them for thirty years, and is starting to suspect there is no one to stand in for.'},
+ subs:[
+  {n:'Wren Ashby',title:'The Second Footstep',rank:'Veilwood sub-boss',
+   portrait:{seed:'veilwood-wren',parts:{age:'young',head:'hood',cloth:'cloak',mood:'smirk',beard:'none',mark1:'freckles',mark2:'none'}},
+   team:[['fauxlith',139],['nadirax',138],['wickle',137]],glints:570,
+   line:'You heard me an hour ago. You decided it was your own echo.',
+   lore:'Follows travellers in from the coast one step behind, matching every stride. Most never turn round.'},
+  {n:'Mother Corvel',title:'Keeper of Lost Things',rank:'Veilwood sub-boss',
+   portrait:{seed:'veilwood-corvel',parts:{age:'old',head:'hood',cloth:'stole',mood:'calm',beard:'none',mark1:'mole',mark2:'none'}},
+   team:[['ambushade',142],['erasure',141],['candorel',140]],glints:580,
+   line:'Everything that goes missing in the wood ends up with me. You will be no different.',
+   lore:'Keeps a cottage full of lost gloves, lost keys and lost travellers. Gives back the gloves.'},
+  {n:'Silvan Hatch',title:'The Signpost Man',rank:'Veilwood sub-boss',
+   portrait:{seed:'veilwood-silvan',parts:{age:'old',hair:'curly',cloth:'vest',head:'hat',mood:'wry',beard:'goatee',mark1:'none',mark2:'none'}},
+   team:[['umbralisk',144],['gulfmaw',143],['glimpsel',142]],glints:590,
+   line:'This way. No, the other way. No, I was right the first time.',
+   lore:'Repaints the Veilwood signposts every night. No two of them have ever pointed the same way twice.'},
+  {n:'Dame Ysolde Marr',title:'Of the Unlit Hall',rank:'Veilwood sub-boss',
+   portrait:{seed:'veilwood-ysolde',parts:{age:'prime',hair:'ponytail',cloth:'armour',head:'band',mood:'stern',beard:'none',mark1:'scar',mark2:'none'}},
+   team:[['nadirax',147],['umbralisk',146],['meridawn',145]],glints:600,
+   line:'Few reach the Hall. Fewer leave it remembering the way.',
+   lore:'Guards the last road to the Understudy\'s hall. Has never seen its master either, and has stopped asking.'}
+ ]
 };
 /* ============ spawn engine tuning (B3) ============ */
 /* Starting values for the simulator and final number passes. The engine is src/js/spawn.js.
@@ -1825,7 +1979,7 @@ function paintStrip(){const el=$('#pstrip');if(!el)return;
 function bar(label,v,cls=''){const lv=v<25?'low':v<50?'mid':'';return `<div class="meter"><span>${label}</span><div class="bar ${cls||lv}"><i style="width:${Math.round(v)}%"></i></div><span class="mono muted">${Math.round(v)}</span></div>`}
 function paintMeters(c){const el=$('#meters');if(!el)return;let en=c.energy,note='';
   if(c.sleeping){const rate=S.bed?36:24;en=Math.min(100,c.energy+rate*Math.max(0,Date.now()-S.last)/3.6e6);note=`<div class="muted" style="font-size:12.5px;padding-left:2px">💤 Resting${S.bed?' in the Cosy Bed':''}: fully rested in ${en>=99.5?'a moment':timeLeft((100-en)/rate*3.6e6)}</div>`}
-  el.innerHTML=bar('Belly',c.belly)+bar('Joy',c.joy)+bar('Energy',en,c.sleeping?'rest':'')+note+`<div style="height:1px;background:var(--line)"></div>`+bar('Bond',c.bond,'bond')+bar('XP',c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100,'xp')}
+  el.innerHTML=bar('Belly'+guideQ('care','meters'),c.belly)+bar('Joy',c.joy)+bar('Energy',en,c.sleeping?'rest':'')+note+`<div style="height:1px;background:var(--line)"></div>`+bar('Bond'+guideQ('bond','bond'),c.bond,'bond')+bar('XP',c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100,'xp')}
 let tmpMood=null,tmpUntil=0;
 function vizMood(c){if(c.sleeping)return 'sleep';if(tmpMood&&Date.now()<tmpUntil)return tmpMood;const md=moodOf(c);if(md.label==='Sulking')return 'sulky';if(canEvolve(c))return 'excited';if(md.label==='Radiant'&&c.bond>=70)return 'smug';return md.k}
 function setTemp(m,ms){tmpMood=m;tmpUntil=Date.now()+ms;petKey='';paintHome();setTimeout(()=>{if(Date.now()>=tmpUntil){petKey='';paintHome()}},ms+80)}
@@ -1985,22 +2139,260 @@ function renderShop(m){
    <div class="item"><span class="ic">🛏️</span><span class="grow"><div class="nm">Cosy Bed</div><div class="ds">Rest restores energy half again as fast. Permanent.</div></span>${S.bed?'<span class="tag" style="background:var(--good)">Owned</span>':`<button class="btn sm" data-buy="bed" ${S.glints<160?'disabled':''}><i class="glint"></i>160</button>`}</div></div>`;
   m.onclick=e=>{const b=e.target.closest('[data-buy]');if(!b)return;const k=b.dataset.buy;const price=k==='bed'?160:k==='charm'?25:FOOD[k].price;if(S.glints<price)return;S.glints-=price;if(k==='bed')S.bed=true;else S.inv[k]=(S.inv[k]||0)+1;SFX.buy();save();renderShop($('#view'));refreshHeader()}}
 
-/* ============ GUIDE ============ */
-function renderGuide(m){
-  const seen=Object.keys(S.seen).length;
-  m.innerHTML=`<div class="sectionh"><h2>Field guide</h2><span class="row" style="gap:8px"><button class="btn sm" id="tcG">School web</button><span class="muted mono">${seen}/${ORDER.length} recorded</span></span></div>
-   <div class="grid" id="gg">${ORDER.map(id=>{const sp=SP[id],s=S.seen[id],o=S.owned[id];return `<button class="cc ${s?'':'unk'} ${sp.legend?'legend':''}" data-g="${id}" ${s?'':'disabled'}><div class="sp">${draw(id,'ok')}</div><div class="nm">${s?sp.n:'???'}${sp.legend?' ★':''}</div><div class="row" style="gap:6px">${s?scTag(sp.sc):''}<span class="mt">${o?'Befriended':s?'Seen':'Unknown'}</span></div></button>`}).join('')}</div>
-   <div class="sectionh" style="margin-top:22px"><h2>Medals</h2><span class="muted mono">${Object.keys(S.medals).length}/${MEDALS.length}</span></div>
-   <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${MEDALS.map(x=>`<div class="medal ${S.medals[x.id]?'got':''}"><span class="m">${x.i}</span><span><b>${x.n}</b><div class="muted" style="font-size:12.5px">${x.d}</div></span></div>`).join('')}</div>
-   <div class="sectionh" style="margin-top:22px"><h2>Ledger</h2></div>
-   <div class="card pad mono" style="font-size:13px;display:grid;gap:4px"><div>Battles won: ${S.stats.wins}</div><div>Meals served: ${S.stats.fed}</div>${playLedger()}<div>Evolutions: ${S.stats.evolves}</div></div>
-   <div class="sectionh" style="margin-top:22px"><h2>Move your save</h2></div>
-   <p class="muted" style="margin:-4px 0 8px;font-size:13px">Copy your save as a code, then paste it on another device to carry on there.</p>
-   <div class="row" style="gap:8px"><button class="btn sm" id="expSave">Export save</button><button class="btn sm" id="impSave">Import save</button></div>
-   <div style="margin-top:18px"><button class="btn sm ghost" id="reset">Start over</button></div>`;
-  $('#expSave').onclick=exportSave;$('#impSave').onclick=importSave;
-  $('#tcG').onclick=()=>showSchools();$('#gg').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const sp=SP[b.dataset.g];openSheetSimple(`<div class="big-sprite" style="width:min(50%,200px)">${draw(b.dataset.g,'ok')}</div><h3 class="center">${sp.n}</h3><div class="center" style="margin:6px 0">${scTag(sp.sc)} <span class="muted" style="font-size:12.5px">${TNAME[sp.t]}-touched${sp.rar?' · '+sp.rar:''}</span></div><p class="center muted">${sp.lore}</p>${tasteNote(b.dataset.g)}${sp.legend?'<p class="center" style="font-size:13px;color:#e8c36a"><b>Legendary.</b> Does not evolve. Coax Charms do not work on it.</p>':''}<p class="center muted" style="font-size:13px">${sp.evo?'Evolves into '+(S.seen[sp.evo]?SP[sp.evo].n:'something you haven’t met')+'.':'Final form.'}</p>`)};
-  $('#reset').onclick=function(){if(this.dataset.s){try{localStorage.removeItem(KEY)}catch(e){}S=fresh();save();location.reload()}else{this.dataset.s=1;this.textContent='Tap again. This erases everything.';this.classList.remove('ghost')}}}
+/* ============ Guide: How to play pages (2.0, C13) ============ */
+/* Written once, in Silas's voice. Every number is read from the live system at render time (the bodies are
+   functions), so a tuning pass changes the Guide with it. Where a rule's number sits inline in code rather than
+   in a table, the comment names the function it mirrors: change both together.
+   Fields: id (the "?" markers open pages by id), n title, i icon, body() html. */
+const GUIDE_PAGES=[
+ {id:'care',n:'Care and meters',i:'🍽️',body:()=>{const P=DRAIN.party,D=DRAIN.den,pc=x=>Math.round(x*100);return `
+  <p>Three meters, all out of 100. I check them so you don't have to. You should check them anyway.</p>
+  <ul><li><b>Belly</b> goes down fastest. Food fills it.</li><li><b>Joy</b> goes down a bit slower. Petting, play, favourite foods and winning fill it.</li><li><b>Energy</b> goes down slowest. Sleep is the only real fix, and games and fights cost some.</li></ul>
+  <p>Meters drain in real time, even with the game closed. Creatures in your party drain at ${pc(P.rate)}% of the base rate and stop at ${P.floor}. Creatures in the Den drain at ${pc(D.rate)}% and stop at ${D.floor}. Nobody starves while you are at work. They will tell you about it later.</p>
+  <h4>Mood</h4><p>Mood is read off the meters:</p>
+  <ul><li><b>Radiant</b>: every meter 70 or more.</li><li><b>Content</b>: nothing below the lines below.</li><li><b>Hungry</b>, <b>Bored</b> or <b>Drowsy</b>: belly under 30, joy under 30, or energy under 25.</li><li><b>Sulking</b>: any meter under 15. A sulking creature will not evolve.</li></ul>
+  <h4>Sleep</h4><p>Put it to bed from Home and energy refills until it is full, then it wakes up on its own. A Cosy Bed from the Shop makes that half again as fast. Wake one early and send it into a fight within ${CARE.groggyMin} minutes, and it starts groggy. Sleeping creatures sit fights out.</p>
+  <h4>Why it matters in a fight</h4><p>Care shows up in battle as care statuses, set when the fight starts:</p>
+  <ul><li>${STATUS.hungry.i} <b>Hungry</b> (belly under ${CARE.hungry.belly}): hits softer.</li><li>${STATUS.tired.i} <b>Tired</b> (energy under ${CARE.tired.energy}): slower, sometimes nods off and loses a turn.</li><li>${STATUS.sulky.i} <b>Sulky</b> (joy under ${CARE.sulky.joy}): sometimes ignores you. Bond makes that rarer.</li><li>${STATUS.radiant.i} <b>Radiant</b> (every meter ${CARE.radiant.all} or more): a little stronger and faster.</li></ul>`}},
+ {id:'bond',n:'Bond',i:'💗',body:()=>`
+  <p>Bond is how much it trusts you, out of 100. It moves slowly. That is the point of it.</p>
+  <h4>What raises it</h4><ul><li>Petting it, a little at a time.</li><li>Feeding it: ${TASTE_FX.love.lbl.toLowerCase()} food raises it most, liked food a bit, anything else barely.</li><li>Playing with it, more for a better round and more again for its favourite game.</li><li>Fighting with it. Creatures that went out in a battle you won gain more than ones that sat on the bench.</li></ul>
+  <h4>What lowers it</h4><ul><li>Food it dislikes, and much more for food that disagrees with it.</li><li>Letting belly or joy fall under 12. Bond slips every hour it stays that way.</li></ul>
+  <h4>What it does</h4><ul><li>Every evolution needs a bond level. Each species has its own.</li><li>A sulky creature ignores orders less often the higher its bond.</li></ul>`},
+ {id:'battle',n:'Battles',i:'⚔️',body:()=>`
+  <p>Up to three creatures fight, one at a time. Each round you pick a move, a swap, a Coax Charm or running away, and the foe picks a move.</p>
+  <h4>Who goes first</h4><p>A move with priority goes first. Otherwise the faster creature goes first, almost always. Speed drops from statuses count.</p>
+  <h4>Damage</h4><ul><li>Attack against Defence, times the move's power, times a level factor, so a fight at Lv 5 takes about as many hits as one at Lv 150.</li>
+   <li><b>School matchup</b>: strong hits do 1.5 times damage, resisted hits about two thirds. Neutral moves ignore schools. See Schools.</li>
+   <li>A move cast in its user's old element (the Ember, Moss, Tide, Spark or Dusk flavour) does a quarter more.</li>
+   <li>About 1 hit in 16 is a sharp one: half again as hard.</li>
+   <li><b>Guard</b> cuts the next hit to 40% until the round ends. Piercing moves ignore it.</li>
+   <li>Attack and Defence can be raised or lowered up to 3 steps each. Each step is worth about a fifth.</li></ul>
+  <h4>Swapping and running</h4><p>Swapping costs your turn: the foe still acts. Running from a wild fight works 4 times in 5. You can't run from a boss, and some statuses stop both.</p>
+  <h4>Winning and losing</h4><ul><li>A win pays glints. Wild fights pay more the higher the foe's level, and bosses pay their own purse.</li><li>Creatures that fought and stayed up get all the XP, ones that fought and fainted get 70%, and the bench gets 40%. Boss fights give half again as much XP.</li><li>Lose and I drag you out. Nothing is lost but a little joy.</li><li>Wins sometimes leave an egg behind: about 1 in 8 after a wild fight, better after a boss, and the Den holds at most 3.</li></ul>`},
+ {id:'statuses',n:'Statuses',i:'🌀',body:()=>`
+  <p>Statuses live only in battle and wear off when it ends. Most last a few turns, counted down at the end of each round.</p>
+  <ul><li><b>Afflictions</b> are bad for whoever has them. A cleanse move clears them.</li><li><b>Boons</b> help. Strip and similar moves remove them, and while a creature is stripped no new boon can land on it.</li><li>A creature on the bench keeps counting its turns down but takes no damage and gets no healing until it is back out. A few holds, like Bind and Entangle, drop off the moment it is swapped out.</li><li>Some schools shrug off certain statuses or hold them for half as long.</li><li>Care statuses come from the meters, last the whole fight and can't be cleansed. See Care and meters.</li></ul>
+  <p>The full list, with what each one does, is in Moves.</p>`},
+ {id:'befriend',n:'Befriending and the Den',i:'🧿',body:()=>`
+  <p>Offer a Coax Charm in a wild fight. It works better the more worn down the creature is, and a little better if it isn't above your creature's level. Fail and the foe gets a free turn.</p>
+  <ul><li>Coax Charms come from the Shop, the daily basket and errands.</li><li>Legendaries ignore them. You'll need something stronger, and I am not telling you what.</li><li>Your party holds 3. Everyone else waits in the Den, up to 24 creatures in all.</li><li>Eggs from wins hatch in the Den after a few hours. You name what comes out.</li></ul>`},
+ {id:'evolution',n:'Evolution',i:'✨',body:()=>`
+  <p>Most creatures change shape once or twice. Each species needs:</p>
+  <ul><li>a <b>level</b>,</li><li>a <b>bond</b>,</li><li>and, for most schools, <b>one thing of the school's own</b>. Some schools care how it sleeps, some where it fights, some what it has eaten. You find out by raising one.</li></ul>
+  <p>I write down a requirement once it is close enough to notice: three quarters of the level, or ${Math.round(EVO_SEE.bond*100)}% of the bond. The school's condition shows up once there is progress on it. Everything I have noticed goes in the Den and in the Guide.</p>
+  <p>Ready to evolve? It has to be in a decent mood, not sulking, and you do it from Home. Progress starts again from zero for the next stage. Legendaries do not evolve.</p>
+  <p>In the wild, an evolved form only turns up once you've beaten the boss of the region whose levels hold its evolution, and never below that level.</p>`},
+ {id:'food',n:'Food and tastes',i:'🍯',body:()=>`
+  <p>Every species has one favourite, a couple of foods it dislikes, and one that disagrees with it badly. Everything grown in its school's home region it likes. The rest it is neutral about.</p>
+  <div class="gtbl">${['love','like','neutral','dislike','poison'].map(k=>{const x=TASTE_FX[k];return `<div><span class="chip taste ${k}">${x.i} ${x.lbl}</span><span>${k==='love'?`Big joy (+${x.joy} on top), bond +${x.bond}`:k==='like'?`Extra joy (+${x.joy}), bond +${x.bond}`:k==='neutral'?'Just the food':k==='dislike'?`Fills the belly but no joy from the food, joy ${x.joy}, bond ${x.bond}`:`Barely fills (belly +${x.belly}), joy ${x.joy}, energy ${x.energy}, bond ${x.bond}`}</span></div>`}).join('')}</div>
+  <p class="muted" style="font-size:13px">A bad meal never pushes a meter below ${TASTE_FX.dislike.floor}.</p>
+  <p>Whatever you learn goes in the Guide under that species, for good. Finding a favourite counts toward one school's evolution.</p>
+  <h4>Where food comes from</h4><ul><li>Three staples are sold everywhere.</li><li>Each region grows two foods: a hearty one for the belly and a treat for joy. Its market opens in the Shop once the region opens.</li><li>A won wild fight drops local produce about ${Math.round(FOOD_DROP*100)}% of the time.</li><li>The daily basket brings Fenberries, a Honey Bun and a Coax Charm.</li></ul>`},
+ {id:'play',n:'Play',i:'🎲',body:()=>{const R=PLAY_RULES;return `
+  <p>Play opens the creature's favourite game. Each species has one. You find out which the first time it really enjoys a round, and the Guide remembers.</p>
+  <ul><li>It needs at least ${R.minEnergy} energy, and a round costs ${R.energy} energy and a little belly.</li><li>Rewards scale with your score against the game's par: joy, bond, XP and glints. Beating par pays up to ${Math.round(R.tierMax*100)}%.</li><li>Its favourite gives more joy and XP. "Try something else" is allowed, with less joy.</li><li>Games pay at most ${R.glintDay} glints a day in total. Joy, bond and XP have no cap.</li><li>Playing counts as care for the school that keeps a care streak.</li></ul>
+  <p>If its favourite isn't built yet, it plays Wisp chase instead and gets the plain rewards.</p>`}},
+ {id:'regions',n:'Regions and bosses',i:'🗺️',body:()=>`
+  <p>The continent is a chain of regions, each with its own school, level band, foods and boss. Open them from the map in Trials.</p>
+  <ul><li>The first region is always open. Each one after it opens when you beat the boss of the region before it.</li><li>Wild creatures there are mostly the region's own school, some from the regions it borders, and a few from anywhere. Night favours Shadow, Hollow and Dream. Day favours Light and Wild.</li><li>Every boss has sub-bosses. Beat all of them first, then the boss will see you.</li><li>Beaten bosses and sub-bosses take rematches, for ${Math.round(BOSS_REMATCH*100)}% of their purse.</li><li>Bosses only field their region's school. Sub-bosses bring anything that lives there.</li><li>Legendaries turn up in the wild very rarely, a little less rarely the longer your daily streak.</li><li>One region is sealed. Nobody has a map of it. That is the point.</li></ul>`},
+ {id:'daily',n:'Days, streaks and errands',i:'🔥',body:()=>`
+  <ul><li>The first visit each day brings a basket: Fenberries, a Honey Bun, a Coax Charm and 25 glints.</li><li>Visit on consecutive days to build a streak. Miss a single day and I cover for you, once a week.</li><li>Each day has one errand, like serving meals or winning fights. Finish it and claim the reward on Home.</li><li>The day and night cycle follows your clock. It changes who turns up in the wild, and some creatures care what time it is.</li></ul>`}
+];
+/* ============ GUIDE (2.0 rebuild, C13) ============ */
+/* A hub with sections (a scrolling chip row on phones), search, and school and region filters.
+   Rules are always visible and read from the live systems. Creature specifics stay hidden until found:
+   where it was met (S.guide.met), tastes (S.tastes, the food rework), its favourite game (S.play.loved),
+   and evolution requirements Silas has noticed (S.guide.evo, copied from c.ev.seen so they outlive the creature).
+   S.guide is filled lazily (no save version bump), the same pattern as S.tastes.
+   How to play pages: data/guide-pages.js. Other screens open one with guideQ(pageId) ("?" markers). */
+const GUIDE_SECS=[['creatures','Creatures'],['schools','Schools'],['regions','Regions'],['foods','Foods'],['moves','Moves'],['games','Games'],['howto','How to play'],['medals','Medals']];
+const GUIDE_FILTERS={creatures:['sc','rg'],schools:['sc'],regions:['sc'],foods:['rg'],moves:['sc']};
+const GD={sec:'creatures',q:'',sc:'',rg:''};
+const GEAR='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+
+/* ---- discovery book ---- */
+function guideBook(){const g=S.guide&&typeof S.guide==='object'?S.guide:(S.guide={});if(!g.met||typeof g.met!=='object')g.met={};if(!g.evo||typeof g.evo!=='object')g.evo={};return g}
+/* battle.js hook: every foe in a fight is recorded as met in that region */
+function guideMet(foes,z){if(!z||!z.id||!S)return;const m=guideBook().met;for(const f of foes||[]){if(f&&SP[f.sp])(m[f.sp]=m[f.sp]||{})[z.id]=1}}
+/* copy what Silas has noticed on each creature into the book, per species, so it stays known after it evolves */
+function guideSync(){const ev=guideBook().evo;for(const c of S.crea||[]){if(!c||!SP[c.sp]||!SP[c.sp].evo)continue;evoReqs(c);const s=c.ev&&c.ev.seen||{};
+  for(const k in s)if(s[k])(ev[c.sp]=ev[c.sp]||{})[k]=1}}
+
+/* ---- "?" markers: any screen can drop guideQ(page) next to a meter or header ---- */
+function guideQ(id,what){return `<button type="button" class="gq" data-gq="${id}" aria-label="How ${what||'this'} works">?</button>`}
+function guideHelp(id){const p=GUIDE_PAGES.find(x=>x.id===id);if(!p)return;openSheetSimple(`<h3>${p.i} ${p.n}</h3><div class="gpage">${p.body()}</div>`)}
+if(typeof document!=='undefined')document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gq]');if(!b)return;e.preventDefault();e.stopPropagation();guideHelp(b.dataset.gq)},true);
+
+function guideCSS(){if(typeof document==='undefined'||document.getElementById('gcss'))return;const s=document.createElement('style');s.id='gcss';s.textContent=`
+.gq{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;min-height:0;padding:0;margin-left:4px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font:700 11px/1 var(--f-body);vertical-align:middle;cursor:pointer}
+.gq:hover{color:var(--ink);border-color:var(--accent)}
+.ghead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px}.ghead h2{font-size:22px}
+.gear{width:40px;min-height:40px;padding:0}
+.gchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:2px 16px 4px;scroll-snap-type:x proximity}.gchips::-webkit-scrollbar{display:none}
+.gchips .chip{flex:none;cursor:pointer;scroll-snap-align:start;font-size:13.5px;color:var(--muted)}
+.gchips .chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.gbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.gbar input.txt{flex:1 1 160px;padding:9px 12px;min-width:0}
+.gbar select{font:inherit;font-size:13.5px;font-weight:600;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);flex:1 1 120px;min-width:0}
+.gcount{font-size:12.5px;margin:-4px 0 10px}
+.gcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:6px;text-align:left;width:100%;font:inherit;color:inherit}
+button.gcard{cursor:pointer}button.gcard:hover{border-color:var(--accent)}
+.glist{display:grid;gap:8px}.gsub{font-size:13px;color:var(--muted)}
+.gh{font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 2px 8px}
+.gmv{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:13.5px}.gmv:last-child{border-bottom:0}
+.gmv .s{grid-column:1/-1;font-size:12.5px;color:var(--muted)}
+.gpage{font-size:14px;line-height:1.5}.gpage h4{margin:14px 0 4px;font-size:15px}.gpage ul{margin:4px 0 8px;padding-left:20px}.gpage li{margin:3px 0}.gpage p{margin:6px 0}
+.gtbl{display:grid;gap:6px;margin:8px 0}.gtbl>div{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center;font-size:13px}
+.gsil svg{filter:brightness(0) opacity(.3)}
+.gmeta{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:6px 0}
+.gsec{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13.5px;display:grid;gap:4px}.gsec>b{font-size:13.5px}
+.gfoods{display:flex;flex-wrap:wrap;gap:6px}
+.gempty{padding:18px 6px;text-align:center}
+#meters .gq,.meter .gq{margin-left:3px}
+`;document.head.appendChild(s)}
+if(typeof document!=='undefined')guideCSS();
+
+/* ---- hub ---- */
+function renderGuide(m){guideCSS();guideSync();const fl=GUIDE_FILTERS[GD.sec]||[];
+  const opt=(v,l,cur)=>`<option value="${v}" ${v===cur?'selected':''}>${esc(l)}</option>`;
+  m.innerHTML=`<div class="ghead"><h2>Guide</h2><button class="btn sm gear" id="gSet" aria-label="Settings" title="Settings">${GEAR}</button></div>
+   <div class="gchips" id="gtabs" role="tablist" aria-label="Guide sections">${GUIDE_SECS.map(([k,n])=>`<button class="chip ${GD.sec===k?'on':''}" role="tab" aria-selected="${GD.sec===k}" data-gs="${k}">${n}</button>`).join('')}</div>
+   <div class="gbar"><input class="txt" id="gq" type="search" placeholder="Search ${esc((GUIDE_SECS.find(x=>x[0]===GD.sec)||[,''])[1].toLowerCase())}" aria-label="Search" value="${esc(GD.q)}" autocomplete="off">
+    ${fl.includes('sc')?`<select id="gsc" aria-label="School">${opt('','All schools',GD.sc)}${SC_ORDER.map(k=>opt(k,SC[k].n,GD.sc)).join('')}</select>`:''}
+    ${fl.includes('rg')?`<select id="grg" aria-label="Region">${opt('','All regions',GD.rg)}${REGIONS.filter(r=>!r.locked).map(r=>opt(r.id,r.n,GD.rg)).join('')}</select>`:''}</div>
+   <div id="gbody"></div>`;
+  const on=$('#gtabs .on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'nearest'});
+  guidePaint();
+  $('#gSet').onclick=guideSettings;
+  $('#gtabs').onclick=e=>{const b=e.target.closest('[data-gs]');if(!b||b.dataset.gs===GD.sec)return;GD.sec=b.dataset.gs;GD.q='';renderGuide(m)};
+  $('#gq').oninput=e=>{GD.q=e.target.value;guidePaint()};
+  if($('#gsc'))$('#gsc').onchange=e=>{GD.sc=e.target.value;guidePaint()};
+  if($('#grg'))$('#grg').onchange=e=>{GD.rg=e.target.value;guidePaint()};
+  $('#gbody').onclick=guideClick}
+function guidePaint(){const b=$('#gbody');if(!b)return;
+  b.innerHTML=({creatures:gCreatures,schools:gSchools,regions:gRegions,foods:gFoods,moves:gMoves,games:gGames,howto:gHowto,medals:gMedals})[GD.sec]()}
+function guideClick(e){const t=e.target.closest('[data-gx]');if(!t)return;const [k,id]=t.dataset.gx.split(':');
+  ({sp:gSpecies,hint:gHint,web:showSchools,rg:gRegion,food:gFood,page:guideHelp})[k](id)}
+const gHit=(...s)=>{const q=GD.q.trim().toLowerCase();return !q||s.some(x=>String(x||'').toLowerCase().includes(q))};
+const gEmpty=t=>`<p class="muted gempty">${t}</p>`;
+const gRegionN=id=>(REGIONS.find(r=>r.id===id)||{n:id}).n;
+
+/* ---- creatures ---- */
+function gCreatures(){const met=guideBook().met,seen=ORDER.filter(id=>S.seen[id]).length,owned=ORDER.filter(id=>S.owned[id]).length;
+  const filt=!!(GD.q.trim()||GD.sc||GD.rg);
+  const ids=ORDER.filter(id=>{const sp=SP[id];if(!filt)return true;if(!S.seen[id])return false;
+    return gHit(sp.n)&&(!GD.sc||sp.sc===GD.sc)&&(!GD.rg||(met[id]&&met[id][GD.rg]))});
+  const card=id=>{const sp=SP[id],s=S.seen[id],o=S.owned[id],pv=prevoOf(id),hint=!s&&pv&&S.seen[pv];
+    return `<button class="cc ${s?'':'unk'} ${s&&sp.legend?'legend':''}" ${s?`data-gx="sp:${id}"`:hint?`data-gx="hint:${id}"`:'disabled'}><div class="sp">${draw(id,'ok')}</div><div class="nm">${s?esc(sp.n):'???'}${s&&sp.legend?' ★':''}</div><div class="row" style="gap:6px">${s?scTag(sp.sc):''}<span class="mt">${o?'Befriended':s?'Seen':hint?'Grows from '+esc(SP[pv].n):'Unknown'}</span></div></button>`};
+  return `<p class="muted mono gcount">${seen}/${ORDER.length} recorded · ${owned} befriended</p>`
+   +(ids.length?`<div class="grid">${ids.map(card).join('')}</div>`:gEmpty(GD.rg?'Nothing recorded there yet. Creatures go in the book by region once you meet them in the wild.':'Nothing recorded matches that.'))}
+function gHint(id){const pv=prevoOf(id);openSheetSimple(`<div class="big-sprite gsil" style="width:min(50%,200px)">${draw(id,'ok')}</div><h3 class="center">???</h3><p class="center muted">A later form of ${esc(SP[pv].n)}. I have a theory about what it looks like. I'm keeping it to myself.</p>`)}
+/* evolution as far as Silas has worked it out: rows noticed on any creature of this species */
+function gEvo(id){const sp=SP[id];
+  if(sp.legend)return '<p class="center" style="font-size:13px;color:#e8c36a"><b>Legendary.</b> Does not evolve. Coax Charms do not work on it.</p>';
+  if(!sp.evo)return '<div class="gsec"><b>Evolution</b><span class="muted">Final form.</span></div>';
+  const k=guideBook().evo[id]||{},rows=[],L=sp.evoLv||MAX_LV,cd=evCond(sp);
+  if(k.lv)rows.push('Level '+L);if(k.bond)rows.push('Bond '+(sp.evoBond||0));
+  if(cd&&k.cond){const probe={sp:id,lv:0,bond:0,favKnown:false,ev:evNew()};rows.push(condRow(probe,cd,L,false,false)[0])}
+  const all=rows.length===(cd?3:2),into=S.seen[sp.evo]?esc(SP[sp.evo].n):'something you haven’t met';
+  return `<div class="gsec"><b>Evolution</b><span>Evolves into ${into}.</span>${rows.map(r=>`<span>○ ${esc(r)}</span>`).join('')}<span class="muted">${all?'':rows.length?'Silas has not worked out the rest yet.':S.owned[id]?'Too early to tell. Raise one and Silas takes notes.':'Befriend one and raise it to find out.'}</span></div>`}
+function gSpecies(id){const sp=SP[id],met=Object.keys(guideBook().met[id]||{}),fav=(playState().loved||{})[id]?PLAY[playFav(id)]:null;
+  const lm=S.owned[id]?learnset(id).filter(x=>MV[x[1]]):null;
+  openSheetSimple(`<div class="big-sprite" style="width:min(50%,200px)">${draw(id,'ok')}</div><h3 class="center">${esc(sp.n)}</h3>
+   <div class="gmeta">${scTag(sp.sc)}<span class="muted" style="font-size:12.5px">${TNAME[sp.t]||''}-touched${sp.rar?' · '+sp.rar:''}</span></div>
+   <p class="center muted">${sp.lore||''}</p>
+   <div class="gsec"><b>Where</b><span class="${met.length?'':'muted'}">${met.length?'Met in '+met.map(r=>esc(gRegionN(r))).join(', ')+'.':'Not recorded yet. Meet one in the wild and the region goes in the book.'}</span></div>
+   <div class="gsec"><b>Tastes</b>${tasteNote(id)}</div>
+   <div class="gsec"><b>Favourite game</b><span class="${fav?'':'muted'}">${fav?esc(fav.n)+(fav.ready?'.':' (coming soon; it plays Wisp chase until then).'):'Unknown. Play with one and watch for the moment it really enjoys itself.'}</span></div>
+   ${gEvo(id)}
+   <div class="gsec"><b>Moves it learns</b>${lm?lm.map(([lv,k])=>`<span><span class="mono muted">Lv ${lv}</span> ${esc(mvName(k,id))}</span>`).join(''):'<span class="muted">Befriend one to see.</span>'}</div>`)}
+
+/* ---- schools ---- */
+function gSchools(){const ks=SC_ORDER.filter(k=>(!GD.sc||k===GD.sc)&&gHit(SC[k].n,SC[k].d,SC[k].g));
+  return `<button class="btn sm" data-gx="web:" style="margin-bottom:10px">Open the school web</button><p class="muted" style="font-size:13px;margin:0 0 10px">Strong hits do 1.5 times damage, resisted hits about two thirds. Neutral moves ignore schools.</p>
+   <div class="glist">${ks.map(k=>{const s=SC[k],w=SC_BEATS.filter(b=>b[0]===k).map(b=>SC[b[1]].n),l=SC_BEATS.filter(b=>b[1]===k).map(b=>SC[b[0]].n);
+    return `<button class="gcard" data-gx="web:${k}"><div class="row" style="gap:8px">${scTag(k)}<span class="gsub">${s.g}</span></div><div style="font-size:13.5px">${s.d}</div><div class="gsub"><b>Strong against</b> ${w.join(', ')} · <b>Weak to</b> ${l.join(', ')}</div></button>`}).join('')||gEmpty('No school matches that.')}</div>`}
+
+/* ---- regions ---- */
+function gRegionState(r){if(r.locked)return 'Sealed';if(S.cleared[r.id])return 'Cleared';if(!ZONES.includes(r))return 'Not open in this version';
+  if(regionOpen(r,S.cleared))return 'Open';const p=REGIONS.find(x=>x.ord===r.ord-1);return p?'Beat '+gRegionN(p.id)+' first':'Locked'}
+function gRegions(){const rs=REGIONS.filter(r=>(!GD.sc||r.sc===GD.sc)&&gHit(r.n,r.d,r.sc&&SC[r.sc].n));
+  return `<button class="btn sm" data-gx="page:regions" style="margin-bottom:10px">How regions and bosses work</button><div class="glist">${rs.map(r=>`<button class="gcard" data-gx="rg:${r.id}"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(r.n)}</b><span class="mono muted" style="font-size:12px">${r.locked?'Lv ???':'Lv '+r.lv[0]+'–'+r.lv[1]}</span></div><div class="row" style="gap:8px">${r.sc?scTag(r.sc):''}<span class="gsub">${gRegionState(r)}</span></div><div class="gsub">${esc(r.d)}</div></button>`).join('')||gEmpty('No region matches that.')}</div>`}
+function gRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;const open=!r.locked&&ZONES.includes(r)&&(regionOpen(r,S.cleared)||S.cleared[r.id]);
+  const met=guideBook().met,here=ORDER.filter(k=>met[k]&&met[k][id]),foods=marketOf(id);
+  let boss='';if(!r.locked&&typeof bossChar==='function'){const n=bossSubCount(r),who=k=>{const c=bossChar(r,k);return open?`<span>${k<0?'<b>Boss</b>':'Sub-boss'}: ${esc(c.n)}${c.title?' <span class="muted">· '+esc(c.title)+'</span>':''}${bossBeaten(r,k)?' ✓':''}</span>`:`<span class="muted">${k<0?'Boss':'Sub-boss'}: ???</span>`};
+    boss=`<div class="gsec"><b>Bosses</b>${Array.from({length:n},(_,k)=>who(k)).join('')}${who(-1)}${n?'<span class="muted" style="font-size:12.5px">Beat every sub-boss before the boss.</span>':''}</div>`}
+  openSheetSimple(`<h3>${esc(r.n)}</h3><div class="row" style="gap:8px;margin-bottom:6px">${r.sc?scTag(r.sc):''}<span class="gsub">${gRegionState(r)}${r.locked?'':' · Lv '+r.lv[0]+'–'+r.lv[1]}</span></div><p class="muted" style="margin:4px 0 8px">${esc(r.d)}</p>
+   ${r.locked?'':`<div class="gsec"><b>Borders</b><span>${r.nb.map(gRegionN).map(esc).join(', ')}</span></div>`}
+   ${boss}
+   ${foods.length?`<div class="gsec"><b>Grown here</b><div class="gfoods">${foods.map(k=>`<span class="chip">${FOOD[k].i} ${esc(FOOD[k].n)}</span>`).join('')}</div>${open?'':'<span class="muted" style="font-size:12.5px">The market opens with the region.</span>'}</div>`:''}
+   ${r.locked?'':`<div class="gsec"><b>Met here</b>${here.length?`<div class="gfoods">${here.map(k=>`<span class="chip">${esc(SP[k].n)}</span>`).join('')}</div>`:'<span class="muted">Nobody yet.</span>'}</div>`}`)}
+
+/* ---- foods ---- */
+function gFoods(){const ks=Object.keys(FOOD).filter(k=>{const f=FOOD[k];return (!GD.rg||f.r===GD.rg)&&gHit(f.n,f.d,f.r&&gRegionN(f.r))});
+  const row=k=>{const f=FOOD[k],n=gFans(k).length;return `<button class="item" data-gx="food:${k}" style="width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${esc(f.n)}</div><div class="ds">${esc(f.d)}</div><div class="ds mono">Belly +${f.belly} · Joy +${f.joy} · ${f.price} glints${n?` · ${n} reaction${n>1?'s':''} known`:''}</div></span></button>`};
+  return `<button class="btn sm" data-gx="page:food" style="margin-bottom:10px">How tastes work</button><div class="gfoods" style="margin-bottom:10px">${['love','like','neutral','dislike','poison'].map(k=>`<span class="chip taste ${k}">${TASTE_FX[k].i} ${TASTE_FX[k].lbl}</span>`).join('')}</div>
+   ${ks.length?`<div class="list">${foodGroupHtml(ks,row)}</div>`:gEmpty('No food matches that.')}`}
+const gFans=k=>{const b=S.tastes||{};return ORDER.filter(sp=>b[sp]&&b[sp][k]).map(sp=>[sp,b[sp][k]])};
+function gFood(k){const f=FOOD[k],fans=gFans(k),order=['love','like','neutral','dislike','poison'];fans.sort((a,b)=>order.indexOf(a[1])-order.indexOf(b[1]));
+  openSheetSimple(`<h3>${f.i} ${esc(f.n)}</h3><p class="muted" style="margin:0 0 8px">${esc(f.d)}</p>
+   <div class="gsec"><span>${f.r?'Grown in '+esc(gRegionN(f.r))+'. Sold at its market once it opens.':'A staple. Sold everywhere.'}</span><span class="mono">Belly +${f.belly} · Joy +${f.joy} · ${f.price} glints</span></div>
+   <div class="gsec"><b>What you've learned</b>${fans.length?`<div class="gfoods">${fans.map(([sp,r])=>`<span class="chip taste ${r}">${TASTE_FX[r].i} ${esc(SP[sp].n)}: ${TASTE_FX[r].lbl}</span>`).join('')}</div>`:'<span class="muted">Nobody has tried it yet.</span>'}</div>`)}
+
+/* ---- moves and statuses ---- */
+function gMoveIds(){const set=new Set();for(const id of ORDER)for(const x of learnset(id))if(MV[x[1]])set.add(x[1]);return [...set]}
+function gMvSchool(k){const m=MV[k];return m.sc||(m.t==='neutral'?'neutral':'other')}
+function gMvText(m){const o=[];if(m.d)o.push(m.d);else if(m.st&&STATUS[m.st.id])o.push((m.st.ch&&m.st.ch<100?m.st.ch+'%: ':'')+(m.st.self?'gives itself ':'')+STATUS[m.st.id].n);
+  if(m.pri)o.push('Goes first');if(m.pierce)o.push('Pierces Guard');if(m.vs)for(const s in m.vs)if(STATUS[s])o.push(`×${m.vs[s]} against ${STATUS[s].n}`);return o.join(' · ')}
+const gPct=x=>Math.round(x*100)+'%';
+function gStText(s){const o=[],per=s.stack==='stack'?' per stack':'';
+  if(s.tick>0)o.push(`loses ${gPct(s.tick)} HP a round${per}`);if(s.tick<0)o.push(`heals ${gPct(-s.tick)} a round${per}`);
+  if(s.mod)for(const k in s.mod){const v=s.mod[k];o.push(`${{atk:'Attack',def:'Defence',spd:'Speed',acc:'Accuracy'}[k]||k} ${v>1?'+':'−'}${Math.round(Math.abs(v-1)*100)}%`)}
+  if(s.skip)o.push(s.skip>=1?'loses every turn':`${gPct(s.skip)} chance to lose its turn`);if(s.ignore)o.push(`${gPct(s.ignore)} chance to ignore orders`);
+  if(s.confuse)o.push(`${gPct(s.confuse)} chance to hit itself`);if(s.evade)o.push(`attacks miss it ${gPct(s.evade)} of the time`);
+  if(s.trap)o.push("can't swap or run");if(s.seal)o.push('one move is sealed');if(s.onApply==='strip')o.push('strips raised stats, Guard and boons');if(s.noBuff)o.push('no boons can land');
+  if(s.swapClear)o.push('ends when swapped out');if(s.stack==='stack'&&s.max>1)o.push(`stacks to ${s.max}`);if(s.stack==='extend')o.push(`more turns if applied again, up to ${s.max}`);
+  const ns=ls=>ls.map(x=>SC[x]?SC[x].n:TNAME[x]||x).join(', ');if(s.resist)o.push(`half as long on ${ns(s.resist)}`);if(s.immune)o.push(`${ns(s.immune)} immune`);
+  const t=s.dur?(s.dur[0]===s.dur[1]?s.dur[0]:s.dur[0]+'–'+s.dur[1])+' turns':'';return (o.join(', ')+(t?'. '+t+'.':'.')).replace(/^./,c=>c.toUpperCase())}
+function gMoves(){const ids=gMoveIds().filter(k=>{const m=MV[k];return (!GD.sc||m.sc===GD.sc)&&gHit(m.n,m.d,...Object.values(m.var||{}),m.st&&STATUS[m.st.id]&&STATUS[m.st.id].n)});
+  const groups=[['neutral','Neutral (any school)']].concat(SC_ORDER.map(k=>[k,SC[k].n])).concat([['other','Older moves']]);
+  const row=k=>{const m=MV[k],v=Object.values(m.var||{});return `<div class="gmv"><b>${esc(m.n)}${v.length?` <span class="muted" style="font-weight:600;font-size:12px">also ${v.map(esc).join(', ')}</span>`:''}</b><span class="mono muted" style="font-size:12.5px">${m.p?'Pow '+(m.sw?Math.round(m.p*m.sw[0])+'–'+Math.round(m.p*m.sw[1]):m.p):'Utility'} · ${m.a}%</span>${gMvText(m)?`<span class="s">${esc(gMvText(m))}</span>`:''}</div>`};
+  const mv=groups.map(([g,n])=>{const ks=ids.filter(k=>gMvSchool(k)===g);return ks.length?`<div class="gh">${n}</div><div class="card pad" style="padding:4px 12px">${ks.map(row).join('')}</div>`:''}).join('');
+  const sts=Object.keys(STATUS).filter(k=>{const s=STATUS[k];return !s.care&&!GD.sc&&gHit(s.n,s.lbl)});
+  const srow=k=>{const s=STATUS[k];return `<div class="gmv"><b>${s.i} ${esc(s.n)}</b><span class="mono muted" style="font-size:12px">${s.bad?'Affliction':'Boon'}</span><span class="s">${esc(gStText(s))}</span></div>`};
+  return `<p class="muted" style="font-size:13px;margin:0 0 4px">A creature takes four moves into battle and swaps them in the Den. A school's moves are cast in the caster's school.</p>`
+   +(mv||sts.length?mv+(sts.length?`<div class="gh">Statuses</div><div class="card pad" style="padding:4px 12px">${sts.map(srow).join('')}</div><button class="btn sm" data-gx="page:statuses" style="margin-top:10px">How statuses work</button>`:''):gEmpty('No move matches that.'))}
+
+/* ---- games ---- */
+function gGames(){const loved=playState().loved||{},R=PLAY_RULES;
+  const ids=PLAY_IDS.filter(id=>{const g=PLAY[id];return gHit(g.n,g.how,g.line)});
+  return `<button class="btn sm" data-gx="page:play" style="margin-bottom:10px">How play works</button><p class="muted" style="font-size:13px;margin:0 0 10px">Every species has a favourite game. Up to ${R.glintDay} glints a day from play.</p><div class="glist">${ids.map(id=>{const g=PLAY[id],fans=ORDER.filter(sp=>loved[sp]&&playFav(sp)===id),hi=playHi(id);
+    return `<div class="gcard"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(g.n)}</b><span class="mono muted" style="font-size:12px">${g.ready?(hi?'Best '+hi+' '+esc(g.unit):'No score yet'):'Coming soon'}</span></div>${g.line?`<div style="font-size:13.5px">${g.line}</div>`:''}${g.how?`<div class="gsub">${g.how}</div>`:''}<div class="gsub"><b>Known fans:</b> ${fans.length?fans.map(sp=>esc(SP[sp].n)).join(', '):'none yet'}</div></div>`}).join('')||gEmpty('No game matches that.')}</div>`}
+
+/* ---- how to play ---- */
+function gHowto(){const strip=h=>h.replace(/<[^>]+>/g,' ');const ps=GUIDE_PAGES.filter(p=>gHit(p.n,strip(p.body())));
+  return `<p class="muted" style="font-size:13px;margin:0 0 10px">The rules, as I understand them. I wrote them down so I'd stop being asked.</p><div class="glist">${ps.map(p=>`<button class="gcard" data-gx="page:${p.id}"><div class="row" style="gap:10px"><span style="font-size:20px">${p.i}</span><b>${p.n}</b></div></button>`).join('')||gEmpty('No page matches that.')}</div>`}
+
+/* ---- medals and ledger ---- */
+function gMedals(){const ms=MEDALS.filter(x=>gHit(x.n,x.d));
+  return `<div class="sectionh"><h3 style="font-size:17px">Medals</h3><span class="muted mono">${Object.keys(S.medals).length}/${MEDALS.length}</span></div>
+   <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${ms.map(x=>`<div class="medal ${S.medals[x.id]?'got':''}"><span class="m">${x.i}</span><span><b>${x.n}</b><div class="muted" style="font-size:12.5px">${x.d}</div></span></div>`).join('')}</div>
+   <div class="sectionh" style="margin-top:22px"><h3 style="font-size:17px">Ledger</h3></div>
+   <div class="card pad mono" style="font-size:13px;display:grid;gap:4px"><div>Battles won: ${S.stats.wins}</div><div>Meals served: ${S.stats.fed}</div>${playLedger()}<div>Evolutions: ${S.stats.evolves}</div><div>Eggs hatched: ${S.stats.hatched||0}</div>${S.streak?`<div>Best streak: ${S.streak.best||S.streak.n} days</div>`:''}</div>`}
+
+/* ---- settings (behind the gear) ---- */
+function guideSettings(){const el=openSheet(`<h3>Settings</h3><div class="list" id="gsl"></div>
+   <h4 style="margin:16px 0 4px">Move your save</h4><p class="muted" style="margin:0 0 8px;font-size:13px">Copy your save as a code, then paste it on another device to carry on there.</p>
+   <div class="row" style="gap:8px"><button class="btn sm" data-s="exp">Export save</button><button class="btn sm" data-s="imp">Import save</button></div>
+   <div style="margin-top:18px"><button class="btn sm ghost" data-s="reset">Start over</button></div>
+   <div class="row" style="justify-content:center;margin-top:14px"><button class="btn" data-close>Close</button></div>`);
+  const paint=()=>{$('#gsl',el).innerHTML=[['snd','Sound',S.sound,ICON.snd],['mus','Music',S.music&&S.sound,ICON.mus]].map(([k,n,v,ic])=>`<button class="item" data-s="${k}" role="switch" aria-checked="${!!v}" style="width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"><span class="ic">${ic}</span><span class="grow"><div class="nm">${n}</div></span><span class="mono ${v?'':'muted'}">${v?'On':'Off'}</span></button>`).join('')};
+  paint();
+  el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;
+    if(k==='snd'){S.sound=!S.sound;if(S.sound)ac();setMusic();save();refreshHeader();paint()}
+    else if(k==='mus'){S.music=!S.music;if(S.music){S.sound=true;ac()}setMusic();save();refreshHeader();paint()}
+    else if(k==='exp')exportSave();else if(k==='imp')importSave();
+    else if(k==='reset'){if(b.dataset.ok){try{localStorage.removeItem(KEY)}catch(e){}S=fresh();save();location.reload()}else{b.dataset.ok=1;b.textContent='Tap again. This erases everything.';b.classList.remove('ghost')}}})}
 /* ---- move a save between devices (no backend): copy a code, paste it elsewhere ---- */
 const SAVE_TAG='GLOAM1:';  // code format marker, not the save version; codes hold any save from v1 up to SAVE_V
 function saveCode(){return SAVE_TAG+btoa(unescape(encodeURIComponent(JSON.stringify(S))))}
@@ -2307,7 +2699,7 @@ function mapLabel(r){const [x,y]=MAP_SVG.regions[r.map||r.id].label,st=mapState(
 
 function renderMap(m){
   const lead=S.crea.find(c=>c.id===S.party[0])||act();
-  m.innerHTML=`<div class="sectionh"><h2>Trials</h2><span class="muted">Lead: ${esc(lead.name)} · Lv ${lead.lv}</span></div>
+  m.innerHTML=`<div class="sectionh"><h2>Trials${guideQ('regions','regions and bosses')}</h2><span class="muted">Lead: ${esc(lead.name)} · Lv ${lead.lv}</span></div>
    <div class="mapbox" id="mapbox">${mapSvg()}
     <div class="mapctl"><button class="btn sm" data-z="in" aria-label="Zoom in">+</button><button class="btn sm" data-z="out" aria-label="Zoom out">−</button><button class="btn sm" data-z="fit" aria-label="Show the whole map">⤢</button></div></div>
    <p class="muted" style="font-size:12.5px;margin:6px 2px 0">Tap a region to wander or challenge. Pinch, double tap or use + and − to zoom.</p>
@@ -2565,16 +2957,153 @@ playRegister({id:'dodge-runner',n:'Lantern slip',unit:'slipped',par:32,sec:30,
   const ro=window.ResizeObserver?new ResizeObserver(()=>{W=A.clientWidth||W;H=A.clientHeight||H;place()}):null;if(ro)ro.observe(A);
   ctx.countdown(ctx_sec);
  }});
-/* ============ play: Match and merge (stub) ============ */
-/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
-   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
-   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
-playRegister({id:'match-merge',n:'Match and merge',ready:false,how:'A small match or merge puzzle.'});
-/* ============ play: Memory sequence (stub) ============ */
-/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
-   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
-   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
-playRegister({id:'memory-sequence',n:'Memory sequence',ready:false,how:'Repeat a growing pattern of lights and sounds.'});
+/* ============ play: Rune fold (match and merge) ============ */
+/* A 5x5 board of rune stones. Tap a stone that touches a twin (same rune, up, down, left or right):
+   the whole connected group folds into the tapped stone as the next rune up. The rest fall, new
+   plain runes drop in from the top. Six runes; a group of the sixth (the eye) seals and clears.
+   Marks per fold = group size x 2^(rune-1); a seal pays 64 a stone. A board with no twins resettles.
+   New stones: 42% stroke, 35% fork, 23% hearth, so groups stay small and climbing matters.
+   Par: a Node sim of this board (greedy play, 30 taps, about one a second) scores ~356 median,
+   ~416 at p90; random taps ~336; the sixth rune is reached most rounds. Par 360. */
+(function(){
+const N=5,MAX=6,
+ COL=['','#7d86a3','#4f6fb8','#4b348d','#8a3fa0','#b9770e','#d9a521'],
+ NAME=['','stroke','fork','hearth','ward','compass','eye'],
+ GLYPH=['',
+  '<path d="M20 9V31"/>',
+  '<path d="M12 10L20 30L28 10"/>',
+  '<path d="M20 9L31 29H9Z"/>',
+  '<path d="M20 7L32 20L20 33L8 20Z M20 7V33"/>',
+  '<circle cx="20" cy="20" r="11"/><path d="M20 6V34M6 20H34"/>',
+  '<path d="M5 20Q20 5 35 20Q20 35 5 20Z"/><circle cx="20" cy="20" r="4.5" fill="currentColor"/>'];
+
+function css(){if(document.getElementById('mm-style'))return;const s=document.createElement('style');s.id='mm-style';
+ s.textContent=`.mm-board{position:absolute;inset:2.5%}
+.mm-cell{position:absolute;width:20%;height:20%;padding:0;border:0;background:none;cursor:pointer;transition:left .15s ease-out,top .2s ease-in,opacity .15s,transform .15s;-webkit-tap-highlight-color:transparent;touch-action:none}
+.mm-cell>i{position:absolute;inset:5%;border-radius:24%;display:grid;place-items:center;color:#fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.22),0 2px 6px -2px rgba(0,0,0,.35)}
+.mm-cell svg{width:62%;height:62%;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.mm-cell b{position:absolute;bottom:7%;left:0;right:0;display:flex;justify-content:center;gap:3px}
+.mm-cell b s{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.75)}
+.mm-cell.mm-up>i{animation:mmup .28s ease-out}
+.mm-cell.mm-no>i{animation:mmno .26s}
+.mm-cell.mm-hint>i{animation:mmhint 1s ease-in-out infinite}
+.mm-pts{position:absolute;pointer-events:none;font:700 15px/1 ui-monospace,monospace;color:var(--ink);transform:translate(-50%,-50%);animation:mmpts .7s ease-out forwards}
+.mm-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:8px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:14px;pointer-events:none;animation:mmpts 1.1s ease-out forwards}
+@keyframes mmup{0%{transform:scale(.7)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+@keyframes mmno{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes mmhint{50%{transform:scale(.9);filter:brightness(1.25)}}
+@keyframes mmpts{0%{opacity:0;margin-top:6px}20%{opacity:1}100%{opacity:0;margin-top:-26px}}`;
+ document.head.appendChild(s)}
+
+function roll(){const r=Math.random();return r<.42?1:r<.77?2:3}
+function face(t){return `<i style="background:${COL[t]}"><svg viewBox="0 0 40 40" aria-hidden="true">${GLYPH[t]}</svg><b>${'<s></s>'.repeat(t)}</b></i>`}
+/* rune notes: a pentatonic climb, so a bigger rune sounds higher */
+const NOTE=[0,392,440,523,587,659,784];
+function fold(t){tone(NOTE[t],.12,'triangle',.06);tone(NOTE[t]*1.5,.16,'sine',.045,.06)}
+function seal(){[784,988,1175,1568].forEach((f,i)=>tone(f,.22,'triangle',.06,i*.07))}
+function dud(){tone(180,.1,'square',.03,0,.8)}
+
+playRegister({id:'match-merge',n:'Rune fold',unit:'marks',par:360,sec:30,
+ line:'The Inkfell scribes say a rune is half a word until it meets its twin. Fold the twins together and the stone remembers a longer word.',
+ how:'Tap a rune touching its twin. The group folds into a higher rune where you tapped. Bigger groups and higher runes earn more marks.',
+ run(ctx){css();const area=ctx.area,bd=document.createElement('div');bd.className='mm-board';area.appendChild(bd);
+  let score=0,busy=false,uid=0,last=Date.now(),hinted=[];
+  const B=[],EL={};   // B[i] = {id,t}; EL[id] = the stone's element
+  const pos=(el,i)=>{el.style.left=(i%N)*20+'%';el.style.top=(i/N|0)*20+'%'};
+  function paint(el,t){el.innerHTML=face(t);el.setAttribute('aria-label',NAME[t]+' rune, rank '+t)}
+  function make(t,i,fromRow){const s={id:++uid,t},el=document.createElement('button');el.className='mm-cell';el.dataset.id=s.id;paint(el,t);
+   EL[s.id]=el;bd.appendChild(el);
+   if(fromRow!=null){el.style.left=(i%N)*20+'%';el.style.top=fromRow*20+'%';el.getBoundingClientRect()}
+   pos(el,i);return s}
+  function group(i){const t=B[i].t,seen=new Set([i]),q=[i];while(q.length){const k=q.pop(),r=k/N|0,c=k%N;
+    for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){const rr=r+dr,cc=c+dc;if(rr<0||cc<0||rr>=N||cc>=N)continue;const j=rr*N+cc;if(!seen.has(j)&&B[j]&&B[j].t===t){seen.add(j);q.push(j)}}}
+   return [...seen]}
+  function anyMove(){for(let i=0;i<N*N;i++){const r=i/N|0,c=i%N;if(c<N-1&&B[i].t===B[i+1].t)return i;if(r<N-1&&B[i].t===B[i+N].t)return i}return -1}
+  function resettle(){do{B.forEach(s=>s.t=roll())}while(anyMove()<0);B.forEach(s=>{paint(EL[s.id],s.t);EL[s.id].classList.add('mm-up');setTimeout(()=>EL[s.id]&&EL[s.id].classList.remove('mm-up'),300)})}
+  function note(txt,i){const d=document.createElement('div');if(i==null){d.className='mm-msg';d.textContent=txt}
+   else{d.className='mm-pts';d.textContent=txt;d.style.left=(2.5+((i%N)+.5)*19)+'%';d.style.top=(2.5+((i/N|0)+.5)*19)+'%'}
+   area.appendChild(d);setTimeout(()=>d.remove(),1100)}
+  function unhint(){hinted.forEach(id=>EL[id]&&EL[id].classList.remove('mm-hint'));hinted=[]}
+  /* drop survivors down each column, then fill the gaps from above */
+  function gravity(){for(let c=0;c<N;c++){const col=[];for(let r=N-1;r>=0;r--){const s=B[r*N+c];if(s)col.push(s)}
+    let fresh=0;for(let r=N-1,k=0;r>=0;r--,k++){const i=r*N+c;if(col[k]){B[i]=col[k];pos(EL[col[k].id],i)}else{fresh++;B[i]=make(roll(),i,-fresh)}}}}
+  function tap(i){if(busy||ctx.over()||!B[i])return;last=Date.now();unhint();
+   const s=B[i],g=group(i),el=EL[s.id];
+   if(g.length<2){el.classList.remove('mm-no');el.getBoundingClientRect();el.classList.add('mm-no');dud();return}
+   busy=true;const t=s.t,sealing=t>=MAX,pts=sealing?g.length*64:g.length*2**(t-1);
+   score+=pts;ctx.score(score);note('+'+pts,i);
+   g.forEach(j=>{if(j===i&&!sealing)return;const o=B[j],oe=EL[o.id];B[j]=null;delete EL[o.id];
+    pos(oe,i);oe.style.opacity=0;oe.style.transform='scale(.6)';setTimeout(()=>oe.remove(),170)});
+   if(sealing){seal();note('Sealed!')}
+   else{s.t=t+1;fold(s.t);setTimeout(()=>{paint(el,s.t);el.classList.remove('mm-up');el.getBoundingClientRect();el.classList.add('mm-up')},120)}
+   setTimeout(()=>{if(ctx.over())return;gravity();
+    setTimeout(()=>{busy=false;if(anyMove()<0&&!ctx.over()){note('The stones resettle');resettle()}},210)},150)}
+  /* touch-first: act on pointerdown; keyboard Enter/Space arrive as a click with detail 0 */
+  const hit=e=>{const b=e.target.closest('.mm-cell');if(!b)return -1;const id=+b.dataset.id;return B.findIndex(s=>s&&s.id===id)};
+  bd.addEventListener('pointerdown',e=>{e.preventDefault();const i=hit(e);if(i>=0)tap(i)});
+  bd.addEventListener('click',e=>{if(e.detail===0){const i=hit(e);if(i>=0)tap(i)}});
+  for(let i=0;i<N*N;i++)B.push(make(roll(),i));
+  if(anyMove()<0)resettle();
+  /* idle for 4s: pulse one group that can fold, for anyone still learning the rules */
+  ctx.every(()=>{if(busy||hinted.length||Date.now()-last<4000)return;const i=anyMove();if(i<0)return;hinted=group(i).map(j=>B[j].id);hinted.forEach(id=>EL[id].classList.add('mm-hint'))},500);
+  ctx.countdown(30)}});
+})();
+/* ============ play: Echo stones (memory sequence) ============ */
+/* Four hearth stones glow in a sequence; repeat it. Each clean repeat adds one stone.
+   A slip shows the right stone, drops the sequence by one (never below 3) and replays it.
+   Score = stones repeated correctly before the clock runs out. Every stone has its own
+   colour, rune and place, so the game plays fine with sound off; the tones are a bonus. */
+(function(){
+ const STONES=[
+  {k:'ember',f:330,hue:'#e0773a',glow:'#ffb27a',rune:'M24 38 C14 32 16 22 24 10 C32 22 34 32 24 38 Z M24 30 V22'},
+  {k:'moss', f:392,hue:'#4f9a5c',glow:'#a6e3a0',rune:'M24 10 V38 M14 18 L24 26 L34 18'},
+  {k:'river',f:494,hue:'#3f7fc0',glow:'#9fd0ff',rune:'M12 18 Q18 12 24 18 T36 18 M12 30 Q18 24 24 30 T36 30'},
+  {k:'bone', f:587,hue:'#9a7ac8',glow:'#e0cfff',rune:'M24 10 L36 24 L24 38 L12 24 Z M24 18 V30'}];
+ function css(){if(document.getElementById('ms-style'))return;const s=document.createElement('style');s.id='ms-style';s.textContent=`
+.ms-area{background:radial-gradient(circle at 50% 50%,#3a2418,#160f0c 72%);display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;box-sizing:border-box}
+.ms-stone{position:relative;border:0;padding:0;border-radius:46% 54% 50% 50%/52% 46% 54% 48%;background:var(--h);opacity:.42;filter:saturate(.55);color:#fff;
+ box-shadow:inset 0 -8px 0 rgba(0,0,0,.25);transition:opacity .12s,transform .12s,box-shadow .12s,filter .12s;touch-action:none;display:flex;align-items:center;justify-content:center}
+.ms-stone:nth-child(2){border-radius:54% 46% 48% 52%/46% 54% 48% 54%}.ms-stone:nth-child(3){border-radius:50% 50% 46% 54%/54% 48% 52% 46%}.ms-stone:nth-child(4){border-radius:48% 52% 54% 46%/50% 52% 48% 50%}
+.ms-stone svg{width:42%;height:42%;opacity:.55;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.ms-stone.lit{opacity:1;filter:none;transform:scale(1.04);box-shadow:inset 0 -8px 0 rgba(0,0,0,.18),0 0 26px 6px var(--g)}
+.ms-stone.lit svg{opacity:1}
+.ms-stone.hint{opacity:1;filter:none;animation:ms-hint .3s ease-in-out 3 alternate}
+@keyframes ms-hint{from{box-shadow:0 0 0 0 var(--g)}to{box-shadow:0 0 0 7px var(--g)}}
+.ms-area.input .ms-stone{opacity:.7}
+.ms-area.input .ms-stone.lit{opacity:1}
+.ms-hearth{position:absolute;left:50%;top:50%;width:30%;aspect-ratio:1/1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#2b1b12 55%,#160f0c);
+ border:2px solid rgba(255,190,120,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.ms-hearth .ms-sp{width:52%;height:52%}.ms-hearth .ms-sp svg{width:100%;height:100%}
+.ms-lbl{font-weight:700;font-size:12.5px;color:#ffe2c2;letter-spacing:.02em;margin-top:-2px;white-space:nowrap}
+.ms-len{font-size:11px;color:#d9b593;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.ms-stone,.ms-stone.lit{transition:none;transform:none}.ms-stone.hint{animation:none;box-shadow:0 0 0 6px var(--g)}}`;document.head.appendChild(s)}
+
+ playRegister({id:'memory-sequence',n:'Echo stones',unit:'remembered',par:28,sec:40,
+  line:'Old dens keep four echo stones by the fire. Elders tap a rite into them and the young tap it back. The stones remember everything, which makes one of you.',
+  how:'Watch the stones glow, then tap them in the same order. Each clean repeat adds one more.',
+  run(ctx){css();const A=ctx.area;A.classList.add('ms-area');
+   A.innerHTML=STONES.map((s,i)=>`<button class="ms-stone" data-i="${i}" aria-label="${s.k} stone" style="--h:${s.hue};--g:${s.glow}"><svg viewBox="0 0 48 48"><path d="${s.rune}"/></svg></button>`).join('')
+    +`<div class="ms-hearth"><div class="ms-sp">${draw(ctx.c.sp,'ok')}</div><div class="ms-lbl" data-l>Watch</div><div class="ms-len" data-n></div></div>`;
+   const B=[...A.querySelectorAll('.ms-stone')],L=A.querySelector('[data-l]'),N=A.querySelector('[data-n]');
+   let seq=[],idx=0,mode='busy',score=0;
+   const rnd=()=>{let r;do{r=Math.floor(Math.random()*4)}while(seq.length>1&&r===seq[seq.length-1]&&r===seq[seq.length-2]);return r};
+   const label=t=>{L.textContent=t;N.textContent=seq.length+' stones'};
+   function light(i,ms){const b=B[i];b.classList.add('lit');tone(STONES[i].f,Math.min(.45,ms/1000+.08),'triangle',.07);ctx.later(()=>b.classList.remove('lit'),ms)}
+   function show(){mode='busy';A.classList.remove('input');label('Watch');
+    const gap=Math.max(300,560-22*seq.length);
+    seq.forEach((i,k)=>ctx.later(()=>light(i,Math.round(gap*.62)),350+k*gap));
+    ctx.later(()=>{mode='input';idx=0;A.classList.add('input');label('Your turn')},350+seq.length*gap)}
+   function tap(i){if(mode!=='input'||ctx.over())return;
+    if(seq[idx]===i){light(i,180);idx++;score++;ctx.score(score);
+     if(idx===seq.length){mode='busy';A.classList.remove('input');label('Remembered');ctx.later(()=>{seq.push(rnd());show()},480)}}
+    else{mode='busy';A.classList.remove('input');ctx.sfx.fail();label('Not quite');
+     const right=B[seq[idx]];right.classList.add('hint');A.classList.remove('shake');void A.offsetWidth;A.classList.add('shake');
+     ctx.later(()=>{right.classList.remove('hint');seq.length=Math.max(3,seq.length-1);show()},1100)}}
+   B.forEach((b,i)=>{b.addEventListener('pointerdown',e=>{e.preventDefault();tap(i)});
+    b.addEventListener('click',e=>{if(e.detail===0)tap(i)})});   // keyboard (Enter/Space) only; taps use pointerdown
+   for(let k=0;k<3;k++)seq.push(rnd());
+   ctx.countdown(40);show()}});
+})();
 /* ============ play: Heartmoor drum (rhythm tap) ============ */
 /* Rings close in on the creature; tap anywhere as each ring lands on the heart ring.
    Fully visual, so it plays with sound off; with sound on, every beat is a soft "lub" thump.
@@ -2698,11 +3227,86 @@ playRegister({id:'shell-game',n:'Toadstool shuffle',unit:'found',par:6,sec:40,
    ctx.later(()=>{caps.forEach((b,j)=>{b.classList.remove('good','bad');put(b,slot[j],0,200)})},850);
    ctx.later(()=>{crit.style.opacity=0},1000);ctx.later(trial,1150)}
   ctx.countdown(40);ctx.later(trial,500)}});
-/* ============ play: Stack and balance (stub) ============ */
-/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
-   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
-   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
-playRegister({id:'stack-balance',n:'Stack and balance',ready:false,how:'Stack pieces without toppling the pile.'});
+/* ============ play: Cairn keeping (stack and balance) ============ */
+/* A stone slides back and forth above the cairn; tap anywhere to drop it. Stones are never trimmed:
+   an overhang stays, but if the weight above any stone leaves that stone's footing, everything from
+   there up slides off. Score is the stones still standing when the clock runs out.
+   World units are fractions of the play area's width, y measured up from the plinth top. */
+playRegister({id:'stack-balance',n:'Cairn keeping',unit:'stones',par:16,sec:30,
+ line:'Tallyholm marks every boundary with a cairn. A crooked one is counted as a lie, and Tallyholm does not forgive lies.',
+ how:'Tap to drop each stone. Keep the weight over the stones below, or the top slides off.',
+ run(ctx){const A=ctx.area;A.innerHTML='';
+  const cv=document.createElement('canvas');cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';A.appendChild(cv);
+  const pal=document.createElement('div');pal.style.cssText='position:absolute;left:3%;bottom:2%;width:19%;pointer-events:none;transition:transform .2s';
+  const mood=m=>{try{pal.innerHTML=draw(ctx.c.sp,m)}catch(e){}};mood('happy');A.appendChild(pal);
+  const g=cv.getContext('2d'),css=getComputedStyle(document.documentElement),v=n=>css.getPropertyValue(n).trim();
+  const INK=v('--ink')||'#16302b',MUTED=v('--muted')||'#5a7168',ACC=v('--accent')||'#b9770e',GROUND=v('--ground2')||'#3f7a55';
+  const STONES=['#8f9d92','#a7a183','#8495a3','#9d8fab','#a2958a','#7f9a8a'];
+  const SH=.068,PLINTH={x:.5,w:.34},SNUG=.014,G=7;
+  let W=0,H=0,dpr=1,cam=0,t=0,last=0,score=0,mover=null,falling=null,phase='aim',wait=0;
+  const stack=[],debris=[],pops=[];
+  function fit(){const w=A.clientWidth,h=A.clientHeight;if(w===W&&h===H)return;W=w;H=h;dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const baseY=()=>H*.9,sy=y=>baseY()-(y-cam)*W,topY=()=>stack.length*SH,hoverY=()=>topY()+.19;
+  function next(){const w=.19+Math.random()*.13,dir=Math.random()<.5?1:-1;
+   mover={x:dir>0?w/2+.02:1-w/2-.02,w,dir,col:STONES[Math.floor(Math.random()*STONES.length)]};phase='aim'}
+  const speed=()=>Math.min(1.15,.48+stack.length*.035);
+  function drop(){if(phase!=='aim'||ctx.over())return;falling=Object.assign({},mover,{y:hoverY(),vy:0});mover=null;phase='fall';ctx.sfx.tap()}
+  const sup=k=>k===0?PLINTH:stack[k-1];
+  function com(k){let m=0,s=0;for(let i=k;i<stack.length;i++){m+=stack[i].w;s+=stack[i].x*stack[i].w}return s/m}
+  /* lowest level whose load has left its footing, or -1 */
+  function weakest(){let worst=1;for(let k=0;k<stack.length;k++){const b=sup(k),off=Math.abs(com(k)-b.x)/(b.w/2);if(off>1)return {k,worst:0};worst=Math.min(worst,1-off)}return {k:-1,worst}}
+  function land(s){const top=stack[stack.length-1]||PLINTH;let snug=false;
+   if(Math.abs(s.x-top.x)<SNUG&&stack.length){s.x=top.x;snug=true}
+   stack.push({x:s.x,w:s.w,col:s.col,snug});
+   const r=weakest();
+   if(r.k>=0){const fell=stack.splice(r.k),side=Math.sign(com0(fell)-sup(r.k).x)||1;
+    fell.forEach((f,i)=>debris.push(Object.assign(f,{y:(r.k+i)*SH,vx:side*(.25+i*.05),vy:.4,a:0,va:side*(2+i*.6)})));
+    ctx.sfx.fail();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+    pops.push({x:sup(r.k).x,y:topY()+.06,txt:fell.length>1?'−'+fell.length:'Slipped',col:v('--bad')||'#b8402f',t:0});
+    mood('dizzy');ctx.later(()=>mood('happy'),900);wait=.45}
+   else{if(snug){ctx.sfx.gold();pops.push({x:s.x,y:topY()+.05,txt:'Snug',col:ACC,t:0})}else ctx.sfx.wisp();
+    pal.style.transform='translateY(-6%)';ctx.later(()=>pal.style.transform='',160);wait=.16}
+   score=stack.length;ctx.score(score);falling=null;phase='wait'}
+  function com0(a){let m=0,s=0;a.forEach(f=>{m+=f.w;s+=f.x*f.w});return s/m}
+  function rock(x,y,w,col,snug,ang){const px=x*W,py=sy(y),pw=w*W,ph=SH*W,r=Math.min(ph*.45,8);
+   g.save();g.translate(px,py-ph/2);if(ang)g.rotate(ang);
+   g.beginPath();g.roundRect(-pw/2,-ph/2,pw,ph,r);g.fillStyle=col;g.fill();
+   g.globalAlpha=.18;g.fillStyle='#fff';g.beginPath();g.roundRect(-pw/2+3,-ph/2+2,pw-6,ph*.28,r/2);g.fill();g.globalAlpha=1;
+   g.lineWidth=1.5;g.strokeStyle=INK;g.globalAlpha=.45;g.beginPath();g.roundRect(-pw/2,-ph/2,pw,ph,r);g.stroke();g.globalAlpha=1;
+   if(snug){g.fillStyle=ACC;g.fillRect(-pw*.18,-1.5,pw*.36,3)}g.restore()}
+  function paint(){g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+   /* tally marks every five stones up the right edge */
+   g.font='600 11px '+(v('--f-mono')||'monospace');g.textAlign='right';
+   for(let n=5;n*SH<cam+H/W+.2;n+=5){const y=sy((n+1)*SH);if(y<-10||y>H)continue;
+    g.strokeStyle=MUTED;g.globalAlpha=.35;g.setLineDash([3,5]);g.beginPath();g.moveTo(W*.06,y);g.lineTo(W*.86,y);g.stroke();g.setLineDash([]);
+    g.globalAlpha=.8;g.fillStyle=MUTED;g.fillText(n,W*.96,y+4);g.globalAlpha=1}
+   debris.forEach(d=>rock(d.x,d.y+SH,d.w,d.col,false,d.a));
+   /* plinth and ground (drawn over fallen stones) */
+   const gy=sy(0);g.fillStyle=GROUND;g.globalAlpha=.9;g.fillRect(0,gy,W,H);g.globalAlpha=1;
+   rock(PLINTH.x,0,PLINTH.w,GROUND,false,0);
+   /* sway: the closer the load sits to an edge, the more the cairn trembles */
+   const r=stack.length?weakest():{worst:1},sw=r.worst<.3?Math.sin(t*9)*(.3-r.worst)*.05:0;
+   g.save();g.translate(PLINTH.x*W,gy);g.rotate(sw);g.translate(-PLINTH.x*W,-gy);
+   stack.forEach((s,i)=>rock(s.x,(i+1)*SH,s.w,s.col,s.snug,0));g.restore();
+   if(falling)rock(falling.x,falling.y,falling.w,falling.col,false,0);
+   if(mover){const top=stack[stack.length-1]||PLINTH;
+    g.strokeStyle=ACC;g.globalAlpha=.5;g.setLineDash([2,4]);g.beginPath();g.moveTo(mover.x*W,sy(hoverY())+2);g.lineTo(mover.x*W,sy(topY())-2);g.stroke();g.setLineDash([]);g.globalAlpha=1;
+    rock(mover.x,hoverY(),mover.w,mover.col,false,0);
+    if(Math.abs(mover.x-top.x)<SNUG&&stack.length){g.fillStyle=ACC;g.beginPath();g.arc(mover.x*W,sy(hoverY())-SH*W-8,3,0,7);g.fill()}}
+   g.textAlign='center';g.font='700 15px '+(v('--f-display')||'sans-serif');
+   pops.forEach(p=>{g.globalAlpha=Math.max(0,1-p.t/.8);g.fillStyle=p.col;g.fillText(p.txt,p.x*W,sy(p.y+p.t*.12)-SH*W);g.globalAlpha=1})}
+  function step(now){if(ctx.over()||!A.isConnected)return;requestAnimationFrame(step);
+   const dt=Math.min(.05,(now-(last||now))/1000);last=now;t+=dt;fit();if(!W)return;
+   if(mover){mover.x+=mover.dir*speed()*dt;const lo=mover.w/2+.02,hi=1-mover.w/2-.02;
+    if(mover.x>hi){mover.x=hi;mover.dir=-1}if(mover.x<lo){mover.x=lo;mover.dir=1}}
+   if(falling){falling.vy+=G*dt;falling.y-=falling.vy*dt;if(falling.y<=topY()+SH)land(falling)}
+   if(phase==='wait'&&(wait-=dt)<=0)next();
+   for(let i=debris.length-1;i>=0;i--){const d=debris[i];d.vy-=G*.6*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.a+=d.va*dt;if(sy(d.y)>H+80)debris.splice(i,1)}
+   for(let i=pops.length-1;i>=0;i--)if((pops[i].t+=dt)>.8)pops.splice(i,1);
+   const visH=(baseY())/W,want=Math.max(0,hoverY()+SH-visH*.8);cam+=(want-cam)*Math.min(1,dt*4);
+   paint()}
+  A.addEventListener('pointerdown',e=>{e.preventDefault();drop()});
+  next();ctx.score(0);ctx.countdown(30);requestAnimationFrame(step)}});
 /* ============ play: Lamp watch (timing stop) ============ */
 /* A lighthouse beam sweeps the bay. Tap anywhere to stop it; if it stops on the boat's lit lane
    the boat gets home. Dead centre (the bright inner lane) is worth 3, the rest of the lane 1.
@@ -2752,11 +3356,91 @@ playRegister({id:'timing-stop',n:'Lamp watch',unit:'points',par:38,sec:30,
   function key(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();stop()}}
   pa.addEventListener('pointerdown',e=>{e.preventDefault();stop()});document.addEventListener('keydown',key);
   place();requestAnimationFrame(frame);ctx.countdown(30)}});
-/* ============ play: Toss and aim (stub) ============ */
-/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
-   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
-   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
-playRegister({id:'toss-aim',n:'Toss and aim',ready:false,how:'Aim and toss into the target.'});
+/* ============ play: Gloamstone toss (Toss and aim) ============ */
+/* Drag up from anywhere in the pond and let go: the stone flies the way you dragged, and the
+   longer the drag, the farther it goes (the dotted line shows where it lands in still air).
+   Three lily pads drift across the pond at near, middle and far distances. A stone that lands
+   on a pad scores; landing on its glowing heart scores more, and farther pads pay more.
+   The wind (shown top left) pushes the stone sideways after release and changes every few
+   seconds, and the pads keep drifting while the stone is in the air, so you lead them.
+   Positions are fractions of the play area (it may not be square at short viewports);
+   hit tests run in pixels against the area's current size. */
+playRegister({id:'toss-aim',n:'Gloamstone toss',unit:'points',par:30,sec:30,
+ line:'At dusk the marsh keeps whatever you throw it. Land a gloamstone on a lily pad and it glows there till morning. Miss, and the water has it forever. It doesn’t give things back.',
+ how:'Drag up and let go to throw. Lead the drifting pads and mind the wind. Far pads and glowing hearts score most.',
+ run(ctx){const A=ctx.area;let score=0,wind=0,busy=false,drag=null,throws=0,hits=0;
+  A.style.background='radial-gradient(ellipse at 50% 0%,#3b4f7d 0,#1d2b4b 45%,#0f1a30 100%)';A.style.cursor='crosshair';
+  const ORG={x:.5,y:.88},RANGE=.84,MAXPULL=.42; // stone start; flight length at full power (of area height); drag for full power (of area width)
+  const mk=(tag,css,html)=>{const e=document.createElement(tag);e.style.cssText='position:absolute;pointer-events:none;'+css;if(html!=null)e.innerHTML=html;A.appendChild(e);return e};
+  const R=()=>A.getBoundingClientRect();
+
+  /* scenery: reeds at the sides, the thrower on the bank */
+  mk('div','left:0;right:0;bottom:0;height:16%;background:linear-gradient(#2c4a35,#1d3326);border-top:2px solid #3f6b4a');
+  mk('div','left:3%;bottom:2%;width:20%;max-width:96px;aspect-ratio:1/1;opacity:.95',draw(ctx.c.sp,'happy'));
+  const windEl=mk('div','left:10px;top:10px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.35);color:#e8f0ff;font:600 13px/1.3 ui-monospace,monospace');
+  const tip=mk('div','left:0;right:0;top:44%;text-align:center;color:#e8f0ff;font:600 15px/1.3 system-ui,sans-serif;opacity:.85;transition:opacity .4s','Drag up and let go');
+
+  /* lily pads: lane y, radius (of min side), pad and heart points, drift speed (fraction per second) */
+  const PADS=[{y:.62,r:.095,pt:1,hp:2,v:.16},{y:.42,r:.08,pt:2,hp:3,v:.22},{y:.21,r:.066,pt:3,hp:5,v:.28}].map((p,i)=>{
+    p.x=.2+Math.random()*.6;p.dir=Math.random()<.5?-1:1;
+    p.el=mk('div','border-radius:50%;background:radial-gradient(circle,#ffe7a0 0,#f3c255 22%,#4f9a5a 24%,#3d8048 70%,#2f6a3b 100%);box-shadow:0 2px 0 rgba(0,0,0,.35);transition:transform .15s');
+    return p});
+  function placePads(){const r=R(),m=Math.min(r.width,r.height);PADS.forEach(p=>{const d=2*p.r*m;Object.assign(p.el.style,{width:d+'px',height:d+'px',left:(p.x*r.width-d/2)+'px',top:(p.y*r.height-d/2)+'px'})})}
+
+  /* the stone waiting on the bank, the aim line and the landing ghost */
+  const stone=mk('div','width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0,#b9d4ff 35%,#5d7fc4 100%);box-shadow:0 0 12px #9ec2ff;left:'+ORG.x*100+'%;top:'+ORG.y*100+'%');
+  const svgNS='http://www.w3.org/2000/svg',aim=document.createElementNS(svgNS,'svg');aim.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible';
+  const line=document.createElementNS(svgNS,'line');line.setAttribute('stroke','#e8f0ff');line.setAttribute('stroke-width','3');line.setAttribute('stroke-dasharray','2 9');line.setAttribute('stroke-linecap','round');
+  const ghost=document.createElementNS(svgNS,'circle');ghost.setAttribute('r','10');ghost.setAttribute('fill','none');ghost.setAttribute('stroke','#e8f0ff');ghost.setAttribute('stroke-width','2');
+  aim.append(line,ghost);aim.style.display='none';A.appendChild(aim);
+
+  function setWind(){wind=Math.round((Math.random()*2-1)*3);const a=Math.abs(wind);windEl.textContent=a?'Wind '+(wind<0?'←':'→').repeat(a):'Wind still'}
+  setWind();ctx.every(setWind,7000);
+
+  /* drag maths: returns the landing point (still air) or null if too short or not upward */
+  function target(e){const r=R(),dx=(e.clientX-drag.x)/r.width,dy=(e.clientY-drag.y)/r.width,len=Math.hypot(dx,dy);
+    if(len<.04||dy>-.02)return null;const pow=Math.min(1,len/MAXPULL),ux=dx/len,uy=dy/len;
+    return {x:ORG.x+ux*pow*RANGE*r.height/r.width,y:ORG.y+uy*pow*RANGE,pow}}
+  function showAim(t){if(!t){aim.style.display='none';return}const r=R();aim.style.display='';
+    line.setAttribute('x1',ORG.x*r.width);line.setAttribute('y1',ORG.y*r.height);line.setAttribute('x2',t.x*r.width);line.setAttribute('y2',t.y*r.height);
+    ghost.setAttribute('cx',t.x*r.width);ghost.setAttribute('cy',t.y*r.height)}
+
+  A.addEventListener('pointerdown',e=>{if(ctx.over()||busy)return;e.preventDefault();ac();try{A.setPointerCapture(e.pointerId)}catch(_){};drag={x:e.clientX,y:e.clientY,id:e.pointerId}});
+  A.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;e.preventDefault();showAim(target(e))});
+  const release=e=>{if(!drag||e.pointerId!==drag.id)return;const t=e.type==='pointerup'?target(e):null;drag=null;showAim(null);if(t&&!ctx.over())toss(t)};
+  A.addEventListener('pointerup',release);A.addEventListener('pointercancel',release);
+
+  /* flight: the stone arcs to the landing point while wind pushes it and the pads keep moving */
+  function toss(t){busy=true;throws++;tip.style.opacity=0;ctx.sfx.tap();
+    const land={x:t.x+wind*.035*t.pow,y:t.y},dur=380+t.pow*260,t0=performance.now();stone.style.left=ORG.x*100+'%';
+    const fly=now=>{if(ctx.over())return;const k=Math.min(1,(now-t0)/dur),x=ORG.x+(land.x-ORG.x)*k,y=ORG.y+(land.y-ORG.y)*k,s=1+Math.sin(k*Math.PI)*.9*t.pow;
+      stone.style.left=x*100+'%';stone.style.top=y*100+'%';stone.style.transform='scale('+s.toFixed(2)+')';
+      if(k<1)requestAnimationFrame(fly);else landed(land)};
+    requestAnimationFrame(fly)}
+
+  function landed(p){const r=R(),m=Math.min(r.width,r.height);let got=0,heart=false,pad=null;
+    for(const q of PADS){const d=Math.hypot((p.x-q.x)*r.width,(p.y-q.y)*r.height),rad=q.r*m;
+      if(d<=rad){pad=q;heart=d<=rad*.3;got=heart?q.hp:q.pt;break}}
+    const fx=p.x*100+'%',fy=p.y*100+'%';
+    if(pad){hits++;score+=got;ctx.score(score);heart?ctx.sfx.gold():ctx.sfx.wisp();
+      pad.el.style.transform='scale(1.12)';ctx.later(()=>pad.el.style.transform='',160);
+      const pop=mk('div','left:'+fx+';top:'+fy+';transform:translate(-50%,-120%);color:'+(heart?'#ffe7a0':'#e8f0ff')+';font:800 '+(heart?22:18)+'px/1 system-ui,sans-serif;text-shadow:0 1px 3px #000;transition:transform .6s,opacity .6s','+'+got);
+      requestAnimationFrame(()=>{pop.style.transform='translate(-50%,-220%)';pop.style.opacity=0});setTimeout(()=>pop.remove(),650)}
+    else{ctx.sfx.miss();const ring=mk('div','left:'+fx+';top:'+fy+';width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #b9d4ff;transition:transform .55s ease-out,opacity .55s');
+      requestAnimationFrame(()=>{ring.style.transform='scale(4)';ring.style.opacity=0});setTimeout(()=>ring.remove(),600)}
+    stone.style.opacity=0;
+    ctx.later(()=>{stone.style.transform='';stone.style.left=ORG.x*100+'%';stone.style.top=ORG.y*100+'%';stone.style.opacity=1;busy=false},pad?320:420)}
+
+  /* pads drift and bounce off the pond edges */
+  let last=performance.now();
+  const tick=now=>{if(ctx.over()||!A.isConnected)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+    PADS.forEach(p=>{const lo=p.r+.04,hi=1-p.r-.04;p.x+=p.dir*p.v*dt;if(p.x<lo){p.x=lo;p.dir=1}if(p.x>hi){p.x=hi;p.dir=-1}});
+    placePads();requestAnimationFrame(tick)};
+  placePads();requestAnimationFrame(tick);
+  ctx.countdown(30);
+  /* debug hook for automated tests: where each pad is and how the round is going */
+  A._toss={pads:()=>PADS.map(p=>({x:p.x,y:p.y,r:p.r,v:p.v*p.dir})),wind:()=>wind,stats:()=>({score,throws,hits}),busy:()=>busy};
+ }});
 /* ============ status effects (battle only, never saved) ============
    Each status is data. Fields:
    n: name, i: icon, lbl: short HUD label, bad: true for afflictions (cleanse removes them), false for boons.
@@ -3184,7 +3868,7 @@ function beginBattle(cfg){
   // Sleeping members sit the fight out. Care is now statuses (careApply), so the old moodOf multiplier is neutral here.
   const party=awake.map(c=>{const b=mkB(c,true);b.mood=1;careApply(b);delete c.wokeAt;return b});
   B=Object.assign({},cfg,{party,foes:cfg.foes.map(f=>mkB(f,false)),pi:0,fi:0,busy:true,over:false,xpGain:{},seenFoes:{}});
-  if(cfg.kind==='wild')evoEncounter(all,cfg.zone&&cfg.zone.id);B.party[0].used=true;B.first=B.foes.map(f=>f.sp).find(id=>SP[id].legend&&!S.seen[id]);B.foes.forEach(f=>{S.seen[f.sp]=1});save();checkMedals();
+  if(cfg.kind==='wild')evoEncounter(all,cfg.zone&&cfg.zone.id);B.party[0].used=true;B.first=B.foes.map(f=>f.sp).find(id=>SP[id].legend&&!S.seen[id]);B.foes.forEach(f=>{S.seen[f.sp]=1});guideMet(B.foes,cfg.zone);save();checkMedals();
   const z=cfg.zone,el=document.createElement('div');el.className='ov';el.id='bt';
   el.innerHTML=`<div class="bt"><div class="arena"><div class="bg" style="background:linear-gradient(180deg,${z.bg[0]},${z.bg[1]})"></div><div class="gr" style="background:${shade(z.bg[1],-.15)}"></div>
     <div class="fighter foe" id="ffoe"></div><div class="fighter me" id="fme"></div>
@@ -3228,7 +3912,14 @@ async function endRound(){if(B.over)return;cur().guard=false;foe().guard=false;
   paintHud();B.busy=false;mainMenu()}
 function fx(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
 const FX_CLS=['faint','lunge-me','lunge-foe','shake','flash'];function clearFx(el){if(el)el.classList.remove(...FX_CLS)}
-function floatDmg(side,txt){const a=$('.arena');if(!a)return;const t=$(side==='foe'?'#ffoe':'#fme');const r=t.getBoundingClientRect(),ar=a.getBoundingClientRect();const d=document.createElement('div');d.className='dmg';d.textContent=txt;d.style.left=(r.left-ar.left+r.width*.4)+'px';d.style.top=(r.top-ar.top+r.height*.25)+'px';a.appendChild(d);setTimeout(()=>d.remove(),1000)}
+/* Damage/heal numbers pop, hold long enough to read, then drift up and fade (playtest: 1s was too quick).
+   DMG_MS must match the .dmg animation in style.css. A new number on the same side stacks above the ones
+   still showing instead of on top of them; at most DMG_MAX per side. */
+const DMG_MS=2200,DMG_MAX=3;
+function floatDmg(side,txt){const a=$('.arena');if(!a)return;const t=$(side==='foe'?'#ffoe':'#fme');const r=t.getBoundingClientRect(),ar=a.getBoundingClientRect();
+  const live=[...a.querySelectorAll('.dmg')].filter(x=>x.dataset.side===side);while(live.length>=DMG_MAX)live.shift().remove();
+  const used=live.map(x=>+x.dataset.slot);let slot=0;while(used.includes(slot))slot++;
+  const d=document.createElement('div');d.className='dmg';d.dataset.side=side;d.dataset.slot=slot;d.textContent=txt;d.style.left=(r.left-ar.left+r.width*.4)+'px';d.style.top=(r.top-ar.top+r.height*.25-slot*30)+'px';a.appendChild(d);setTimeout(()=>d.remove(),DMG_MS)}
 /* One move. Order: name it, then
    - utility moves (p 0): self effects (Guard, focus, mend, cleanse, a self status) always happen; a status aimed at the foe
      then needs its own accuracy and chance roll, so Unbending Law keeps its Guard when the shackle misses;

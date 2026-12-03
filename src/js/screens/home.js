@@ -36,7 +36,7 @@ function paintStrip(){const el=$('#pstrip');if(!el)return;
 function bar(label,v,cls=''){const lv=v<25?'low':v<50?'mid':'';return `<div class="meter"><span>${label}</span><div class="bar ${cls||lv}"><i style="width:${Math.round(v)}%"></i></div><span class="mono muted">${Math.round(v)}</span></div>`}
 function paintMeters(c){const el=$('#meters');if(!el)return;let en=c.energy,note='';
   if(c.sleeping){const rate=S.bed?36:24;en=Math.min(100,c.energy+rate*Math.max(0,Date.now()-S.last)/3.6e6);note=`<div class="muted" style="font-size:12.5px;padding-left:2px">💤 Resting${S.bed?' in the Cosy Bed':''}: fully rested in ${en>=99.5?'a moment':timeLeft((100-en)/rate*3.6e6)}</div>`}
-  el.innerHTML=bar('Belly',c.belly)+bar('Joy',c.joy)+bar('Energy',en,c.sleeping?'rest':'')+note+`<div style="height:1px;background:var(--line)"></div>`+bar('Bond',c.bond,'bond')+bar('XP',c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100,'xp')}
+  el.innerHTML=bar('Belly'+guideQ('care','meters'),c.belly)+bar('Joy',c.joy)+bar('Energy',en,c.sleeping?'rest':'')+note+`<div style="height:1px;background:var(--line)"></div>`+bar('Bond'+guideQ('bond','bond'),c.bond,'bond')+bar('XP',c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100,'xp')}
 let tmpMood=null,tmpUntil=0;
 function vizMood(c){if(c.sleeping)return 'sleep';if(tmpMood&&Date.now()<tmpUntil)return tmpMood;const md=moodOf(c);if(md.label==='Sulking')return 'sulky';if(canEvolve(c))return 'excited';if(md.label==='Radiant'&&c.bond>=70)return 'smug';return md.k}
 function setTemp(m,ms){tmpMood=m;tmpUntil=Date.now()+ms;petKey='';paintHome();setTimeout(()=>{if(Date.now()>=tmpUntil){petKey='';paintHome()}},ms+80)}

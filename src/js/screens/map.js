@@ -79,7 +79,7 @@ function mapLabel(r){const [x,y]=MAP_SVG.regions[r.map||r.id].label,st=mapState(
 
 function renderMap(m){
   const lead=S.crea.find(c=>c.id===S.party[0])||act();
-  m.innerHTML=`<div class="sectionh"><h2>Trials</h2><span class="muted">Lead: ${esc(lead.name)} · Lv ${lead.lv}</span></div>
+  m.innerHTML=`<div class="sectionh"><h2>Trials${guideQ('regions','regions and bosses')}</h2><span class="muted">Lead: ${esc(lead.name)} · Lv ${lead.lv}</span></div>
    <div class="mapbox" id="mapbox">${mapSvg()}
     <div class="mapctl"><button class="btn sm" data-z="in" aria-label="Zoom in">+</button><button class="btn sm" data-z="out" aria-label="Zoom out">−</button><button class="btn sm" data-z="fit" aria-label="Show the whole map">⤢</button></div></div>
    <p class="muted" style="font-size:12.5px;margin:6px 2px 0">Tap a region to wander or challenge. Pinch, double tap or use + and − to zoom.</p>
