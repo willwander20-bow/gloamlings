@@ -6,7 +6,7 @@ function renderGuide(m){
    <div class="sectionh" style="margin-top:22px"><h2>Medals</h2><span class="muted mono">${Object.keys(S.medals).length}/${MEDALS.length}</span></div>
    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${MEDALS.map(x=>`<div class="medal ${S.medals[x.id]?'got':''}"><span class="m">${x.i}</span><span><b>${x.n}</b><div class="muted" style="font-size:12.5px">${x.d}</div></span></div>`).join('')}</div>
    <div class="sectionh" style="margin-top:22px"><h2>Ledger</h2></div>
-   <div class="card pad mono" style="font-size:13px;display:grid;gap:4px"><div>Battles won: ${S.stats.wins}</div><div>Meals served: ${S.stats.fed}</div><div>Wisps chased: ${S.stats.plays} sessions</div><div>Evolutions: ${S.stats.evolves}</div></div>
+   <div class="card pad mono" style="font-size:13px;display:grid;gap:4px"><div>Battles won: ${S.stats.wins}</div><div>Meals served: ${S.stats.fed}</div>${playLedger()}<div>Evolutions: ${S.stats.evolves}</div></div>
    <div class="sectionh" style="margin-top:22px"><h2>Move your save</h2></div>
    <p class="muted" style="margin:-4px 0 8px;font-size:13px">Copy your save as a code, then paste it on another device to carry on there.</p>
    <div class="row" style="gap:8px"><button class="btn sm" id="expSave">Export save</button><button class="btn sm" id="impSave">Import save</button></div>

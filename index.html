@@ -193,6 +193,7 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .mv small{opacity:.85;font-size:11.5px}
 .mv.ember{border-color:var(--t-ember)}.mv.moss{border-color:var(--t-moss)}.mv.tide{border-color:var(--t-tide)}.mv.spark{border-color:var(--t-spark)}.mv.dusk{border-color:var(--t-dusk)}.mv.neutral{border-color:var(--muted)}
 .mv:disabled{opacity:.45;cursor:not-allowed}
+.playarea{position:relative;width:100%;aspect-ratio:1/1;max-height:60vh;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--panel);touch-action:none;user-select:none;-webkit-user-select:none}
 .wisparea{position:relative;width:100%;aspect-ratio:1/1;max-height:60vh;border-radius:20px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#2a3b72,#101a3a);border:1px solid var(--line);touch-action:manipulation}
 .wisp{position:absolute;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;border:0;background:radial-gradient(circle,#fff6c4 0,#ffd75a 38%,rgba(255,215,90,0) 70%);animation:wisp .9s ease-out forwards}
 .wisp.gold{background:radial-gradient(circle,#fff 0,#9be7ff 38%,rgba(155,231,255,0) 70%);width:50px;height:50px;margin:-25px 0 0 -25px}
@@ -486,6 +487,234 @@ function draw(spId,mood='ok'){
   ${eyes(c,mood)}${noMouth?'':mouth(c,mood)}${zs}</g></svg>`}
 function eggArt(t,hot){const col=TCOL[t],id='e'+(++GID);return `<svg viewBox="0 0 120 150" role="img" aria-label="${TNAME[t]} egg"><defs><radialGradient id="${id}" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fffdf3"/><stop offset="1" stop-color="${shade('#e8e0c8',-.1)}"/></radialGradient><clipPath id="${id}c"><path d="M60,8 C96,8 112,64 112,94 C112,126 88,144 60,144 C32,144 8,126 8,94 C8,64 24,8 60,8Z"/></clipPath></defs><ellipse cx="60" cy="146" rx="42" ry="5" fill="rgba(0,0,0,.2)"/><path d="M60,8 C96,8 112,64 112,94 C112,126 88,144 60,144 C32,144 8,126 8,94 C8,64 24,8 60,8Z" fill="url(#${id})" stroke="${shade('#e8e0c8',-.4)}" stroke-width="3"/><g clip-path="url(#${id}c)"><circle cx="38" cy="58" r="11" fill="${col}"/><circle cx="82" cy="84" r="14" fill="${col}"/><circle cx="46" cy="112" r="9" fill="${col}"/><circle cx="78" cy="38" r="6" fill="${col}"/><circle cx="26" cy="92" r="5" fill="${col}"/>${hot?`<path d="M10,70 L30,62 L40,76 L58,64 L74,78 L92,66 L112,76" stroke="#3a2a18" stroke-width="3" fill="none"/>`:''}</g></svg>`}
 
+/* ============ portrait parts ============ */
+/* Parts for the human portraits of bosses and sub-bosses (2.0). portrait.js draws them.
+   Every list is [id, weight] or a plain id list (weight 1). A character picks one of each slot from its seed;
+   a character's own `parts` object overrides any slot by id, without changing the other picks.
+   Colours are hex. Skin, hair and eyes are plain human ranges; the fantasy tones only appear when a character asks for them. */
+const PT_SLOTS=['face','skin','age','hair','hairCol','eyes','eyeCol','brows','nose','mouth','beard','cloth','clothCol','trim','head','mark1','mark2','mood','bg'];
+const PT={
+ /* face: w,h scale the head; pts are the right half of the outline (x of half-width, y of half-height), top to chin; k is corner softness */
+ face:{
+  oval:   {w:1,   h:1,   k:.5, pts:[[0,-1],[.6,-.93],[.94,-.55],[1,-.08],[.9,.42],[.62,.82],[.24,1]]},
+  round:  {w:1.07,h:.93, k:.5, pts:[[0,-1],[.66,-.92],[.97,-.5],[1,-.02],[.95,.45],[.7,.86],[.3,1]]},
+  square: {w:1.04,h:.97, k:.32,pts:[[0,-1],[.64,-.95],[.95,-.6],[1,-.1],[.99,.48],[.86,.84],[.42,1]]},
+  long:   {w:.9,  h:1.09,k:.5, pts:[[0,-1],[.6,-.94],[.93,-.58],[.98,-.1],[.9,.45],[.6,.85],[.22,1]]},
+  heart:  {w:1.03,h:.98, k:.48,pts:[[0,-.96],[.66,-.95],[.98,-.58],[1,-.14],[.84,.38],[.48,.82],[.12,1]]},
+  angular:{w:.97, h:1.02,k:.24,pts:[[0,-1],[.55,-.94],[.86,-.66],[1,-.12],[.86,.42],[.5,.84],[.14,1]]}
+ },
+ skin:[['#f6dcc6',2],['#efc9a8',3],['#e2b48c',3],['#d3a074',3],['#c08a5e',3],['#a8744a',3],['#8d5d3a',3],['#71462b',3],['#57341f',2],['#3f2516',2]],
+ skinFantasy:{ash:'#b9b4b0',grave:'#a9bdb1',gilt:'#e6c98e',dusk:'#a99bc4'},
+ age:[['young',3],['prime',4],['old',2]],
+ hair:[['bald',2],['buzz',3],['crop',4],['sidepart',4],['swept',3],['fringe',3],['long',4],['wavy',3],['braid',3],['bun',3],['ponytail',3],['crest',2],['curly',3],['topknot',2],['bob',3],['locs',3]],
+ hairCol:[['#1b1512',4],['#3a2618',4],['#5c3b22',3],['#7a4a26',2],['#9c4a24',2],['#c9a25e',2],['#d9c08a',1],['#8b847c',2],['#d6d2ca',1]],
+ hairDyed:{ink:'#26304f',plum:'#5a2d5e',teal:'#1f5a56',rust:'#a3401e',frost:'#c8d8e6'},
+ eyes:[['almond',4],['round',2],['narrow',3],['hooded',3],['wide',2]],
+ eyeCol:[['#3b2416',4],['#5b3a1f',3],['#6b6a2e',2],['#3e6a4a',2],['#3b5d82',2],['#6c7d8c',2],['#8a5a1e',1]],
+ brows:[['straight',4],['arched',3],['angled',3],['heavy',3],['thin',2],['split',1]],
+ nose:[['straight',4],['button',2],['hooked',2],['broad',3],['long',2],['snub',2]],
+ mouth:[['line',3],['full',3],['thin',3],['wide',2],['small',2]],
+ beard:[['none',14],['stubble',3],['moustache',2],['full',3],['goatee',2],['braided',1],['sideburns',1]],
+ cloth:[['robe',3],['coat',3],['armour',2],['cloak',3],['wrap',2],['vest',2],['mantle',2],['stole',2]],
+ /* clothCol: 'school' uses the character's school colour; the rest are fixed dyes */
+ clothCol:[['school',6],['#2f3338',2],['#e8dcc0',1],['#6e5a34',2],['#5b2a2a',1],['#2f4a3a',1],['#3a3f5c',1]],
+ trim:[['#c9a14a',3],['#b8bcc4',3],['#a66a3a',2],['#4a4a4a',1]],
+ head:[['none',12],['hood',3],['circlet',2],['band',2],['hat',2]],
+ mark:[['none',10],['scar',3],['paint',2],['rune',2],['freckles',2],['patch',1],['specs',1],['monocle',1],['earring',3],['chinmark',1],['mole',2]],
+ mood:[['calm',3],['stern',3],['smirk',3],['weary',2],['fierce',2],['wry',2]],
+ /* bg: drawn from the school colour; 'school' needs one, so characters without a school pick a dusk tone */
+ bg:['#3d4a5c','#4d3d5c','#3d5c52','#5c4a3d','#5c3d44']
+};
+/* ============ portraits ============ */
+/* Procedural human portraits for bosses and sub-bosses (2.0), built from parts the way draw() builds creatures.
+   A character is {seed, school?, parts?}: the seed picks every slot in PT (data/portrait-parts.js), parts overrides slots by id.
+   The same seed always gives the same face; overriding one slot never reshuffles the others.
+   portrait(ch) returns an SVG string (viewBox 200x240). portraitCard(ch) adds the name, title and rank under it. */
+let PGID=0;
+/* seeded random: cyrb-style string hash into mulberry32 */
+function ptRng(seed){let h=1779033703^String(seed).length;for(const ch of String(seed)){h=Math.imul(h^ch.charCodeAt(0),3432918353);h=h<<13|h>>>19}
+  h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);let a=(h^h>>>16)>>>0;
+  return ()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
+function ptPick(r,list){const L=list.map(x=>Array.isArray(x)?x:[x,1]);let v=r()*L.reduce((a,x)=>a+x[1],0);for(const[x,w]of L)if((v-=w)<0)return x;return L[L.length-1][0]}
+function ptMix(a,b,t){const A=hex2rgb(a),B=hex2rgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+/* Resolve every slot. The rng is always drawn in the same order, so overrides never shift the other picks. */
+function portraitParts(ch){
+  const r=ptRng(ch.seed),P={};
+  P.face=ptPick(r,Object.keys(PT.face));P.skin=ptPick(r,PT.skin);P.age=ptPick(r,PT.age);P.hair=ptPick(r,PT.hair);P.hairCol=ptPick(r,PT.hairCol);
+  P.eyes=ptPick(r,PT.eyes);P.eyeCol=ptPick(r,PT.eyeCol);P.brows=ptPick(r,PT.brows);P.nose=ptPick(r,PT.nose);P.mouth=ptPick(r,PT.mouth);
+  P.beard=ptPick(r,PT.beard);P.cloth=ptPick(r,PT.cloth);P.clothCol=ptPick(r,PT.clothCol);P.trim=ptPick(r,PT.trim);P.head=ptPick(r,PT.head);
+  P.mark1=ptPick(r,PT.mark);P.mark2=ptPick(r,PT.mark);P.mood=ptPick(r,PT.mood);P.bg=ptPick(r,PT.bg);
+  const grey=r(),greyCol=r()<.5?'#8b847c':'#d6d2ca';P.j=[r(),r(),r(),r(),r(),r()];
+  if(P.age==='old'&&grey<.7)P.hairCol=greyCol;
+  if(P.age==='young'&&(P.hairCol==='#8b847c'||P.hairCol==='#d6d2ca'))P.hairCol='#5c3b22';
+  const EYEWEAR=['patch','specs','monocle'];
+  if(P.mark2===P.mark1||(EYEWEAR.includes(P.mark1)&&EYEWEAR.includes(P.mark2)))P.mark2='none';
+  Object.assign(P,ch.parts||{});
+  P.skinHex=PT.skinFantasy[P.skin]||P.skin;P.hairHex=PT.hairDyed[P.hairCol]||P.hairCol;
+  const sc=ch.school&&SC[ch.school]?SC[ch.school].c:null;
+  P.clothHex=P.clothCol==='school'?(sc||'#4a5468'):P.clothCol;P.accent=sc||P.trim;P.bgHex=sc?shade(sc,-.25):P.bg;
+  return P}
+/* face outline: closed Catmull-Rom through the mirrored half-points; k is the corner softness */
+function ptSpline(pts,k){const n=pts.length,f=p=>p[0].toFixed(1)+','+p[1].toFixed(1);let d='M'+f(pts[0]);
+  for(let i=0;i<n;i++){const p0=pts[(i-1+n)%n],p1=pts[i],p2=pts[(i+1)%n],p3=pts[(i+2)%n];
+    d+=`C${f([p1[0]+(p2[0]-p0[0])*k/3,p1[1]+(p2[1]-p0[1])*k/3])} ${f([p2[0]-(p3[0]-p1[0])*k/3,p2[1]-(p3[1]-p1[1])*k/3])} ${f(p2)}`}
+  return d+'Z'}
+function ptHead(P){const F=PT.face[P.face],j=P.j,w=37*F.w*(.96+j[0]*.08),h=47*F.h*(.97+j[1]*.06),cx=100,cy=98;
+  const half=F.pts,pts=[...half.map(([x,y])=>[cx+x*w,cy+y*h]),...half.slice(1).reverse().map(([x,y])=>[cx-x*w,cy+y*h])];
+  return {cx,cy,w,h,top:cy-h,chin:cy+h,ey:cy-h*.04,ex:w*(.4+j[2]*.05),ny:cy+h*(.32+j[3]*.06),my:cy+h*.6,line:cy-h*.5,outline:ptSpline(pts,F.k)}}
+const PT_MOOD={calm:{bi:0,bo:0,lid:0,ml:0,mr:0,mm:1.5},stern:{bi:3,bo:-1,lid:.22,ml:1.5,mr:1.5,mm:0},smirk:{bi:0,bo:0,lid:.12,ml:.5,mr:-3.5,mm:1,raise:1},
+  weary:{bi:-2.5,bo:2,lid:.42,ml:1,mr:1,mm:.5},fierce:{bi:5,bo:-2,lid:.28,ml:2.5,mr:2.5,mm:0,open:1},wry:{bi:0,bo:0,lid:.1,ml:-2.5,mr:.5,mm:1,raise:-1}};
+/* ---- hair: each style returns [back, front]; back draws behind the shoulders, front over the face ---- */
+function ptCap(g,c,o={}){const{cx,w,h,top}=g,pf=o.puff==null?5:o.puff,W=w+pf*.7,side=o.side==null?g.ey-2:o.side,ln=o.line==null?g.line:o.line;
+  let d=`M${cx-w*1.02},${side} C${cx-W*1.12},${top+h*.25} ${cx-W*.72},${top-pf} ${cx},${top-pf} C${cx+W*.72},${top-pf} ${cx+W*1.12},${top+h*.25} ${cx+w*1.02},${side} L${cx+w*.9},${side}`;
+  const t=o.type||'flat';
+  if(t==='flat')d+=` Q${cx+w*.82},${ln} ${cx},${ln} Q${cx-w*.82},${ln} ${cx-w*.9},${side}`;
+  else if(t==='peak')d+=` Q${cx+w*.78},${ln-4} ${cx+w*.36},${ln-5} L${cx},${ln+7} L${cx-w*.36},${ln-5} Q${cx-w*.78},${ln-4} ${cx-w*.9},${side}`;
+  else if(t==='part')d+=` Q${cx+w*.82},${ln-2} ${cx+w*.3},${ln-6} Q${cx-w*.2},${ln+4} ${cx-w*.7},${ln+18} Q${cx-w*.86},${ln+22} ${cx-w*.9},${side}`;
+  else if(t==='center')d+=` Q${cx+w*.84},${ln+4} ${cx+w*.4},${ln+2} Q${cx+w*.1},${ln} ${cx},${ln-6} Q${cx-w*.1},${ln} ${cx-w*.4},${ln+2} Q${cx-w*.84},${ln+4} ${cx-w*.9},${side}`;
+  else if(t==='fringe'){const fy=g.ey-13;d+=` L${cx+w*.9},${fy-2}`;for(let i=5;i>=-5;i--){const x=cx+i*w*.17;d+=` L${x+w*.085},${fy+(i%2?3:0)} L${x},${fy-3+(i%2?0:2)}`}d+=` L${cx-w*.9},${fy-2}`}
+  return `<path d="${d}Z" fill="${c}" stroke="${shade(c,-.4)}" stroke-width="2.2" stroke-linejoin="round"${o.op?` fill-opacity="${o.op}" stroke-opacity="${o.op}"`:''}/>`}
+function ptCurtains(g,c,len,wave){const{cx,w}=g;let o='';for(const s of[-1,1]){const x0=cx+s*w*1.02,y0=g.ey-6,x1=cx+s*w*1.26,y1=len;
+  let edge=wave?` Q${x0+s*16},${y0+30} ${x0+s*8},${y0+48} Q${x0+s*20},${y0+66} ${x1},${y1}`:` Q${x0+s*14},${y0+40} ${x1},${y1}`;
+  o+=`<path d="M${cx+s*w*.62},${g.line+4} Q${x0+s*4},${y0-10} ${x0},${y0}${edge} L${x1-s*16},${y1-4} Q${cx+s*w*.92},${(y0+y1)/2} ${cx+s*w*.86},${g.ey-8}Z" fill="${c}" stroke="${shade(c,-.4)}" stroke-width="2.2" stroke-linejoin="round"/>`}return o}
+const PT_HAIR={
+  bald(g,c,P){let o=`<ellipse cx="${g.cx-g.w*.28}" cy="${g.top+g.h*.2}" rx="${g.w*.3}" ry="${g.h*.1}" fill="#fff" opacity=".22" transform="rotate(-18 ${g.cx-g.w*.28} ${g.top+g.h*.2})"/>`;
+    if(P.age==='old')for(const s of[-1,1])o+=`<path d="M${g.cx+s*g.w*1.03},${g.ey+4} Q${g.cx+s*g.w*1.1},${g.ey-18} ${g.cx+s*g.w*.88},${g.line-6} L${g.cx+s*g.w*.9},${g.ey-2}Z" fill="${c}" stroke="${shade(c,-.4)}" stroke-width="1.6"/>`;return ['',o]},
+  buzz(g,c){return ['',ptCap(g,c,{puff:1,line:g.line-3,op:.55})]},
+  crop(g,c){return ['',ptCap(g,c,{puff:5})]},
+  sidepart(g,c){return ['',ptCap(g,c,{puff:8,type:'part'})+`<path d="M${g.cx+g.w*.3},${g.top-6} Q${g.cx-g.w*.2},${g.top+4} ${g.cx-g.w*.62},${g.line+10}" stroke="${shade(c,-.35)}" stroke-width="1.6" fill="none" opacity=".7"/>`]},
+  swept(g,c){let o=ptCap(g,c,{puff:12,type:'peak',line:g.line-4});for(const dx of[-.45,-.15,.15,.45])o+=`<path d="M${g.cx+dx*g.w},${g.line-2} Q${g.cx+dx*g.w*1.3},${g.top} ${g.cx+dx*g.w*1.6},${g.top-6}" stroke="${shade(c,.22)}" stroke-width="1.6" fill="none" opacity=".55"/>`;return ['',o]},
+  fringe(g,c){return ['',ptCap(g,c,{puff:7,type:'fringe'})]},
+  long(g,c){return [`<path d="M${g.cx-g.w*1.3},212 Q${g.cx-g.w*1.42},${g.top+10} ${g.cx},${g.top-8} Q${g.cx+g.w*1.42},${g.top+10} ${g.cx+g.w*1.3},212Z" fill="${shade(c,-.15)}" stroke="${shade(c,-.45)}" stroke-width="2.2"/>`,ptCap(g,c,{puff:6,type:'center'})+ptCurtains(g,c,206)]},
+  wavy(g,c){return [`<path d="M${g.cx-g.w*1.36},206 Q${g.cx-g.w*1.6},170 ${g.cx-g.w*1.36},140 Q${g.cx-g.w*1.6},${g.top+20} ${g.cx},${g.top-10} Q${g.cx+g.w*1.6},${g.top+20} ${g.cx+g.w*1.36},140 Q${g.cx+g.w*1.6},170 ${g.cx+g.w*1.36},206Z" fill="${shade(c,-.15)}" stroke="${shade(c,-.45)}" stroke-width="2.2"/>`,ptCap(g,c,{puff:8,type:'part'})+ptCurtains(g,c,198,1)]},
+  bob(g,c){return [`<path d="M${g.cx-g.w*1.24},${g.chin+2} Q${g.cx-g.w*1.36},${g.top+6} ${g.cx},${g.top-7} Q${g.cx+g.w*1.36},${g.top+6} ${g.cx+g.w*1.24},${g.chin+2}Z" fill="${shade(c,-.15)}" stroke="${shade(c,-.45)}" stroke-width="2.2"/>`,ptCap(g,c,{puff:7,type:'fringe'})+ptCurtains(g,c,g.chin+4)]},
+  braid(g,c,P){const x0=g.cx+g.w*1.0,y0=g.ey+8;let b='';for(let i=0;i<7;i++){const t=i/6,x=x0+t*22,y=y0+t*92,s=i%2?1:-1;b+=`<ellipse cx="${x}" cy="${y}" rx="8" ry="10" fill="${c}" stroke="${shade(c,-.4)}" stroke-width="2" transform="rotate(${s*20} ${x} ${y})"/>`}
+    b+=`<circle cx="${x0+24}" cy="${y0+104}" r="4.5" fill="${P.trim}" stroke="${shade(P.trim,-.4)}" stroke-width="1.6"/>`;return ['',ptCap(g,c,{puff:4,type:'center'})+b]},
+  bun(g,c){return [`<circle cx="${g.cx}" cy="${g.top-10}" r="15" fill="${c}" stroke="${shade(c,-.4)}" stroke-width="2.2"/><path d="M${g.cx-12},${g.top-12} Q${g.cx},${g.top-22} ${g.cx+12},${g.top-12}" stroke="${shade(c,-.35)}" stroke-width="1.6" fill="none"/>`,ptCap(g,c,{puff:3,line:g.line-3})]},
+  ponytail(g,c){const x=g.cx+g.w*.7,y=g.top+8;return [`<path d="M${x},${y} C${x+34},${y-6} ${x+34},${y+60} ${x+20},${y+120}" stroke="${shade(c,-.45)}" stroke-width="22" fill="none" stroke-linecap="round"/><path d="M${x},${y} C${x+34},${y-6} ${x+34},${y+60} ${x+20},${y+120}" stroke="${c}" stroke-width="17" fill="none" stroke-linecap="round"/>`,ptCap(g,c,{puff:4,type:'peak',line:g.line-2})]},
+  crest(g,c){const{cx,w}=g;return ['',ptCap(g,c,{puff:0,line:g.line-2,op:.35})+`<path d="M${cx-w*.3},${g.line} Q${cx-w*.36},${g.top-14} ${cx-w*.06},${g.top-24} Q${cx+w*.3},${g.top-20} ${cx+w*.3},${g.line} Q${cx},${g.line+3} ${cx-w*.3},${g.line}Z" fill="${c}" stroke="${shade(c,-.4)}" stroke-width="2.2" stroke-linejoin="round"/>`]},
+  topknot(g,c,P){return ['',ptCap(g,c,{puff:0,line:g.line-2,op:.35})+`<circle cx="${g.cx}" cy="${g.top-8}" r="10" fill="${c}" stroke="${shade(c,-.4)}" stroke-width="2.2"/><rect x="${g.cx-7}" y="${g.top-1}" width="14" height="5" rx="2" fill="${P.trim}" stroke="${shade(P.trim,-.4)}" stroke-width="1.4"/>`]},
+  curly(g,c){let b='',f='';const{cx,w,h}=g;for(let i=0;i<13;i++){const a=Math.PI*(.95+i/12*1.1),x=cx+Math.cos(a)*w*1.18,y=g.cy-h*.15+Math.sin(a)*h*.95;b+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15" fill="${c}" stroke="${shade(c,-.4)}" stroke-width="2"/>`}
+    for(let i=0;i<7;i++){const x=cx+(i-3)*w*.28,y=g.line-2-Math.cos((i-3)/3*1.2)*6;f+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="${c}" stroke="${shade(c,-.4)}" stroke-width="1.8"/>`}
+    return [`<ellipse cx="${cx}" cy="${g.cy-h*.2}" rx="${w*1.22}" ry="${h*.95}" fill="${shade(c,-.1)}"/>`+b,ptCap(g,c,{puff:10,line:g.line-4})+f]},
+  locs(g,c){let b='',f='';const{cx,w}=g;for(let i=0;i<8;i++){const x=cx+(i-3.5)*w*.33,y1=196+(i%3)*8;b+=`<path d="M${x},${g.top+8} L${x+(i-3.5)*2.5},${y1}" stroke="${shade(c,-.4)}" stroke-width="13" stroke-linecap="round"/><path d="M${x},${g.top+8} L${x+(i-3.5)*2.5},${y1}" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`}
+    for(const s of[-1,1])for(const k of[0,1]){const x=cx+s*w*(.96+k*.16);f+=`<path d="M${x-s*4},${g.ey-12} Q${x+s*6},${g.ey+30} ${x+s*(6+k*4)},${188-k*10}" stroke="${shade(c,-.4)}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M${x-s*4},${g.ey-12} Q${x+s*6},${g.ey+30} ${x+s*(6+k*4)},${188-k*10}" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round"/>`}
+    return [b,ptCap(g,c,{puff:6,type:'center'})+f]}
+};
+/* ---- clothing: base shoulders plus style details ---- */
+function ptCloth(g,P){const c=P.clothHex,d=shade(c,-.4),t=P.trim,td=shade(t,-.4),a=P.accent,cx=g.cx,nw=g.w*.46;
+  let o=`<path d="M4,240 C8,204 36,190 ${cx-nw-14},186 Q${cx},${181} ${cx+nw+14},186 C164,190 192,204 196,240Z" fill="${c}" stroke="${d}" stroke-width="2.5"/>`;
+  const shoulder=`<path d="M20,212 Q34,198 ${cx-nw-16},192 M180,212 Q166,198 ${cx+nw+16},192" stroke="${shade(c,.18)}" stroke-width="2" fill="none" opacity=".6"/>`;
+  switch(P.cloth){
+  case 'robe':o+=`<path d="M${cx-nw-8},186 L${cx},232 L${cx+nw+8},186" fill="${shade(c,-.3)}"/><path d="M${cx-nw-14},186 L${cx},236 L${cx+nw+14},186" stroke="${t}" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M${cx-nw-14},186 L${cx},236 L${cx+nw+14},186" stroke="${td}" stroke-width="1.2" fill="none" opacity=".7"/>`+shoulder;break;
+  case 'coat':o+=shoulder+`<path d="M${cx-nw-2},${g.chin+10} L${cx-nw-22},${g.chin+28} L${cx-6},214 Z" fill="${shade(c,.1)}" stroke="${d}" stroke-width="2.2" stroke-linejoin="round"/><path d="M${cx+nw+2},${g.chin+10} L${cx+nw+22},${g.chin+28} L${cx+6},214 Z" fill="${shade(c,.1)}" stroke="${d}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    for(const y of[220,232])o+=`<circle cx="${cx}" cy="${y}" r="3.2" fill="${t}" stroke="${td}" stroke-width="1.2"/>`;break;
+  case 'armour':o+=`<path d="M${cx-nw-6},188 Q${cx},200 ${cx+nw+6},188 L${cx+nw+10},204 Q${cx},218 ${cx-nw-10},204Z" fill="${t}" stroke="${td}" stroke-width="2.2"/><path d="M${cx-nw},196 Q${cx},206 ${cx+nw},196" stroke="${shade(t,.35)}" stroke-width="1.6" fill="none"/>`;
+    for(const s of[-1,1])o+=`<path d="M${cx+s*(nw+12)},196 Q${cx+s*78},186 ${cx+s*94},214 Q${cx+s*76},210 ${cx+s*(nw+18)},214Z" fill="${shade(t,-.08)}" stroke="${td}" stroke-width="2.2" stroke-linejoin="round"/><path d="M${cx+s*(nw+20)},205 Q${cx+s*70},196 ${cx+s*86},210" stroke="${td}" stroke-width="1.4" fill="none" opacity=".7"/><circle cx="${cx+s*(nw+24)}" cy="201" r="2" fill="${td}"/>`;
+    o+=`<circle cx="${cx}" cy="210" r="4" fill="${a}" stroke="${td}" stroke-width="1.4"/>`;break;
+  case 'cloak':o+=`<path d="M${cx-nw-20},186 Q${cx-50},196 26,240 L174,240 Q${cx+50},196 ${cx+nw+20},186" fill="${shade(c,-.15)}" stroke="${d}" stroke-width="2.2"/><path d="M${cx-nw-22},188 Q${cx},204 ${cx+nw+22},188" stroke="${shade(c,.15)}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M${cx-nw-6},198 L${cx},214 L${cx+nw+6},198" fill="none" stroke="${d}" stroke-width="1.6" opacity=".6"/>`;
+    o+=`<circle cx="${cx}" cy="203" r="7" fill="${t}" stroke="${td}" stroke-width="2"/><circle cx="${cx}" cy="203" r="3" fill="${a}"/>`;break;
+  case 'wrap':{const s2=shade(c,.25);o+=shoulder;for(let i=0;i<3;i++){const y=g.chin+16+i*9;o+=`<path d="M${cx-nw-10+i*2},${y} Q${cx},${y+10+i} ${cx+nw+10-i*2},${y}" stroke="${shade(s2,-.4)}" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M${cx-nw-10+i*2},${y} Q${cx},${y+10+i} ${cx+nw+10-i*2},${y}" stroke="${i%2?s2:shade(s2,.12)}" stroke-width="9" fill="none" stroke-linecap="round"/>`}
+    o+=`<path d="M${cx+nw+4},${g.chin+40} Q${cx+nw+14},214 ${cx+nw+6},238" stroke="${s2}" stroke-width="11" fill="none" stroke-linecap="round"/>`;break}
+  case 'vest':o+=`<path d="M${cx-nw-4},186 L${cx-14},240 L${cx+14},240 L${cx+nw+4},186 Q${cx},192 ${cx-nw-4},186Z" fill="#ece4d4" stroke="#8d8270" stroke-width="2"/><path d="M${cx-8},188 L${cx},198 L${cx+8},188" fill="none" stroke="#8d8270" stroke-width="1.6"/>`;
+    for(const s of[-1,1])o+=`<path d="M${cx+s*(nw+4)},186 L${cx+s*14},240 L${cx+s*60},240 Q${cx+s*54},206 ${cx+s*(nw+16)},187Z" fill="${shade(c,-.12)}" stroke="${d}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    for(const y of[214,228])o+=`<circle cx="${cx-14}" cy="${y}" r="2.6" fill="${t}" stroke="${td}" stroke-width="1"/>`;break;
+  case 'mantle':{const f=P.hairHex==='#1b1512'?'#6b5a48':ptMix('#7a6650','#cfc3ad',P.j[4]),fd=shade(f,-.4);let d='M2,240 L2,214';
+    for(let i=0;i<=24;i++){const t2=i/24,x=4+t2*192,base=212-Math.sin(t2*Math.PI)*22;d+=` L${x.toFixed(1)},${(base-(i%2?9:0)).toFixed(1)}`}d+=' L198,240Z';
+    let tufts='';for(let i=0;i<14;i++){const t2=(i+.5)/14,x=10+t2*180,y=222-Math.sin(t2*Math.PI)*20;tufts+=`<path d="M${x.toFixed(1)},${y.toFixed(1)} q3,-6 1,-12" stroke="${shade(f,.25)}" stroke-width="1.6" fill="none" opacity=".7"/>`}
+    o+=`<path d="${d}" fill="${f}" stroke="${fd}" stroke-width="2.2" stroke-linejoin="round"/>${tufts}<circle cx="${cx}" cy="214" r="6" fill="${t}" stroke="${td}" stroke-width="1.8"/>`;break}
+  case 'stole':o+=`<path d="M${cx-nw-6},186 L${cx},222 L${cx+nw+6},186" fill="${shade(c,-.3)}"/>`+shoulder;
+    for(const s of[-1,1]){o+=`<path d="M${cx+s*(nw+10)},186 Q${cx+s*(nw+4)},214 ${cx+s*(nw-2)},240 L${cx+s*(nw+20)},240 Q${cx+s*(nw+22)},212 ${cx+s*(nw+24)},187Z" fill="${a}" stroke="${shade(a,-.4)}" stroke-width="2"/>`;
+      for(const y of[206,226])o+=`<path d="M${cx+s*(nw+11)},${y} l3,-5 l3,5 l-3,5Z" fill="${t}" stroke="${td}" stroke-width="1"/>`}break}
+  return o}
+/* ---- face features ---- */
+function ptEyes(g,P,M){const D='#1d1a19',sk=P.skinHex;let o='';const shape={almond:[8.6,4.2],round:[7.8,5.2],narrow:[8.8,3],hooded:[8.4,3.8],wide:[9.2,4.8]}[P.eyes];const[ew,eh]=shape;
+  for(const s of[-1,1]){const x=g.cx+s*g.ex,y=g.ey,id='p'+(++PGID),in_=x-s*ew,out=x+s*ew;
+    if((P.mark1==='patch'||P.mark2==='patch')&&s<0)continue;
+    const white=`M${in_},${y} Q${x},${y-eh*2} ${out},${y-.8} Q${x},${y+eh*1.5} ${in_},${y}Z`,ir=Math.max(3.3,Math.min(4.6,eh*1.02));
+    o+=`<clipPath id="${id}"><path d="${white}"/></clipPath><path d="${white}" fill="#f2ece2"/><g clip-path="url(#${id})"><circle cx="${x+s*.4}" cy="${y-.3}" r="${ir}" fill="${P.eyeCol}"/><circle cx="${x+s*.4}" cy="${y-.3}" r="${ir*.45}" fill="${D}"/><circle cx="${x-1.2}" cy="${y-1.6}" r="1.1" fill="#fff"/>`;
+    if(M.lid)o+=`<rect x="${x-ew-1}" y="${y-eh*2.2}" width="${ew*2+2}" height="${eh*2.2*M.lid+eh*.9}" fill="${shade(sk,-.06)}"/>`;
+    o+=`</g><path d="M${in_-s*.5},${y+.2} Q${x},${y-eh*2.1+(M.lid?eh*1.4*M.lid:0)} ${out+s*1.2},${y-1}" stroke="${D}" stroke-width="2.3" fill="none" stroke-linecap="round"/><path d="M${in_+s*1.5},${y+1.4} Q${x},${y+eh*1.3} ${out-s*.5},${y+.2}" stroke="${shade(sk,-.4)}" stroke-width="1" fill="none" opacity=".7"/>`;
+    if(P.eyes==='hooded')o+=`<path d="M${in_+s*1},${y-eh-2.5} Q${x},${y-eh*2.4-1.5} ${out+s*1.5},${y-2.2}" stroke="${shade(sk,-.32)}" stroke-width="1.3" fill="none"/>`;
+    if(P.age==='old')o+=`<path d="M${out+s*3},${y-3} l${s*5},-2 M${out+s*3},${y+.5} l${s*5},1 M${out+s*2.5},${y+3.5} l${s*4},3" stroke="${shade(sk,-.35)}" stroke-width="1" opacity=".8"/><path d="M${in_+s*2},${y+eh+2.5} Q${x},${y+eh+5} ${out-s*1},${y+eh+1}" stroke="${shade(sk,-.3)}" stroke-width="1" fill="none" opacity=".8"/>`}
+  return o}
+function ptBrows(g,P,M){const c=P.hair==='bald'||P.hair==='buzz'?shade(P.hairHex,-.1):shade(P.hairHex,-.18);const W={heavy:4.6,thin:1.8}[P.brows]||3.2;let o='';
+  for(const s of[-1,1]){const x=g.cx+s*g.ex,y=g.ey-10.5,raise=M.raise===s?-3.5:0,ix=x-s*8.5,ox=x+s*10.5,iy=y+M.bi+raise*.4,oy=y+M.bo+raise+1;
+    let d;if(P.brows==='arched')d=`M${ix},${iy} Q${x+s*2},${y-5.5+raise} ${ox},${oy+1.5}`;else if(P.brows==='angled')d=`M${ix},${iy} L${x+s*4},${y-3+raise} L${ox},${oy+1.2}`;else d=`M${ix},${iy} Q${x},${y-2+raise} ${ox},${oy}`;
+    o+=`<path d="${d}" stroke="${c}" stroke-width="${W}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if(P.brows==='split'&&s>0)o+=`<path d="M${x+s*1},${y-5+raise} l${s*1.5},7" stroke="${P.skinHex}" stroke-width="2.6" stroke-linecap="round"/>`}
+  return o}
+function ptNose(g,P){const{cx,ey}=g,ny=g.ny+({long:4,button:-3,snub:-3}[P.nose]||0),wd={broad:8.5,button:5,snub:5.5}[P.nose]||6.4,d=shade(P.skinHex,-.38);let o='';
+  const bridge=P.nose==='hooked'?`M${cx+3},${ey+4} Q${cx+9},${(ey+ny)/2} ${cx+4},${ny-2}`:P.nose==='snub'?`M${cx+3},${ey+5} Q${cx+3},${ny-6} ${cx+6},${ny-3}`:`M${cx+3},${ey+4} Q${cx+5},${(ey+ny)/2} ${cx+4.5},${ny-3}`;
+  o+=`<path d="${bridge}" stroke="${d}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/>`;
+  o+=`<path d="M${cx-wd},${ny-2} Q${cx-wd-1.5},${ny+2.5} ${cx-wd*.4},${ny+2} Q${cx},${ny+4} ${cx+wd*.4},${ny+2} Q${cx+wd+1.5},${ny+2.5} ${cx+wd},${ny-2}" stroke="${d}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+  o+=`<ellipse cx="${cx-1}" cy="${ny-3}" rx="${wd*.38}" ry="2" fill="#fff" opacity=".16"/>`;return o}
+function ptMouth(g,P,M){const{cx,my}=g,w={wide:12.5,small:7,thin:9.5}[P.mouth]||10,sk=P.skinHex,lip=ptMix(shade(sk,-.18),'#9c4a48',.35),D=shade(sk,-.6);let o='';
+  const l=my+M.ml,r=my+M.mr,mid=my+M.mm;
+  if(P.mouth==='full'||P.mouth==='wide')o+=`<path d="M${cx-w},${l} Q${cx-w*.4},${my-4} ${cx},${my-2.6} Q${cx+w*.4},${my-4} ${cx+w},${r} Z" fill="${shade(lip,-.08)}"/><path d="M${cx-w},${l} Q${cx},${mid+8} ${cx+w},${r}Z" fill="${lip}"/>`;
+  else if(P.mouth!=='thin')o+=`<path d="M${cx-w*.8},${(l+mid)/2+.8} Q${cx},${mid+5.5} ${cx+w*.8},${(r+mid)/2+.8}Z" fill="${lip}" opacity=".8"/>`;
+  if(M.open)o+=`<path d="M${cx-w*.7},${my+.6} Q${cx},${my+5} ${cx+w*.7},${my+.6} Q${cx},${my+1.2} ${cx-w*.7},${my+.6}Z" fill="#3a1a1a"/><path d="M${cx-w*.5},${my+1} L${cx+w*.5},${my+1}" stroke="#efe6d8" stroke-width="1.6"/>`;
+  o+=`<path d="M${cx-w},${l} Q${cx},${mid} ${cx+w},${r}" stroke="${D}" stroke-width="2.1" fill="none" stroke-linecap="round"/>`;
+  if(P.age!=='young')for(const s of[-1,1])o+=`<path d="M${cx+s*(g.w*.38)},${g.ny-1} Q${cx+s*(w+6)},${my-4} ${cx+s*(w+3)},${my+5}" stroke="${shade(sk,-.3)}" stroke-width="1.2" fill="none" opacity="${P.age==='old'?.85:.45}"/>`;
+  return o}
+function ptBeard(g,P,k){const c=P.hairHex,d=shade(c,-.4),{cx,w,my,ny,chin,ey}=g;
+  const stache=`<path d="M${cx},${ny+3.5} C${cx+6},${ny+1.5} ${cx+15},${ny+5} ${cx+16},${my+4} C${cx+12},${my-.5} ${cx+5},${my-3} ${cx},${my-2.2} C${cx-5},${my-3} ${cx-12},${my-.5} ${cx-16},${my+4} C${cx-15},${ny+5} ${cx-6},${ny+1.5} ${cx},${ny+3.5}Z" fill="${c}" stroke="${d}" stroke-width="1.6" stroke-linejoin="round"/>`;
+  if(k==='stubble')return `<g clip-path="url(#${P.fid})"><rect x="0" y="${ny-4}" width="200" height="80" fill="url(#${P.fid}s)" opacity=".42"/></g>`;
+  if(k==='sideburns')return `<g clip-path="url(#${P.fid})">`+[-1,1].map(s=>`<path d="M${cx+s*w*1.05},${g.line+6} L${cx+s*w*.8},${g.line+6} L${cx+s*w*.76},${ny+10} L${cx+s*w*1.05},${ny+14}Z" fill="${c}"/>`).join('')+'</g>';
+  if(k==='moustache')return stache;
+  if(k==='goatee')return `<path d="M${cx-10},${my+5} Q${cx},${my+2.5} ${cx+10},${my+5} Q${cx+8},${chin+2} ${cx},${chin+11} Q${cx-8},${chin+2} ${cx-10},${my+5}Z" fill="${c}" stroke="${d}" stroke-width="1.6" stroke-linejoin="round"/>`;
+  const bl=k==='braided'?8:12+P.j[5]*12;
+  let o=`<path d="M${cx-w*.99},${ey+6} C${cx-w*1.04},${chin-2} ${cx-w*.55},${chin+bl} ${cx},${chin+bl} C${cx+w*.55},${chin+bl} ${cx+w*1.04},${chin-2} ${cx+w*.99},${ey+6} L${cx+w*.82},${ey+8} C${cx+w*.8},${my-2} ${cx+16},${ny+2} ${cx},${ny+4} C${cx-16},${ny+2} ${cx-w*.8},${my-2} ${cx-w*.82},${ey+8}Z" fill="${c}" stroke="${d}" stroke-width="2" stroke-linejoin="round"/>`;
+  o+=`<path d="M${cx-w*.5},${chin-2} q3,6 1,12 M${cx+w*.4},${chin-4} q-2,7 0,12 M${cx-4},${chin+2} q2,5 0,9" stroke="${d}" stroke-width="1.2" fill="none" opacity=".6"/>`;
+  if(k==='braided'){for(let i=0;i<4;i++){const y=chin+bl+4+i*9;o+=`<ellipse cx="${cx}" cy="${y}" rx="6" ry="6.5" fill="${c}" stroke="${d}" stroke-width="1.6"/>`}o+=`<rect x="${cx-5}" y="${chin+bl+40}" width="10" height="5" rx="2" fill="${P.trim}" stroke="${shade(P.trim,-.4)}" stroke-width="1.2"/>`}
+  return o}
+function ptMark(g,P,m,layer){const{cx,ey,ex,w}=g,a=P.accent,sk=P.skinHex;
+  if(layer==='skin'){
+    if(m==='scar'){const x=cx+g.ex+(P.j[4]<.5?0:-g.ex*2);return `<path d="M${x-7},${ey-17} L${x+6},${ey+16}" stroke="${shade(sk,-.28)}" stroke-width="3.2" stroke-linecap="round"/><path d="M${x-7},${ey-17} L${x+6},${ey+16}" stroke="${shade(sk,.25)}" stroke-width="1.1" stroke-linecap="round"/>`+[-9,0,9].map(t=>`<path d="M${x-.2*t-4},${ey+t*1.1} l7,-1.5" stroke="${shade(sk,-.28)}" stroke-width="1.2"/>`).join('')}
+    if(m==='paint')return [-1,1].map(s=>`<path d="M${cx+s*(ex-7)},${ey+7} L${cx+s*(ex+2)},${ey+17} M${cx+s*(ex+3)},${ey+6} L${cx+s*(ex+10)},${ey+15}" stroke="${a}" stroke-width="3" stroke-linecap="round" opacity=".85"/>`).join('');
+    if(m==='rune'){const y=g.line+12;return `<path d="M${cx},${y-7} L${cx+5},${y} L${cx},${y+7} L${cx-5},${y}Z M${cx},${y-11} L${cx},${y+11}" stroke="${a}" stroke-width="1.8" fill="none" stroke-linejoin="round"/>`}
+    if(m==='freckles'){let o='';for(const s of[-1,1])for(const[dx,dy]of[[.3,.2],[.48,.28],[.62,.18],[.4,.36],[.56,.42]])o+=`<circle cx="${cx+s*w*dx}" cy="${g.cy+g.h*dy}" r="1.3" fill="${shade(sk,-.32)}" opacity=".8"/>`;return o}
+    if(m==='chinmark')return [-5,0,5].map(dx=>`<path d="M${cx+dx},${g.my+7} L${cx+dx*1.15},${g.chin-2}" stroke="${shade(a,-.2)}" stroke-width="2" stroke-linecap="round" opacity=".85"/>`).join('');
+    if(m==='mole')return `<circle cx="${cx+(P.j[4]<.5?-1:1)*(w*.38)}" cy="${g.my-6}" r="1.7" fill="${shade(sk,-.55)}"/>`;
+    return ''}
+  if(m==='patch'){const x=cx-ex,y=ey;return `<path d="M${cx-w*1.02},${ey-1} L${x-8},${y-2} M${x+8},${y-6} L${cx+w*1.0},${g.line+8}" stroke="#1d1a19" stroke-width="2"/><path d="M${x-10},${y-6} Q${x},${y-10} ${x+10},${y-5} Q${x+9},${y+9} ${x},${y+10} Q${x-10},${y+8} ${x-10},${y-6}Z" fill="#1f1c1b" stroke="#000" stroke-width="1.4"/>`}
+  if(m==='specs'){const t=P.trim;return [-1,1].map(s=>`<circle cx="${cx+s*ex}" cy="${ey}" r="10.5" fill="#fff" fill-opacity=".12" stroke="${t}" stroke-width="2"/><path d="M${cx+s*(ex+10.5)},${ey-1} L${cx+s*w*.98},${ey-3}" stroke="${t}" stroke-width="1.8"/>`).join('')+`<path d="M${cx-ex+10.5},${ey-1} Q${cx},${ey-5} ${cx+ex-10.5},${ey-1}" stroke="${t}" stroke-width="1.8" fill="none"/>`}
+  if(m==='monocle'){const t=P.trim,x=cx+ex;return `<circle cx="${x}" cy="${ey}" r="11" fill="#fff" fill-opacity=".14" stroke="${t}" stroke-width="2.2"/><path d="M${x+8},${ey+8} Q${x+16},${ey+40} ${x+8},${g.chin+30}" stroke="${t}" stroke-width="1.2" fill="none" stroke-dasharray="2 2"/>`}
+  if(m==='earring'){const x=cx+w*1.0,y=g.ny+2;return P.j[4]<.5?`<circle cx="${x}" cy="${y+5}" r="4.5" fill="none" stroke="${P.trim}" stroke-width="2"/>`:`<circle cx="${x}" cy="${y+1}" r="2.4" fill="${a}" stroke="${shade(a,-.4)}" stroke-width="1"/><path d="M${x},${y+3} L${x},${y+9}" stroke="${P.trim}" stroke-width="1.4"/><circle cx="${x}" cy="${y+11}" r="2.2" fill="${P.trim}"/>`}
+  return ''}
+function ptHeadwear(g,P,layer){const c=P.clothHex,d=shade(c,-.4),t=P.trim,{cx,w,top}=g;
+  if(P.head==='hood'){if(layer==='back')return `<path d="M${cx-w*1.45},196 C${cx-w*1.7},${top+10} ${cx-w*1.1},${top-24} ${cx},${top-24} C${cx+w*1.1},${top-24} ${cx+w*1.7},${top+10} ${cx+w*1.45},196Z" fill="${shade(c,-.45)}" stroke="${d}" stroke-width="2.2"/>`;
+    return `<path d="M${cx-w*1.32},200 C${cx-w*1.52},${top+12} ${cx-w*1.0},${top-17} ${cx},${top-17} C${cx+w*1.0},${top-17} ${cx+w*1.52},${top+12} ${cx+w*1.32},200" stroke="${d}" stroke-width="17" fill="none"/><path d="M${cx-w*1.32},200 C${cx-w*1.52},${top+12} ${cx-w*1.0},${top-17} ${cx},${top-17} C${cx+w*1.0},${top-17} ${cx+w*1.52},${top+12} ${cx+w*1.32},200" stroke="${c}" stroke-width="13" fill="none"/><path d="M${cx-w*1.15},200 C${cx-w*1.34},${top+16} ${cx-w*.9},${top-10} ${cx},${top-10} C${cx+w*.9},${top-10} ${cx+w*1.34},${top+16} ${cx+w*1.15},200" stroke="${t}" stroke-width="1.6" fill="none" opacity=".8"/>`}
+  if(layer==='back')return '';
+  if(P.head==='circlet'){const y=g.line+5;return `<path d="M${cx-w*1.02},${y+3} Q${cx},${y-5} ${cx+w*1.02},${y+3}" stroke="${shade(t,-.4)}" stroke-width="4.5" fill="none"/><path d="M${cx-w*1.02},${y+3} Q${cx},${y-5} ${cx+w*1.02},${y+3}" stroke="${t}" stroke-width="2.6" fill="none"/><path d="M${cx},${y-8} L${cx+4.5},${y-1.5} L${cx},${y+4} L${cx-4.5},${y-1.5}Z" fill="${P.accent}" stroke="${shade(t,-.4)}" stroke-width="1.4"/>`}
+  if(P.head==='band'){const y=g.line+3,b=P.accent;return `<path d="M${cx-w*1.04},${y+4} Q${cx},${y-6} ${cx+w*1.04},${y+4}" stroke="${shade(b,-.4)}" stroke-width="9" fill="none"/><path d="M${cx-w*1.04},${y+4} Q${cx},${y-6} ${cx+w*1.04},${y+4}" stroke="${b}" stroke-width="6.5" fill="none"/><path d="M${cx+w*1.02},${y+4} q10,6 12,20 M${cx+w*1.02},${y+4} q16,0 20,12" stroke="${b}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`}
+  if(P.head==='hat'){const y=top+g.h*.24;return `<path d="M${cx-w*.82},${y} Q${cx-w*.86},${top-30} ${cx},${top-32} Q${cx+w*.86},${top-30} ${cx+w*.82},${y}Z" fill="${c}" stroke="${d}" stroke-width="2.4"/><path d="M${cx-w*.82},${y-7} Q${cx},${y-14} ${cx+w*.82},${y-7}" stroke="${P.accent===c?t:P.accent}" stroke-width="5.5" fill="none"/><ellipse cx="${cx}" cy="${y}" rx="${w*1.85}" ry="9" fill="${shade(c,-.1)}" stroke="${d}" stroke-width="2.4"/>`}
+  return ''}
+function portrait(ch){
+  const P=portraitParts(ch),g=ptHead(P),M=PT_MOOD[P.mood]||PT_MOOD.calm,id='p'+(++PGID),sk=P.skinHex,hc=P.hairHex;P.fid=id+'f';
+  let hairStyle=P.hair;if((P.head==='hat'||P.head==='hood')&&['crest','topknot','bun','curly','swept'].includes(hairStyle))hairStyle='crop';
+  const [hb,hf]=PT_HAIR[hairStyle](g,hc,P),marks=[P.mark1,P.mark2].filter(m=>m&&m!=='none');
+  const bg=P.bgHex,ears=[-1,1].map(s=>`<ellipse cx="${g.cx+s*g.w*.97}" cy="${g.ey+8}" rx="6.5" ry="11" fill="${shade(sk,-.06)}" stroke="${shade(sk,-.45)}" stroke-width="2"/><path d="M${g.cx+s*g.w*1.0},${g.ey+3} q${s*3},5 0,10" stroke="${shade(sk,-.4)}" stroke-width="1.3" fill="none"/>`).join('');
+  const nw=g.w*.36,neck=`<path d="M${g.cx-nw},${g.cy+g.h*.5} L${g.cx-nw-3},194 Q${g.cx},200 ${g.cx+nw+3},194 L${g.cx+nw},${g.cy+g.h*.5}Z" fill="${shade(sk,-.12)}" stroke="${shade(sk,-.45)}" stroke-width="2"/><path d="M${g.cx-nw},${g.chin-6} Q${g.cx},${g.chin+14} ${g.cx+nw},${g.chin-6}Z" fill="${shade(sk,-.35)}" opacity=".45"/>`;
+  const age=P.age==='old'?`<path d="M${g.cx-g.w*.42},${g.line+12} Q${g.cx},${g.line+8} ${g.cx+g.w*.42},${g.line+12} M${g.cx-g.w*.3},${g.line+18} Q${g.cx},${g.line+15} ${g.cx+g.w*.3},${g.line+18}" stroke="${shade(sk,-.3)}" stroke-width="1.1" fill="none" opacity=".8"/>`:'';
+  return `<svg class="portrait" viewBox="0 0 200 240" role="img" aria-label="${esc(ch.n||'portrait')}"><defs>
+  <linearGradient id="${id}bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(bg,.22)}"/><stop offset="1" stop-color="${shade(bg,-.42)}"/></linearGradient>
+  <radialGradient id="${id}sk" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="${shade(sk,.14)}"/><stop offset=".6" stop-color="${sk}"/><stop offset="1" stop-color="${shade(sk,-.16)}"/></radialGradient>
+  <linearGradient id="${id}fs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hc}" stop-opacity="0"/><stop offset=".3" stop-color="${hc}"/></linearGradient>
+  <clipPath id="${id}f"><path d="${g.outline}"/></clipPath><clipPath id="${id}fr"><rect width="200" height="240" rx="14"/></clipPath></defs>
+  <g clip-path="url(#${id}fr)"><rect width="200" height="240" fill="url(#${id}bg)"/><circle cx="100" cy="92" r="78" fill="${shade(bg,.4)}" opacity=".2"/><circle cx="100" cy="92" r="64" fill="none" stroke="${shade(bg,.5)}" stroke-width="1.2" stroke-dasharray="2 6" opacity=".5"/>
+  ${ptHeadwear(g,P,'back')}${P.head==='hood'&&!['long','wavy','bob','locs'].includes(hairStyle)?'':hb}${neck}${ptCloth(g,P)}${ears}
+  <path d="${g.outline}" fill="url(#${id}sk)" stroke="${shade(sk,-.45)}" stroke-width="2.4"/>
+  <g clip-path="url(#${id}f)"><ellipse cx="${g.cx-g.w*.55}" cy="${g.my-8}" rx="9" ry="5" fill="#d0605a" opacity=".12"/><ellipse cx="${g.cx+g.w*.55}" cy="${g.my-8}" rx="9" ry="5" fill="#d0605a" opacity=".12"/></g>
+  ${marks.map(m=>ptMark(g,P,m,'skin')).join('')}${age}${ptEyes(g,P,M)}${ptBrows(g,P,M)}${ptNose(g,P)}
+  ${P.beard==='none'||P.beard==='moustache'?'':ptBeard(g,P,P.beard)}${ptMouth(g,P,M)}${P.beard==='moustache'||P.beard==='goatee'||P.beard==='full'||P.beard==='braided'?ptBeard(g,P,'moustache'):''}
+  ${hf}${marks.map(m=>ptMark(g,P,m,'over')).join('')}${ptHeadwear(g,P,'front')}
+  </g><rect x="1" y="1" width="198" height="238" rx="13.5" fill="none" stroke="${shade(bg,-.55)}" stroke-width="2"/></svg>`}
+/* Portrait plus name, title and rank, for the challenge screen and battle intros. ch: {n, title, rank, seed, school?, parts?} */
+function portraitCard(ch){ptCSS();return `<figure class="pcard"><div class="pcard-art">${portrait(ch)}</div><figcaption><span class="pcard-rank">${esc(ch.rank||'')}</span><b class="pcard-n">${esc(ch.n||'')}</b><span class="pcard-t">${esc(ch.title||'')}</span></figcaption></figure>`}
+function ptCSS(){if(typeof document==='undefined'||document.getElementById('pcss'))return;const s=document.createElement('style');s.id='pcss';
+  s.textContent='.pcard{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.pcard-art{width:100%;max-width:200px;aspect-ratio:5/6}.pcard-art svg{width:100%;height:100%;display:block}.pcard figcaption{display:flex;flex-direction:column;gap:1px}.pcard-rank{font:600 11px/1.2 var(--f-mono,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--accent,#b9770e)}.pcard-n{font:700 16px/1.2 var(--f-display,system-ui);color:var(--ink,#16302b)}.pcard-t{font:400 13px/1.3 var(--f-body,system-ui);color:var(--muted,#5a7168)}';
+  document.head.appendChild(s)}
 /* ============ game data ============ */
 const STG={1:{hp:38,atk:9,def:9,spd:10},2:{hp:54,atk:13,def:13,spd:13},3:{hp:74,atk:18,def:17,spd:17}};
 /* Species that evolve carry evoLv (level, 155 scale) and evoBond; school conditions are in data/evolution.js. */
@@ -953,18 +1182,54 @@ const EVO_OLD={1:{lv:10,bond:30},2:{lv:22,bond:60}};
 const EVO_SEE={lv:.75,bond:.6};
 /* Wild minimum level for an evolved species that has no earlier form (lines use the earlier form's evoLv). */
 const EVO_WILD_MIN={2:30,3:90};
+/* ============ play: preferred games and rewards (2.0) ============ */
+/* Each species has one preferred game, fixed so the Guide can teach it: its school's default
+   below, unless PLAY_OVERRIDE names one for that species. Game ids match src/js/play/<id>.js.
+   Until a game is built (Wave C), a creature that prefers it plays Wisp chase as a stand-in. */
+const PLAY_SCHOOL={
+ order:'stack-balance',     // structure: things held where they belong
+ chaos:'shell-game',        // unpredictable outcomes
+ rune:'match-merge',        // exact pieces that only work combined right
+ dream:'wisp-chase',        // lights that may not be there
+ blood:'rhythm-tap',        // a heartbeat
+ void:'toss-aim',           // things thrown into nothing
+ light:'timing-stop',       // catching the flash
+ shadow:'dodge-runner',     // slipping away unseen
+ hollow:'wisp-chase',       // it hunts what shines
+ ancestral:'memory-sequence', // names and rites, repeated exactly
+ wild:'toss-aim'            // instinct and the pounce
+};
+/* species id -> game id, where one creature breaks from its school */
+const PLAY_OVERRIDE={
+ cinderfox:'wisp-chase'     // a fox; it chases lights
+};
+/* Rewards scale with tier = score / the game's par (a "great" round), capped at PLAY_RULES.tierMax.
+   fav: the creature's preferred game (bonus, and the "it loved that" moment the first time).
+   other: picked with "Try something else" while the favourite exists (less joy).
+   Stand-in (favourite not built yet) uses the plain numbers. */
+const PLAY_RULES={
+ minEnergy:12, energy:14, belly:5,  // energy cost stays as it was
+ tierMax:1.2,
+ joyBase:6, joyTier:39, joyCap:45,
+ bondTier:3,
+ xpWin:.5,       // XP at par = half a same-level battle win (foeXp), so it scales with level
+ glintsTier:14,  // glints at par
+ glintDay:40,    // daily glint cap across all play
+ fav:{joy:1.3,bond:1,xp:1.2}, other:{joy:.7,bond:.7,xp:1}
+};
 /* ============ state ============ */
 const KEY='gloamlings.v1';  // storage key stays put; the save's own version is S.v
-const SAVE_V=3;
-/* v1: level cap 30. v2: level cap 155 (levels carry over unchanged). v3: learned moves and an equipped four. A save from a newer game is left as it is. */
+const SAVE_V=4;
+/* v1: level cap 30. v2: level cap 155 (levels carry over unchanged). v3: learned moves and an equipped four. v4: play state (per-game high scores, daily glint cap, favourites found). A save from a newer game is left as it is. */
 function migrate(s){if(!s||typeof s!=='object')return s;const v=s.v||1;if(v>SAVE_V)return s;
   if(v<2){for(const c of s.crea||[]){c.lv=clamp(Math.floor(+c.lv||1),1,MAX_LV);c.xp=Math.max(0,+c.xp||0)}}
   if(v<3){for(const c of s.crea||[]){if(c&&SP[c.sp])ensureMoves(c)}}
+  if(v<4){s.play=s.play||{hi:{},gl:0,glDay:'',loved:{}}}
   /* evolution progress (no version bump: it only fills in creatures that lack it, so it composes with other steps) */
   for(const c of s.crea||[])if(c&&SP[c.sp])evT(c);
   s.v=SAVE_V;return s}
 let S=null;
-function fresh(){return {v:SAVE_V,glints:30,inv:{berry:4,bun:1,charm:2},crea:[],active:null,party:[],seen:{},owned:{},cleared:{},stats:{wins:0,hatched:0,evolves:0,plays:0,fed:0},day:'',streak:null,errand:null,eggs:[],bed:false,last:Date.now(),sound:true,music:false,onboard:false,medals:{},saved:0,silasNote:''}}
+function fresh(){return {v:SAVE_V,glints:30,inv:{berry:4,bun:1,charm:2},crea:[],active:null,party:[],seen:{},owned:{},cleared:{},stats:{wins:0,hatched:0,evolves:0,plays:0,fed:0},day:'',streak:null,errand:null,eggs:[],bed:false,last:Date.now(),sound:true,music:false,onboard:false,medals:{},saved:0,silasNote:'',play:{hi:{},gl:0,glDay:'',loved:{}}}}
 function loadLocal(){try{const j=localStorage.getItem(KEY);return j?migrate(JSON.parse(j)):null}catch(e){return null}}
 function save(){S.saved=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 window.addEventListener('pagehide',()=>{if(S){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}});
@@ -1210,17 +1475,7 @@ function careParty(){const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(
     const b=e.target.closest('[data-feedall]');if(b){const k=b.dataset.feedall;let n=0;for(const c of hungry.slice().sort((a,b)=>a.belly-b.belly))if(feedOne(c,k))n++;
       SFX.eat();if(view==='home'&&hungry.includes(act())){hearts(3);hop()}toast(n?`Fed ${n} with ${FOOD[k].n}.${n<hungry.length?' Ran out before everyone ate.':''}`:'Nobody ate.');save();el.close();paintHome();checkMedals()}})}
 
-/* ---- mini game ---- */
-function playGame(c=act()){if(c.sleeping){toast(c.name+' is asleep.');return}if(c.energy<12){toast(c.name+' is too tired to play. Let it rest.');return}
-  let score=0,time=12,ended=false;
-  const el=document.createElement('div');el.className='ov';el.innerHTML=`<div class="in"><div class="row" style="justify-content:space-between"><h3>Wisp chase</h3><span class="chip mono" id="wt">12s</span><span class="chip mono">Caught <b id="ws">0</b></span></div><p class="muted" style="margin:0">Tap the wisps before they fade. Pale blue ones are worth three.</p><div class="wisparea" id="wa"></div></div>`;$('#layer').appendChild(el);
-  const wa=$('#wa',el);
-  function spawn(){if(ended)return;const gold=Math.random()<.14,w=document.createElement('button');w.className='wisp'+(gold?' gold':'');w.setAttribute('aria-label','Wisp');w.style.left=(10+Math.random()*80)+'%';w.style.top=(12+Math.random()*76)+'%';let hit=false;
-    const down=e=>{e.preventDefault();if(hit)return;hit=true;score+=gold?3:1;$('#ws',el).textContent=score;gold?SFX.gold():SFX.wisp();w.classList.add('pop');setTimeout(()=>w.remove(),250)};w.addEventListener('pointerdown',down);wa.appendChild(w);setTimeout(()=>{if(!hit)w.remove()},900)}
-  const sp=setInterval(spawn,520),tm=setInterval(()=>{time--;$('#wt',el).textContent=time+'s';if(time<=0){clearInterval(sp);clearInterval(tm);ended=true;finish()}},1000);spawn();
-  function finish(){const joy=Math.min(45,6+score*3),xp=score*3,gl=score;c.joy=Math.min(100,c.joy+joy);c.energy=Math.max(0,c.energy-14);c.belly=Math.max(0,c.belly-5);c.bond=Math.min(100,c.bond+Math.min(3,score*.4));S.glints+=gl;S.stats.plays++;evoCared(c);const r=giveXp(c,xp);save();SFX.win();
-    $('.in',el).innerHTML=`<div class="center"><h3>${score>=14?'Excellent chaos':score>=7?'Respectable chasing':'A start'}</h3><p>${score} caught. Joy +${joy}, XP +${xp}, ${gl} glints.</p>${r.includes('lv')?`<p><b>${esc(c.name)} reached level ${c.lv}.</b></p>`:''}<div class="big-sprite">${draw(c.sp,'dizzy')}</div><button class="btn pri" id="done" style="margin-top:10px">Back home</button></div>`;
-    $('#done',el).onclick=()=>{el.remove();petKey='';paintHome(true);setTemp('dizzy',3200);checkMedals();if(r.includes('lv'))SFX.lvl()}}}
+/* ---- mini games: see js/play/registry.js (playGame) ---- */
 
 /* ---- evolution ---- */
 async function evolve(){const c=act(),from=c.sp,to=SP[from].evo;ac();
@@ -1333,7 +1588,7 @@ function renderGuide(m){
    <div class="sectionh" style="margin-top:22px"><h2>Medals</h2><span class="muted mono">${Object.keys(S.medals).length}/${MEDALS.length}</span></div>
    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${MEDALS.map(x=>`<div class="medal ${S.medals[x.id]?'got':''}"><span class="m">${x.i}</span><span><b>${x.n}</b><div class="muted" style="font-size:12.5px">${x.d}</div></span></div>`).join('')}</div>
    <div class="sectionh" style="margin-top:22px"><h2>Ledger</h2></div>
-   <div class="card pad mono" style="font-size:13px;display:grid;gap:4px"><div>Battles won: ${S.stats.wins}</div><div>Meals served: ${S.stats.fed}</div><div>Wisps chased: ${S.stats.plays} sessions</div><div>Evolutions: ${S.stats.evolves}</div></div>
+   <div class="card pad mono" style="font-size:13px;display:grid;gap:4px"><div>Battles won: ${S.stats.wins}</div><div>Meals served: ${S.stats.fed}</div>${playLedger()}<div>Evolutions: ${S.stats.evolves}</div></div>
    <div class="sectionh" style="margin-top:22px"><h2>Move your save</h2></div>
    <p class="muted" style="margin:-4px 0 8px;font-size:13px">Copy your save as a code, then paste it on another device to carry on there.</p>
    <div class="row" style="gap:8px"><button class="btn sm" id="expSave">Export save</button><button class="btn sm" id="impSave">Import save</button></div>
@@ -1403,6 +1658,139 @@ function fightGate(kind,go){const ps=S.party.map(byId).filter(Boolean);if(!ps.le
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}
     if(e.target.closest('[data-ed]')){el.close();partyEditor();return}
     if(e.target.closest('[data-go]')){el.remove();go()}})}
+/* ============ play: game registry ============ */
+/* Play launches the creature's preferred game. Each game lives in its own file under js/play/
+   and registers itself:
+     playRegister({id, n, line, how, unit, par, sec, ready, run(ctx)})
+       id    matches the file name and PLAY_SCHOOL / PLAY_OVERRIDE
+       n     the game's name; line: Silas's fiction line; how: one line of rules
+       unit  word after the score ("caught"); par: a great round's score (sets rewards)
+       sec   round length in seconds (under 60); ready:false shows "Coming soon"
+       run(ctx) starts a round. ctx gives:
+         ctx.area   the square play area (an element; draw anything in it)
+         ctx.c      the creature playing; ctx.sfx = SFX
+         ctx.score(n)   set the shown score; ctx.time(s) set the shown clock
+         ctx.every(fn,ms) / ctx.later(fn,ms)  timers that stop when the round ends
+         ctx.countdown(sec)  runs the clock and ends the round at 0 with the current score
+         ctx.end(score)  ends the round once; rewards, high score and the result screen follow
+         ctx.over()  true once the round has ended
+   Rewards (joy, bond, XP, glints) and the daily glint cap are handled here from PLAY_RULES. */
+const PLAY={},PLAY_IDS=[];
+function playRegister(g){if(!PLAY[g.id])PLAY_IDS.push(g.id);PLAY[g.id]=Object.assign({ready:true,unit:'points',par:10,sec:30,line:'',how:''},g)}
+function playState(){const p=S.play||(S.play={});p.hi=p.hi||{};p.loved=p.loved||{};p.glDay=p.glDay||'';p.gl=+p.gl||0;return p}
+/* the species' preferred game, whether built yet or not */
+function playFav(sp){return PLAY_OVERRIDE[sp]||PLAY_SCHOOL[SP[sp]&&SP[sp].sc]||'wisp-chase'}
+function playHi(id){return playState().hi[id]||0}
+function playGlintsLeft(){const p=playState();if(p.glDay!==todayKey()){p.glDay=todayKey();p.gl=0}return Math.max(0,PLAY_RULES.glintDay-p.gl)}
+/* rewards for a finished round; kind is 'fav', 'other' or 'stand' */
+function playRewards(c,g,score,kind){const R=PLAY_RULES,m=R[kind]||{joy:1,bond:1,xp:1},tier=Math.min(R.tierMax,Math.max(0,score/g.par));
+  const joy=Math.round(Math.min(R.joyCap*m.joy,(R.joyBase+R.joyTier*tier)*m.joy)),bond=+(R.bondTier*tier*m.bond).toFixed(1),xp=Math.round(tier*R.xpWin*foeXp(c.lv)*m.xp),want=Math.round(R.glintsTier*tier);
+  return {tier,joy,bond,xp,want,gl:Math.min(want,playGlintsLeft())}}
+
+/* Play button: sleeping or exhausted creatures can't play; otherwise show the preferred game */
+function playGame(c=act()){if(!c)return;if(c.sleeping){toast(c.name+' is asleep.');return}if(c.energy<PLAY_RULES.minEnergy){toast(c.name+' is too tired to play. Let it rest.');return}
+  const fav=playFav(c.sp);if(PLAY[fav]&&PLAY[fav].ready)playIntro(c,fav,'fav');else playIntro(c,'wisp-chase','stand')}
+
+function playIntro(c,id,kind){const g=PLAY[id],fav=playFav(c.sp),p=playState();
+  const el=document.createElement('div');el.className='ov';$('#layer').appendChild(el);
+  const note=kind==='fav'?(p.loved[c.sp]?`<span class="chip" style="font-size:12.5px">${esc(c.name)}’s favourite</span>`:'')
+   :kind==='stand'?`<p class="muted" style="margin:0;font-size:13px">${esc(c.name)} has a favourite game I haven’t built yet. Wisp chase will do for now.</p>`
+   :`<p class="muted" style="margin:0;font-size:13px">Not its favourite. Less joy than ${PLAY[fav]&&PLAY[fav].ready?esc(PLAY[fav].n):'the real thing'}, but a change is a change.</p>`;
+  el.innerHTML=`<div class="in center play-intro"><div class="big-sprite" style="width:min(40%,160px)">${draw(c.sp,'happy')}</div><h3 style="margin:0">${esc(g.n)}</h3>
+   ${g.line?`<p style="margin:0">${g.line}</p>`:''}<p class="muted" style="margin:0;font-size:13.5px">${g.how}</p>${note}
+   <div class="muted mono" style="font-size:12.5px">Best ${playHi(id)} ${esc(g.unit)} · ${g.sec}s · ${playGlintsLeft()} glints left today</div>
+   <button class="btn pri" data-go style="width:100%">Play</button>
+   <div class="row" style="gap:8px;justify-content:center"><button class="btn sm ghost" data-try>Try something else</button><button class="btn sm ghost" data-x>Not now</button></div></div>`;
+  el.addEventListener('click',e=>{if(e.target.closest('[data-x]')){el.remove();return}
+    if(e.target.closest('[data-try]')){el.remove();playPicker(c,id);return}
+    if(e.target.closest('[data-go]')){ac();playRound(el,c,id,kind)}})}
+
+/* every other game; unbuilt ones show Coming soon */
+function playPicker(c,cur){const fav=playFav(c.sp),favReady=PLAY[fav]&&PLAY[fav].ready;
+  const rows=PLAY_IDS.filter(id=>id!==cur).map(id=>{const g=PLAY[id];return `<button class="btn" style="width:100%;justify-content:space-between" data-pick="${id}" ${g.ready?'':'disabled'}><span>${esc(g.n)}</span><span class="muted mono" style="font-size:12px">${g.ready?'Best '+playHi(id):'Coming soon'}</span></button>`}).join('');
+  const sh=openSheet(`<h3 style="margin-top:0">Try something else</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">${esc(c.name)} gets less out of a game that isn’t its favourite.</p><div style="display:grid;gap:8px">${rows}</div><div style="height:10px"></div><button class="btn" style="width:100%" data-close>Back</button>`,null);
+  sh.addEventListener('click',e=>{if(e.target.closest('[data-close]')){sh.close();playGame(c);return}const b=e.target.closest('[data-pick]');if(!b||b.disabled)return;sh.close();
+    const id=b.dataset.pick;playIntro(c,id,id===fav&&favReady?'fav':favReady?'other':'stand')})}
+
+/* run one round inside the overlay el */
+function playRound(el,c,id,kind){const g=PLAY[id];
+  if(!g.ready){el.innerHTML=`<div class="in center"><h3>${esc(g.n)}</h3><p class="muted">Coming soon. I’m still working out the rules, and the rules keep arguing back.</p><button class="btn pri" data-x style="width:100%">Back</button></div>`;el.onclick=e=>{if(e.target.closest('[data-x]'))el.remove()};return}
+  el.innerHTML=`<div class="in"><div class="row" style="justify-content:space-between"><h3>${esc(g.n)}</h3><span class="chip mono" data-pt>${g.sec}s</span><span class="chip mono">${esc(g.unit[0].toUpperCase()+g.unit.slice(1))} <b data-ps>0</b></span></div><p class="muted" style="margin:0">${g.how}</p><div class="playarea" data-pa></div></div>`;
+  const timers=[];let ended=false,cur=0;
+  const ctx={area:$('[data-pa]',el),c,sfx:SFX,over:()=>ended,
+    score(n){cur=n;$('[data-ps]',el).textContent=n},time(s){$('[data-pt]',el).textContent=s+'s'},
+    every(fn,ms){const t=setInterval(()=>{if(!ended)fn()},ms);timers.push(()=>clearInterval(t));return t},
+    later(fn,ms){const t=setTimeout(()=>{if(!ended)fn()},ms);timers.push(()=>clearTimeout(t));return t},
+    countdown(sec){let t=sec;ctx.time(t);ctx.every(()=>{t--;ctx.time(Math.max(0,t));if(t<=0)ctx.end(cur)},1000)},
+    end(score){if(ended)return;ended=true;timers.forEach(f=>f());playFinish(el,c,g,Math.max(0,Math.floor(+score||0)),kind)}};
+  try{g.run(ctx)}catch(err){console.error(err);ctx.end(0)}}
+
+function playFinish(el,c,g,score,kind){const R=PLAY_RULES,p=playState(),r=playRewards(c,g,score,kind);
+  c.joy=Math.min(100,c.joy+r.joy);c.energy=Math.max(0,c.energy-R.energy);c.belly=Math.max(0,c.belly-R.belly);c.bond=Math.min(100,c.bond+r.bond);
+  S.glints+=r.gl;p.gl+=r.gl;S.stats.plays++;evoCared(c);const lv=giveXp(c,r.xp);
+  const best=score>playHi(g.id)&&score>0;if(best)p.hi[g.id]=score;
+  const loved=kind==='fav'&&!p.loved[c.sp]&&r.tier>0;if(loved)p.loved[c.sp]=1;
+  save();SFX.win();
+  const head=r.tier>=1?'Excellent chaos':r.tier>=.5?'Respectable':'A start';
+  $('.in',el).innerHTML=`<div class="center"><h3>${head}</h3><p>${score} ${esc(g.unit)}${best?' · <b>new best</b>':''}. Joy +${r.joy}, XP +${r.xp}, ${r.gl} glint${r.gl===1?'':'s'}${r.gl<r.want?' (daily cap reached)':''}.</p>
+   ${loved?`<p><b>${esc(c.name)} loved that.</b> ${esc(g.n)} is its favourite game.</p>`:''}${lv.includes('lv')?`<p><b>${esc(c.name)} reached level ${c.lv}.</b></p>`:''}
+   <div class="big-sprite">${draw(c.sp,loved?'happy':'dizzy')}</div><button class="btn pri" data-done style="margin-top:10px">Back home</button></div>`;
+  $('[data-done]',el).onclick=()=>{el.remove();petKey='';paintHome(true);setTemp(loved?'happy':'dizzy',3200);checkMedals();if(lv.includes('lv'))SFX.lvl()}}
+
+/* Ledger rows: one per game with a high score */
+function playLedger(){const p=playState();return `<div>Play sessions: ${S.stats.plays}</div>`+PLAY_IDS.filter(id=>PLAY[id].ready).map(id=>`<div>${esc(PLAY[id].n)} best: ${p.hi[id]||0}</div>`).join('')}
+
+/* debug: debugPlay('dodge-runner') opens any game for the active creature, ignoring energy */
+function debugPlay(id='wisp-chase',kind='stand'){if(!PLAY[id])return 'no such game: '+id+' ('+PLAY_IDS.join(', ')+')';playIntro(act(),id,kind);return 'ok'}
+/* ============ play: Wisp chase (the original game) ============ */
+playRegister({id:'wisp-chase',n:'Wisp chase',unit:'caught',par:14,sec:12,
+ line:'Wisps drift in from the marsh at dusk. Nobody knows what they are. Everybody chases them.',
+ how:'Tap the wisps before they fade. Pale blue ones are worth three.',
+ run(ctx){let score=0;const wa=ctx.area;wa.classList.add('wisparea');
+  function spawn(){const gold=Math.random()<.14,w=document.createElement('button');w.className='wisp'+(gold?' gold':'');w.setAttribute('aria-label','Wisp');w.style.left=(10+Math.random()*80)+'%';w.style.top=(12+Math.random()*76)+'%';let hit=false;
+   w.addEventListener('pointerdown',e=>{e.preventDefault();if(hit||ctx.over())return;hit=true;score+=gold?3:1;ctx.score(score);gold?ctx.sfx.gold():ctx.sfx.wisp();w.classList.add('pop');setTimeout(()=>w.remove(),250)});
+   wa.appendChild(w);setTimeout(()=>{if(!hit)w.remove()},900)}
+  ctx.every(spawn,520);ctx.countdown(12);spawn()}});
+/* ============ play: Dodge runner (stub) ============ */
+/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
+   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
+   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
+playRegister({id:'dodge-runner',n:'Dodge runner',ready:false,how:'Swipe between lanes to avoid hazards.'});
+/* ============ play: Match and merge (stub) ============ */
+/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
+   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
+   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
+playRegister({id:'match-merge',n:'Match and merge',ready:false,how:'A small match or merge puzzle.'});
+/* ============ play: Memory sequence (stub) ============ */
+/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
+   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
+   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
+playRegister({id:'memory-sequence',n:'Memory sequence',ready:false,how:'Repeat a growing pattern of lights and sounds.'});
+/* ============ play: Rhythm tap (stub) ============ */
+/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
+   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
+   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
+playRegister({id:'rhythm-tap',n:'Rhythm tap',ready:false,how:'Tap in time with the beat.'});
+/* ============ play: Shell game (stub) ============ */
+/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
+   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
+   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
+playRegister({id:'shell-game',n:'Shell game',ready:false,how:'Keep your eye on the right shell.'});
+/* ============ play: Stack and balance (stub) ============ */
+/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
+   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
+   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
+playRegister({id:'stack-balance',n:'Stack and balance',ready:false,how:'Stack pieces without toppling the pile.'});
+/* ============ play: Timing stop (stub) ============ */
+/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
+   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
+   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
+playRegister({id:'timing-stop',n:'Timing stop',ready:false,how:'Stop the moving mark in the target.'});
+/* ============ play: Toss and aim (stub) ============ */
+/* Placeholder so the framework can list it. Its Wave C ticket replaces this file only:
+   set ready:true, a world-fitting name (n), Silas's line, unit, par, sec (under 60), and run(ctx).
+   See js/play/registry.js for the ctx API and js/play/wisp-chase.js for a worked example. */
+playRegister({id:'toss-aim',n:'Toss and aim',ready:false,how:'Aim and toss into the target.'});
 /* ============ status effects (battle only, never saved) ============
    Each status is data. Fields:
    n: name, i: icon, lbl: short HUD label, bad: true for afflictions (cleanse removes them), false for boons.
@@ -1967,7 +2355,7 @@ function streakLine(k){const n=S.streak?S.streak.n:0;
   return t?`<p class="muted" style="margin-top:-4px">🔥 ${t}</p>`:''}
 const ERRANDS=[
   {id:'feed',k:'fed',n:3,t:'Serve 3 meals',gl:35},
-  {id:'play',k:'plays',n:1,t:'Chase wisps once',charm:1},
+  {id:'play',k:'plays',n:1,t:'Play a game once',charm:1},
   {id:'win',k:'wins',n:2,t:'Win 2 battles',gl:60}];
 function ensureErrand(){if(S.errand&&S.errand.day===todayKey())return false;const e=ERRANDS[dayNum(todayKey())%ERRANDS.length];S.errand={day:todayKey(),id:e.id,base:S.stats[e.k]||0,claimed:false};return true}
 function errandNow(){if(!S.errand)return null;const e=ERRANDS.find(x=>x.id===S.errand.id);if(!e)return null;const prog=Math.max(0,Math.min(e.n,(S.stats[e.k]||0)-S.errand.base));return {e,prog,done:prog>=e.n,claimed:!!S.errand.claimed}}
@@ -1982,6 +2370,9 @@ function dailyBasket(){const sk=updateStreak(),newErr=ensureErrand();if(sk.kind!
 /* Test helpers for the browser console, not reachable from the game UI.
    debugHatch('nought',40) adds a creature to the Den as if hatched, marks it seen and owned, and saves. */
 function debugHatch(sp,lv=1){if(!SP[sp])return 'no such species: '+sp;if(S.crea.length>=24)return 'Den is full';const c=newCreature(sp,lv);S.crea.push(c);S.seen[sp]=1;S.owned[sp]=1;save();if(typeof view!=='undefined'&&view)route(view);return c.id}
+/* debugPortraits(48) opens a gallery of boss portraits from seeds 'boss-0'...; tap it to close. debugPortraits(48,'x') uses seeds 'x-0'... */
+function debugPortraits(n=48,pre='boss'){ptCSS();const sc=SC_ORDER,el=document.createElement('div');el.id='ptGallery';el.style.cssText='position:fixed;inset:0;z-index:99;overflow:auto;background:var(--bg);padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;align-content:start';
+  el.innerHTML=Array.from({length:n},(_,i)=>portraitCard({seed:pre+'-'+i,school:sc[i%sc.length],n:pre+'-'+i,rank:i%4?'Sub-boss':'Boss',title:SC[sc[i%sc.length]].n})).join('');el.onclick=()=>el.remove();document.body.appendChild(el);return n+' portraits'}
 /* ============ boot ============ */
 function start(){route('home');setMusic();dailyBasket();checkMedals()}
 function boot(){
