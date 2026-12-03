@@ -24,6 +24,7 @@
   "js/rules.js",
   "data/foods.js",
   "data/regions.js",
+  "data/spawn-tune.js",
   "data/medals.js",
   "data/evolution.js",
   "data/play.js",
@@ -37,6 +38,7 @@
   "js/screens/shop.js",
   "js/screens/guide.js",
   "js/save-codes.js",
+  "js/spawn.js",
   "js/screens/trials.js",
   "js/play/registry.js",
   "js/play/wisp-chase.js",
@@ -67,6 +69,7 @@
   "data/errands.js",
   "js/daily-errands.js",
   "js/debug.js",
+  "js/spawn-debug.js",
   "js/boot.js"
  ]
 }
