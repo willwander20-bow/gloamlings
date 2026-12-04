@@ -12,7 +12,7 @@ const EVO_COND={
  chaos:{k:'luck',need:{1:8,2:8}},      // once level and bond are met, each win has a 1 in N chance
  void:{k:'away',need:{1:7,2:14}},      // days in a row left in the Den, out of the party and not at home (best stretch)
  light:{k:'light',need:{1:1,2:1}},     // favourite food discovered, and it evolves in daylight (8 am to 5 pm)
- ancestral:{k:'homeb',need:{1:25,2:50}}, // battles fought to the end (won or lost) in its home region, with it in the party
+ ancestral:{k:'homeb',need:{1:25,2:50}}, // battles won in its home region, with it in the party
  wild:{k:'roam',need:{1:3,2:6}}        // different regions where it was in the party for a wild encounter
 };
 /* Home region per school, from the approved continent page. Used only while a region lacks its own sc

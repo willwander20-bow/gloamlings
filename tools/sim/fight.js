@@ -21,6 +21,8 @@ function fighter(G, spec, isA) {
   const b = G.mkB({ sp: spec.sp, lv: spec.lv, edge: isA ? undefined : spec.edge }, false);
   b.isP = isA;
   if (spec.moves) b.moves = spec.moves.slice();
+  // Battle stakes: a party member can start hurt (hpf = share of max HP carried from the last fight)
+  if (isA && spec.hpf != null) b.hp = Math.max(1, Math.round(b.maxHp * spec.hpf));
   return b;
 }
 
@@ -34,6 +36,8 @@ async function fight(G, A, B, { policy = 'ai', maxRounds = 80 } = {}) {
   const pickA = POLICY[policy] || POLICY.ai;
   const hits = [];
   let rounds = 0;
+  // each party member's HP share at the end (0 = fainted), for carried-HP runs
+  const hpLeft = () => party.map(b => b.fainted || b.hp <= 0 ? 0 : b.hp / b.maxHp);
   // A faint: clear statuses, bring in the next fighter. Returns the winner when a side runs out.
   const down = () => {
     for (const [side, key, winner] of [[party, 'pi', 'B'], [foes, 'fi', 'A']]) {
@@ -64,17 +68,17 @@ async function fight(G, A, B, { policy = 'ai', maxRounds = 80 } = {}) {
       const ld = G.lastDmg();
       const dmg = before - d.hp;
       if (dmg > 0) hits.push({ mv: a.last, alv: a.lv, dlv: d.lv, share: dmg / d.maxHp, room: before / d.maxHp, crit: !!(ld && ld.crit), byA: a.isP, asp: a.sp, dsp: d.sp });
-      if (G.foe().hp <= 0 || G.cur().hp <= 0) { const w = down(); if (w) return { win: w, rounds, hits }; ended = true; break; }
+      if (G.foe().hp <= 0 || G.cur().hp <= 0) { const w = down(); if (w) return { win: w, rounds, hits, left: hpLeft() }; ended = true; break; }
     }
     if (ended) continue;
     G.cur().guard = false; G.foe().guard = false;
     for (const b of party) if (b !== G.cur()) G.stBenchTick(b);
     await G.stTick(G.cur());
-    if (G.cur().hp <= 0) { const w = down(); if (w) return { win: w, rounds, hits }; continue; }
+    if (G.cur().hp <= 0) { const w = down(); if (w) return { win: w, rounds, hits, left: hpLeft() }; continue; }
     await G.stTick(G.foe());
-    if (G.foe().hp <= 0) { const w = down(); if (w) return { win: w, rounds, hits }; }
+    if (G.foe().hp <= 0) { const w = down(); if (w) return { win: w, rounds, hits, left: hpLeft() }; }
   }
-  return { win: 'draw', rounds, hits };
+  return { win: 'draw', rounds, hits, left: hpLeft() };
 }
 
 module.exports = { fight, fighter, POLICY };

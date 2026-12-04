@@ -105,6 +105,7 @@ nav.tabs button .dot{position:absolute;margin:-2px 0 0 18px;width:9px;height:9px
 .bar.low i{background:var(--bad)}.bar.mid i{background:var(--accent)}
 .bar.xp i{background:var(--plum)}.bar.bond i{background:#d9578a}
 .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sheet .acts:has([data-ch]){grid-template-columns:repeat(4,1fr)}
 .acts .btn{flex-direction:column;gap:3px;padding:10px 6px;min-height:62px;font-size:13px}
 .btn svg{width:20px;height:20px;flex:none}
 .acts .btn svg{width:22px;height:22px}
@@ -190,6 +191,7 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 @keyframes dmg{0%{opacity:0;transform:translateY(8px) scale(.6)}8%{opacity:1;transform:translateY(-6px) scale(1.15)}14%{opacity:1;transform:translateY(-6px) scale(1)}68%{opacity:1;transform:translateY(-8px) scale(1)}100%{opacity:0;transform:translateY(-40px)}}
 .log{min-height:62px;padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-weight:600;display:flex;align-items:center}
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.menu [data-b="fight"]{grid-column:1/-1}
 .mv{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:10px 12px;border-radius:12px;border:2px solid;background:var(--panel);min-height:56px}
 .mv b{font-family:var(--f-display)}
 .mv small{opacity:.85;font-size:11.5px}
@@ -1671,7 +1673,7 @@ const EVO_COND={
  chaos:{k:'luck',need:{1:8,2:8}},      // once level and bond are met, each win has a 1 in N chance
  void:{k:'away',need:{1:7,2:14}},      // days in a row left in the Den, out of the party and not at home (best stretch)
  light:{k:'light',need:{1:1,2:1}},     // favourite food discovered, and it evolves in daylight (8 am to 5 pm)
- ancestral:{k:'homeb',need:{1:25,2:50}}, // battles fought to the end (won or lost) in its home region, with it in the party
+ ancestral:{k:'homeb',need:{1:25,2:50}}, // battles won in its home region, with it in the party
  wild:{k:'roam',need:{1:3,2:6}}        // different regions where it was in the party for a wild encounter
 };
 /* Home region per school, from the approved continent page. Used only while a region lacks its own sc
@@ -1722,6 +1724,47 @@ const PLAY_RULES={
  glintDay:40,    // daily glint cap across all play
  fav:{joy:1.3,bond:1,xp:1.2}, other:{joy:.7,bond:.7,xp:1}
 };
+/* ============ battle stakes ============
+   Losing costs something. All numbers are placeholders for the glint economy pass.
+   FAINT: what a creature loses the moment it faints, win or lose. base × the school's multiplier per meter.
+     Every school's multipliers add up to the same weight (2 + 1 + 0.5): it takes double on one meter and half on another. */
+const FAINT={base:{joy:10,energy:12,bond:1.5},sc:{
+ order:{joy:1,energy:.5,bond:2},      // a broken promise; the discipline keeps it on its feet
+ void:{joy:.5,energy:1,bond:2},       // it forgets you a little; there was never much joy to lose
+ shadow:{joy:1,energy:.5,bond:2},     // it slips away from you, and slipping away is easy for it
+ wild:{joy:1,energy:.5,bond:2},       // instinct: don't follow the one who got you hurt
+ chaos:{joy:.5,energy:2,bond:1},      // burns hot and crashes; it quite enjoyed the mess
+ rune:{joy:1,energy:2,bond:.5},       // every inscription spent; what was written between you stays written
+ blood:{joy:1,energy:2,bond:.5},      // life force paid out; the pact holds
+ hollow:{joy:.5,energy:2,bond:1},     // the hunger opens up; no hope left to lose
+ dream:{joy:2,energy:.5,bond:1},      // wakes from a nightmare; fainting is just sleep to it
+ light:{joy:2,energy:1,bond:.5},      // the hope goes out of it; light forgives
+ ancestral:{joy:2,energy:1,bond:.5}   // shame in front of the ancestors; family stays family
+}};
+/* the battle log line for the meter a school is hit hardest on */
+const FAINT_LINE={joy:'{n} looks thoroughly miserable.',energy:'{n} is completely spent.',bond:'{n} looks at you differently.'};
+/* WIPE: share of glints lost when the whole party faints (rounded down). cap 0 = no ceiling. */
+const WIPE={share:.5,cap:0};
+/* HEAL: HP regained outside battle, in percent of max HP per hour. A creature that fainted is Worn out
+   and sits out fights until it is back to ready (a share of max HP). */
+const HEAL={awake:10,sleep:25,bed:40,ready:.25};
+/* ITEMS: supplies held in S.inv like the Coax Charm.
+   heal: share of max HP restored · cure: clears battle afflictions (never Hungry, Tired or Sulky) ·
+   revive: brings a fainted / Worn out creature back at that share · out: usable outside battle ·
+   r: sold only once that region is open. */
+const ITEMS={
+ salve:{n:'Fen Salve',i:'🌿',heal:.3,out:true,price:15,d:'Restores 30% of max HP. Smells of mint and wet moss.'},
+ tonic:{n:'Hearth Tonic',i:'🧪',heal:.6,out:true,price:35,d:'Restores 60% of max HP. Warm, thick, faintly smug.'},
+ drop:{n:'Clearwater Drop',i:'💧',cure:true,price:18,d:'In battle: clears bleeding, sleep, binds, seals and every other affliction. Food and rest still fix hunger and moods.'},
+ wick:{n:'Ember Wick',i:'🕯️',revive:.4,out:true,price:60,d:'Brings a fainted creature back at 40% HP. In battle, only on one waiting on the bench.'},
+ draught:{n:'Lantern Draught',i:'✨',heal:1,cure:true,revive:1,out:true,price:90,r:'candlecoast',d:'Full HP, every affliction cleared. Bottled late sunlight.'}
+};
+const ITEM_CAP=3;     // items per fight, wild and boss alike
+const ITEM_DROP=.1;   // chance a wild win also drops a Fen Salve
+/* GILDED: the boss reward charm. Works like the Coax Charm with a far better rate, and on creatures the Coax
+   Charm can't reach. Chance = base + share of HP missing × hp (+ .1 if it is not above your level), clamped to [min,max].
+   One is awarded the first time each region's boss falls. Not sold. */
+const GILDED={base:.55,hp:.4,min:.5,max:.98};
 /* ============ state ============ */
 const KEY='gloamlings.v1';  // storage key stays put; the save's own version is S.v
 const SAVE_V=5;
@@ -1759,10 +1802,11 @@ function learnMove(c,k){if(!MV[k]||c.learned.includes(k))return false;c.learned.
 const DRAIN={party:{rate:.8,floor:20},den:{rate:.5,floor:35}};
 function tick(c,dt){evoAway(c);const d=S.party.includes(c.id)||c.id===S.active?DRAIN.party:DRAIN.den,rate=d.rate,fl=d.floor;
   const dn=(v,amt)=>Math.max(Math.min(fl,v),v-amt*dt*rate);/* drains toward the floor, never lifts a value already below it */
-  if(c.sleeping){const zr=S.bed?36:24;evoSlept(c,Math.min(dt,Math.max(0,100-c.energy)/zr));c.energy=Math.min(100,c.energy+zr*dt);c.belly=dn(c.belly,2.5);c.joy=dn(c.joy,1);if(c.energy>=100)c.sleeping=false}
+  if(c.sleeping){const zr=S.bed?36:24;evoSlept(c,Math.min(dt,Math.max(0,100-c.energy)/zr));c.energy=Math.min(100,c.energy+zr*dt);c.belly=dn(c.belly,2.5);c.joy=dn(c.joy,1);if(c.energy>=100&&hpOf(c)>=1)c.sleeping=false}
   else{c.belly=dn(c.belly,6);c.joy=dn(c.joy,4);c.energy=dn(c.energy,3)}
+  hpRegen(c,dt);
   if(Math.min(c.belly,c.joy)<12)c.bond=Math.max(0,c.bond-.4*dt)}
-function catchUp(){const now=Date.now();const dt=clamp((now-S.last)/3.6e6,0,72);if(dt>0.001){for(const c of S.crea){const was=c.sleeping;tick(c,dt,c.id===S.active)}}S.last=now}
+function catchUp(){const now=Date.now();const dt=clamp((now-S.last)/3.6e6,0,72);if(dt>0.001){for(const c of S.crea){const was=c.sleeping;tick(c,dt,c.id===S.active)}}S.last=now;fightLeftOpen()}
 function moodOf(c){const m=Math.min(c.belly,c.joy,c.energy);
   if(c.sleeping)return {k:'sleep',label:'Asleep',mult:1};
   if(m<15)return {k:'sad',label:'Sulking',mult:.8};
@@ -1863,7 +1907,7 @@ function condRow(c,cd,L,lvOk,bdOk){const t=evT(c),N=cd.need,f1=x=>Math.floor(x*1
    case 'night':return [(N===1?'A level-up':N+' level-ups')+' after dark, at level '+L+' or above',t.night+' so far',t.night>=N,t.night>=1];
    case 'luck':return ['Something unpredictable, after a win','not yet',t.luck>=1,lvOk&&bdOk];
    case 'away':{const d=awayDays(c);return [N+' days in a row left alone in the Den',f1(d)+' days at best',d>=N,d>=1]}
-   case 'homeb':{const h=regionName(homeRegion(SP[c.sp].sc));return [N+' battles in '+h+', its home ground, with it in the party',t.homeB+' so far',t.homeB>=N,t.homeB>=1]}
+   case 'homeb':{const h=regionName(homeRegion(SP[c.sp].sc));return [N+' wins in '+h+', its home ground, with it in the party',t.homeB+' so far',t.homeB>=N,t.homeB>=1]}
    case 'roam':{const ks=Object.keys(t.roam),n=ks.length;return ['Wild encounters in '+N+' different regions, with it in the party'+(n&&n<N?' (so far: '+ks.map(regionName).join(', ')+')':''),n+' so far',n>=N,n>=1]}
    case 'light':{const ok=!!c.favKnown,day=isDaylight();return ['Its favourite food found, then evolve in daylight (8 am to 5 pm)',!ok?'favourite unknown':day?'':'wait for daylight',ok&&day,ok]}
   }
@@ -1901,14 +1945,72 @@ function evoWon(c){const t=evT(c),sp=SP[c.sp];t.wins++;const cd=sp&&sp.evo&&evCo
   if(cd&&cd.k==='luck'&&!t.luck&&c.lv>=(sp.evoLv||MAX_LV)&&c.bond>=(sp.evoBond||0)&&Math.random()<1/cd.need)t.luck=1}
 function evoCared(c){const t=evT(c),d=dayNum(todayKey());if(t.careDay===d)return;t.care=t.careDay===d-1?t.care+1:1;t.careDay=d;t.careBest=Math.max(t.careBest,t.care)}
 function evoLevelled(c){const sp=SP[c.sp];if(sp&&sp.evo&&isNight()&&c.lv>=(sp.evoLv||MAX_LV))evT(c).night++}
-/* A battle fought to the end (won or lost) in region rid: party members whose home it is count one (Ancestral).
-   Fleeing doesn't count, so a battle can't be farmed by running from it. */
+/* A battle won in region rid: party members whose home it is count one (Ancestral). Called from victory only:
+   losses and fleeing don't count, so it can't be farmed by losing (battle stakes, 2026-12-03). */
 function evoBattled(party,rid){for(const c of party){if(!c)continue;const sp=SP[c.sp],cd=sp&&sp.evo&&evCond(sp);if(cd&&cd.k==='homeb'&&homeRegion(sp.sc)===rid)evT(c).homeB++}}
 /* A wild encounter in region rid: every party member notes the region (Wild). */
 function evoEncounter(party,rid){if(!rid)return;for(const c of party){if(!c)continue;const sp=SP[c.sp],cd=sp&&sp.evo&&evCond(sp);if(cd&&cd.k==='roam')evT(c).roam[rid]=1}}
 /* called from tick: while in the party or at home, close any Den stretch and restart the clock */
 function evoAway(c){if(!atHome(c))return;const t=evT(c),now=Date.now();t.awayBest=Math.max(t.awayBest,(now-t.home)/864e5);t.home=now}
 function evoReset(c){c.ev=evNew()}
+/* ============ battle stakes: lasting HP, faint costs, wipes, items ============
+   Numbers are in data/stakes.js. A creature keeps its HP between fights as a share of its max (c.hpf, 0 to 1),
+   so a level-up or evolution never breaks it. c.worn is set when it faints and cleared once it is back to
+   HEAL.ready; a Worn out creature sits out fights, like a sleeping one. */
+function hpOf(c){if(typeof c.hpf!=='number'||!(c.hpf>=0))c.hpf=1;return c.hpf}
+const wornOut=c=>!!c.worn;
+const canFight=c=>!c.sleeping&&!wornOut(c);
+function hpRate(c){return c.sleeping?(S.bed?HEAL.bed:HEAL.sleep):HEAL.awake}
+/* called from tick: HP comes back over real time; a Worn out creature is fit again at HEAL.ready */
+function hpRegen(c,dt){const h=hpOf(c);if(h<1)c.hpf=Math.min(1,h+hpRate(c)/100*dt);if(c.worn&&c.hpf>=HEAL.ready)delete c.worn}
+/* HP right now, counting time since the last tick (S.last), for display */
+function hpNow(c){const h=hpOf(c);return h>=1?1:Math.min(1,h+hpRate(c)/100*Math.max(0,Date.now()-S.last)/3.6e6)}
+/* one line under the HP bar: how long until fit to fight or fully healed */
+function hpNote(c){const h=hpNow(c),r=hpRate(c)/100/3.6e6;if(h>=1)return '';
+  if(c.worn&&h<HEAL.ready)return `🩹 Worn out: fit to fight in ${timeLeft((HEAL.ready-h)/r)}${c.sleeping?'':' (faster asleep)'}`;
+  return `Fully healed in ${timeLeft((1-h)/r)}${c.sleeping?' while it sleeps':''}`}
+function hpBar(c){const h=hpNow(c),n=hpNote(c);return bar('HP',h*100,c.worn?'low':'')+(n?`<div class="muted" style="font-size:12.5px;padding-left:2px">${n}</div>`:'')}
+/* ---- faint costs ---- */
+function faintCost(c){const m=FAINT.sc[SP[c.sp].sc]||{joy:1,energy:1,bond:1},b=FAINT.base;
+  c.joy=Math.max(0,c.joy-b.joy*m.joy);c.energy=Math.max(0,c.energy-b.energy*m.energy);c.bond=Math.max(0,c.bond-b.bond*m.bond);
+  const worst=Object.keys(m).reduce((a,k)=>m[k]>m[a]?k:a,'joy');return FAINT_LINE[worst].replace('{n}',c.name)}
+/* ---- end of a fight: write every party member's HP back, clear the fight-in-progress flag ---- */
+function stakesEnd(){if(!B)return;for(const bp of B.party){const c=byId(bp.ref.id);if(!c)continue;
+    if(bp.fainted||bp.hp<=0){c.hpf=0;c.worn=true}else{c.hpf=clamp(bp.hp/bp.maxHp,0,1);delete c.worn}}
+  delete S.fight}
+function wipeCost(){const g=Math.floor(S.glints*WIPE.share),lost=WIPE.cap?Math.min(WIPE.cap,g):g;S.glints-=lost;return lost}
+/* A fight left open (the app closed mid-fight): a wild one counts as fled, a boss one as a wipe,
+   since boss fights can't be run from. Runs from catchUp, only while no fight is on screen. */
+function fightLeftOpen(){const f=S.fight;if(!f||B)return;delete S.fight;
+  if(f.kind!=='boss'){toast('You slipped away from that fight while nobody was looking.');return}
+  for(const id of f.party||[]){const c=byId(id);if(c){c.hpf=0;c.worn=true}}
+  const lost=wipeCost();S.stats.losses=(S.stats.losses||0)+1;S.silasNote='You walked out of a trial. The trial counted it as a loss. So did I: '+lost+' glints.';
+  toast('That trial counts as lost: -'+lost+' glints.')}
+/* ---- items ---- */
+function itemHeld(){return Object.keys(ITEMS).filter(k=>(S.inv[k]||0)>0)}
+/* can item k do anything for battle fighter b right now? (b.fainted: only revives; benched only for revives) */
+function itemFitsB(k,b,active){const it=ITEMS[k];
+  if(b.fainted)return !!it.revive&&!active;
+  return !!((it.heal&&b.hp<b.maxHp)||(it.cure&&stBad(b).length))}
+async function useItemB(k,i){const it=ITEMS[k],b=B.party[i];S.inv[k]--;B.items=(B.items||0)+1;SFX.buff();
+  await say(`You use a ${it.n} on ${b.name}.`,700);
+  if(b.fainted){b.fainted=false;b.hp=Math.max(1,Math.round(b.maxHp*it.revive));await say(`${b.name} is back on its feet.`,800);return}
+  if(it.heal&&b.hp<b.maxHp){const h=Math.min(b.maxHp-b.hp,Math.round(b.maxHp*it.heal));b.hp+=h;if(b===cur()){floatDmg('me','+'+h);paintHud()}await say(`${b.name} recovers ${h} HP.`,650)}
+  if(it.cure&&stBad(b).length){b.sts=b.sts.filter(s=>!stBad(b).includes(s));if(b===cur())paintHud();await say(`${b.name} shakes everything off.`,650)}}
+/* outside battle: heal, or revive a Worn out creature. Returns a toast line, or '' when it would do nothing. */
+function itemFitsOut(k,c){const it=ITEMS[k];if(!it.out)return false;if(c.worn)return !!(it.revive||it.heal);return !!it.heal&&hpOf(c)<1}
+function useItemOut(k,c){const it=ITEMS[k];if(!(S.inv[k]>0)||!itemFitsOut(k,c))return '';S.inv[k]--;
+  let h=hpOf(c);if(c.worn&&it.revive)h=Math.max(h,it.revive);if(it.heal)h+=it.heal;c.hpf=Math.min(1,h);if(c.hpf>=HEAL.ready)delete c.worn;
+  return `${c.name}: ${c.worn?'still worn out':Math.round(c.hpf*100)+'% HP'}.`}
+/* item picker sheet for one creature outside battle */
+function healSheet(c,after){const ks=itemHeld().filter(k=>ITEMS[k].out);
+  const el=openSheet(`<h3>Heal ${esc(c.name)}</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">${Math.round(hpNow(c)*100)}% HP${c.worn?' · Worn out':''}. Rest heals for free, just slower.</p>
+   ${ks.length?`<div class="list">${ks.map(k=>{const it=ITEMS[k],ok=itemFitsOut(k,c);return `<button class="item" data-it="${k}" ${ok?'':'disabled'}><span class="ic">${it.i}</span><span class="grow"><div class="nm">${it.n}</div><div class="ds">${it.d}</div></span><span class="ct">×${S.inv[k]}</span></button>`}).join('')}</div>`:'<p class="muted">No healing supplies. The Shop sells them, under Supplies.</p>'}
+   <div style="height:12px"></div><button class="btn" style="width:100%" data-close>Close</button>`,after);
+  el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}const b=e.target.closest('[data-it]');if(!b||b.disabled)return;
+    catchUp();const r=useItemOut(b.dataset.it,c);if(r){SFX.buff();toast(r);save()}el.close()})}
+/* ---- Gilded Charm: the boss reward ---- */
+function gildedChance(f,p){return clamp(GILDED.base+(1-f.hp/f.maxHp)*GILDED.hp+(f.lv<=p.lv?.1:0),GILDED.min,GILDED.max)}
 /* ============ Silas lines ============ */
 const SIL={
  hungry:["It's hungry. It has not said so, but it's looking at your pockets.","Belly's low. I'd say something clever, but food first.","Feed it. Moral support only goes so far on an empty stomach."],
@@ -1982,7 +2084,7 @@ function renderHome(m){
   paintHome(true);
 }
 /* ---- party strip: everyone in the party at a glance; tap one to care for it ---- */
-function careState(c){if(c.sleeping)return {i:'💤',l:'Asleep',k:'rest'};if(canEvolve(c))return {i:'✨',l:'Can evolve',k:'good'};const md=moodOf(c);
+function careState(c){if(c.worn&&!c.sleeping)return {i:'🩹',l:'Worn out',k:'bad'};if(c.sleeping)return {i:'💤',l:c.worn?'Asleep, worn out':'Asleep',k:'rest'};if(canEvolve(c))return {i:'✨',l:'Can evolve',k:'good'};const md=moodOf(c);
   return md.k==='sad'?{i:'⚠',l:md.label,k:'bad'}:{i:'',l:md.label,k:md.k==='happy'?'good':''}}
 function miniBar(v){return `<i class="${v<25?'low':v<50?'mid':''}"><b style="width:${Math.round(v)}%"></b></i>`}
 function stripMembers(){const ids=S.party.slice();if(S.active&&!ids.includes(S.active))ids.push(S.active);return ids.map(byId).filter(Boolean)}
@@ -1995,7 +2097,7 @@ function paintStrip(){const el=$('#pstrip');if(!el)return;
 function bar(label,v,cls=''){const lv=v<25?'low':v<50?'mid':'';return `<div class="meter"><span>${label}</span><div class="bar ${cls||lv}"><i style="width:${Math.round(v)}%"></i></div><span class="mono muted">${Math.round(v)}</span></div>`}
 function paintMeters(c){const el=$('#meters');if(!el)return;let en=c.energy,note='';
   if(c.sleeping){const rate=S.bed?36:24;en=Math.min(100,c.energy+rate*Math.max(0,Date.now()-S.last)/3.6e6);note=`<div class="muted" style="font-size:12.5px;padding-left:2px">💤 Resting${S.bed?' in the Cosy Bed':''}: fully rested in ${en>=99.5?'a moment':timeLeft((100-en)/rate*3.6e6)}</div>`}
-  el.innerHTML=bar('Belly'+guideQ('care','meters'),c.belly)+bar('Joy',c.joy)+bar('Energy',en,c.sleeping?'rest':'')+note+`<div style="height:1px;background:var(--line)"></div>`+bar('Bond'+guideQ('bond','bond'),c.bond,'bond')+bar('XP',c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100,'xp')}
+  el.innerHTML=bar('Belly'+guideQ('care','meters'),c.belly)+bar('Joy',c.joy)+bar('Energy',en,c.sleeping?'rest':'')+note+hpBar(c)+`<div style="height:1px;background:var(--line)"></div>`+bar('Bond'+guideQ('bond','bond'),c.bond,'bond')+bar('XP',c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100,'xp')}
 let tmpMood=null,tmpUntil=0;
 function vizMood(c){if(c.sleeping)return 'sleep';if(tmpMood&&Date.now()<tmpUntil)return tmpMood;const md=moodOf(c);if(md.label==='Sulking')return 'sulky';if(canEvolve(c))return 'excited';if(md.label==='Radiant'&&c.bond>=70)return 'smug';return md.k}
 function setTemp(m,ms){tmpMood=m;tmpUntil=Date.now()+ms;petKey='';paintHome();setTimeout(()=>{if(Date.now()>=tmpUntil){petKey='';paintHome()}},ms+80)}
@@ -2031,18 +2133,21 @@ function feed(k,c=act()){if(c.belly>=96){if(onHome(c))setSilas(c.name+' is full.
   const msg=feedOne(c,k);SFX.eat();toast(msg);save();
   if(onHome(c)){hearts(3);hop();setSilas(msg);paintHome();setTemp('eating',2400)}else paintHome();checkMedals()}
 function petOne(c){if(c.sleeping)return false;c.joy=Math.min(100,c.joy+2);c.bond=Math.min(100,c.bond+.25);return true}
-function toggleRest(c=act()){if(c.sleeping){c.sleeping=false;c.wokeAt=Date.now();toast(c.name+' woke up, unimpressed.')}else{if(c.energy>=98){toast(c.name+' is wide awake.');if(onHome(c))setSilas('It is not tired. Trying to put it to bed anyway is brave of you.');return}c.sleeping=true;delete c.wokeAt;SFX.pet();toast(c.name+' curls up.')}save();petKey='';paintHome(true)}
+function toggleRest(c=act()){if(c.sleeping){c.sleeping=false;c.wokeAt=Date.now();toast(c.name+' woke up, unimpressed.')}else{if(c.energy>=98&&hpOf(c)>=1){toast(c.name+' is wide awake.');if(onHome(c))setSilas('It is not tired. Trying to put it to bed anyway is brave of you.');return}c.sleeping=true;delete c.wokeAt;SFX.pet();toast(c.name+' curls up.')}save();petKey='';paintHome(true)}
 
 /* ---- care for the whole party in one go ---- */
-function careParty(){const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(c=>!c.sleeping),hungry=awake.filter(c=>c.belly<96);
+function careParty(){const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(c=>!c.sleeping),hungry=awake.filter(c=>c.belly<96),restable=awake.filter(c=>c.energy<98||hpOf(c)<1);
   const items=Object.keys(FOOD).filter(k=>(S.inv[k]||0)>0);
   const el=openSheet(`<h3>Care for the party</h3>
-   <div class="list" style="margin-bottom:12px">${ps.map(c=>{const w=careState(c);return `<div class="item"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':moodOf(c).k)}</span><span class="grow"><div class="nm">${esc(c.name)} <span class="pw ${w.k}" style="font-size:12px">${w.i?w.i+' ':''}${w.l}</span></div><div class="ds mono">Belly ${Math.round(c.belly)} · Joy ${Math.round(c.joy)} · Energy ${Math.round(c.energy)}</div></span></div>`}).join('')}</div>
+   <div class="list" style="margin-bottom:12px">${ps.map(c=>{const w=careState(c);return `<div class="item"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':moodOf(c).k)}</span><span class="grow"><div class="nm">${esc(c.name)} <span class="pw ${w.k}" style="font-size:12px">${w.i?w.i+' ':''}${w.l}</span></div><div class="ds mono">HP ${Math.round(hpNow(c)*100)}% · Belly ${Math.round(c.belly)} · Joy ${Math.round(c.joy)} · Energy ${Math.round(c.energy)}</div></span>${hpNow(c)<1?`<button class="btn sm" data-heal="${c.id}">Heal</button>`:''}</div>`}).join('')}</div>
    <button class="btn pri" style="width:100%" data-petall ${awake.length?'':'disabled'}>${ICON.play}Pet everyone awake (${awake.length})</button>
+   <button class="btn" style="width:100%;margin-top:8px" data-restall ${restable.length?'':'disabled'}>${ICON.rest}Rest the party (${restable.length} hurt or tired)</button>
    <h3 style="font-size:16px;margin:14px 0 8px">Feed everyone</h3>
    ${!hungry.length?`<p class="muted">Nobody awake is hungry.</p>`:items.length?`<p class="muted" style="margin:0 0 8px;font-size:13px">One each for the ${hungry.length} hungry, hungriest first.</p><div class="list">${foodGroupHtml(items,k=>{const f=FOOD[k],n=Math.min(S.inv[k],hungry.length),bad=hungry.filter(c=>['dislike','poison'].includes(knownTaste(c.sp,k))).length;return `<button class="item" data-feedall="${k}"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${f.n}</div><div class="ds">Feeds ${n} of ${hungry.length}${bad?` · <span class="taste-warn">${bad} won’t like it</span>`:''}</div></span><span class="ct">×${S.inv[k]}</span></button>`})}</div>`:`<p class="muted">The pantry is empty. The Shop sells food.</p>`}
    <div style="height:12px"></div><button class="btn" style="width:100%" data-close>Close</button>`);
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}
+    const hb=e.target.closest('[data-heal]');if(hb){const c=byId(hb.dataset.heal);el.close();if(c)healSheet(c,()=>{paintHome();careParty()});return}
+    if(e.target.closest('[data-restall]')){restable.forEach(c=>{c.sleeping=true;delete c.wokeAt});SFX.pet();toast(restable.length===1?restable[0].name+' curls up.':`All ${restable.length} curl up.`);save();el.close();petKey='';paintHome(true);return}
     if(e.target.closest('[data-petall]')){const n=ps.filter(petOne).length;SFX.pet();if(view==='home'&&act()&&!act().sleeping){hearts(2);hop()}toast(n===1?'Petted.':`Petted all ${n}. Nobody was left out.`);save();el.close();paintHome();return}
     const b=e.target.closest('[data-feedall]');if(b){const k=b.dataset.feedall;let n=0;for(const c of hungry.slice().sort((a,b)=>a.belly-b.belly))if(feedOne(c,k))n++;
       SFX.eat();if(view==='home'&&hungry.includes(act())){hearts(3);hop()}toast(n?`Fed ${n} with ${FOOD[k].n}.${n<hungry.length?' Ran out before everyone ate.':''}`:'Nobody ate.');save();el.close();paintHome();checkMedals()}})}
@@ -2053,7 +2158,7 @@ function careParty(){const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(
 async function evolve(){const c=act(),from=c.sp,to=SP[from].evo;ac();
   const el=document.createElement('div');el.className='ov';el.innerHTML=`<div class="in center"><h3 id="et">Something is happening.</h3><div class="big-sprite" id="es">${draw(from,'ok')}</div></div>`;$('#layer').appendChild(el);
   SFX.evo();await sleep(700);$('#es',el).classList.add('flash');await sleep(550);
-  c.sp=to;ensureMoves(c);evoReset(c);S.owned[to]=1;S.seen[to]=1;c.name=(c.name===SP[from].n)?SP[to].n:c.name;S.stats.evolves++;c.joy=100;c.belly=Math.max(c.belly,70);c.energy=Math.max(c.energy,60);
+  c.sp=to;ensureMoves(c);evoReset(c);S.owned[to]=1;S.seen[to]=1;c.name=(c.name===SP[from].n)?SP[to].n:c.name;S.stats.evolves++;c.hpf=1;delete c.worn;c.joy=100;c.belly=Math.max(c.belly,70);c.energy=Math.max(c.energy,60);
   $('#es',el).innerHTML=draw(to,'happy');$('#et',el).textContent=`${esc(SP[from].n)} became ${SP[to].n}!`;
   $('.in',el).insertAdjacentHTML('beforeend',`<p>${SP[to].lore}</p><button class="btn pri" id="done">Marvellous</button>`);$('#done',el).onclick=()=>{el.remove();petKey='';paintHome(true);checkMedals()};
   setSilas('Evolved. I took notes. Several were about me.');save()}
@@ -2074,7 +2179,7 @@ function hatchEgg(id){const e=(S.eggs||[]).find(x=>x.id===id);if(!e||e.at>Date.n
 function renderDen(m){
   m.innerHTML=`<div class="sectionh"><h2>Den</h2><span class="muted">${S.crea.length} Gloamling${S.crea.length===1?'':'s'} · party ${S.party.length}/3</span></div><div class="row" style="justify-content:space-between;gap:10px;margin:-4px 0 12px"><p class="muted" style="margin:0">Tap a creature to care for or manage it.</p><button class="btn sm" id="editParty">Edit party</button></div><div id="eggs"></div><div class="grid" id="dg"></div>`;paintEggs();$('#eggs').onclick=e=>{const b=e.target.closest('[data-egg2]');if(b&&!b.disabled)hatchEgg(b.dataset.egg2)};
   $('#editParty').onclick=()=>{ac();partyEditor()};
-  const g=$('#dg');g.innerHTML=S.crea.map(c=>{const md=moodOf(c),sp=SP[c.sp],pi=S.party.indexOf(c.id);return `<div class="cc ${c.id===S.active?'active':''}" data-open="${c.id}" role="button" tabindex="0">${pi>=0?`<span class="pbadge">${pi===0?'Lead':'Party '+(pi+1)}</span>`:''}<div class="sp">${draw(c.sp,md.k==='sleep'?'sleep':'ok')}</div><div class="nm">${esc(c.name)}</div><div class="row" style="gap:6px">${scTag(sp.sc)}<span class="mt mono">Lv ${c.lv}</span></div><div class="mt">${md.label}${c.id===S.active?' · at home':''}</div></div>`}).join('');
+  const g=$('#dg');g.innerHTML=S.crea.map(c=>{const md=moodOf(c),sp=SP[c.sp],pi=S.party.indexOf(c.id);return `<div class="cc ${c.id===S.active?'active':''}" data-open="${c.id}" role="button" tabindex="0">${pi>=0?`<span class="pbadge">${pi===0?'Lead':'Party '+(pi+1)}</span>`:''}<div class="sp">${draw(c.sp,md.k==='sleep'?'sleep':'ok')}</div><div class="nm">${esc(c.name)}</div><div class="row" style="gap:6px">${scTag(sp.sc)}<span class="mt mono">Lv ${c.lv}</span></div><div class="mt">${c.worn?'🩹 Worn out':md.label}${c.id===S.active?' · at home':''}</div></div>`}).join('');
   g.onclick=e=>{const o=e.target.closest('[data-open]');if(o)denDetail(o.dataset.open)};
   g.onkeydown=e=>{if(e.key==='Enter'){const o=e.target.closest('[data-open]');if(o&&e.target===o)denDetail(o.dataset.open)}}}
 /* ---- party rules (1 to 3, slot order sets the lead) ---- */
@@ -2087,11 +2192,11 @@ function partyEditor(){let picking=false;const el=openSheet('<div id="pe"></div>
   const KS=[['hp','HP'],['atk','Atk'],['def','Def'],['spd','Spd']];
   function paint(){const box=$('#pe',el),ps=S.party.map(byId).filter(Boolean);
     if(picking){const pool=S.crea.filter(c=>!S.party.includes(c.id)).sort((a,b)=>b.lv-a.lv);
-      box.innerHTML=`<h3>Add to party</h3>${pool.length?`<div class="list">${pool.map(c=>{const sp=SP[c.sp];return `<button class="item" data-add="${c.id}"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':'ok')}</span><span class="grow"><div class="nm">${esc(c.name)} ${scTag(sp.sc)}</div><div class="ds mono">${c.sleeping?'Asleep · ':''}Lv ${c.lv} · ${KS.map(([k,l])=>l+' '+stat(c.sp,c.lv,k)).join(' · ')}</div></span></button>`}).join('')}</div>`:'<p class="muted">Everyone you have is already in the party.</p>'}<div style="height:12px"></div><button class="btn" style="width:100%" data-back>Back</button>`;return}
+      box.innerHTML=`<h3>Add to party</h3>${pool.length?`<div class="list">${pool.map(c=>{const sp=SP[c.sp];return `<button class="item" data-add="${c.id}"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':'ok')}</span><span class="grow"><div class="nm">${esc(c.name)} ${scTag(sp.sc)}</div><div class="ds mono">${c.sleeping?'Asleep · ':''}${c.worn?'Worn out · ':''}Lv ${c.lv} · ${KS.map(([k,l])=>l+' '+stat(c.sp,c.lv,k)).join(' · ')}</div></span></button>`}).join('')}</div>`:'<p class="muted">Everyone you have is already in the party.</p>'}<div style="height:12px"></div><button class="btn" style="width:100%" data-back>Back</button>`;return}
     const best={};for(const[k]of KS)best[k]=Math.max(...ps.map(c=>stat(c.sp,c.lv,k)));
     box.innerHTML=`<h3>Party</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">Up to three. Slot 1 leads every fight; the rest follow in order. Highest stat in each column is marked. Sleeping creatures sit fights out; one woken for a fight starts groggy.</p>
      <div class="pslots">${[0,1,2].map(i=>{const c=ps[i];if(!c)return `<div class="pslot empty"><span class="slot mono">Slot ${i+1}</span><button class="btn sm" data-pick ${S.crea.length>ps.length?'':'disabled'}>+ Add</button></div>`;
-       const sp=SP[c.sp],md=moodOf(c);return `<div class="pslot"><div class="row" style="gap:10px;align-items:center;flex-wrap:nowrap"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':md.k)}</span><span class="grow" style="min-width:0"><span class="slot mono">${i===0?'Lead':'Slot '+(i+1)}</span><div class="nm">${esc(c.name)}</div><div class="row" style="gap:6px">${scTag(sp.sc)}<span class="mt mono">Lv ${c.lv}</span><span class="mt">${c.sleeping?'Asleep · sits out fights':md.label}</span>${c.sleeping?`<button class="btn sm" data-wake="${c.id}" aria-label="Wake ${esc(c.name)}">Wake</button>`:''}</div></span>
+       const sp=SP[c.sp],md=moodOf(c);return `<div class="pslot"><div class="row" style="gap:10px;align-items:center;flex-wrap:nowrap"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':md.k)}</span><span class="grow" style="min-width:0"><span class="slot mono">${i===0?'Lead':'Slot '+(i+1)}</span><div class="nm">${esc(c.name)}</div><div class="row" style="gap:6px">${scTag(sp.sc)}<span class="mt mono">Lv ${c.lv}</span><span class="mt">${c.sleeping?'Asleep · sits out fights':c.worn?'Worn out · sits out fights':md.label}</span>${c.sleeping?`<button class="btn sm" data-wake="${c.id}" aria-label="Wake ${esc(c.name)}">Wake</button>`:''}</div></span>
          <span class="pctl"><button class="btn sm ghost" data-up="${c.id}" aria-label="Move ${esc(c.name)} up" ${i===0?'disabled':''}>↑</button><button class="btn sm ghost" data-dn="${c.id}" aria-label="Move ${esc(c.name)} down" ${i===ps.length-1?'disabled':''}>↓</button><button class="btn sm ghost" data-rm="${c.id}" aria-label="Remove ${esc(c.name)}" ${ps.length<=1?'disabled':''}>✕</button></span></div>
          <div class="stat4 sm">${KS.map(([k,l])=>{const v=stat(c.sp,c.lv,k);return `<div class="${ps.length>1&&v===best[k]?'top':''}"><b>${v}</b><span>${l}</span></div>`}).join('')}</div>
          <div class="row" style="gap:5px">${ensureMoves(c).moves.map(k=>mvTag(k,c)).join('')}</div></div>`}).join('')}</div>
@@ -2105,10 +2210,10 @@ function partyEditor(){let picking=false;const el=openSheet('<div id="pe"></div>
     if(b=t('data-dn')){partyMove(b.dataset.dn,1);SFX.tap();save();paint()}});
   paint()}
 function denDetail(id){const c=byId(id);if(!c)return;const sp=SP[c.sp],md=moodOf(c);const ms=ensureMoves(c).moves,inP=S.party.includes(c.id);
-  const el=openSheet(`<div class="big-sprite" style="width:min(48%,190px)">${draw(c.sp,md.k)}</div><h3 class="center" style="margin-top:6px">${esc(c.name)}</h3><div class="center muted" style="margin-bottom:10px">${sp.n} · Lv ${c.lv} · ${md.label}${inP?' · '+(S.party[0]===c.id?'party lead':'in party'):''}</div>
+  const el=openSheet(`<div class="big-sprite" style="width:min(48%,190px)">${draw(c.sp,md.k)}</div><h3 class="center" style="margin-top:6px">${esc(c.name)}</h3><div class="center muted" style="margin-bottom:10px">${sp.n} · Lv ${c.lv} · ${c.worn?"Worn out":md.label}${inP?' · '+(S.party[0]===c.id?'party lead':'in party'):''}</div>
    <div class="stat4"><div><b>${stat(c.sp,c.lv,'hp')}</b><span>HP</span></div><div><b>${stat(c.sp,c.lv,'atk')}</b><span>Atk</span></div><div><b>${stat(c.sp,c.lv,'def')}</b><span>Def</span></div><div><b>${stat(c.sp,c.lv,'spd')}</b><span>Spd</span></div></div>
-   <div class="meters" style="margin:12px 0">${bar('Belly',c.belly)}${bar('Joy',c.joy)}${bar('Energy',c.energy,c.sleeping?'rest':'')}${bar('Bond',c.bond,'bond')}</div>
-   <div class="acts" style="margin-bottom:12px"><button class="btn" data-cf>${ICON.feed}Feed</button><button class="btn" data-cp>${ICON.play}Pet</button><button class="btn" data-cr>${ICON.rest}${c.sleeping?'Wake':'Rest'}</button></div>
+   <div class="meters" style="margin:12px 0">${hpBar(c)}${bar('Belly',c.belly)}${bar('Joy',c.joy)}${bar('Energy',c.energy,c.sleeping?'rest':'')}${bar('Bond',c.bond,'bond')}</div>
+   <div class="acts" style="margin-bottom:12px"><button class="btn" data-cf>${ICON.feed}Feed</button><button class="btn" data-cp>${ICON.play}Pet</button><button class="btn" data-cr>${ICON.rest}${c.sleeping?'Wake':'Rest'}</button><button class="btn" data-ch ${hpNow(c)<1?'':'disabled'}><span aria-hidden="true" style="font-size:20px;line-height:22px">🌿</span>Heal</button></div>
    <div class="row" style="gap:6px;margin-bottom:10px;align-items:center">${ms.map(k=>mvTag(k,c)).join('')}<button class="btn sm" data-mvs style="margin-left:auto">Moves ${c.learned.length>4?`(${c.learned.length})`:''}${c.newMv&&c.newMv.length?' · new':''}</button></div>
    ${evoBlock(c)}
    <p class="muted" style="font-size:13px;margin:0 0 6px">${sp.lore}</p><p class="muted" style="font-size:13px;margin:0 0 12px">${c.favKnown?'Favourite food: '+FOOD[c.fav].n+'.':'Favourite food: still a mystery. Try a few.'}</p>
@@ -2120,6 +2225,7 @@ function denDetail(id){const c=byId(id);if(!c)return;const sp=SP[c.sp],md=moodOf
     if(e.target.closest('[data-cp]')){ac();if(!petOne(c)){toast('Let it sleep.');return}SFX.pet();save();again();return}
     if(e.target.closest('[data-mvs]')){ac();el.remove();movePicker(c,()=>denDetail(id));return}
     if(e.target.closest('[data-cr]')){ac();toggleRest(c);again();return}
+    if(e.target.closest('[data-ch]')){ac();el.remove();healSheet(c,()=>{if(view==='den')renderDen($('#view'));denDetail(id)});return}
     if(e.target.closest('[data-pt]')){if(inP?partyRemove(id):partyAdd(id)){SFX.tap();save();again()}return}
     if(e.target.closest('[data-v]')){S.active=id;save();el.close();toast(c.name+(inP?' is home.':' is visiting home.'));route('home');return}
     const r=e.target.closest('[data-rn]');if(r){el.close();renameDlg(r.dataset.rn)}
@@ -2151,9 +2257,11 @@ function renderShop(m){
   const rows=`<div class="fgh">Staples</div>${Object.keys(FOOD).filter(k=>!FOOD[k].r).map(row).join('')}${markets.map(([n,ks])=>`<div class="fgh">${esc(n)} market</div>${ks.map(row).join('')}`).join('')}<div class="fgh">Supplies</div>`;
   m.innerHTML=`<div class="sectionh"><h2>Shop</h2><span class="muted">The stall keeper is a heron. It sighs a lot.</span></div>
    <div class="list">${rows}
+   ${Object.keys(ITEMS).filter(k=>!ITEMS[k].r||regionOpenById(ITEMS[k].r)).map(k=>{const it=ITEMS[k];return `<div class="item"><span class="ic">${it.i}</span><span class="grow"><div class="nm">${it.n}</div><div class="ds">${it.d}</div></span><span class="mono muted">×${S.inv[k]||0}</span><button class="btn sm" data-buy="${k}" ${S.glints<it.price?'disabled':''}><i class="glint"></i>${it.price}</button></div>`}).join('')}
    <div class="item"><span class="ic">🧿</span><span class="grow"><div class="nm">Coax Charm</div><div class="ds">Used in a wild encounter. Works best on tired creatures.</div></span><span class="mono muted">×${S.inv.charm||0}</span><button class="btn sm" data-buy="charm" ${S.glints<25?'disabled':''}><i class="glint"></i>25</button></div>
-   <div class="item"><span class="ic">🛏️</span><span class="grow"><div class="nm">Cosy Bed</div><div class="ds">Rest restores energy half again as fast. Permanent.</div></span>${S.bed?'<span class="tag" style="background:var(--good)">Owned</span>':`<button class="btn sm" data-buy="bed" ${S.glints<160?'disabled':''}><i class="glint"></i>160</button>`}</div></div>`;
-  m.onclick=e=>{const b=e.target.closest('[data-buy]');if(!b)return;const k=b.dataset.buy;const price=k==='bed'?160:k==='charm'?25:FOOD[k].price;if(S.glints<price)return;S.glints-=price;if(k==='bed')S.bed=true;else S.inv[k]=(S.inv[k]||0)+1;SFX.buy();save();renderShop($('#view'));refreshHeader()}}
+   ${S.inv.gilded>0?`<div class="item"><span class="ic">✦</span><span class="grow"><div class="nm">Gilded Charm</div><div class="ds">${GILDED_D}</div></span><span class="mono muted">×${S.inv.gilded}</span><span class="tag" style="background:var(--muted)">Not for sale</span></div>`:''}
+   <div class="item"><span class="ic">🛏️</span><span class="grow"><div class="nm">Cosy Bed</div><div class="ds">Rest restores energy half again as fast, and HP faster too. Permanent.</div></span>${S.bed?'<span class="tag" style="background:var(--good)">Owned</span>':`<button class="btn sm" data-buy="bed" ${S.glints<160?'disabled':''}><i class="glint"></i>160</button>`}</div></div>`;
+  m.onclick=e=>{const b=e.target.closest('[data-buy]');if(!b)return;const k=b.dataset.buy;const price=k==='bed'?160:k==='charm'?25:ITEMS[k]?ITEMS[k].price:FOOD[k].price;if(S.glints<price)return;S.glints-=price;if(k==='bed')S.bed=true;else S.inv[k]=(S.inv[k]||0)+1;SFX.buy();save();renderShop($('#view'));refreshHeader()}}
 
 /* ============ Guide: How to play pages (2.0, C13) ============ */
 /* Written once, in Silas's voice. Every number is read from the live system at render time (the bodies are
@@ -2167,9 +2275,11 @@ const GUIDE_PAGES=[
   <p>Meters drain in real time, even with the game closed. Creatures in your party drain at ${pc(P.rate)}% of the base rate and stop at ${P.floor}. Creatures in the Den drain at ${pc(D.rate)}% and stop at ${D.floor}. Nobody starves while you are at work. They will tell you about it later.</p>
   <h4>Mood</h4><p>Mood is read off the meters:</p>
   <ul><li><b>Radiant</b>: every meter 70 or more.</li><li><b>Content</b>: nothing below the lines below.</li><li><b>Hungry</b>, <b>Bored</b> or <b>Drowsy</b>: belly under 30, joy under 30, or energy under 25.</li><li><b>Sulking</b>: any meter under 15. A sulking creature will not evolve.</li></ul>
-  <h4>Sleep</h4><p>Put it to bed from Home and energy refills until it is full, then it wakes up on its own. A Cosy Bed from the Shop makes that half again as fast. Wake one early and send it into a fight within ${CARE.groggyMin} minutes, and it starts groggy. Sleeping creatures sit fights out.</p>
+  <h4>Sleep</h4><p>Put it to bed from Home and energy and HP refill until both are full, then it wakes up on its own. A Cosy Bed from the Shop makes that half again as fast. Wake one early and send it into a fight within ${CARE.groggyMin} minutes, and it starts groggy. Sleeping creatures sit fights out.</p>
   <h4>Why it matters in a fight</h4><p>Care shows up in battle as care statuses, set when the fight starts:</p>
-  <ul><li>${STATUS.hungry.i} <b>Hungry</b> (belly under ${CARE.hungry.belly}): hits softer.</li><li>${STATUS.tired.i} <b>Tired</b> (energy under ${CARE.tired.energy}): slower, sometimes nods off and loses a turn.</li><li>${STATUS.sulky.i} <b>Sulky</b> (joy under ${CARE.sulky.joy}): sometimes ignores you. Bond makes that rarer.</li><li>${STATUS.radiant.i} <b>Radiant</b> (every meter ${CARE.radiant.all} or more): a little stronger and faster.</li></ul>`}},
+  <ul><li>${STATUS.hungry.i} <b>Hungry</b> (belly under ${CARE.hungry.belly}): hits softer.</li><li>${STATUS.tired.i} <b>Tired</b> (energy under ${CARE.tired.energy}): slower, sometimes nods off and loses a turn.</li><li>${STATUS.sulky.i} <b>Sulky</b> (joy under ${CARE.sulky.joy}): sometimes ignores you. Bond makes that rarer.</li><li>${STATUS.radiant.i} <b>Radiant</b> (every meter ${CARE.radiant.all} or more): a little stronger and faster.</li></ul>
+  <h4>When one faints</h4><p>Fainting costs a creature ${FAINT.base.joy} joy, ${FAINT.base.energy} energy and ${FAINT.base.bond} bond, win or lose, and each school takes double on one of them and half on another. Low meters then show up as care statuses in the next fight.</p>
+  <ul>${['joy','energy','bond'].map(k=>`<li>Hit hardest on <b>${k}</b>: ${Object.keys(FAINT.sc).filter(s=>FAINT.sc[s][k]===2).map(s=>SC[s].n).join(', ')}.</li>`).join('')}</ul>`}},
  {id:'bond',n:'Bond',i:'💗',body:()=>`
   <p>Bond is how much it trusts you, out of 100. It moves slowly. That is the point of it.</p>
   <h4>What raises it</h4><ul><li>Petting it, a little at a time.</li><li>Feeding it: ${TASTE_FX.love.lbl.toLowerCase()} food raises it most, liked food a bit, anything else barely.</li><li>Playing with it, more for a better round and more again for its favourite game.</li><li>Fighting with it. Creatures that went out in a battle you won gain more than ones that sat on the bench.</li></ul>
@@ -2184,8 +2294,10 @@ const GUIDE_PAGES=[
    <li>About 1 hit in 16 is a sharp one: half again as hard.</li>
    <li><b>Guard</b> cuts the next hit to 40% until the round ends. Piercing moves ignore it.</li>
    <li>Attack and Defence can be raised or lowered up to 3 steps each. Each step is worth about a fifth.</li></ul>
+  <h4>HP between fights</h4><p>HP carries from one fight to the next. A creature that faints is <b>Worn out</b> and sits fights out until it is back to ${Math.round(HEAL.ready*100)}% HP. HP comes back on its own: ${HEAL.awake}% an hour awake, ${HEAL.sleep}% asleep, ${HEAL.bed}% in the Cosy Bed. Items are faster.</p>
+  <h4>Items</h4><p>Healing supplies are in the Shop under Supplies. In a fight, Items uses one on anyone in the party; it costs your turn, and you get ${ITEM_CAP} a fight. Outside a fight, Heal is on each creature in the Den and in Care for party.</p><ul>${Object.values(ITEMS).map(it=>`<li>${it.i} <b>${it.n}</b>: ${it.d}</li>`).join('')}</ul>
   <h4>Swapping and running</h4><p>Swapping costs your turn: the foe still acts. Running from a wild fight works 4 times in 5. You can't run from a boss, and some statuses stop both.</p>
-  <h4>Winning and losing</h4><ul><li>A win pays glints. Wild fights pay more the higher the foe's level, and bosses pay their own purse.</li><li>Creatures that fought and stayed up get all the XP, ones that fought and fainted get 70%, and the bench gets 40%. Boss fights give half again as much XP.</li><li>Lose and I drag you out. Nothing is lost but a little joy.</li><li>Wins sometimes leave an egg behind: about 1 in 8 after a wild fight, better after a boss, and the Den holds at most 3.</li></ul>`},
+  <h4>Winning and losing</h4><ul><li>A win pays glints. Wild fights pay more the higher the foe's level, and bosses pay their own purse.</li><li>Creatures that fought and stayed up get all the XP, ones that fought and fainted get 70%, and the bench gets 40%. Boss fights give half again as much XP.</li><li>A creature that faints pays for it, win or lose: joy, energy and bond, and which one hurts most depends on its school. See Care and meters.</li><li>Lose the whole party and I drag you out and take ${Math.round(WIPE.share*100)}% of your glints for the trouble.</li><li>Wins sometimes leave an egg behind: about 1 in 8 after a wild fight, better after a boss, and the Den holds at most 3.</li></ul>`},
  {id:'statuses',n:'Statuses',i:'🌀',body:()=>`
   <p>Statuses live only in battle and wear off when it ends. Most last a few turns, counted down at the end of each round.</p>
   <ul><li><b>Afflictions</b> are bad for whoever has them. A cleanse move clears them.</li><li><b>Boons</b> help. Strip and similar moves remove them, and while a creature is stripped no new boon can land on it.</li><li>A creature on the bench keeps counting its turns down but takes no damage and gets no healing until it is back out. A few holds, like Bind and Entangle, drop off the moment it is swapped out.</li><li>Some schools shrug off certain statuses or hold them for half as long.</li><li>Care statuses come from the meters, last the whole fight and can't be cleansed. See Care and meters.</li></ul>
@@ -3880,14 +3992,14 @@ function dmgCalc(m,a,d,rng=Math.random,opt={}){
 const SELF_HIT={n:'Self-hit',t:'neutral',p:50,a:100};
 function selfHit(b,rng=Math.random){return dmgCalc(SELF_HIT,b,Object.assign({},b,{guard:false}),rng,{crit:false}).dmg}
 /* A boss character's edge (bosses/<region>.js, default 1) scales its creatures' HP, Attack and Defence; the challenge screen says so. */
-function mkB(spec,isP){const id=spec.sp,L=spec.lv,mood=isP?moodOf(spec).mult:1,eg=!isP&&spec.edge||1;const hp=Math.round(stat(id,L,'hp')*eg);return {ref:spec,id:spec.id||uid(),sp:id,name:isP?spec.name:SP[id].n,lv:L,t:SP[id].t,sc:SP[id].sc,maxHp:hp,hp,atk:Math.round(stat(id,L,'atk')*eg),def:Math.round(stat(id,L,'def')*eg),spd:stat(id,L,'spd'),st:{atk:0,def:0},guard:false,moves:isP?ensureMoves(spec).moves.slice():bestFour(id,L),mood,fainted:false,isP,used:false,sts:[],last:null}}
+function mkB(spec,isP){const id=spec.sp,L=spec.lv,mood=isP?moodOf(spec).mult:1,eg=!isP&&spec.edge||1;const hp=Math.round(stat(id,L,'hp')*eg),hp0=isP?Math.max(1,Math.round(hp*hpOf(spec))):hp;return {ref:spec,id:spec.id||uid(),sp:id,name:isP?spec.name:SP[id].n,lv:L,t:SP[id].t,sc:SP[id].sc,maxHp:hp,hp:hp0,atk:Math.round(stat(id,L,'atk')*eg),def:Math.round(stat(id,L,'def')*eg),spd:stat(id,L,'spd'),st:{atk:0,def:0},guard:false,moves:isP?ensureMoves(spec).moves.slice():bestFour(id,L),mood,fainted:false,isP,used:false,sts:[],last:null}}
 function beginBattle(cfg){
-  const all=S.party.map(byId).filter(Boolean),awake=all.filter(c=>!c.sleeping);
+  const all=S.party.map(byId).filter(Boolean),awake=all.filter(canFight);
   if(!all.length){toast('Your party is empty.');return}
-  if(!awake.length){toast('Your whole party is asleep. Wake someone in the party editor.');return}
+  if(!awake.length){toast(all.some(c=>!c.sleeping)?'Nobody in your party is fit to fight. Let them rest, heal them, or bring someone in from the Den.':'Your whole party is asleep. Wake someone in the party editor.');return}
   // Sleeping members sit the fight out. Care is now statuses (careApply), so the old moodOf multiplier is neutral here.
   const party=awake.map(c=>{const b=mkB(c,true);b.mood=1;careApply(b);delete c.wokeAt;return b});
-  B=Object.assign({},cfg,{party,foes:cfg.foes.map(f=>mkB(f,false)),pi:0,fi:0,busy:true,over:false,xpGain:{},seenFoes:{}});
+  B=Object.assign({},cfg,{party,foes:cfg.foes.map(f=>mkB(f,false)),pi:0,fi:0,busy:true,over:false,xpGain:{},seenFoes:{},items:0});S.fight={kind:cfg.kind,party:party.map(b=>b.ref.id)};
   if(cfg.kind==='wild')evoEncounter(all,cfg.zone&&cfg.zone.id);B.party[0].used=true;B.first=B.foes.map(f=>f.sp).find(id=>SP[id].legend&&!S.seen[id]);B.foes.forEach(f=>{S.seen[f.sp]=1});guideMet(B.foes,cfg.zone);save();checkMedals();
   const z=cfg.zone,el=document.createElement('div');el.className='ov';el.id='bt';
   el.innerHTML=`<div class="bt"><div class="arena"><div class="bg" style="background:linear-gradient(180deg,${z.bg[0]},${z.bg[1]})"></div><div class="gr" style="background:${shade(z.bg[1],-.15)}"></div>
@@ -3902,17 +4014,25 @@ function paintB(){const p=cur(),f=foe();B.pm='ok';B.fm='fierce';clearFx($('#ffoe
 function paintHud(){const p=cur(),f=foe();const pm=p.hp/p.maxHp<.25?'scared':'ok',fm=f.hp/f.maxHp<.2?'scared':'fierce';if(B.pm!==pm){B.pm=pm;$('#fme').innerHTML=draw(p.sp,pm)}if(B.fm!==fm){B.fm=fm;$('#ffoe').innerHTML=draw(f.sp,fm)}$('#hfoe').innerHTML=hudHtml(f,false)+`<div class="stg">${B.kind==='boss'?`Foe ${B.fi+1}/${B.foes.length}`:'Wild'}</div>`;$('#hme').innerHTML=hudHtml(p,true)}
 async function say(t,ms=850){const l=$('#blog');if(!l)return;l.textContent=t;await sleep(ms)}
 function mainMenu(){if(B.over)return;const m=$('#bmenu');const wild=B.kind==='wild';
-  m.innerHTML=`<div class="menu"><button class="btn pri" data-b="fight">Fight</button><button class="btn" data-b="swap" ${B.party.filter(x=>!x.fainted).length<2||stTrapped(cur())?'disabled':''}>Swap</button><button class="btn" data-b="coax" ${wild&&(S.inv.charm||0)>0?'':'disabled'}>Coax ×${S.inv.charm||0}</button><button class="btn" data-b="flee" ${wild&&!stTrapped(cur())?'':'disabled'}>${wild?'Flee':'No fleeing'}</button></div>`;$('#blog').textContent='What now?';
-  m.onclick=e=>{const b=e.target.closest('[data-b]');if(!b||B.busy)return;SFX.tap();({fight:moveMenu,swap:swapMenu,coax:()=>doCoax(),flee:()=>doFlee()})[b.dataset.b]()}}
+  m.innerHTML=`<div class="menu"><button class="btn pri" data-b="fight">Fight</button><button class="btn" data-b="swap" ${B.party.filter(x=>!x.fainted).length<2||stTrapped(cur())?'disabled':''}>Swap</button><button class="btn" data-b="items" ${itemHeld().length&&(B.items||0)<ITEM_CAP?'':'disabled'}>Items ${B.items||0}/${ITEM_CAP}</button><button class="btn" data-b="coax" ${wild&&((S.inv.charm||0)>0||(S.inv.gilded||0)>0)?'':'disabled'}>Coax ×${S.inv.charm||0}${S.inv.gilded?` · ✦${S.inv.gilded}`:''}</button><button class="btn" data-b="flee" ${wild&&!stTrapped(cur())?'':'disabled'}>${wild?'Flee':'No fleeing'}</button></div>`;$('#blog').textContent='What now?';
+  m.onclick=e=>{const b=e.target.closest('[data-b]');if(!b||B.busy)return;SFX.tap();({fight:moveMenu,swap:swapMenu,items:itemMenu,coax:coaxMenu,flee:()=>doFlee()})[b.dataset.b]()}}
 function moveMenu(){const p=cur(),m=$('#bmenu');m.innerHTML=`<div class="menu">${p.moves.map(k=>{const v=MV[k],sl=stSealed(p,k);return `<button class="mv" style="border-color:${v.t==='neutral'?'var(--muted)':SC[p.sc].c}" data-mv="${k}" ${sl?'disabled':''}><b>${mvName(k,p.sp)}</b><small>${sl?'Sealed':v.sw?`Power ${Math.round(v.p*v.sw[0])}-${Math.round(v.p*v.sw[1])}`:v.p?'Power '+v.p:v.d}</small></button>`}).join('')}</div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
   m.onclick=e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return mainMenu();const b=e.target.closest('[data-mv]');if(b&&!b.disabled)round({type:'move',mv:b.dataset.mv})}}
 function swapMenu(forced){const m=$('#bmenu');m.innerHTML=`<div class="list">${B.party.map((p,i)=>`<button class="item" data-sw="${i}" ${p.fainted||i===B.pi?'disabled':''}><span class="ic" style="padding:2px">${draw(p.sp,'ok')}</span><span><div class="nm">${esc(p.name)} <span class="mono muted">Lv${p.lv}</span></div><div class="ds">${p.fainted?'Fainted':p.hp+'/'+p.maxHp+' HP'}</div></span></button>`).join('')}</div>${forced?'':'<button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>'}`;
   m.onclick=async e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return mainMenu();const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;const i=+b.dataset.sw;if(forced){await doSwap(i);B.busy=false;mainMenu()}else round({type:'swap',i})}}
+/* Items: pick a held item, then a party member it would help. Using one costs the turn (the foe acts), at most ITEM_CAP a fight. */
+function itemMenu(){const m=$('#bmenu'),ks=itemHeld(),fits=k=>B.party.some((b,i)=>itemFitsB(k,b,i===B.pi));
+  m.innerHTML=`<div class="list">${ks.map(k=>{const it=ITEMS[k];return `<button class="item" data-it="${k}" ${fits(k)?'':'disabled'}><span class="ic">${it.i}</span><span class="grow"><div class="nm">${it.n}</div><div class="ds">${it.d}</div></span><span class="ct">×${S.inv[k]}</span></button>`}).join('')}</div><div class="muted" style="font-size:12.5px;margin-top:6px">${ITEM_CAP-(B.items||0)} more this fight. Using one costs your turn.</div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
+  m.onclick=e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return mainMenu();const b=e.target.closest('[data-it]');if(b&&!b.disabled)itemTarget(b.dataset.it)}}
+function itemTarget(k){const m=$('#bmenu');
+  m.innerHTML=`<div class="muted" style="margin-bottom:6px">${ITEMS[k].i} ${ITEMS[k].n} on who?</div><div class="list">${B.party.map((p,i)=>`<button class="item" data-tg="${i}" ${itemFitsB(k,p,i===B.pi)?'':'disabled'}><span class="ic" style="padding:2px">${draw(p.sp,'ok')}</span><span><div class="nm">${esc(p.name)} <span class="mono muted">Lv${p.lv}</span></div><div class="ds">${p.fainted?'Fainted':p.hp+'/'+p.maxHp+' HP'}${stBad(p).length?' · '+stBad(p).map(s=>STATUS[s.id].lbl).join(', '):''}${i===B.pi?' · out now':''}</div></span></button>`).join('')}</div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
+  m.onclick=e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return itemMenu();const b=e.target.closest('[data-tg]');if(b&&!b.disabled)round({type:'item',k,i:+b.dataset.tg})}}
 async function doSwap(i){B.busy=true;$('#bmenu').innerHTML='';const old=cur();await say(`${old.name} steps back.`,500);if(stSwapOut(old))await say(`${old.name} leaves the tangle behind.`,600);B.pi=i;cur().used=true;paintB();SFX.pet();await say(`${cur().name}, you're up.`,700)}
 function pickFoeMove(f,p){const ok=f.moves.filter(k=>!stSealed(f,k)),ks=ok.length?ok:f.moves;const w=ks.map(k=>{const v=MV[k];let x;if(!v.p){if(v.fx==='mend')x=f.hp<f.maxHp*.5?3:.1;else if(v.fx==='guard')x=.5;else if(v.fx==='focus')x=f.st.atk<1?1.1:.1;else x=.6}else x=mvPow(v)/40*moveEff(v,f,p)*vsMul(v,p)*(v.a/100);return stWeigh(f,p,v,x)});let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<ks.length;i++){r-=w[i];if(r<=0)return ks[i]}return ks[0]}
 async function round(choice){B.busy=true;$('#bmenu').innerHTML='';
   const p=cur(),f=foe();
   if(choice.type==='swap'){await doSwap(choice.i);if(B.over||await foeTurn())return;return endRound()}
+  if(choice.type==='item'){await useItemB(choice.k,choice.i);if(B.over||await foeTurn())return;return endRound()}
   const fm=pickFoeMove(f,p),pm=choice.mv;const order=[];
   const pPri=MV[pm].pri||0,fPri=MV[fm].pri||0;
   const ps=p.spd*p.mood*stMul(p,'spd'),fs=f.spd*stMul(f,'spd');
@@ -3974,14 +4094,15 @@ async function foeDown(){const f=foe();f.sts=[];SFX.faint();fx($('#ffoe'),'faint
   if(B.fi<B.foes.length-1){B.fi++;paintB();await say(`${bossFoeName(B)} sends out ${foe().name}.`,900);B.busy=false;return mainMenu()}
   return victory()}
 async function playerDown(){const p=cur();p.fainted=true;p.sts=[];SFX.faint();fx($('#fme'),'faint');await say(`${p.name} can't go on.`,900);
+  const pc=byId(p.ref.id);if(pc)await say(faintCost(pc),1100);
   if(B.party.some(x=>!x.fainted)){await say('Choose who goes in.',500);$('#fme').innerHTML='';swapMenu(true);B.busy=false;
     const m=$('#bmenu');const h=m.onclick;m.onclick=async e=>{if(B.busy)return;const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;B.busy=true;m.innerHTML='';B.pi=+b.dataset.sw;cur().used=true;paintB();await say(`${cur().name}, you're up.`,700);B.busy=false;mainMenu()}}
   else return defeat()}
-async function victory(){B.over=true;evoBattled(B.party.map(bp=>byId(bp.ref.id)),B.zone&&B.zone.id);$('#bmenu').innerHTML='';SFX.win();await say('Victory.',900);
+async function victory(){B.over=true;stakesEnd();evoBattled(B.party.map(bp=>byId(bp.ref.id)),B.zone&&B.zone.id);$('#bmenu').innerHTML='';SFX.win();await say('Victory.',900);
   const gl=B.kind==='boss'?bossPay(B):8+B.foes[0].lv*2;S.glints+=Math.round(gl);S.stats.wins++;
   const msgs=[];let evo=false;
-  for(const bp of B.party){const c=byId(bp.ref.id);if(!c)continue;const amt=bp.used&&!bp.fainted?B.xp:bp.used?Math.round(B.xp*.7):Math.round(B.xp*.4);if(bp.used)evoWon(c);const r=giveXp(c,amt);c.bond=Math.min(100,c.bond+(bp.used?1.2:.4));c.joy=Math.min(100,c.joy+6);c.energy=Math.max(0,c.energy-6);c.belly=Math.max(0,c.belly-5);if(r.includes('lv'))msgs.push(`${c.name} grew to level ${c.lv}.`);r.filter(x=>x.startsWith('learn:')).forEach(x=>msgs.push(`${c.name} learned ${x.slice(6)}.`));if(canEvolve(c))evo=true}
-  if(B.kind==='wild'){const dp=foodDrop(B.zone);if(dp)msgs.push(dp)}/* food rework: local produce (js/food.js) */
+  for(const bp of B.party){const c=byId(bp.ref.id);if(!c)continue;const amt=bp.used&&!bp.fainted?B.xp:bp.used?Math.round(B.xp*.7):Math.round(B.xp*.4);if(bp.used)evoWon(c);const r=giveXp(c,amt);if(!bp.fainted){c.bond=Math.min(100,c.bond+(bp.used?1.2:.4));c.joy=Math.min(100,c.joy+6)}c.energy=Math.max(0,c.energy-6);c.belly=Math.max(0,c.belly-5);if(bp.fainted)msgs.push(`${c.name} is worn out and sits out fights until it has rested.`);if(r.includes('lv'))msgs.push(`${c.name} grew to level ${c.lv}.`);r.filter(x=>x.startsWith('learn:')).forEach(x=>msgs.push(`${c.name} learned ${x.slice(6)}.`));if(canEvolve(c))evo=true}
+  if(B.kind==='wild'){const dp=foodDrop(B.zone);if(dp)msgs.push(dp);if(Math.random()<ITEM_DROP){S.inv.salve=(S.inv.salve||0)+1;msgs.push(`Found a ${ITEMS.salve.i} ${ITEMS.salve.n} in the grass.`)}}/* food rework: local produce (js/food.js) */
   let gift=B.kind==='boss'?bossWin(B):'';
   S.last=Date.now();save();checkMedals();
   const egg=maybeEgg(B.kind,B.zone);if(egg)save();
@@ -3990,16 +4111,23 @@ async function victory(){B.over=true;evoBattled(B.party.map(bp=>byId(bp.ref.id))
     <div class="row" style="justify-content:center"><button class="btn pri" id="bdone">Back to the fen</button>${B.kind==='wild'?'<button class="btn" id="bagain">Wander on</button>':''}</div></div>`;
   S.silasNote=silasLine('win');
   $('#bt').querySelectorAll('[data-mvpick]').forEach(b=>b.onclick=()=>{const c=byId(b.dataset.mvpick);if(c)movePicker(c,()=>{b.remove()})});$('#bdone').onclick=()=>{endBattle()};const ag=$('#bagain');if(ag)ag.onclick=()=>{const z=B.zone;endBattle();startWild(ZONES.indexOf(z))}}
-async function defeat(){B.over=true;evoBattled(B.party.map(bp=>byId(bp.ref.id)),B.zone&&B.zone.id);$('#bmenu').innerHTML='';await say('Everyone is down.',900);
-  for(const bp of B.party){const c=byId(bp.ref.id);if(c){c.joy=Math.max(0,c.joy-8)}}S.last=Date.now();S.silasNote=silasLine('lose');save();
-  $('#bt').querySelector('.bt').innerHTML=`<div class="card pad center" style="display:grid;gap:10px"><h2>Not today</h2><p class="muted" style="margin:0">Silas drags you out by the collar. Nothing lost but a little joy. Feed them something, level up, try again.</p><button class="btn pri" id="bdone">Back to the fen</button></div>`;$('#bdone').onclick=endBattle}
+/* A wipe: every faint has already paid its cost (playerDown); the wipe adds the glints. Lost fights don't count
+   toward Ancestral evolution (evoBattled runs from victory only). */
+async function defeat(){B.over=true;stakesEnd();$('#bmenu').innerHTML='';await say('Everyone is down.',900);
+  const lost=wipeCost();S.stats.losses=(S.stats.losses||0)+1;S.last=Date.now();S.silasNote=silasLine('lose');save();
+  $('#bt').querySelector('.bt').innerHTML=`<div class="card pad center" style="display:grid;gap:10px"><h2>Not today</h2><p class="muted" style="margin:0">Silas drags you out by the collar${lost?` and takes <b>${lost} glints</b> for the trouble`:''}. Your party is worn out: let them rest or heal them before the next fight.</p><div class="row" style="justify-content:center"><button class="btn pri" id="bden">To the Den</button><button class="btn" id="bdone">Back to the fen</button></div></div>`;$('#bdone').onclick=endBattle;$('#bden').onclick=()=>{endBattle();route('den')}}
 function endBattle(){const el=$('#bt');if(el)el.remove();B=null;if(view==='trials')renderTrials($('#view'));else route(view);checkMedals()}
-async function doFlee(){B.busy=true;$('#bmenu').innerHTML='';if(Math.random()<.8){await say('You back away. Sensibly.',800);B.over=true;endBattle()}else{await say('It blocks the way.',700);if(!await foeTurn())await endRound()}}
-async function doCoax(){const f=foe();if((S.inv.charm||0)<1)return;if(SP[f.sp].legend){B.busy=true;$('#bmenu').innerHTML='';await say(`Doesn't work on ${f.name}, you'll need to use something stronger.`,1600);B.busy=false;return mainMenu()}B.busy=true;$('#bmenu').innerHTML='';S.inv.charm--;
-  await say(`You offer a Coax Charm to ${f.name}.`,800);SFX.coax();
-  const hpMiss=1-f.hp/f.maxHp,p=clamp(.2+hpMiss*.6+(f.lv<=cur().lv?.1:0),.1,.95);
-  if(S.crea.length>=24){await say('Your den is full. Release someone first.',900);S.inv.charm++;B.busy=false;return mainMenu()}
-  if(Math.random()<p){B.over=true;const c=newCreature(f.sp,f.lv);S.crea.push(c);if(S.party.length<3)S.party.push(c.id);save();checkMedals();
+async function doFlee(){B.busy=true;$('#bmenu').innerHTML='';if(Math.random()<.8){await say('You back away. Sensibly.',800);B.over=true;stakesEnd();save();endBattle()}else{await say('It blocks the way.',700);if(!await foeTurn())await endRound()}}
+/* Coax menu: straight to the Coax Charm unless a Gilded Charm is held, then a choice between the two. */
+function coaxMenu(){if(!(S.inv.gilded>0))return doCoax('charm');const m=$('#bmenu');
+  m.innerHTML=`<div class="list"><button class="item" data-cx="charm" ${S.inv.charm>0?'':'disabled'}><span class="ic">🧿</span><span class="grow"><div class="nm">Coax Charm</div><div class="ds">Works best on tired creatures.</div></span><span class="ct">×${S.inv.charm||0}</span></button><button class="item" data-cx="gilded"><span class="ic">✦</span><span class="grow"><div class="nm">Gilded Charm</div><div class="ds">${GILDED_D}</div></span><span class="ct">×${S.inv.gilded}</span></button></div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
+  m.onclick=e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return mainMenu();const b=e.target.closest('[data-cx]');if(b&&!b.disabled)doCoax(b.dataset.cx)}}
+const GILDED_D='A boss\'s reward. Extremely rare and far more persuasive than a Coax Charm: save it for a special occasion.';
+async function doCoax(kind='charm'){const f=foe(),gold=kind==='gilded';if((S.inv[kind]||0)<1)return;if(!gold&&SP[f.sp].legend){B.busy=true;$('#bmenu').innerHTML='';await say(`Doesn't work on ${f.name}, you'll need to use something stronger.`,1600);B.busy=false;return mainMenu()}B.busy=true;$('#bmenu').innerHTML='';S.inv[kind]--;
+  await say(`You offer a ${gold?'Gilded':'Coax'} Charm to ${f.name}.`,800);SFX.coax();
+  const hpMiss=1-f.hp/f.maxHp,p=gold?gildedChance(f,cur()):clamp(.2+hpMiss*.6+(f.lv<=cur().lv?.1:0),.1,.95);
+  if(S.crea.length>=24){await say('Your den is full. Release someone first.',900);S.inv[kind]++;B.busy=false;return mainMenu()}
+  if(Math.random()<p){B.over=true;stakesEnd();const c=newCreature(f.sp,f.lv);S.crea.push(c);if(S.party.length<3)S.party.push(c.id);save();checkMedals();
     $('#ffoe').classList.add('flash');await say(`${f.name} trusts you. Welcome aboard.`,1000);
     $('#bt').querySelector('.bt').innerHTML=`<div class="card pad center" style="display:grid;gap:10px"><h2>New friend</h2><div class="big-sprite" style="width:min(46%,180px)">${draw(c.sp,'excited')}</div><p style="margin:0"><b>${SP[c.sp].n}</b> · Lv ${c.lv}</p><p class="muted" style="margin:0">${SP[c.sp].lore}</p><button class="btn pri" id="bdone">Take it home</button></div>`;$('#bdone').onclick=endBattle}
   else{SFX.fail();await say(`${f.name} isn't convinced.`,800);if(!await foeTurn())await endRound()}}
@@ -4041,8 +4169,8 @@ function paintDaily(){const el=$('#daily');if(!el)return;const en=errandNow();if
   const reward=en?(en.e.gl?en.e.gl+' glints':'a Coax Charm'):'';
   el.innerHTML=`<div class="card pad" style="display:grid;gap:8px"><div class="row" style="justify-content:space-between"><b>Today</b>${S.streak?`<span class="mono muted">🔥 ${S.streak.n}-day streak</span>`:''}</div>${en?`<div class="row" style="justify-content:space-between;gap:10px"><div class="grow"><div>${en.e.t}</div><div class="muted" style="font-size:12.5px">${en.prog}/${en.e.n} · Reward: ${reward}</div></div>${en.claimed?'<span class="tag" style="background:var(--good)">Done</span>':`<button class="btn sm ${en.done?'pri':''}" data-a="claim" ${en.done?'':'disabled'}>Claim</button>`}</div>`:''}</div>`}
 function claimErrand(){const en=errandNow();if(!en||!en.done||en.claimed)return;S.errand.claimed=true;if(en.e.gl)S.glints+=en.e.gl;if(en.e.charm)S.inv.charm=(S.inv.charm||0)+en.e.charm;SFX.win();toast('Errand done: '+(en.e.gl?'+'+en.e.gl+' glints':'+1 Coax Charm'));setSilas('Errand done. I would say well done, but I would hate to ruin the surprise.');save();paintDaily();refreshHeader()}
-function dailyBasket(){const sk=updateStreak(),newErr=ensureErrand();if(sk.kind!=='same'||newErr)save();if(S.day===todayKey())return;S.day=todayKey();S.inv.berry=(S.inv.berry||0)+3;S.inv.bun=(S.inv.bun||0)+1;S.inv.charm=(S.inv.charm||0)+1;S.glints+=25;save();
-  const el=openSheet(`<div class="center"><div style="width:70px;margin:0 auto">${draw('silas','ok')}</div><h3 style="margin-top:6px">Daily basket</h3><p class="muted">"Left on the step again. 3 Fenberries, a Honey Bun, a Coax Charm and 25 glints. I didn't put it there. I'm just saying where it is."</p>${streakLine(sk.kind)}<button class="btn pri" data-close>Take it</button></div>`);el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()})}
+function dailyBasket(){const sk=updateStreak(),newErr=ensureErrand();if(sk.kind!=='same'||newErr)save();if(S.day===todayKey())return;S.day=todayKey();S.inv.berry=(S.inv.berry||0)+3;S.inv.bun=(S.inv.bun||0)+1;S.inv.charm=(S.inv.charm||0)+1;S.inv.salve=(S.inv.salve||0)+1;S.glints+=25;save();
+  const el=openSheet(`<div class="center"><div style="width:70px;margin:0 auto">${draw('silas','ok')}</div><h3 style="margin-top:6px">Daily basket</h3><p class="muted">"Left on the step again. 3 Fenberries, a Honey Bun, a Coax Charm, a Fen Salve and 25 glints. I didn't put it there. I'm just saying where it is."</p>${streakLine(sk.kind)}<button class="btn pri" data-close>Take it</button></div>`);el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()})}
 
 /* ============ debug ============ */
 /* Test helpers for the browser console, not reachable from the game UI.

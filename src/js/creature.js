@@ -13,10 +13,11 @@ function learnMove(c,k){if(!MV[k]||c.learned.includes(k))return false;c.learned.
 const DRAIN={party:{rate:.8,floor:20},den:{rate:.5,floor:35}};
 function tick(c,dt){evoAway(c);const d=S.party.includes(c.id)||c.id===S.active?DRAIN.party:DRAIN.den,rate=d.rate,fl=d.floor;
   const dn=(v,amt)=>Math.max(Math.min(fl,v),v-amt*dt*rate);/* drains toward the floor, never lifts a value already below it */
-  if(c.sleeping){const zr=S.bed?36:24;evoSlept(c,Math.min(dt,Math.max(0,100-c.energy)/zr));c.energy=Math.min(100,c.energy+zr*dt);c.belly=dn(c.belly,2.5);c.joy=dn(c.joy,1);if(c.energy>=100)c.sleeping=false}
+  if(c.sleeping){const zr=S.bed?36:24;evoSlept(c,Math.min(dt,Math.max(0,100-c.energy)/zr));c.energy=Math.min(100,c.energy+zr*dt);c.belly=dn(c.belly,2.5);c.joy=dn(c.joy,1);if(c.energy>=100&&hpOf(c)>=1)c.sleeping=false}
   else{c.belly=dn(c.belly,6);c.joy=dn(c.joy,4);c.energy=dn(c.energy,3)}
+  hpRegen(c,dt);
   if(Math.min(c.belly,c.joy)<12)c.bond=Math.max(0,c.bond-.4*dt)}
-function catchUp(){const now=Date.now();const dt=clamp((now-S.last)/3.6e6,0,72);if(dt>0.001){for(const c of S.crea){const was=c.sleeping;tick(c,dt,c.id===S.active)}}S.last=now}
+function catchUp(){const now=Date.now();const dt=clamp((now-S.last)/3.6e6,0,72);if(dt>0.001){for(const c of S.crea){const was=c.sleeping;tick(c,dt,c.id===S.active)}}S.last=now;fightLeftOpen()}
 function moodOf(c){const m=Math.min(c.belly,c.joy,c.energy);
   if(c.sleeping)return {k:'sleep',label:'Asleep',mult:1};
   if(m<15)return {k:'sad',label:'Sulking',mult:.8};
