@@ -31,7 +31,7 @@ function condRow(c,cd,L,lvOk,bdOk){const t=evT(c),N=cd.need,f1=x=>Math.floor(x*1
    case 'night':return [(N===1?'A level-up':N+' level-ups')+' after dark, at level '+L+' or above',t.night+' so far',t.night>=N,t.night>=1];
    case 'luck':return ['Something unpredictable, after a win','not yet',t.luck>=1,lvOk&&bdOk];
    case 'away':{const d=awayDays(c);return [N+' days in a row left alone in the Den',f1(d)+' days at best',d>=N,d>=1]}
-   case 'homeb':{const h=regionName(homeRegion(SP[c.sp].sc));return [N+' battles in '+h+', its home ground, with it in the party',t.homeB+' so far',t.homeB>=N,t.homeB>=1]}
+   case 'homeb':{const h=regionName(homeRegion(SP[c.sp].sc));return [N+' wins in '+h+', its home ground, with it in the party',t.homeB+' so far',t.homeB>=N,t.homeB>=1]}
    case 'roam':{const ks=Object.keys(t.roam),n=ks.length;return ['Wild encounters in '+N+' different regions, with it in the party'+(n&&n<N?' (so far: '+ks.map(regionName).join(', ')+')':''),n+' so far',n>=N,n>=1]}
    case 'light':{const ok=!!c.favKnown,day=isDaylight();return ['Its favourite food found, then evolve in daylight (8 am to 5 pm)',!ok?'favourite unknown':day?'':'wait for daylight',ok&&day,ok]}
   }
@@ -69,8 +69,8 @@ function evoWon(c){const t=evT(c),sp=SP[c.sp];t.wins++;const cd=sp&&sp.evo&&evCo
   if(cd&&cd.k==='luck'&&!t.luck&&c.lv>=(sp.evoLv||MAX_LV)&&c.bond>=(sp.evoBond||0)&&Math.random()<1/cd.need)t.luck=1}
 function evoCared(c){const t=evT(c),d=dayNum(todayKey());if(t.careDay===d)return;t.care=t.careDay===d-1?t.care+1:1;t.careDay=d;t.careBest=Math.max(t.careBest,t.care)}
 function evoLevelled(c){const sp=SP[c.sp];if(sp&&sp.evo&&isNight()&&c.lv>=(sp.evoLv||MAX_LV))evT(c).night++}
-/* A battle fought to the end (won or lost) in region rid: party members whose home it is count one (Ancestral).
-   Fleeing doesn't count, so a battle can't be farmed by running from it. */
+/* A battle won in region rid: party members whose home it is count one (Ancestral). Called from victory only:
+   losses and fleeing don't count, so it can't be farmed by losing (battle stakes, 2026-12-03). */
 function evoBattled(party,rid){for(const c of party){if(!c)continue;const sp=SP[c.sp],cd=sp&&sp.evo&&evCond(sp);if(cd&&cd.k==='homeb'&&homeRegion(sp.sc)===rid)evT(c).homeB++}}
 /* A wild encounter in region rid: every party member notes the region (Wild). */
 function evoEncounter(party,rid){if(!rid)return;for(const c of party){if(!c)continue;const sp=SP[c.sp],cd=sp&&sp.evo&&evCond(sp);if(cd&&cd.k==='roam')evT(c).roam[rid]=1}}

@@ -23,7 +23,7 @@ function renderHome(m){
   paintHome(true);
 }
 /* ---- party strip: everyone in the party at a glance; tap one to care for it ---- */
-function careState(c){if(c.sleeping)return {i:'💤',l:'Asleep',k:'rest'};if(canEvolve(c))return {i:'✨',l:'Can evolve',k:'good'};const md=moodOf(c);
+function careState(c){if(c.worn&&!c.sleeping)return {i:'🩹',l:'Worn out',k:'bad'};if(c.sleeping)return {i:'💤',l:c.worn?'Asleep, worn out':'Asleep',k:'rest'};if(canEvolve(c))return {i:'✨',l:'Can evolve',k:'good'};const md=moodOf(c);
   return md.k==='sad'?{i:'⚠',l:md.label,k:'bad'}:{i:'',l:md.label,k:md.k==='happy'?'good':''}}
 function miniBar(v){return `<i class="${v<25?'low':v<50?'mid':''}"><b style="width:${Math.round(v)}%"></b></i>`}
 function stripMembers(){const ids=S.party.slice();if(S.active&&!ids.includes(S.active))ids.push(S.active);return ids.map(byId).filter(Boolean)}
@@ -36,7 +36,7 @@ function paintStrip(){const el=$('#pstrip');if(!el)return;
 function bar(label,v,cls=''){const lv=v<25?'low':v<50?'mid':'';return `<div class="meter"><span>${label}</span><div class="bar ${cls||lv}"><i style="width:${Math.round(v)}%"></i></div><span class="mono muted">${Math.round(v)}</span></div>`}
 function paintMeters(c){const el=$('#meters');if(!el)return;let en=c.energy,note='';
   if(c.sleeping){const rate=S.bed?36:24;en=Math.min(100,c.energy+rate*Math.max(0,Date.now()-S.last)/3.6e6);note=`<div class="muted" style="font-size:12.5px;padding-left:2px">💤 Resting${S.bed?' in the Cosy Bed':''}: fully rested in ${en>=99.5?'a moment':timeLeft((100-en)/rate*3.6e6)}</div>`}
-  el.innerHTML=bar('Belly'+guideQ('care','meters'),c.belly)+bar('Joy',c.joy)+bar('Energy',en,c.sleeping?'rest':'')+note+`<div style="height:1px;background:var(--line)"></div>`+bar('Bond'+guideQ('bond','bond'),c.bond,'bond')+bar('XP',c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100,'xp')}
+  el.innerHTML=bar('Belly'+guideQ('care','meters'),c.belly)+bar('Joy',c.joy)+bar('Energy',en,c.sleeping?'rest':'')+note+hpBar(c)+`<div style="height:1px;background:var(--line)"></div>`+bar('Bond'+guideQ('bond','bond'),c.bond,'bond')+bar('XP',c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100,'xp')}
 let tmpMood=null,tmpUntil=0;
 function vizMood(c){if(c.sleeping)return 'sleep';if(tmpMood&&Date.now()<tmpUntil)return tmpMood;const md=moodOf(c);if(md.label==='Sulking')return 'sulky';if(canEvolve(c))return 'excited';if(md.label==='Radiant'&&c.bond>=70)return 'smug';return md.k}
 function setTemp(m,ms){tmpMood=m;tmpUntil=Date.now()+ms;petKey='';paintHome();setTimeout(()=>{if(Date.now()>=tmpUntil){petKey='';paintHome()}},ms+80)}
@@ -72,18 +72,21 @@ function feed(k,c=act()){if(c.belly>=96){if(onHome(c))setSilas(c.name+' is full.
   const msg=feedOne(c,k);SFX.eat();toast(msg);save();
   if(onHome(c)){hearts(3);hop();setSilas(msg);paintHome();setTemp('eating',2400)}else paintHome();checkMedals()}
 function petOne(c){if(c.sleeping)return false;c.joy=Math.min(100,c.joy+2);c.bond=Math.min(100,c.bond+.25);return true}
-function toggleRest(c=act()){if(c.sleeping){c.sleeping=false;c.wokeAt=Date.now();toast(c.name+' woke up, unimpressed.')}else{if(c.energy>=98){toast(c.name+' is wide awake.');if(onHome(c))setSilas('It is not tired. Trying to put it to bed anyway is brave of you.');return}c.sleeping=true;delete c.wokeAt;SFX.pet();toast(c.name+' curls up.')}save();petKey='';paintHome(true)}
+function toggleRest(c=act()){if(c.sleeping){c.sleeping=false;c.wokeAt=Date.now();toast(c.name+' woke up, unimpressed.')}else{if(c.energy>=98&&hpOf(c)>=1){toast(c.name+' is wide awake.');if(onHome(c))setSilas('It is not tired. Trying to put it to bed anyway is brave of you.');return}c.sleeping=true;delete c.wokeAt;SFX.pet();toast(c.name+' curls up.')}save();petKey='';paintHome(true)}
 
 /* ---- care for the whole party in one go ---- */
-function careParty(){const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(c=>!c.sleeping),hungry=awake.filter(c=>c.belly<96);
+function careParty(){const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(c=>!c.sleeping),hungry=awake.filter(c=>c.belly<96),restable=awake.filter(c=>c.energy<98||hpOf(c)<1);
   const items=Object.keys(FOOD).filter(k=>(S.inv[k]||0)>0);
   const el=openSheet(`<h3>Care for the party</h3>
-   <div class="list" style="margin-bottom:12px">${ps.map(c=>{const w=careState(c);return `<div class="item"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':moodOf(c).k)}</span><span class="grow"><div class="nm">${esc(c.name)} <span class="pw ${w.k}" style="font-size:12px">${w.i?w.i+' ':''}${w.l}</span></div><div class="ds mono">Belly ${Math.round(c.belly)} · Joy ${Math.round(c.joy)} · Energy ${Math.round(c.energy)}</div></span></div>`}).join('')}</div>
+   <div class="list" style="margin-bottom:12px">${ps.map(c=>{const w=careState(c);return `<div class="item"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':moodOf(c).k)}</span><span class="grow"><div class="nm">${esc(c.name)} <span class="pw ${w.k}" style="font-size:12px">${w.i?w.i+' ':''}${w.l}</span></div><div class="ds mono">HP ${Math.round(hpNow(c)*100)}% · Belly ${Math.round(c.belly)} · Joy ${Math.round(c.joy)} · Energy ${Math.round(c.energy)}</div></span>${hpNow(c)<1?`<button class="btn sm" data-heal="${c.id}">Heal</button>`:''}</div>`}).join('')}</div>
    <button class="btn pri" style="width:100%" data-petall ${awake.length?'':'disabled'}>${ICON.play}Pet everyone awake (${awake.length})</button>
+   <button class="btn" style="width:100%;margin-top:8px" data-restall ${restable.length?'':'disabled'}>${ICON.rest}Rest the party (${restable.length} hurt or tired)</button>
    <h3 style="font-size:16px;margin:14px 0 8px">Feed everyone</h3>
    ${!hungry.length?`<p class="muted">Nobody awake is hungry.</p>`:items.length?`<p class="muted" style="margin:0 0 8px;font-size:13px">One each for the ${hungry.length} hungry, hungriest first.</p><div class="list">${foodGroupHtml(items,k=>{const f=FOOD[k],n=Math.min(S.inv[k],hungry.length),bad=hungry.filter(c=>['dislike','poison'].includes(knownTaste(c.sp,k))).length;return `<button class="item" data-feedall="${k}"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${f.n}</div><div class="ds">Feeds ${n} of ${hungry.length}${bad?` · <span class="taste-warn">${bad} won’t like it</span>`:''}</div></span><span class="ct">×${S.inv[k]}</span></button>`})}</div>`:`<p class="muted">The pantry is empty. The Shop sells food.</p>`}
    <div style="height:12px"></div><button class="btn" style="width:100%" data-close>Close</button>`);
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}
+    const hb=e.target.closest('[data-heal]');if(hb){const c=byId(hb.dataset.heal);el.close();if(c)healSheet(c,()=>{paintHome();careParty()});return}
+    if(e.target.closest('[data-restall]')){restable.forEach(c=>{c.sleeping=true;delete c.wokeAt});SFX.pet();toast(restable.length===1?restable[0].name+' curls up.':`All ${restable.length} curl up.`);save();el.close();petKey='';paintHome(true);return}
     if(e.target.closest('[data-petall]')){const n=ps.filter(petOne).length;SFX.pet();if(view==='home'&&act()&&!act().sleeping){hearts(2);hop()}toast(n===1?'Petted.':`Petted all ${n}. Nobody was left out.`);save();el.close();paintHome();return}
     const b=e.target.closest('[data-feedall]');if(b){const k=b.dataset.feedall;let n=0;for(const c of hungry.slice().sort((a,b)=>a.belly-b.belly))if(feedOne(c,k))n++;
       SFX.eat();if(view==='home'&&hungry.includes(act())){hearts(3);hop()}toast(n?`Fed ${n} with ${FOOD[k].n}.${n<hungry.length?' Ran out before everyone ate.':''}`:'Nobody ate.');save();el.close();paintHome();checkMedals()}})}
@@ -94,7 +97,7 @@ function careParty(){const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(
 async function evolve(){const c=act(),from=c.sp,to=SP[from].evo;ac();
   const el=document.createElement('div');el.className='ov';el.innerHTML=`<div class="in center"><h3 id="et">Something is happening.</h3><div class="big-sprite" id="es">${draw(from,'ok')}</div></div>`;$('#layer').appendChild(el);
   SFX.evo();await sleep(700);$('#es',el).classList.add('flash');await sleep(550);
-  c.sp=to;ensureMoves(c);evoReset(c);S.owned[to]=1;S.seen[to]=1;c.name=(c.name===SP[from].n)?SP[to].n:c.name;S.stats.evolves++;c.joy=100;c.belly=Math.max(c.belly,70);c.energy=Math.max(c.energy,60);
+  c.sp=to;ensureMoves(c);evoReset(c);S.owned[to]=1;S.seen[to]=1;c.name=(c.name===SP[from].n)?SP[to].n:c.name;S.stats.evolves++;c.hpf=1;delete c.worn;c.joy=100;c.belly=Math.max(c.belly,70);c.energy=Math.max(c.energy,60);
   $('#es',el).innerHTML=draw(to,'happy');$('#et',el).textContent=`${esc(SP[from].n)} became ${SP[to].n}!`;
   $('.in',el).insertAdjacentHTML('beforeend',`<p>${SP[to].lore}</p><button class="btn pri" id="done">Marvellous</button>`);$('#done',el).onclick=()=>{el.remove();petKey='';paintHome(true);checkMedals()};
   setSilas('Evolved. I took notes. Several were about me.');save()}

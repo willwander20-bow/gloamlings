@@ -11,6 +11,7 @@ node tools/sim/run.js --check             # exit 1 if a balance target fails
 node tools/sim/run.js --json before.json  # save headline numbers
 node tools/sim/run.js --compare before.json   # before and after list against a saved run
 node tools/sim/run.js --seed 7 --n 500 --policy greedy
+node tools/sim/run.js --chain              # adds region ladders with HP carried between fights (battle stakes)
 ```
 
 ## Files

@@ -226,6 +226,36 @@ const J = { seed: SEED, n: N, policy: POLICY, equal: {}, gap: {}, boss: {}, subs
   }
   say(table(['Sub-boss', 'Team', 'Median rounds', 'Party wins'], sbrows));
 
+  // 6b. Battle stakes: HP carries between fights, so a region's sub-bosses wear the party down before its boss
+  if (has('chain')) {
+    say('\n## 6b. Region ladders with carried HP (--chain)\n\nA party of three random species at the boss\'s top level fights every sub-boss in order, then the boss, with no healing and no items in between. A creature that faints stays out (Worn out). Fresh is the boss table above.');
+    J.chain = {};
+    const crows = [];
+    for (const z0 of G.ZONES) {
+      const bz = G.BOSSES && G.BOSSES[z0.id];
+      if (!bz || !bz.boss || !bz.boss.team || !bz.boss.team.length) continue;
+      const ladder = [...(bz.subs || []).filter(c => c.team && c.team.length), bz.boss];
+      const top = Math.max(...bz.boss.team.map(t => t[1])), P = pool(top), n = Math.max(60, N / 2 | 0);
+      let wins = 0, reach = 0, hpAtBoss = [];
+      for (let i = 0; i < n; i++) {
+        let party = [0, 1, 2].map(() => ({ sp: pickOf(P), lv: top, hpf: 1 })), ok = true;
+        for (let k = 0; k < ladder.length; k++) {
+          const c = ladder[k], up = party.filter(s => s.hpf > 0);
+          if (!up.length) { ok = false; break; }
+          if (k === ladder.length - 1) { reach++; hpAtBoss.push(mean(party.map(s => s.hpf))); }
+          const x = await fight(G, up, c.team.map(([sp, lv]) => ({ sp, lv, edge: c.edge || 1 })), { policy: POLICY });
+          up.forEach((s, j) => { s.hpf = x.left[j]; });
+          if (x.win !== 'A') { ok = false; break; }
+        }
+        if (ok) wins++;
+      }
+      const fresh = J.boss[z0.id] ? J.boss[z0.id].win : NaN;
+      J.chain[z0.id] = { win: +(wins / n).toFixed(3), reach: +(reach / n).toFixed(3), hp: +mean(hpAtBoss).toFixed(3) };
+      crows.push([`${bz.boss.n} (${z0.n})`, ladder.length - 1, pc(reach / n), pc(mean(hpAtBoss)), pc(wins / n), pc(fresh), wins / n < T.bossWin[0] ? 'below target' : '']);
+    }
+    say(table(['Boss', 'Sub-bosses first', 'Reach the boss', 'Party HP at the boss', 'Clear the ladder', 'Boss alone, fresh', ''], crows));
+  }
+
   // 7. "Level 2 knocked out my level 7 in two hits"
   say('\n## 7. "A level 2 knocked out my level 7 in two hits"\n');
   const P2 = pool(2), P7 = pool(7);
