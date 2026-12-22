@@ -2,7 +2,7 @@
 /* The opening is the first thing a new game shows: tap-through screens, then done() (the egg choice). Skip is there from the
    first screen. The Guide's How to play section replays it. A scene is drawn from the game's own sprites, school symbols and
    map, in a 360 x 640 box, in front of the moving sky from js/stage.js:
-     {html: layers and actors, sky, smoke, dust, push: camera creep 0-1, cue: music, run(st,at,q): what happens when}
+     {html: layers and actors, sky, smoke, dust, push: camera creep 0-1, cue: music (null for silence), run(st,at,q): what happens when}
    at(ms,fn) runs fn later unless the screen has been left; q(selector) finds something in this scene. */
 const INTRO_VERB={order:'keeps',chaos:'breaks',rune:'writes',dream:'wanders',blood:'pays',void:'swallows',light:'shows',shadow:'hides',hollow:'hungers',ancestral:'remembers',wild:'grows'};
 let INID=0;
@@ -138,7 +138,9 @@ function introCSS(){if($('#incss'))return;const s=document.createElement('style'
 #intro .pc{transform-box:fill-box;transform-origin:50% 50%;transition:transform .9s cubic-bezier(.1,.8,.3,1)}#intro .pc.out{transform:translate(calc(var(--tx)*.42),calc(var(--ty)*.42)) rotate(var(--r))}#intro .pc.home{transition:transform .62s cubic-bezier(.6,0,.3,1);transform:translate(var(--tx),var(--ty)) scale(.62)}
 #intro .fk>div,#intro .spot .hopin,#intro .spot .pool{opacity:0}#intro .fk.go>div,#intro .spot.go .hopin{opacity:1}#intro .spot.go .pool{opacity:1}
 #intro .spot .pool{position:absolute;inset:0}
-#intro .kp{opacity:.12;transition:opacity .5s}#intro .kp.lt{opacity:1}
+#intro .rush{transform:translate(var(--ex),var(--ey)) scale(.8)}#intro .rush .fig{position:absolute;inset:0;opacity:.6}#intro .bow{text-align:center}#intro .bow small{display:block;font:600 calc(9*var(--u))/1.2 var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#intro .ttl{font-family:var(--f-display);font-weight:800}
+#intro .kwhole{opacity:0;transition:opacity 1.2s}#intro .kwhole.go{opacity:1}#intro .ly.lone{opacity:0;animation:none;transition:opacity 2.6s}#intro .ly.lone.go{opacity:1}
+#intro .door.r svg{transform-origin:100% 50%}#intro .door.r.go svg{transform:perspective(500px) rotateY(138deg)}
 #intro .lit{filter:drop-shadow(calc(-3*var(--u)) 0 calc(3*var(--u)) #ff8a2a55)}
 #intro .lids{position:absolute;inset:-100vh -100vw}#intro .lids i{position:absolute;left:0;right:0;height:52%;background:#04030a;transform:translateY(-100%);top:0}#intro .lids i+i{top:auto;bottom:0;transform:translateY(100%)}
 @media (prefers-reduced-motion:no-preference){
@@ -147,6 +149,7 @@ function introCSS(){if($('#incss'))return;const s=document.createElement('style'
 #intro .in-rise{animation:inUp 1.1s cubic-bezier(.2,.8,.3,1) both;animation-delay:var(--d)}
 #intro .in-lean{animation:inLean 1.5s cubic-bezier(.3,.7,.2,1) both}
 #intro .in-land{animation:inLand 1.6s cubic-bezier(.2,.8,.3,1) both}
+#intro .rush{animation:rush 3.6s cubic-bezier(.3,.1,.8,.75) infinite both;animation-delay:var(--d)}
 #intro .in-glim{animation:inGlim 1.8s both;animation-delay:var(--d)}
 #intro .in-pop{animation:inPop .6s cubic-bezier(.2,1.5,.4,1) both;animation-delay:var(--d)}#intro .fk .in-pop{animation:none}#intro .fk.go .in-pop,#intro .spot.go .hopin{animation:inPop .6s cubic-bezier(.2,1.6,.4,1) both}
 #intro .hopin{transform-origin:50% 88%}
@@ -166,6 +169,7 @@ function introCSS(){if($('#incss'))return;const s=document.createElement('style'
 #intro .kshake.go{animation:kshake .09s linear infinite}#intro .pc.home{animation:none}
 #intro .eyes{animation:blink 5.2s infinite;animation-delay:var(--o,0s);transform-box:fill-box;transform-origin:50% 50%}
 #intro .lids i{animation:lidA 8s 3.2s ease-in-out infinite}#intro .lids i+i{animation-name:lidB}}
+@keyframes rush{0%{opacity:0;transform:translate(0,14%) scale(.06)}14%{opacity:1}78%{opacity:1}100%{opacity:0;transform:translate(calc(var(--ex)*1.9),calc(var(--ey)*1.9)) scale(1.9)}}
 @keyframes inScn{from{opacity:0;transform:scale(1.06)}}@keyframes outScn{to{opacity:0;transform:scale(.95) translateY(-3%)}}
 @keyframes inWd{from{opacity:0;transform:translateY(8px)}}@keyframes inUp{from{opacity:0;transform:translateY(44px)}}
 @keyframes inLean{from{transform:translate(8%,10%) scale(.82)}}@keyframes inLand{from{opacity:0;transform:translateY(26%) scale(.7)}}
@@ -201,7 +205,7 @@ function playScenes(list,o={}){introCSS();const done=o.done,back=document.active
     let w=0;const words=x=>x.split(' ').map(y=>`<span style="--i:${w++};display:inline-block">${esc(y)}</span>`).join(' ');
     $('.cp',ui).className='cp'+(ls[ls.length-1][0]?' si':'');$('.cp',ui).innerHTML=ls.map(([a,x])=>a?`<div class="sp"><b>${esc(a)}</b>${words(x)}</div>`:`<div>${words(x)}</div>`).join('');
     ui.querySelectorAll('.bars i').forEach((b,j)=>b.classList.toggle('on',j<=i));$('.nx',ui).focus({preventScroll:true});
-    playMusic(s.cue||o.cue||'gate',1.1);const nx=list[i+1];if(nx&&o.cues)musSoon(o.cues[i+1]);
+    playMusic(s.cue===undefined?o.cue||'gate':s.cue,1.1);const nx=list[i+1];if(nx&&o.cues)musSoon(o.cues[i+1]);
     if(s.run)s.run(st,(ms,f)=>{const id=setTimeout(f,st.calm?0:ms);timers.push(id)},x=>sc.querySelector(x))};
   const key=e=>{if(e.key==='Escape')end();else if(e.key==='ArrowRight')show(i+1);else if(e.key==='ArrowLeft')show(i-1);else return;e.preventDefault();e.stopPropagation()};
   document.addEventListener('keydown',key,true);

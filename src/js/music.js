@@ -72,6 +72,15 @@ const MUSIC={
  key:{bpm:66,beats:3,vol:.85,ch:'Bm F#m G D Em Bm G A',parts:[
   {i:'flute',v:.09,pan:-.1,w:.7,n:'D5:2 C#5:.5 B4 | A4:2 C#5:1 | B4:2 D5:1 | F#5:3 | G5:2 F#5:.5 E5 | D5:2 F#5:1 | B4:3 | C#5:3'},
   {i:'str',v:.05,w:.6,pad:57},{i:'harp',v:.065,pan:-.3,w:.5,arp:'0 1 2 3 2 1',at:50},{i:'bell',v:.035,pan:.3,w:.9,n:'B4:6 | G4:6 | E4:6 | G4:6',long:1},{i:'choir',v:.03,pan:.2,w:.9,pad:66},{i:'bass',v:.08,w:.1,bass:'1'}]},
+ /* the ending: the whole theme at last, with everybody playing, and then what is left of it on a music box */
+ ending:{bpm:80,beats:3,vol:1.15,ch:CH_A,parts:[
+  {i:'horn',v:.1,pan:-.15,w:.5,n:THEME_A},{i:'flute',v:.05,pan:.2,w:.5,n:THEME_A},{i:'horn',v:.05,pan:.25,w:.5,pad:57},
+  {i:'choir',v:.06,pan:.1,w:.9,pad:67},{i:'str',v:.055,pan:-.2,w:.5,pad:62},{i:'harp',v:.08,pan:-.3,w:.4,arp:'0 1 2 3 4 5 6 5 4 3 2 1',at:50},
+  {i:'spic',v:.06,pan:.3,w:.3,arp:'0 2 1 2 0 2 1 2 0 2 1 2',at:59},{i:'cel',v:.045,pan:.4,w:.6,arp:'5 4 3 5 4 3',at:62,bars:[8,16]},
+  {i:'bass',v:.13,w:.1,bass:'1 . 1'},{i:'taiko',v:.3,w:.4,hit:'x..x.x x.ox.x'},{i:'boom',v:.2,w:.4,hit:'x',bars:[0,1]},{i:'boom',v:.2,w:.4,hit:'x',bars:[8,9]},
+  {i:'bell',v:.04,pan:.3,w:.8,n:'D5:6 | B4:6 | D5:6 | A4:6 | D5:6 | B4:6 | D5:6 | B4:3 A4:3',long:1},{i:'swell',v:.06,w:.2,hit:'x',bars:[7,8]},{i:'swell',v:.06,w:.2,hit:'x',bars:[15,16]}]},
+ after:{bpm:58,beats:3,vol:.5,ch:'D A/C# Bm G D/F# Em7 A A7',parts:[
+  {i:'cel',v:.15,pan:.1,w:.8,n:'F#5:2 G5:.5 A5 | E5:2 C#5:1 | D5:2 F#5:1 | B4:3 | A4:1 D5 F#5 | G5:2 F#5:1 | E5:3 | -:3'},{i:'str',v:.014,pan:-.2,w:.8,pad:57},{i:'harp',v:.03,pan:-.3,w:.7,arp:'0 . 2 . 3 .',at:50}]},
  /* Silas has a tune, and it is not a dignified one */
  silas:{bpm:104,beats:4,vol:.75,ch:'G Em Am D G Em Am,D G',parts:[
   {i:'pizz',v:.13,pan:-.15,w:.3,n:'B4:.5 D5 -:.5 B4 G4:1 -:1 | G4:.5 B4 -:.5 G4 E4:1 -:1 | A4:.5 C5 -:.5 E5 C5:1 A4:1 | F#4:.5 A4 -:.5 C5 A4:1 -:1 | B4:.5 D5 -:.5 B4 G5:1 -:1 | E5:.5 D5 B4 G4 E4:1 -:1 | A4:.5 C5 E5:1 D5:.5 C5 A4 F#4 | G4:1 -:1 G4:.5 -:1.5'},

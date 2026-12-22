@@ -40,19 +40,18 @@ function houndWon(id){if(!HOUND[id]||!houndReady(id)||hound(id).open)return '';h
 
 /* ---- the star chart ---- */
 /* lit(regionIdBySchool) pieces are solid with bright corners; the rest are only faint stars. fresh: the piece to bring in last. */
-const keyChart=fresh=>keyBits(fresh).join('');
-function keyBits(fresh){const by={};keyRegions().forEach(r=>by[r.sc]=r);
+function keyChart(fresh){const by={};keyRegions().forEach(r=>by[r.sc]=r);
   return keyPieces().map((p,i)=>{const k=SC_ORDER[i],r=by[k],on=!!(r&&S.cleared[r.id]),nw=on&&fresh===r.id;
     const st=p.s.map(([x,y],j)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on?2.6+j%2:1.5}" fill="#fff" opacity="${on?1:.45}"/>`).join('');
     if(!on)return `<path d="${p.d}" fill="none" stroke="#9fb6dd" stroke-width="1" stroke-dasharray="2 5" opacity=".45"/>${st}`;
-    return `${inGlow(p.x,p.y,46,SC[k].c,.55,nw?'w':'')}<g class="${nw?'u':''}" style="--d:.7s"><path d="${p.d}" fill="${SC[k].c}" stroke="#ffe2a0" stroke-width="2.2" stroke-linejoin="round"/>${st}${inBdg(k,+p.x.toFixed(1),+p.y.toFixed(1),11)}</g>`})}
+    return `${inGlow(p.x,p.y,46,SC[k].c,.55,nw?'w':'')}<g class="${nw?'u':''}" style="--d:.7s"><path d="${p.d}" fill="${SC[k].c}" stroke="#ffe2a0" stroke-width="2.2" stroke-linejoin="round"/>${st}${inBdg(k,+p.x.toFixed(1),+p.y.toFixed(1),11)}</g>`}).join('')}
 /* The card under the map, and the sheet it opens */
 function keyCard(){const n=keyCount();
   return `<button class="item kcard" data-key><svg viewBox="70 60 220 370" aria-hidden="true">${keyChart()}</svg><span class="grow"><div class="nm">The gate key</div><div class="ds">${n?`${n} of 11 pieces`:'In eleven pieces. A Warden holds each one.'}</div></span></button>`}
 function openKey(){const n=keyCount(),nx=keyRegions().find(r=>!S.cleared[r.id]);
-  const el=openSheet(`<h3>The gate key</h3><div class="kchart"><svg viewBox="60 50 240 385" role="img" aria-label="Star chart of the key, ${n} of 11 pieces lit">${inStars(70,77,460)}${keyChart()}</svg></div>
+  const el=openSheet(`<h3>The gate key</h3><div class="kchart${starsGone()?' out':''}"><svg viewBox="60 50 240 385" role="img" aria-label="Star chart of the key, ${n} of 11 pieces lit">${starsGone()?loneStar(272,96,.7):inStars(70,77,460)}${keyChart()}</svg></div>
    <p style="margin:10px 0 4px"><b>${n} of 11 pieces.</b> ${nx?`${esc(bossName(nx))} has the next one, in ${esc(nx.n)}.`:'That is all of them.'}</p>
-   <p class="muted" style="margin:0">${nx?'Every piece you win puts its stars back in the sky.':'"Give me a moment before we go up there," says Silas. He has been having a moment for a while.'}</p>${nx?'':'<div class="foot"><button class="btn grow" data-closing>Watch the closing scene again</button></div>'}`);
+   <p class="muted" style="margin:0">${nx?'Every piece you win puts its stars back in the sky.':starsGone()?'It has been turned once. Its stars came down with the rest, all but one.':'"Give me a moment before we go up there," says Silas. He has been having a moment for a while.'}</p>${nx?'':'<div class="foot"><button class="btn grow" data-closing>Watch the gate open again</button></div>'}`);
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close();else if(e.target.closest('[data-closing]'))closingScene(1)})}
 
 /* ---- scenes with the Wardens and sub-bosses (words in data/story-scenes.js) ---- */
