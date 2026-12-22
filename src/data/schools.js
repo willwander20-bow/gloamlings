@@ -2,7 +2,7 @@
 /* Eleven schools replace the five elements in battle. The old element (sp.t) stays as flavour: art, eggs, snacks. */
 const SC={
  order:{n:'Order',c:'#1f5fc9',g:'Pattern',d:'Binds, fixes and keeps. Law, contract and structure hold things to what they are.'},
- chaos:{n:'Chaos',c:'#0a97d6',g:'Pattern',d:'Change for its own sake. It breaks patterns and makes outcomes unpredictable.'},
+ chaos:{n:'Chaos',c:'#e25c00',g:'Pattern',d:'Change for its own sake. It breaks patterns and makes outcomes unpredictable.'},
  rune:{n:'Rune',c:'#3b2a9e',g:'Pattern',d:'Written magic. Exact inscriptions, wards and seals that work only when drawn right.'},
  dream:{n:'Dream',c:'#a35be0',g:'Mind & Life',d:'Illusion and sleep. It works on minds and desire rather than on the world.'},
  blood:{n:'Blood',c:'#b3161f',g:'Mind & Life',d:'Life force spent on purpose. Vitality, pacts and sacrifice, paid in the living.'},
@@ -10,7 +10,7 @@ const SC={
  light:{n:'Light',c:'#b98a00',g:'Light & Shade',d:'Truth and warmth. It reveals, cleanses and burns off what is false.'},
  shadow:{n:'Shadow',c:'#6b7486',g:'Light & Shade',d:'Concealment. It hides, slips away and deceives sight.'},
  hollow:{n:'Hollow',c:'#0f8f8c',g:'Lineage, Light & Shade',d:'The restless dead. A hunger that drains warmth, hope and growth.'},
- ancestral:{n:'Ancestral',c:'#d4621a',g:'Lineage',d:'Names, rites and memory. It calls on the honored dead and the hearth.'},
+ ancestral:{n:'Ancestral',c:'#6b4a2b',g:'Lineage',d:'Names, rites and memory. It calls on the honored dead and the hearth.'},
  wild:{n:'Wild',c:'#3b8f1f',g:'Lineage',d:'Living nature. Growth and instinct that answer to no bloodline or law.'}
 };
 const SC_ORDER=Object.keys(SC);
