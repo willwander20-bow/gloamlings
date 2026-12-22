@@ -77,7 +77,7 @@ let silasKey='';
 function setSilas(t){const e=$('#sil span');if(e)e.textContent=t}
 function hearts(n=3){const h=$('#hearts');if(!h)return;for(let i=0;i<n;i++){const s=document.createElement('span');s.className='heart';s.innerHTML=ico(pick(['love','evo','love']));s.style.left=(42+Math.random()*16)+'%';s.style.top=(38+Math.random()*14)+'%';s.style.animationDelay=(i*.12)+'s';h.appendChild(s);setTimeout(()=>s.remove(),1500)}}
 function hop(){const p=$('#pet');if(!p)return;p.classList.remove('hop');void p.offsetWidth;p.classList.add('hop')}
-function petIt(){const c=act();petCool=Date.now();ac();if(c.sleeping){setSilas('Let it sleep. Tapping a sleeping creature is how you get a sulking one.');SFX.tap();return}SFX.pet();hearts(2);hop();petOne(c);save();paintHome();setTemp('excited',1300)}
+function petIt(){const c=act();petCool=Date.now();ac();if(c.sleeping){setSilas('Let it sleep. Tapping a sleeping creature is how you get a sulking one.');SFX.tap();return}petCry(c);hearts(2);hop();petOne(c);save();paintHome();setTemp('excited',1300)}
 const onHome=c=>view==='home'&&c===act()&&!!$('#pet');
 function feedSheet(c=act(),after){if(c.sleeping){toast(c.name+' is asleep. Wake it first.');return}
   catchUp();
@@ -114,7 +114,7 @@ async function evolve(){const c=act(),from=c.sp,to=SP[from].evo;ac();
   const el=document.createElement('div');el.className='ov rays';el.innerHTML=`<div class="in center"><h2 id="et">Something is happening.</h2><div class="big-sprite" id="es">${draw(from,'ok')}</div></div>`;$('#layer').appendChild(el);
   SFX.evo();await sleep(700);$('#es',el).classList.add('flash');await sleep(550);
   c.sp=to;ensureMoves(c);evoReset(c);S.owned[to]=1;S.seen[to]=1;c.name=(c.name===SP[from].n)?SP[to].n:c.name;S.stats.evolves++;c.hpf=1;delete c.worn;c.joy=100;c.belly=Math.max(c.belly,70);c.energy=Math.max(c.energy,60);
-  $('#es',el).innerHTML=draw(to,'happy');$('#et',el).textContent=`${SP[from].n} became ${SP[to].n}!`;
+  $('#es',el).innerHTML=draw(to,'happy');playCry(to);$('#et',el).textContent=`${SP[from].n} became ${SP[to].n}!`;
   $('.in',el).insertAdjacentHTML('beforeend',`<p>${SP[to].lore}</p><button class="btn pri" id="done">Marvellous</button>`);$('#done',el).onclick=()=>{el.remove();petKey='';paintHome(true);checkMedals()};
   setSilas('Evolved. I took notes. Several were about me.');save()}
 

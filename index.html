@@ -286,6 +286,7 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 /* drawn icons: js/icons.js. They scale with the text around them. */
 .gi{width:1.3em;height:1.3em;vertical-align:-.3em;flex:none;overflow:visible}.ic>.gi{width:30px;height:30px}.pi>.gi{width:1.2em;height:1.2em}.stc .gi{width:13px;height:13px;vertical-align:-3px}.medal .m .gi{width:24px;height:24px}
 .stat4 span{font-size:12px;color:var(--muted);}
+.cryb{vertical-align:middle;margin-left:4px;width:44px;height:44px;min-height:44px;padding:0;display:inline-grid;place-items:center}.cryb svg{width:20px;height:20px}
 .big-sprite{width:min(70%,260px);margin:0 auto}
 .big-sprite svg{width:100%;height:auto;display:block;overflow:visible}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important}}
@@ -2509,6 +2510,91 @@ function homeScene(){const ph=dayPhase(),[s1,s2,g1,g2]=SKY[ph],r=scRnd('home'),g
    ${scMany(16,()=>{const x=r()*400,y=246+r()*60;return scL(`M${x},${y}q2,-7 -1,-10M${x+4},${y}q3,-5 5,-7`,shade(g1,.16),1.6)})}${ph==='night'?'':scMany(7,i=>scC(r()*400,250+r()*56,2.4,['#fff3b8','#f3b0c4','#fff'][i%3],.9))}
    ${S&&S.bed?scE(200,276,92,19,'#5b3f8f')+scE(200,271,84,15,'#8a6bc4'):''}
    ${scReed(16,326,1.35,shade(g2,-.3),'#6b4a2a')}${scReed(44,330,.95,shade(g2,-.22))}${scReed(384,328,1.5,shade(g2,-.3),'#6b4a2a')}${scReed(352,330,1,shade(g2,-.22),'#6b4a2a')}</svg>`}
+/* ============ cries ============
+   Every Gloamling says its own name, more or less. cryOf(sp) turns a species into a short tune, always the same one:
+   - its name gives the syllables: each vowel shapes the mouth (two formants), each opening consonant gives a tap or a hiss;
+   - its school gives the voice (CRY_VOICE): Order is clipped and exact, Dream slides about, Hollow moans;
+   - its family gives the melody, so an evolved form sings its first form's tune, deeper and longer;
+   - its stage gives the size: later stages are lower, slower and rounder.
+   The two legendary hounds howl instead. Nothing is recorded: it is all made on the spot, so a new species has a cry already.
+   playCry(sp,{how}) plays it: how 'faint' sags and trails off, 'low' is a quieter, sulkier take. tools/cry-check.js keeps them apart. */
+const CRY_VOWEL={a:[800,1250],e:[520,1900],i:[330,2400],o:[500,900],u:[350,760],y:[360,2150]};
+/* w: waveforms layered (each [type, pitch ratio, level]) · vib: [rate Hz, depth in cents] · am: [rate Hz, depth 0-1], a growl or a flutter
+   noise: breath, 0-1 · env: pluck, hold or swell · bend: how far notes slide, in semitones · len: note length · step: snap the tune to whole steps
+   jump: widens the tune · echo: [seconds, level] */
+const CRY_VOICE={
+ order:    {w:[['square',1,.5],['sine',2,.3]],vib:[0,0],am:[0,0],noise:.02,env:'hold',bend:0,len:.8,step:1,jump:1},
+ chaos:    {w:[['sawtooth',1,.6],['square',1.51,.25]],vib:[23,90],am:[0,0],noise:.1,env:'pluck',bend:9,len:.7,step:0,jump:2.1},
+ rune:     {w:[['triangle',1,.7],['sine',2.76,.35],['sine',5.4,.14]],vib:[0,0],am:[0,0],noise:0,env:'pluck',bend:0,len:1.5,step:1,jump:1.3},
+ dream:    {w:[['sine',1,.7],['triangle',1.006,.4],['sine',2,.3]],vib:[5,55],am:[0,0],noise:.03,env:'swell',bend:5,len:1.5,step:0,jump:.9,echo:[.19,.4]},
+ blood:    {w:[['sawtooth',1,.7],['sawtooth',.5,.5]],vib:[0,0],am:[27,.6],noise:.06,env:'hold',bend:-3,len:1,step:0,jump:.8},
+ void:     {w:[['sine',1,.6],['sine',.5,.4],['triangle',1.02,.4],['sine',3,.25]],vib:[2,30],am:[0,0],noise:.05,env:'swell',bend:-7,len:1.4,step:0,jump:1},
+ light:    {w:[['triangle',1,.7],['sine',2,.4],['sine',3,.2]],vib:[7,18],am:[0,0],noise:0,env:'hold',bend:4,len:1,step:1,jump:1.2,echo:[.11,.25]},
+ shadow:   {w:[['triangle',1,.35]],vib:[4,40],am:[0,0],noise:.85,env:'swell',bend:-5,len:1.1,step:0,jump:1},
+ hollow:   {w:[['sine',1,.6],['sine',1.03,.5],['sine',2,.3],['sine',3.02,.15]],vib:[6,45],am:[7,.4],noise:.12,env:'swell',bend:-4,len:1.6,step:0,jump:.7,echo:[.24,.3]},
+ ancestral:{w:[['sawtooth',1,.45],['triangle',.5,.6],['sawtooth',1.5,.16]],vib:[5,22],am:[0,0],noise:.05,env:'hold',bend:2,len:1.05,step:1,jump:.8},
+ wild:     {w:[['triangle',1,.8],['square',2,.08]],vib:[14,130],am:[0,0],noise:.05,env:'pluck',bend:6,len:.85,step:0,jump:1.4}
+};
+const crySeed=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return ()=>{h=Math.imul(h^h>>>15,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);h^=h>>>16;return (h>>>0)/4294967296}};
+function cryRoot(id){for(let n=0;n<4;n++){const p=Object.keys(SP).find(k=>SP[k].evo===id);if(!p)break;id=p}return id}
+const cryMemo={};
+/* {v: voice, size: formant scale, notes:[{t,d,f:[hz,hz,hz],m:[F1,F2],on:'tap'|'hiss'|''}], len} */
+function cryOf(id){if(cryMemo[id])return cryMemo[id];const sp=SP[id],v=CRY_VOICE[sp.sc],own=crySeed(id),kin=crySeed('kin'+cryRoot(id));
+  const st=Math.max(1,Math.min(3,sp.s||1)),size=[1.38,1.1,.86][st-1]*(.93+own()*.14);
+  if(sp.legend){const lo=id==='jaxen',b=lo?196:262,m=lo?CRY_VOWEL.u:CRY_VOWEL.o;
+    return cryMemo[id]={v:Object.assign({},v,{vib:[5,28],env:'swell',echo:[.31,.45],noise:lo?.14:.05}),size:lo?.8:1,len:2.5,notes:[{t:0,d:.4,f:[b*.8,b,b*1.06],m,on:'tap'},{t:.34,d:1.75,f:[b,b*(lo?1.41:1.5),b*(lo?.84:1.12)],m,on:''}]}}
+  const syl=(sp.n.toLowerCase().replace(/([^aeiouy])e$/,'$1').match(/[^aeiouy]*[aeiouy]+/g)||['a']).slice(0,4);
+  if(syl.length===1)syl.push(syl[0].match(/[aeiouy]+$/)[0]);/* a one-syllable name gets a little tail, or it would be over before you heard it */
+  const tune=Array.from({length:4},()=>(kin()*2-1)*7*v.jump),turn=kin()<.5?-1:1,base=[540,360,240][st-1]*Math.pow(2,(kin()*8-4+own()*3-1.5)/12);
+  let t=0;const notes=syl.map((s,i)=>{const on=s.replace(/[aeiouy].*/,''),vo=s.slice(on.length),last=i===syl.length-1;
+    let semi=i?tune[i]:tune[0]*.4;if(v.step)semi=Math.round(semi);
+    const d=(.1+.035*vo.length+own()*.07+(last?.09:0))*v.len*[.92,1.12,1.5][st-1],f=base*Math.pow(2,semi/12),b=v.bend*(.6+own()*.6)*turn*(last?1:.4);
+    const n={t,d,f:[f,f*Math.pow(2,b*(.35+own()*.3)/12),f*Math.pow(2,b/12)],m:CRY_VOWEL[vo[0]],m2:CRY_VOWEL[vo[vo.length-1]],on:/^[szfvhx]|sh|ch/.test(on)?'hiss':/[bdgkpqt]/.test(on)?'tap':''};
+    t+=d*(v.env==='swell'?.78:.92)+(n.on==='tap'?.018:0);return n});
+  const e=notes[notes.length-1];return cryMemo[id]={v,size,notes,len:e.t+e.d}}
+
+/* Play c into audio context a at time t0, through node out. how: see the top. */
+function cryRender(a,out,c,t0,how){const v=c.v,sag=how==='faint'?.62:how==='low'?.84:1,slow=how==='faint'?1.6:how==='low'?1.2:1;
+  const noise=a.cryNoise||(a.cryNoise=(()=>{const b=a.createBuffer(1,a.sampleRate,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b})());
+  const gain=(x,to)=>{const g=a.createGain();g.gain.value=x;g.connect(to);return g},band=(f,q,to)=>{const b=a.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;b.connect(to);return b};
+  const run=(n,t,s,e)=>{n.start(s);n.stop(e)};
+  const pass=(at,lvl)=>c.notes.forEach((n,i)=>{const t=at+n.t*slow,d=n.d*slow,end=t+d,last=i===c.notes.length-1,drop=last&&how==='faint'?.55:1;
+    const env=gain(0,out),pk=lvl,G=env.gain;G.setValueAtTime(0,t);
+    if(v.env==='pluck'){G.linearRampToValueAtTime(pk,t+.008);G.exponentialRampToValueAtTime(pk*.02,end)}
+    else if(v.env==='hold'){G.linearRampToValueAtTime(pk,t+.014);G.setValueAtTime(pk,Math.max(t+.015,end-d*.4));G.exponentialRampToValueAtTime(pk*.02,end)}
+    else{G.linearRampToValueAtTime(pk,t+d*.4);G.exponentialRampToValueAtTime(pk*.02,end)}
+    G.linearRampToValueAtTime(0,end+.01);
+    let mouth=env;if(v.am[1]){mouth=gain(1-v.am[1]/2,env);const l=a.createOscillator();l.frequency.value=v.am[0];l.connect(gain(v.am[1]/2,mouth.gain));run(l,0,t,end+.02)}
+    /* the mouth: two formants, sliding from the syllable's first vowel to its last, with a little of the plain voice underneath */
+    const src=gain(1,gain(.3,mouth)),z=c.size*(how==='faint'?.9:1),top=a.sampleRate*.45;
+    [0,1].forEach(k=>{const f=band(Math.min(top,n.m[k]*z),k?7:5,gain(k?1.5:2,mouth));if(n.m2)f.frequency.linearRampToValueAtTime(Math.min(top,n.m2[k]*z),end);src.connect(f)});
+    for(const [type,r,l] of v.w){const o=a.createOscillator();o.type=type;const F=o.frequency;F.setValueAtTime(n.f[0]*r*sag,t);F.exponentialRampToValueAtTime(n.f[1]*r*sag,t+d*.45);F.exponentialRampToValueAtTime(n.f[2]*r*sag*drop,end);
+      if(v.vib[1]){const q=a.createOscillator();q.frequency.value=v.vib[0]*(how?.7:1);q.connect(gain(v.vib[1],o.detune));run(q,0,t,end+.02)}
+      o.connect(gain(l,src));run(o,0,t,end+.02)}
+    if(v.noise){const s=a.createBufferSource();s.buffer=noise;s.loop=true;s.connect(gain(v.noise,src));run(s,0,t,end+.02)}
+    if(n.on){const s=a.createBufferSource(),hiss=n.on==='hiss',w=hiss?.07:.022;s.buffer=noise;const g=gain(0,out);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk*(hiss?.5:.9),t+.004);g.gain.exponentialRampToValueAtTime(pk*.01,t+w);s.connect(band((hiss?5200:1700)*c.size,hiss?1.2:1.6,g));run(s,0,t,t+w+.01)}});
+  pass(t0,1);if(v.echo){pass(t0+v.echo[0],v.echo[1]);pass(t0+v.echo[0]*2,v.echo[1]*v.echo[1])}
+  return c.len*slow+(v.echo?v.echo[0]*2:0)}
+/* Each cry is made once, evened out (phones barely play anything under about 350 Hz, so that part doesn't count towards how loud
+   it is), and kept as a short recording; the last few stay in memory. */
+const CRY_RATE=32000,CRY_VOL=.08,CRY_KEEP=14,cryTape=new Map();
+function cryLevel(d){const k=1-Math.exp(-2*Math.PI*350/CRY_RATE),w=CRY_RATE/10|0;let lp=0,sum=0,best=0,pk=0;const q=new Float32Array(w);
+  for(let i=0;i<d.length;i++){const x=d[i];lp+=(x-lp)*k;const h=(x-lp)*(x-lp);sum+=h-q[i%w];q[i%w]=h;if(sum>best)best=sum;if(Math.abs(x)>pk)pk=Math.abs(x)}
+  return Math.min(1/Math.max(1e-4,Math.sqrt(best/w)),5/Math.max(1e-4,pk))}
+function cryBuffer(id,how=''){const key=id+how;let p=cryTape.get(key);if(p){cryTape.delete(key);cryTape.set(key,p);return p}
+  const c=cryOf(id),Off=window.OfflineAudioContext||window.webkitOfflineAudioContext,a=new Off(1,Math.ceil(CRY_RATE*(c.len*1.6+.8)),CRY_RATE);cryRender(a,a.destination,c,.01,how);
+  p=a.startRendering().then(b=>{const d=b.getChannelData(0),g=cryLevel(d);for(let i=0;i<d.length;i++)d[i]*=g;return b});
+  cryTape.set(key,p);if(cryTape.size>CRY_KEEP)cryTape.delete(cryTape.keys().next().value);return p}
+let cryNow=null,cryAt=0,cryTurn=0;
+async function playCry(id,how=''){if(!S||!S.sound||!SP[id])return;const a=ac();if(!a)return;const turn=++cryTurn;cryAt=Date.now();
+  try{const b=await cryBuffer(id,how);if(turn!==cryTurn)return;/* a newer cry overtook this one */
+    if(cryNow)cryNow.gain.setTargetAtTime(0,a.currentTime,.02);
+    const s=a.createBufferSource(),m=a.createGain();m.gain.value=CRY_VOL*(how==='low'?.6:1);s.buffer=b;s.connect(m);m.connect(a.destination);cryNow=m;s.onended=()=>{m.disconnect();if(cryNow===m)cryNow=null};s.start()}catch(e){}}
+/* Petting: it answers, but not to every tap of a fast finger. */
+function petCry(c){if(Date.now()-cryAt<1600)SFX.pet();else playCry(c.sp,moodOf(c).k==='sad'?'low':'')}
+/* A small "hear it" button for a species; the click is handled here, wherever the button is. */
+const cryBtn=id=>`<button class="btn sm ghost cryb" data-cry="${id}" aria-label="Hear ${esc(SP[id].n)}'s cry">${ICON.snd}</button>`;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cry]');if(!b)return;ac();if(!S.sound){toast('Sound is off. Turn it on in Settings.');return}playCry(b.dataset.cry)});
 /* ============ HOME ============ */
 let petKey='',petCool=0;
 function renderHome(m){
@@ -2588,7 +2674,7 @@ let silasKey='';
 function setSilas(t){const e=$('#sil span');if(e)e.textContent=t}
 function hearts(n=3){const h=$('#hearts');if(!h)return;for(let i=0;i<n;i++){const s=document.createElement('span');s.className='heart';s.innerHTML=ico(pick(['love','evo','love']));s.style.left=(42+Math.random()*16)+'%';s.style.top=(38+Math.random()*14)+'%';s.style.animationDelay=(i*.12)+'s';h.appendChild(s);setTimeout(()=>s.remove(),1500)}}
 function hop(){const p=$('#pet');if(!p)return;p.classList.remove('hop');void p.offsetWidth;p.classList.add('hop')}
-function petIt(){const c=act();petCool=Date.now();ac();if(c.sleeping){setSilas('Let it sleep. Tapping a sleeping creature is how you get a sulking one.');SFX.tap();return}SFX.pet();hearts(2);hop();petOne(c);save();paintHome();setTemp('excited',1300)}
+function petIt(){const c=act();petCool=Date.now();ac();if(c.sleeping){setSilas('Let it sleep. Tapping a sleeping creature is how you get a sulking one.');SFX.tap();return}petCry(c);hearts(2);hop();petOne(c);save();paintHome();setTemp('excited',1300)}
 const onHome=c=>view==='home'&&c===act()&&!!$('#pet');
 function feedSheet(c=act(),after){if(c.sleeping){toast(c.name+' is asleep. Wake it first.');return}
   catchUp();
@@ -2625,7 +2711,7 @@ async function evolve(){const c=act(),from=c.sp,to=SP[from].evo;ac();
   const el=document.createElement('div');el.className='ov rays';el.innerHTML=`<div class="in center"><h2 id="et">Something is happening.</h2><div class="big-sprite" id="es">${draw(from,'ok')}</div></div>`;$('#layer').appendChild(el);
   SFX.evo();await sleep(700);$('#es',el).classList.add('flash');await sleep(550);
   c.sp=to;ensureMoves(c);evoReset(c);S.owned[to]=1;S.seen[to]=1;c.name=(c.name===SP[from].n)?SP[to].n:c.name;S.stats.evolves++;c.hpf=1;delete c.worn;c.joy=100;c.belly=Math.max(c.belly,70);c.energy=Math.max(c.energy,60);
-  $('#es',el).innerHTML=draw(to,'happy');$('#et',el).textContent=`${SP[from].n} became ${SP[to].n}!`;
+  $('#es',el).innerHTML=draw(to,'happy');playCry(to);$('#et',el).textContent=`${SP[from].n} became ${SP[to].n}!`;
   $('.in',el).insertAdjacentHTML('beforeend',`<p>${SP[to].lore}</p><button class="btn pri" id="done">Marvellous</button>`);$('#done',el).onclick=()=>{el.remove();petKey='';paintHome(true);checkMedals()};
   setSilas('Evolved. I took notes. Several were about me.');save()}
 
@@ -2639,7 +2725,7 @@ function hatchEgg(id){const e=(S.eggs||[]).find(x=>x.id===id);if(!e||e.at>Date.n
   const sp=e.sp,t=SP[sp].t,el=document.createElement('div');el.className='ov rays';el.id='hz';$('#layer').appendChild(el);let taps=0;
   el.innerHTML=`<div class="in center"><h3>Something is moving</h3><p class="muted" style="margin:0">Tap the egg. Gently. It can tell.</p><button class="egg" id="eg" style="width:190px;margin:0 auto" aria-label="Tap the egg">${eggArt(t)}</button><div class="mono muted" id="ec">0 / 6</div></div>`;
   const eg=$('#eg',el);eg.onclick=async()=>{taps++;$('#ec',el).textContent=taps+' / 6';fx(eg,'wob');SFX.tap();tone(300+taps*60,.12,'triangle',.06);
-    if(taps>=6){eg.onclick=null;eg.innerHTML=eggArt(t,true);await sleep(500);SFX.hatch();eg.classList.add('flash');await sleep(700);
+    if(taps>=6){eg.onclick=null;eg.innerHTML=eggArt(t,true);await sleep(500);SFX.hatch();eg.classList.add('flash');await sleep(700);playCry(sp);
       el.innerHTML=`<div class="in center"><div class="big-sprite">${draw(sp,'happy')}</div><h3>It's a ${SP[sp].n}.</h3><p class="muted" style="margin:0">${SP[sp].lore}</p><input class="txt" id="nin" maxlength="14" value="${SP[sp].n}" aria-label="Give it a name"><button class="btn pri" id="go">Welcome it</button></div>`;
       $('#nin',el).select();const go=()=>{const nm=$('#nin',el).value.trim().slice(0,14)||SP[sp].n;const c=newCreature(sp,1,{name:nm,bond:10});S.crea.push(c);S.eggs=S.eggs.filter(x=>x.id!==id);S.stats.hatched=(S.stats.hatched||0)+1;save();el.remove();checkMedals();route('den')};$('#go',el).onclick=go;$('#nin',el).onkeydown=ev=>{if(ev.key==='Enter')go()}}}}
 /* one small card per creature: who, how strong, how hurt. Used by the Den. */
@@ -2681,7 +2767,7 @@ function partyEditor(){let picking=false;const el=openSheet('<div id="pe"></div>
     if(b=t('data-dn')){partyMove(b.dataset.dn,1);SFX.tap();save();paint()}});
   paint()}
 function denDetail(id){const c=byId(id);if(!c)return;const sp=SP[c.sp],md=moodOf(c);const ms=ensureMoves(c).moves,inP=S.party.includes(c.id);
-  const el=openSheet(`<div class="big-sprite" style="width:min(48%,190px)">${draw(c.sp,md.k)}</div><h3 class="center" style="margin-top:6px">${esc(c.name)}</h3><div class="center muted" style="margin-bottom:10px">${scTag(sp.sc)} ${esc(sp.n)}, level ${c.lv}. ${c.worn?"Worn out":md.label}${inP?', '+(S.party[0]===c.id?'party lead':'in the party'):''}.</div>
+  const el=openSheet(`<div class="big-sprite" style="width:min(48%,190px)">${draw(c.sp,md.k)}</div><h3 class="center" style="margin-top:6px">${esc(c.name)}${cryBtn(c.sp)}</h3><div class="center muted" style="margin-bottom:10px">${scTag(sp.sc)} ${esc(sp.n)}, level ${c.lv}. ${c.worn?"Worn out":md.label}${inP?', '+(S.party[0]===c.id?'party lead':'in the party'):''}.</div>
    <div class="stat4"><div><b>${stat(c.sp,c.lv,'hp')}</b><span>HP</span></div><div><b>${stat(c.sp,c.lv,'atk')}</b><span>Atk</span></div><div><b>${stat(c.sp,c.lv,'def')}</b><span>Def</span></div><div><b>${stat(c.sp,c.lv,'spd')}</b><span>Spd</span></div></div>
    <div style="margin:12px 0">${needsHtml(c)}${hpNote(c)?`<div class="note">${hpNote(c)}</div>`:''}<div class="meters" style="margin-top:10px">${bar('XP',c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100,'xp')}${bar('Bond',c.bond,'bond')}</div></div>
    <div class="acts" style="margin-bottom:12px"><button class="btn" data-cf>${ICON.feed}Feed</button><button class="btn" data-cp>${ICON.play}Pet</button><button class="btn" data-cr>${ICON.rest}${c.sleeping?'Wake':'Rest'}</button><button class="btn" data-ch ${hpNow(c)<1?'':'disabled'}>${ICON.heal}Heal</button></div>
@@ -2693,7 +2779,7 @@ function denDetail(id){const c=byId(id);if(!c)return;const sp=SP[c.sp],md=moodOf
   const again=()=>{el.remove();if(view==='den')renderDen($('#view'));denDetail(id)};
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close();
     if(e.target.closest('[data-cf]')){ac();feedSheet(c,again);return}
-    if(e.target.closest('[data-cp]')){ac();if(!petOne(c)){toast('Let it sleep.');return}SFX.pet();save();again();return}
+    if(e.target.closest('[data-cp]')){ac();if(!petOne(c)){toast('Let it sleep.');return}petCry(c);save();again();return}
     if(e.target.closest('[data-mvs]')){ac();el.remove();movePicker(c,()=>denDetail(id));return}
     if(e.target.closest('[data-cr]')){ac();toggleRest(c);again();return}
     if(e.target.closest('[data-ch]')){ac();el.remove();healSheet(c,()=>{if(view==='den')renderDen($('#view'));denDetail(id)});return}
@@ -2947,7 +3033,7 @@ function gEvo(id){const sp=SP[id];
   return `<div class="gsec"><b>Evolution</b><span>Evolves into ${into}.</span>${rows.map(r=>`<span>○ ${esc(r)}</span>`).join('')}<span class="muted">${all?'':rows.length?'Silas has not worked out the rest yet.':S.owned[id]?'Too early to tell. Raise one and Silas takes notes.':'Befriend one and raise it to find out.'}</span></div>`}
 function gSpecies(id){const sp=SP[id],met=Object.keys(guideBook().met[id]||{}),fav=(playState().loved||{})[id]?PLAY[playFav(id)]:null;
   const lm=S.owned[id]?learnset(id).filter(x=>MV[x[1]]):null;
-  openSheetSimple(`<div class="big-sprite" style="width:min(50%,200px)">${draw(id,'ok')}</div><h3 class="center">${esc(sp.n)}</h3>
+  openSheetSimple(`<div class="big-sprite" style="width:min(50%,200px)">${draw(id,'ok')}</div><h3 class="center">${esc(sp.n)}${cryBtn(id)}</h3>
    <div class="gmeta">${scTag(sp.sc)}<span class="muted" style="font-size:12.5px">${TNAME[sp.t]||''}-touched${sp.rar?' · '+sp.rar:''}</span></div>
    <p class="center muted">${sp.lore||''}</p>
    <div class="gsec"><b>Where</b><span class="${met.length?'':'muted'}">${met.length?'Met in '+met.map(r=>esc(gRegionN(r))).join(', ')+'.':'Not recorded yet. Meet one in the wild and the region goes in the book.'}</span></div>
@@ -4707,7 +4793,7 @@ function beginBattle(cfg){
     <div class="hud foe" id="hfoe"></div><div class="hud me" id="hme"></div></div>
     <div class="log" id="blog" aria-live="polite"></div><div id="bmenu"></div></div>`;
   $('#layer').appendChild(el);hurryAt=0;el.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))hurry()});paintB();
-  (async()=>{ac();const LG=SP[B.foes[0].sp].legend;await say(cfg.kind==='boss'?`${bossIntro(cfg)}`:LG?`A legendary ${B.foes[0].name} steps out of the mist.`:`A wild ${B.foes[0].name} appears.`,LG?1500:850);if(B.first)await say(LEGEND_SILAS[B.first],3000);const cl=careLine(cur());if(cl)await say(cl,1000);B.busy=false;mainMenu()})()}
+  (async()=>{ac();const LG=SP[B.foes[0].sp].legend;playCry(B.foes[0].sp);await say(cfg.kind==='boss'?`${bossIntro(cfg)}`:LG?`A legendary ${B.foes[0].name} steps out of the mist.`:`A wild ${B.foes[0].name} appears.`,LG?1500:850);if(B.first)await say(LEGEND_SILAS[B.first],3000);playCry(cur().sp);const cl=careLine(cur());if(cl)await say(cl,1000);B.busy=false;mainMenu()})()}
 const cur=()=>B.party[B.pi],foe=()=>B.foes[B.fi];
 function hudHtml(b,showHp){const pct=Math.max(0,b.hp/b.maxHp*100);const stg=[];if(b.st.atk)stg.push('Atk '+(b.st.atk>0?'+':'')+b.st.atk);if(b.st.def)stg.push('Def '+(b.st.def>0?'+':'')+b.st.def);if(b.guard)stg.push('Guarding');return `<div class="n"><span class="nb">${scBadge(b.sc,true)}<span>${esc(b.name)}</span></span><span class="mono">Lv${b.lv}</span></div><div class="bar ${pct<25?'low':pct<50?'mid':''}"><i style="width:${pct}%"></i></div>${showHp?`<div class="hp mono">${Math.max(0,b.hp)}/${b.maxHp}</div>`:''}${stg.length?`<div class="stg">${stg.join(', ')}</div>`:''}${stChips(b)}`}
 function paintB(){const p=cur(),f=foe();B.pm='ok';B.fm='fierce';clearFx($('#ffoe'));clearFx($('#fme'));$('#ffoe').innerHTML=draw(f.sp,'fierce');$('#fme').innerHTML=draw(p.sp,'ok');paintHuds()}
@@ -4746,7 +4832,7 @@ function itemMenu(){const m=menuEl(),ks=itemHeld(),fits=k=>B.party.some((b,i)=>i
 function itemTarget(k){const m=menuEl();
   m.innerHTML=`<div class="muted" style="margin-bottom:6px">${ITEMS[k].i} ${ITEMS[k].n} on who?</div><div class="list">${B.party.map((p,i)=>`<button class="item" data-tg="${i}" ${itemFitsB(k,p,i===B.pi)?'':'disabled'}><span class="ic" style="padding:2px">${draw(p.sp,'ok')}</span><span><div class="nm">${esc(p.name)} <span class="mono muted">Lv${p.lv}</span></div><div class="ds">${p.fainted?'Fainted':p.hp+'/'+p.maxHp+' HP'}${stBad(p).length?' · '+stBad(p).map(s=>STATUS[s.id].lbl).join(', '):''}${i===B.pi?' · out now':''}</div></span></button>`).join('')}</div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
   m.onclick=e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return itemMenu();const b=e.target.closest('[data-tg]');if(b&&!b.disabled)round({type:'item',k,i:+b.dataset.tg})}}
-async function doSwap(i){B.busy=true;idleMenu();const old=cur();await say(`${old.name} steps back.`,500);if(stSwapOut(old))await say(`${old.name} leaves the tangle behind.`,600);B.pi=i;cur().used=true;paintB();SFX.pet();await say(`${cur().name}, you're up.`,700)}
+async function doSwap(i){B.busy=true;idleMenu();const old=cur();await say(`${old.name} steps back.`,500);if(stSwapOut(old))await say(`${old.name} leaves the tangle behind.`,600);B.pi=i;cur().used=true;paintB();playCry(cur().sp);await say(`${cur().name}, you're up.`,700)}
 function pickFoeMove(f,p){const ok=f.moves.filter(k=>!stSealed(f,k)),ks=ok.length?ok:f.moves;const w=ks.map(k=>{const v=MV[k];let x;if(!v.p){if(v.fx==='mend')x=f.hp<f.maxHp*.5?3:.1;else if(v.fx==='guard')x=.5;else if(v.fx==='focus')x=f.st.atk<1?1.1:.1;else x=.6}else x=mvPow(v)/40*moveEff(v,f,p)*vsMul(v,p)*(v.a/100);return stWeigh(f,p,v,x)});let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<ks.length;i++){r-=w[i];if(r<=0)return ks[i]}return ks[0]}
 async function round(choice){B.busy=true;idleMenu();
   const p=cur(),f=foe();
@@ -4812,14 +4898,14 @@ async function doMove(a,d,mk){const m=MV[mk],aSide=a.isP?'me':'foe',dSide=a.isP?
   const note=e>1?'Struck a nerve!':e<1?'It glanced off.':'';await say((pierced?'Straight through the guard. ':'')+((crit?'A sharp one! ':'')+note||`${dmg} damage.`),e!==1||crit||pierced?900:300);
   if(m.fx==='rattle'&&d.hp>0)await say(`${d.name}'s defence drops.`,600);if(m.fx==='jinx'&&d.hp>0)await say(`${d.name} feels judged. Attack drops.`,650);
   if(m.st)await stFromMove(a,d,m)}
-async function foeDown(){const f=foe();f.sts=[];SFX.faint();fx($('#ffoe'),'faint');await say(`${f.name} is spent.`,900);
+async function foeDown(){const f=foe();f.sts=[];SFX.faint();playCry(f.sp,'faint');fx($('#ffoe'),'faint');await say(`${f.name} is spent.`,900);
   const xp=Math.round(foeXp(f.lv)*(B.kind==='boss'?1.6:1));B.xp=(B.xp||0)+xp;
-  if(B.fi<B.foes.length-1){B.fi++;paintB();await say(`${bossFoeName(B)} sends out ${foe().name}.`,900);B.busy=false;return mainMenu()}
+  if(B.fi<B.foes.length-1){B.fi++;paintB();playCry(foe().sp);await say(`${bossFoeName(B)} sends out ${foe().name}.`,900);B.busy=false;return mainMenu()}
   return victory()}
-async function playerDown(){const p=cur();p.fainted=true;p.sts=[];SFX.faint();fx($('#fme'),'faint');await say(`${p.name} can't go on.`,900);
+async function playerDown(){const p=cur();p.fainted=true;p.sts=[];SFX.faint();playCry(p.sp,'faint');fx($('#fme'),'faint');await say(`${p.name} can't go on.`,900);
   const pc=byId(p.ref.id);if(pc)await say(faintCost(pc),1100);
   if(B.party.some(x=>!x.fainted)){await say('Choose who goes in.',500);$('#fme').innerHTML='';swapMenu(true);B.busy=false;
-    const m=$('#bmenu');const h=m.onclick;m.onclick=async e=>{if(B.busy)return;const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;B.busy=true;idleMenu();B.pi=+b.dataset.sw;cur().used=true;paintB();await say(`${cur().name}, you're up.`,700);B.busy=false;mainMenu()}}
+    const m=$('#bmenu');const h=m.onclick;m.onclick=async e=>{if(B.busy)return;const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;B.busy=true;idleMenu();B.pi=+b.dataset.sw;cur().used=true;paintB();playCry(cur().sp);await say(`${cur().name}, you're up.`,700);B.busy=false;mainMenu()}}
   else return defeat()}
 /* The card for a boss gift: its own art and name; Backlink keeps Silas's line. */
 function giftCard(sp){const n=SP[sp].n,say=sp==='backlink'?"This is Backlink. Don't ask. It's been in the vault a while, quietly connecting things. It's yours now, level 8.":"This is "+n+". It's yours now, level 8.";
@@ -4866,7 +4952,7 @@ async function doCoax(kind='charm'){const f=foe(),gold=kind==='gilded';if((S.inv
   if(S.crea.length>=24){await say('Your den is full. Release someone first.',900);S.inv[kind]++;B.busy=false;return mainMenu()}
   if(Math.random()<p){B.over=true;stakesEnd();const c=newCreature(f.sp,f.lv);S.crea.push(c);if(S.party.length<3)S.party.push(c.id);save();checkMedals();
     $('#ffoe').classList.add('flash');await say(`${f.name} trusts you. Welcome aboard.`,1000);
-    resultScreen({z:B.zone,title:'New friend',cast:[draw(c.sp,'excited')],hop:true,body:`<p><b>${esc(SP[c.sp].n)}</b>, level ${c.lv}. ${scTag(SP[c.sp].sc)}</p><p class="muted">${SP[c.sp].lore}</p>`,foot:'<button class="btn pri" id="bdone">Take it home</button>'});$('#bdone').onclick=endBattle}
+    playCry(c.sp);resultScreen({z:B.zone,title:'New friend',cast:[draw(c.sp,'excited')],hop:true,body:`<p><b>${esc(SP[c.sp].n)}</b>, level ${c.lv}. ${scTag(SP[c.sp].sc)}</p><p class="muted">${SP[c.sp].lore}</p>`,foot:'<button class="btn pri" id="bdone">Take it home</button>'});$('#bdone').onclick=endBattle}
   else{SFX.fail();await say(`${f.name} isn't convinced.`,800);if(!await foeTurn())await endRound()}}
 
 /* ============ onboarding ============ */
@@ -4877,7 +4963,7 @@ function onboard(){
 function hatch(el,sp){const t=SP[sp].t,hc=SC[SP[sp].sc].c;let taps=0;el.className='ov rays';
   el.innerHTML=`<div class="in center"><h3>Keep it warm</h3><p class="muted" style="margin:0">Tap the egg. Gently. It can tell.</p><button class="egg" id="eg" style="width:190px;margin:0 auto" aria-label="Tap the egg">${eggArt(t,false,hc)}</button><div class="mono muted" id="ec">0 / 6</div></div>`;
   const eg=$('#eg',el);eg.onclick=async()=>{taps++;$('#ec',el).textContent=taps+' / 6';fx(eg,'wob');SFX.tap();tone(300+taps*60,.12,'triangle',.06);
-    if(taps>=6){eg.onclick=null;eg.innerHTML=eggArt(t,true,hc);await sleep(500);SFX.hatch();eg.classList.add('flash');await sleep(700);
+    if(taps>=6){eg.onclick=null;eg.innerHTML=eggArt(t,true,hc);await sleep(500);SFX.hatch();eg.classList.add('flash');await sleep(700);playCry(sp);
       el.innerHTML=`<div class="in center"><div class="big-sprite">${draw(sp,'happy')}</div><h3>It's a ${SP[sp].n}.</h3><p class="muted" style="margin:0">${SP[sp].lore}</p><input class="txt" id="nin" maxlength="14" value="${SP[sp].n}" aria-label="Give it a name"><button class="btn pri" id="go">Begin</button></div>`;
       $('#nin',el).select();const go=()=>{const nm=$('#nin',el).value.trim().slice(0,14)||SP[sp].n;const c=newCreature(sp,1,{name:nm,bond:10});S.crea=[c];S.active=c.id;S.party=[c.id];S.stats.hatched=1;S.onboard=true;S.last=Date.now();S.day=todayKey();S.silasNote='';save();el.remove();checkMedals();start()};$('#go',el).onclick=go;$('#nin',el).onkeydown=e=>{if(e.key==='Enter')go()}}}}
 function todayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}

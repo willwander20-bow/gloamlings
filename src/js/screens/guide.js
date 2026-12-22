@@ -95,7 +95,7 @@ function gEvo(id){const sp=SP[id];
   return `<div class="gsec"><b>Evolution</b><span>Evolves into ${into}.</span>${rows.map(r=>`<span>○ ${esc(r)}</span>`).join('')}<span class="muted">${all?'':rows.length?'Silas has not worked out the rest yet.':S.owned[id]?'Too early to tell. Raise one and Silas takes notes.':'Befriend one and raise it to find out.'}</span></div>`}
 function gSpecies(id){const sp=SP[id],met=Object.keys(guideBook().met[id]||{}),fav=(playState().loved||{})[id]?PLAY[playFav(id)]:null;
   const lm=S.owned[id]?learnset(id).filter(x=>MV[x[1]]):null;
-  openSheetSimple(`<div class="big-sprite" style="width:min(50%,200px)">${draw(id,'ok')}</div><h3 class="center">${esc(sp.n)}</h3>
+  openSheetSimple(`<div class="big-sprite" style="width:min(50%,200px)">${draw(id,'ok')}</div><h3 class="center">${esc(sp.n)}${cryBtn(id)}</h3>
    <div class="gmeta">${scTag(sp.sc)}<span class="muted" style="font-size:12.5px">${TNAME[sp.t]||''}-touched${sp.rar?' · '+sp.rar:''}</span></div>
    <p class="center muted">${sp.lore||''}</p>
    <div class="gsec"><b>Where</b><span class="${met.length?'':'muted'}">${met.length?'Met in '+met.map(r=>esc(gRegionN(r))).join(', ')+'.':'Not recorded yet. Meet one in the wild and the region goes in the book.'}</span></div>
