@@ -129,14 +129,14 @@ function gRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;const open=
 
 /* ---- foods ---- */
 function gFoods(){const ks=Object.keys(FOOD).filter(k=>{const f=FOOD[k];return (!GD.rg||f.r===GD.rg)&&gHit(f.n,f.d,f.r&&gRegionN(f.r))});
-  const row=k=>{const f=FOOD[k],n=gFans(k).length;return `<button class="item" data-gx="food:${k}" style="width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${esc(f.n)}</div><div class="ds">${esc(f.d)}</div><div class="ds mono">Belly +${f.belly} · Joy +${f.joy} · ${f.price} glints${n?` · ${n} reaction${n>1?'s':''} known`:''}</div></span></button>`};
+  const row=k=>{const f=FOOD[k],n=gFans(k).length;return `<button class="item" data-gx="food:${k}" style="width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${esc(f.n)}</div><div class="ds">${esc(f.d)}</div>${f.dish?`<div class="ds"><b>${dishRule(k)}</b></div>`:''}<div class="ds mono">Belly +${f.belly} · Joy +${f.joy} · ${f.price} glints${n?` · ${n} reaction${n>1?'s':''} known`:''}</div></span></button>`};
   return `<button class="btn sm" data-gx="page:food" style="margin-bottom:10px">How tastes work</button><div class="gfoods" style="margin-bottom:10px">${['love','like','neutral','dislike','poison'].map(k=>`<span class="chip taste ${k}">${TASTE_FX[k].i} ${TASTE_FX[k].lbl}</span>`).join('')}</div>
    ${ks.length?`<div class="list">${foodGroupHtml(ks,row)}</div>`:gEmpty('No food matches that.')}`}
 const gFans=k=>{const b=S.tastes||{};return ORDER.filter(sp=>b[sp]&&b[sp][k]).map(sp=>[sp,b[sp][k]])};
 function gFood(k){const f=FOOD[k],fans=gFans(k),order=['love','like','neutral','dislike','poison'];fans.sort((a,b)=>order.indexOf(a[1])-order.indexOf(b[1]));
   openSheetSimple(`<h3>${f.i} ${esc(f.n)}</h3><p class="muted" style="margin:0 0 8px">${esc(f.d)}</p>
    <div class="gsec"><span>${f.r?'Grown in '+esc(gRegionN(f.r))+'. Sold at its market once it opens.':'A staple. Sold everywhere.'}</span><span class="mono">Belly +${f.belly} · Joy +${f.joy} · ${f.price} glints</span></div>
-   <div class="gsec"><b>What you've learned</b>${fans.length?`<div class="gfoods">${fans.map(([sp,r])=>`<span class="chip taste ${r}">${TASTE_FX[r].i} ${esc(SP[sp].n)}: ${TASTE_FX[r].lbl}</span>`).join('')}</div>`:'<span class="muted">Nobody has tried it yet.</span>'}</div>`)}
+   ${f.dish?`<div class="gsec"><b>How it heals</b><span>${dishRule(k)}</span><span class="muted">Needs Belly ${DISH.room} or lower. A Worn out creature gets no HP from it. Nobody has a taste for or against it.</span></div>`:`<div class="gsec"><b>What you've learned</b>${fans.length?`<div class="gfoods">${fans.map(([sp,r])=>`<span class="chip taste ${r}">${TASTE_FX[r].i} ${esc(SP[sp].n)}: ${TASTE_FX[r].lbl}</span>`).join('')}</div>`:'<span class="muted">Nobody has tried it yet.</span>'}</div>`}`)}
 
 /* ---- moves and statuses ---- */
 function gMoveIds(){const set=new Set();for(const id of ORDER)for(const x of learnset(id))if(MV[x[1]])set.add(x[1]);return [...set]}
