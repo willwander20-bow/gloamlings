@@ -67,11 +67,15 @@ const CLOSING=[
  [[['Silas',()=>`${S.stats.wins} wins. ${ORDER.filter(id=>S.seen[id]||S.owned[id]).length} kinds of Gloamling. Eleven Wardens. One gate. I wrote all of it down, and all of them.`]],()=>{const cs=[...new Set([...partyNow(),...S.crea])],n=cs.length,cols=n<4?n:n<9?3:n<13?4:6,w=Math.min(96,332/cols),h=w*1.22,rows=Math.ceil(n/cols),y0=Math.max(84,262-rows*h/2);
   return {cue:'after',push:.4,sky:{...CL_DAWN,ly:60},dust:[14,{c:['#fff3c8'],up:8,blink:1}],html:clSun(180,60)+stL(clDawnHills(),1)+cs.map((c,i)=>{const r=i/cols|0,k=r===rows-1?n-r*cols:cols;return stA(`${draw(c.sp,'happy')}<small>${esc(c.name)}</small>`,180+(i%cols-(k-1)/2)*w-w*.45,y0+r*h,w*.9,{in:'pop',d:.4+i*.22,idle:n<13?'hop':'',z:.8,c:'bow'})}).join(''),
    run(st,at){cs.slice(0,8).forEach((c,i)=>at(500+i*700,()=>playCry(c.sp,'glad')))}}}],
- /* 13, 14. the first night without stars, and the title */
- [[['','That evening the sun goes down, and nothing comes out.']],()=>({cue:'after',push:.4,sky:{...CL_DAWN,ly:230},html:`<div class="sun go" style="position:absolute;inset:0">${clSun(180,230)}</div>`+clTown(1),
-  run(st,at,q){CL_TOWN.forEach((h,i)=>{const e=q(`[data-l="${i}"]`);e.classList.add('out');at(4200+i*380,()=>{e.classList.remove('out');SFX.lamp()})});at(500,()=>{q('.sun').classList.add('set');st.glide({...CL_BLACK,ly:440},6)})}})],
- [[['','End of part one.'],['Silas','Well. Somebody has to go and pick all of that up.']],()=>({cue:'after',push:.5,sky:CL_BLACK,html:stL('<text class="ttl" x="180" y="230" text-anchor="middle" font-size="54" fill="#fff">Gloamlings</text>',.6,'in-glim')+clTown(1)})]
+ /* 13 to 15. the first night without stars, what is in it, and the title */
+ [[['','That evening the sun goes down, and nothing comes out.'],['Silas','Well. Somebody has to go and pick all of that up.']],()=>({cue:'after',push:.4,sky:{...CL_DAWN,ly:230},html:`<div class="sun go" style="position:absolute;inset:0">${clSun(180,230)}</div>`+clTown(1),
+  run(st,at,q){CL_TOWN.forEach((h,i)=>{const e=q(`[data-l="${i}"]`);e.classList.add('out');at(4200+i*380,()=>{e.classList.remove('out');SFX.lamp()})});at(500,()=>{q('.sun').classList.add('set');st.glide({...CL_BLACK,ray:0,ly:440},6)})}})],
+ /* the lamps go out one at a time, as they did in the opening. One is left */
+ [[['','The nights are darker now than they have ever been.'],['','And something in the dark is awake.']],()=>({cue:'gloam',push:1.4,sky:CL_BLACK,smoke:{amt:0,up:0,c:'#07030d',rim:'#6d3f9a'},html:clTown(1),
+  run(st,at,q){at(200,()=>st.smoke({amt:.62},9));at(1400,()=>{SFX.gloam();st.shake(4)});[3,0,5,1,4,2,8,6].forEach((n,i)=>at(2600+i*850,()=>{const e=q(`[data-l="${n}"]`);if(!e)return;e.classList.add('out');SFX.lamp();const h=CL_TOWN[n];st.burst(h[0],h[1]-12,'#8a6a8a',5,24,{g:-40})}));at(9600,()=>{SFX.gloam();st.shake(6)})}})],
+ [[['','End of part one.']],()=>({cue:'gloam',push:.5,sky:CL_BLACK,smoke:{amt:.3,up:0,c:'#07030d',rim:'#6d3f9a'},html:stL('<text class="ttl" x="180" y="230" text-anchor="middle" font-size="54" fill="#fff">Gloamlings</text>',.6,'in-glim')+clTown(1),
+  run(st,at,q){CL_TOWN.forEach((h,i)=>{if(i!==7)q(`[data-l="${i}"]`).classList.add('out')})}})]
 ];
 /* replay: from the star chart, so it hands back to wherever you were */
-function closingScene(replay){const say=x=>typeof x==='function'?x():x;playScenes(CLOSING.map(([t,art])=>[t.map(([w,x])=>[say(w),say(x)]),art]),{label:'The gate opens',cues:['key','gate','gate','gate',null,'ending','ending','ending','ending',null,'after','after','after','after'],
+function closingScene(replay){const say=x=>typeof x==='function'?x():x;playScenes(CLOSING.map(([t,art])=>[t.map(([w,x])=>[say(w),say(x)]),art]),{label:'The gate opens',cues:['key','gate','gate','gate',null,'ending','ending','ending','ending',null,'after','after','after','gloam','gloam'],
   done:replay?null:()=>{S.ending=Date.now();save();route(view)}})}
