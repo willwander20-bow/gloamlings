@@ -15,6 +15,8 @@ Hosted with GitHub Pages from the `main` branch root. The build stamps `CACHE` i
 - `src/data/`: game data (types, species, moves, foods, regions, medals, Silas lines, errands).
 - Healing dishes: numbers in `DISH` (`src/data/foods.js`), rules in `src/js/dishes.js`, checked by `node tools/dish-check.js`.
 - The Pack: `src/js/screens/pack.js`. Its pockets fill from `ITEMS`, `FOOD` and `CHARMS`; `node tools/pack-check.js` fails if an item has no pocket.
+- Region backdrops: `src/js/scenery.js`, one drawing per region (`scenery(id)`), plus `homeScene()` for Home. Shown behind fights, on region sheets and on the Trials card.
+- Fonts: `src/fonts/` (SIL Open Font License); the build puts them inside `index.html`, so the game looks the same offline.
 - `src/manifest.json`: the order the scripts are joined in. Every file shares one script scope, so order matters: a file may only use, at load time, names declared in files listed before it.
 
 The output stays one file because browsers block ES modules opened from `file://`.

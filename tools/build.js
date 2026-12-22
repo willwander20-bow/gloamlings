@@ -10,6 +10,9 @@ const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'src');
 // Normalise CRLF so a Windows checkout builds the same bytes as a Linux one.
 const read = (f, dir = SRC) => fs.readFileSync(path.join(dir, f), 'utf8').replace(/\r\n/g, '\n');
 
+// Fonts ship inside the page too, so the game looks the same offline: url(fonts/x.woff2) becomes a data URI.
+const style = f => read(f).replace(/url\((fonts\/[\w-]+\.woff2)\)/g, (_, p) => 'url(data:font/woff2;base64,' + fs.readFileSync(path.join(SRC, p)).toString('base64') + ')');
+
 function build() {
   const man = JSON.parse(read('manifest.json'));
   const tpl = read('index.template.html');
@@ -17,7 +20,7 @@ function build() {
     if (tpl.split(mark).length !== 2) throw new Error('template needs exactly one ' + mark.trim());
   }
   return tpl
-    .replace('/*@style*/\n', () => read(man.style))
+    .replace('/*@style*/\n', () => style(man.style))
     .replace('/*@script*/\n', () => man.script.map(f => read(f)).join(''));
 }
 

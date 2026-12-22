@@ -24,7 +24,7 @@ playRegister({id:'rhythm-tap',n:'Heartmoor drum',unit:'beats',par:60,sec:30,
 .rt-ring.dub{border-color:#ffd27a;border-style:dashed}
 .rt-word{position:absolute;left:50%;top:6%;transform:translateX(-50%);font-weight:800;font-size:22px;letter-spacing:.04em;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6);pointer-events:none;animation:rtword .55s ease-out forwards}
 .rt-word.good{color:#ffd27a}.rt-word.miss{color:#c98a92}
-.rt-streak{position:absolute;left:0;right:0;bottom:7%;text-align:center;font:700 14px var(--f-mono,monospace);color:#ffcfd3;opacity:.85;pointer-events:none}
+.rt-streak{position:absolute;left:0;right:0;bottom:7%;text-align:center;font:700 14px var(--f-body);color:#ffcfd3;opacity:.85;pointer-events:none}
 .rt-hint{position:absolute;left:0;right:0;top:50%;margin-top:22%;text-align:center;font-weight:700;color:#ffdfe2;pointer-events:none;transition:opacity .4s}
 @keyframes rtword{from{opacity:1;transform:translate(-50%,6px) scale(.9)}to{opacity:0;transform:translate(-50%,-14px) scale(1.08)}}
 @media (prefers-reduced-motion:reduce){.rt-word{animation-duration:.01s}.rt-glow,.rt-heart,.rt-sp{transition:none}}`;document.head.appendChild(st)}
