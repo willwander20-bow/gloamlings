@@ -141,8 +141,8 @@ const ART={
  mapi:['#5a4a2a',_p('M4 11L17 6L31 11L44 6V37L31 42L17 37L4 42Z','#f2e2b8')+_l('M17 6V37M31 11V42','#c9ae74',2)+_l('M9 31C13 24 20 30 24 23S32 22 34 17','#d8402c',2.600)+_n(_c(36,15,3,'#d8402c'))],
  flame:['#7a2408',_p('M25 3C27 12 39 17 39 30A15 14 0 0 1 9 30C9 23 13 20 15 15C17 18 18 19 19 21C23 17 25 11 25 3Z','#ff7a2e')+_n(_p('M25 21C27 26 32 28 32 34A8 7.500 0 0 1 16 34C16 30 19 29 20 26C22 28 24 26 25 21Z','#ffd25e'))]
 };
-/* The befriended mark: a Coax Charm in full colour once a species has ever been yours (S.owned: coaxed, hatched or evolved), an empty ring until then. */
-const ownMark=id=>S.owned[id]?`<span class="own">${ico('charm')}</span>`:'<span class="own no"><svg class="gi" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="16" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="8 6"/></svg></span>';
+/* a small check after a creature's name once its species has ever been yours (S.owned: coaxed, hatched or evolved) */
+const ownMark=id=>S.owned[id]?'<svg class="own" viewBox="0 0 12 12" role="img" aria-label="Befriended"><path d="M2 6.500L5 9.500 10 3" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>':'';
 const ico=(k,cls='')=>{const a=ART[k];return a?`<svg class="gi${cls?' '+cls:''}" viewBox="0 0 48 48" aria-hidden="true"><g stroke="${a[0]}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${a[1]}</g></svg>`:''};
 const GUIDE_ICO={care:'hungry',bond:'love',battle:'swords',statuses:'frenzy',befriend:'charm',evolution:'evo',food:'reedComb',play:'dice',regions:'mapi',trips:'mapi',late:'mist',daily:'flame'},
  STATUS_ICO={an_ward:'ward',an_hearth:'flame',an_honor:'urn',bl_rush:'rush',ch_scramble:'dice',ch_surge:'bolt',dr_daze:'daze',dr_drowse:'tired',dr_lucid:'eye',ho_chill:'chill',ho_blight:'blight',li_sear:'sun',li_halo:'halo',li_radiant:'evo',
