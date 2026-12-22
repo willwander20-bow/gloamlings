@@ -23,7 +23,7 @@ function fightGate(kind,go){const ps=S.party.map(byId).filter(Boolean);if(!ps.le
   const el=openSheet(`<h3>Before you go</h3><p style="margin:-2px 0 10px">${head}</p>
     <div class="list" style="margin-bottom:12px">${ps.map(c=>`<div class="item"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':moodOf(c).k)}</span><span class="grow"><div class="nm">${esc(c.name)} <span class="mono muted" style="font-size:12px">Lv ${c.lv}</span></div><div class="ds">${line(c)}</div></span></div>`).join('')}</div>
     ${awake.length?'':'<p class="muted" style="font-size:13px;margin:0 0 10px">Nobody fights in their sleep. Wake someone in the party editor; they\'ll start the fight groggy.</p>'}
-    <div class="row">${awake.length?`<button class="btn pri grow" data-go>${verb} anyway</button>`:''}<button class="btn grow" data-ed>Edit party</button><button class="btn" data-close>Not now</button></div>`);
+    <div class="foot">${awake.length?`<button class="btn pri grow" data-go>${verb} anyway</button>`:''}<button class="btn grow" data-ed>Edit party</button></div>`);
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}
     if(e.target.closest('[data-ed]')){el.close();partyEditor();return}
     if(e.target.closest('[data-go]')){el.remove();go()}})}

@@ -53,8 +53,7 @@ function useItemOut(k,c){const it=ITEMS[k];if(!(S.inv[k]>0)||!itemFitsOut(k,c))r
 /* item picker sheet for one creature outside battle */
 function healSheet(c,after){const ks=itemHeld().filter(k=>ITEMS[k].out);
   const el=openSheet(`<h3>Heal ${esc(c.name)}</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">${Math.round(hpNow(c)*100)}% HP${c.worn?' · Worn out':''}. Rest heals for free, just slower.</p>
-   ${ks.length?`<div class="list">${ks.map(k=>{const it=ITEMS[k],ok=itemFitsOut(k,c);return `<button class="item" data-it="${k}" ${ok?'':'disabled'}><span class="ic">${it.i}</span><span class="grow"><div class="nm">${it.n}</div><div class="ds">${it.d}</div></span><span class="ct">×${S.inv[k]}</span></button>`}).join('')}</div>`:'<p class="muted">No healing supplies. The Shop sells them, under Supplies.</p>'}
-   <div style="height:12px"></div><button class="btn" style="width:100%" data-close>Close</button>`,after);
+   ${ks.length?`<div class="list">${ks.map(k=>{const it=ITEMS[k],ok=itemFitsOut(k,c);return `<button class="item" data-it="${k}" ${ok?'':'disabled'}><span class="ic">${it.i}</span><span class="grow"><div class="nm">${it.n}</div><div class="ds">${it.d}</div></span><span class="ct">×${S.inv[k]}</span></button>`}).join('')}</div>`:'<p class="muted">No healing supplies. The Shop sells them, under Supplies.</p>'}`,after);
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}const b=e.target.closest('[data-it]');if(!b||b.disabled)return;
     catchUp();const r=useItemOut(b.dataset.it,c);if(r){SFX.buff();toast(r);save()}el.close()})}
 /* ---- Gilded Charm: the boss reward ---- */

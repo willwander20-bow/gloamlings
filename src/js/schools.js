@@ -6,7 +6,7 @@ function scBadge(k,label){const s=SC[k];return s?`<svg class="scb" viewBox="0 0 
 function scTag(k){const s=SC[k];return s?`<span class="tag sct" style="background:${s.c}">${scBadge(k)}${s.n}</span>`:''}
 function showSchools(start){
   let cur=SC[start]?start:null;const R=52;
-  const el=openSheet(`<h3 class="center">School web</h3><svg id="scw" viewBox="0 0 900 780" role="img" aria-label="Eleven schools of magic. Arrows point at the school being beaten." style="width:100%;display:block;margin:0 auto"></svg><div id="scp" style="margin-top:8px"></div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-close>Close</button></div>`);
+  const el=openSheet(`<h3>School web</h3><svg id="scw" viewBox="0 0 900 780" role="img" aria-label="Eleven schools of magic. Arrows point at the school being beaten." style="width:100%;display:block;margin:0 auto"></svg><div id="scp" style="margin-top:8px"></div>`);
   el.style.zIndex=80;
   function paint(){
     const edges=SC_BEATS.map(([w,l,,bow])=>{const [x1,y1]=SC_POS[w],[x2,y2]=SC_POS[l],dx=x2-x1,dy=y2-y1,bw=bow||0;

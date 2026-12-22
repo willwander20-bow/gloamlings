@@ -47,7 +47,7 @@ playRegister({id:'stack-balance',n:'Cairn keeping',unit:'stones',par:16,sec:30,
    if(snug){g.fillStyle=ACC;g.fillRect(-pw*.18,-1.5,pw*.36,3)}g.restore()}
   function paint(){g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
    /* tally marks every five stones up the right edge */
-   g.font='600 11px '+(v('--f-mono')||'monospace');g.textAlign='right';
+   g.font='600 11px '+(v('--f-body')||'sans-serif');g.textAlign='right';
    for(let n=5;n*SH<cam+H/W+.2;n+=5){const y=sy((n+1)*SH);if(y<-10||y>H)continue;
     g.strokeStyle=MUTED;g.globalAlpha=.35;g.setLineDash([3,5]);g.beginPath();g.moveTo(W*.06,y);g.lineTo(W*.86,y);g.stroke();g.setLineDash([]);
     g.globalAlpha=.8;g.fillStyle=MUTED;g.fillText(n,W*.96,y+4);g.globalAlpha=1}

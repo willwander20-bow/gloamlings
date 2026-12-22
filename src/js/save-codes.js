@@ -26,5 +26,5 @@ function importSave(){
       if(!armed){armed=true;go.textContent='Tap again to replace';er.textContent='Found '+p.save.crea.length+' Gloamling'+(p.save.crea.length===1?'':'s')+' and '+p.save.glints+' glints. Your current save will be lost.';return}
       try{if(S&&S.onboard)localStorage.setItem(KEY+'.bak',JSON.stringify(S))}catch(x){}/* the save being replaced, in case the code was a mistake */
       S=Object.assign(fresh(),p.save);SAVE_LOCKED=false;S.saved=Date.now();catchUp();save();el.close();route('home');toast('Save imported.')}})}
-function openSheetSimple(h){const el=openSheet(h+'<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-close>Close</button></div>');el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()})}
+function openSheetSimple(h){const el=openSheet(h);el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()})}
 

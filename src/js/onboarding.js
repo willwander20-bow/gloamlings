@@ -1,9 +1,9 @@
 /* ============ onboarding ============ */
 function onboard(){
-  const el=document.createElement('div');el.className='ov';el.id='ob';$('#layer').appendChild(el);
-  el.innerHTML=`<div class="in center"><div style="width:96px;margin:0 auto">${draw('silas','ok')}</div><h2>Gloamlings</h2><p style="margin:0">${silasLine('first')}</p><div class="row" style="justify-content:center;gap:6px;margin-top:6px">${[['ember','smolt'],['moss','sprig'],['tide','drip']].map(([t,s])=>`<button class="egg" data-egg="${s}" aria-label="${SC[SP[s].sc].n} egg">${eggArt(t,false,SC[SP[s].sc].c)}<div class="mono muted" style="font-size:12px">${SC[SP[s].sc].n}</div></button>`).join('')}</div><p class="muted" style="font-size:13px;margin:0">Ancestral is strong against Hollow, Hollow against Wild, Wild against Ancestral. There are eleven schools in all; the School web in the Guide has the rest.</p></div>`;
+  const el=document.createElement('div');el.className='ov start';el.id='ob';$('#layer').appendChild(el);
+  el.innerHTML=`${scenery('reed',{phase:'night',bare:1})}<div class="in center"><h1>Gloamlings</h1><div class="stalk"><div>${draw('silas','ok')}</div><p>${silasLine('first')}</p></div><div class="eggs3">${[['ember','smolt'],['moss','sprig'],['tide','drip']].map(([t,s])=>`<button class="egg" data-egg="${s}" aria-label="${SC[SP[s].sc].n} egg">${eggArt(t,false,SC[SP[s].sc].c)}${scTag(SP[s].sc)}</button>`).join('')}</div><p class="hintp">Ancestral is strong against Hollow, Hollow against Wild, Wild against Ancestral. There are eleven schools in all; the School web in the Guide has the rest.</p></div>`;
   el.onclick=e=>{const b=e.target.closest('[data-egg]');if(b){ac();SFX.tap();hatch(el,b.dataset.egg)}}}
-function hatch(el,sp){const t=SP[sp].t,hc=SC[SP[sp].sc].c;let taps=0;
+function hatch(el,sp){const t=SP[sp].t,hc=SC[SP[sp].sc].c;let taps=0;el.className='ov rays';
   el.innerHTML=`<div class="in center"><h3>Keep it warm</h3><p class="muted" style="margin:0">Tap the egg. Gently. It can tell.</p><button class="egg" id="eg" style="width:190px;margin:0 auto" aria-label="Tap the egg">${eggArt(t,false,hc)}</button><div class="mono muted" id="ec">0 / 6</div></div>`;
   const eg=$('#eg',el);eg.onclick=async()=>{taps++;$('#ec',el).textContent=taps+' / 6';fx(eg,'wob');SFX.tap();tone(300+taps*60,.12,'triangle',.06);
     if(taps>=6){eg.onclick=null;eg.innerHTML=eggArt(t,true,hc);await sleep(500);SFX.hatch();eg.classList.add('flash');await sleep(700);
