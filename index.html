@@ -5351,7 +5351,7 @@ async function victory(){B.over=true;stakesEnd();evoBattled(B.party.map(bp=>byId
   if(B.kind==='wild'){const dp=foodDrop(B.zone);if(dp)msgs.push(dp);if(Math.random()<ITEM_DROP){S.inv.salve=(S.inv.salve||0)+1;msgs.push(`Found a ${ITEMS.salve.n} in the grass.`)}}/* food rework: local produce (js/food.js) */
   let gift=B.kind==='boss'?bossWin(B):'';
   if(B.kind==='wild'){const hw=houndWon(B.foes[0].sp);if(hw)msgs.unshift(hw)}
-  save();checkMedals();if(B.piece)await keyScene(B.zone);
+  save();checkMedals();if(B.piece){await keyScene(B.zone);if(closingDue())musSoon('falling')}
   const egg=maybeEgg(B.kind,B.zone);if(egg)save();
   const team=B.party.map(bp=>byId(bp.ref.id)).filter(Boolean),tired=team.some(c=>c.worn),wild=B.kind==='wild';
   const row=c=>{const w=was[c.id],up=c.lv>w.lv,pc=c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100;return `<div class="xrow"><span class="nm">${esc(c.name)}</span><span class="${up?'lvup':'muted'}">Lv ${c.lv}${up?' ▲':''}</span><div class="bar xp"><i data-to="${pc}" style="width:${up?0:w.pc}%"></i></div></div>`};
@@ -5363,7 +5363,7 @@ async function victory(){B.over=true;stakesEnd();evoBattled(B.party.map(bp=>byId
     foot:`<button class="btn ${wild&&!tired?'':'pri'}" id="bdone">Back to the fen</button>${wild?`<button class="btn ${tired?'':'pri'}" id="bagain">Wander on</button>`:''}`});
   setTimeout(()=>document.querySelectorAll('#bt .xrow i').forEach(i=>{i.style.width=i.dataset.to+'%'}),350);
   S.silasNote=silasLine('win');
-  $('#bt').querySelectorAll('[data-mvpick]').forEach(b=>b.onclick=()=>{const c=byId(b.dataset.mvpick);if(c)movePicker(c,()=>{b.remove()})});$('#bdone').onclick=()=>{endBattle()};const ag=$('#bagain');if(ag)ag.onclick=()=>{const z=B.zone;endBattle();startWild(ZONES.indexOf(z))}}
+  $('#bt').querySelectorAll('[data-mvpick]').forEach(b=>b.onclick=()=>{const c=byId(b.dataset.mvpick);if(c)movePicker(c,()=>{b.remove()})});$('#bdone').onclick=()=>{endBattle();if(closingDue())closingScene()};const ag=$('#bagain');if(ag)ag.onclick=()=>{const z=B.zone;endBattle();startWild(ZONES.indexOf(z))}}
 /* A wipe: every faint has already paid its cost (playerDown); the wipe adds the glints. Lost fights don't count
    toward Ancestral evolution (evoBattled runs from victory only). */
 async function defeat(){B.over=true;stakesEnd();idleMenu();await say('Everyone is down.',900);
@@ -5661,6 +5661,7 @@ function introCSS(){if($('#incss'))return;const s=document.createElement('style'
 #intro .pc{transform-box:fill-box;transform-origin:50% 50%;transition:transform .9s cubic-bezier(.1,.8,.3,1)}#intro .pc.out{transform:translate(calc(var(--tx)*.42),calc(var(--ty)*.42)) rotate(var(--r))}#intro .pc.home{transition:transform .62s cubic-bezier(.6,0,.3,1);transform:translate(var(--tx),var(--ty)) scale(.62)}
 #intro .fk>div,#intro .spot .hopin,#intro .spot .pool{opacity:0}#intro .fk.go>div,#intro .spot.go .hopin{opacity:1}#intro .spot.go .pool{opacity:1}
 #intro .spot .pool{position:absolute;inset:0}
+#intro .kp{opacity:.12;transition:opacity .5s}#intro .kp.lt{opacity:1}
 #intro .lit{filter:drop-shadow(calc(-3*var(--u)) 0 calc(3*var(--u)) #ff8a2a55)}
 #intro .lids{position:absolute;inset:-100vh -100vw}#intro .lids i{position:absolute;left:0;right:0;height:52%;background:#04030a;transform:translateY(-100%);top:0}#intro .lids i+i{top:auto;bottom:0;transform:translateY(100%)}
 @media (prefers-reduced-motion:no-preference){
@@ -5707,7 +5708,7 @@ function introCSS(){if($('#incss'))return;const s=document.createElement('style'
 
 /* A run of tap-through screens. list: [words, scene, who speaks]; words can also be a list of [who, words] lines, where
    who '' is the narrator. A scene is a function returning what the top of this file describes. o.done runs once, after the
-   last screen or on Skip; a run without it is a replay, so Back on its first screen closes it. o.after: music to go back to. */
+   last screen or on Skip; a run without it is a replay, so Back on its first screen closes it. o.after: music to go back to. o.cues: the music of each screen, to get the next one ready. */
 function playScenes(list,o={}){introCSS();const done=o.done,back=document.activeElement,el=document.createElement('div');el.id='intro';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',o.label||'Story');$('#layer').appendChild(el);let i=0,timers=[],over=false;
   const st=openStage(el),ui=document.createElement('div');ui.className='ui';el.insertAdjacentHTML('beforeend','<div class="shd"></div>');el.appendChild(ui);
   ui.innerHTML=`<button class="nx" aria-label="Next"></button><div class="bars" aria-hidden="true">${list.map(()=>'<i></i>').join('')}</div><button class="sk">Skip</button><div class="cp" role="status"></div>`;
@@ -5723,14 +5724,14 @@ function playScenes(list,o={}){introCSS();const done=o.done,back=document.active
     let w=0;const words=x=>x.split(' ').map(y=>`<span style="--i:${w++};display:inline-block">${esc(y)}</span>`).join(' ');
     $('.cp',ui).className='cp'+(ls[ls.length-1][0]?' si':'');$('.cp',ui).innerHTML=ls.map(([a,x])=>a?`<div class="sp"><b>${esc(a)}</b>${words(x)}</div>`:`<div>${words(x)}</div>`).join('');
     ui.querySelectorAll('.bars i').forEach((b,j)=>b.classList.toggle('on',j<=i));$('.nx',ui).focus({preventScroll:true});
-    playMusic(s.cue||o.cue||'gate',1.1);const nx=list[i+1];if(nx&&list===INTRO)musSoon(INTRO_CUE[i+1]);
+    playMusic(s.cue||o.cue||'gate',1.1);const nx=list[i+1];if(nx&&o.cues)musSoon(o.cues[i+1]);
     if(s.run)s.run(st,(ms,f)=>{const id=setTimeout(f,st.calm?0:ms);timers.push(id)},x=>sc.querySelector(x))};
   const key=e=>{if(e.key==='Escape')end();else if(e.key==='ArrowRight')show(i+1);else if(e.key==='ArrowLeft')show(i-1);else return;e.preventDefault();e.stopPropagation()};
   document.addEventListener('keydown',key,true);
   el.onclick=e=>{ac();if(e.target.closest('.sk'))return end();const r=ui.getBoundingClientRect();show(e.detail&&e.clientX-r.left<r.width*.22?i-1:i+1)};
   show(0)}
 const INTRO_CUE=['sky','hounds','flocks','gloam','falling','gate','landing','key','silas','silas'];
-const storyIntro=done=>playScenes(INTRO,{done,label:'The story so far',after:done?'title':'home'});
+const storyIntro=done=>playScenes(INTRO,{done,cues:INTRO_CUE,label:'The story so far',after:done?'title':'home'});
 /* ============ story scenes ============ */
 /* Played by js/story.js. A scene is a list of screens; a screen is a list of [who, words]: '' narrates, 'W' is the
    Warden or sub-boss in the scene, 'Silas' is Silas. One or two short lines a screen.
@@ -5917,18 +5918,20 @@ function houndWon(id){if(!HOUND[id]||!houndReady(id)||hound(id).open)return '';h
 
 /* ---- the star chart ---- */
 /* lit(regionIdBySchool) pieces are solid with bright corners; the rest are only faint stars. fresh: the piece to bring in last. */
-function keyChart(fresh){const by={};keyRegions().forEach(r=>by[r.sc]=r);
+const keyChart=fresh=>keyBits(fresh).join('');
+function keyBits(fresh){const by={};keyRegions().forEach(r=>by[r.sc]=r);
   return keyPieces().map((p,i)=>{const k=SC_ORDER[i],r=by[k],on=!!(r&&S.cleared[r.id]),nw=on&&fresh===r.id;
     const st=p.s.map(([x,y],j)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on?2.6+j%2:1.5}" fill="#fff" opacity="${on?1:.45}"/>`).join('');
     if(!on)return `<path d="${p.d}" fill="none" stroke="#9fb6dd" stroke-width="1" stroke-dasharray="2 5" opacity=".45"/>${st}`;
-    return `${inGlow(p.x,p.y,46,SC[k].c,.55,nw?'w':'')}<g class="${nw?'u':''}" style="--d:.7s"><path d="${p.d}" fill="${SC[k].c}" stroke="#ffe2a0" stroke-width="2.2" stroke-linejoin="round"/>${st}${inBdg(k,+p.x.toFixed(1),+p.y.toFixed(1),11)}</g>`}).join('')}
+    return `${inGlow(p.x,p.y,46,SC[k].c,.55,nw?'w':'')}<g class="${nw?'u':''}" style="--d:.7s"><path d="${p.d}" fill="${SC[k].c}" stroke="#ffe2a0" stroke-width="2.2" stroke-linejoin="round"/>${st}${inBdg(k,+p.x.toFixed(1),+p.y.toFixed(1),11)}</g>`})}
 /* The card under the map, and the sheet it opens */
 function keyCard(){const n=keyCount();
   return `<button class="item kcard" data-key><svg viewBox="70 60 220 370" aria-hidden="true">${keyChart()}</svg><span class="grow"><div class="nm">The gate key</div><div class="ds">${n?`${n} of 11 pieces`:'In eleven pieces. A Warden holds each one.'}</div></span></button>`}
 function openKey(){const n=keyCount(),nx=keyRegions().find(r=>!S.cleared[r.id]);
-  openSheet(`<h3>The gate key</h3><div class="kchart"><svg viewBox="60 50 240 385" role="img" aria-label="Star chart of the key, ${n} of 11 pieces lit">${inStars(70,77,460)}${keyChart()}</svg></div>
+  const el=openSheet(`<h3>The gate key</h3><div class="kchart"><svg viewBox="60 50 240 385" role="img" aria-label="Star chart of the key, ${n} of 11 pieces lit">${inStars(70,77,460)}${keyChart()}</svg></div>
    <p style="margin:10px 0 4px"><b>${n} of 11 pieces.</b> ${nx?`${esc(bossName(nx))} has the next one, in ${esc(nx.n)}.`:'That is all of them.'}</p>
-   <p class="muted" style="margin:0">${nx?'Every piece you win puts its stars back in the sky.':'"Give me a moment before we go up there," says Silas. He has been having a moment for a while.'}</p>`)}
+   <p class="muted" style="margin:0">${nx?'Every piece you win puts its stars back in the sky.':'"Give me a moment before we go up there," says Silas. He has been having a moment for a while.'}</p>${nx?'':'<div class="foot"><button class="btn grow" data-closing>Watch the closing scene again</button></div>'}`);
+  el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close();else if(e.target.closest('[data-closing]'))closingScene(1)})}
 
 /* ---- scenes with the Wardens and sub-bosses (words in data/story-scenes.js) ---- */
 /* the region behind, and the character's portrait in front unless the scene hasn't shown them yet */
@@ -5945,6 +5948,48 @@ function keyScene(z){const c=bossChar(z,-1),sc=KEY_SCENE[z.id]||[[['',`${c.n} ho
   const i=SC_ORDER.indexOf(z.sc),p=keyPieces()[i],chart=()=>({cue:'hounds',push:.4,sky:{top:'#050b1e',mid:'#0f2342',bot:'#16305a',neb:.8,band:.4,lx:p.x,ly:p.y,li:.1,lc:shade(SC[z.sc].c,.4)},dust:[16,{c:['#cfe6ff','#ffe2a0'],up:4,blink:1}],html:stL(keyChart(z.id),1),
     run(st,at){const c=shade(SC[z.sc].c,.45);at(250,()=>st.star(400,-160,p.x,p.y,{c,d:.85,r:5,len:.3,land(){st.ring(p.x,p.y,c,90,{flat:1});st.burst(p.x,p.y,c,30,150,{g:30});st.glide({li:.6},.4);SFX.star()}}))}});
   return new Promise(done=>playScenes(sc.map((t,j)=>[sceneLines(t,c),j<sc.length-1?()=>bossArt(z,c):chart]),{done,label:'A piece of the gate key'}))}
+/* ============ the closing scene ============ */
+/* Plays once, after the last piece of the gate key: when you leave that fight's result screen, or at the next start if the
+   game was closed before then. The star chart replays it. S.closing: when it was seen, filled in lazily.
+   Same scene format as js/intro.js. A line can be a function, for words that depend on the save. */
+const closingDue=()=>!S.closing&&keyCount()===keyRegions().length;
+const partyNow=()=>S.party.map(byId).filter(Boolean);
+const unmet=()=>ORDER.filter(id=>!S.seen[id]&&!S.owned[id]).length;
+/* the finished key, small enough to hang over a landscape; each piece lights as its star arrives (.lt) */
+const CL_K=.78,clAt=p=>[180+(p.x-180)*CL_K,20+p.y*CL_K];
+const clKey=(lit,k=CL_K)=>`<g transform="translate(${180-180*k} 20) scale(${k})">${keyBits().map((b,i)=>`<g class="kp${lit?' lt':''}" data-k="${i}">${b}</g>`).join('')}</g>`;
+/* your party, side by side around x, each w wide */
+const clParty=(mood,x,y,w,idle)=>{const ps=partyNow(),n=ps.length,a=w;return ps.map((c,i)=>stA(draw(c.sp,mood),x+(i-(n-1)/2)*a*.94-a/2,y+(i%2?12:0),a,{in:'rise',d:.4+i*.25,idle,z:1.3})).join('')};
+const CL_NIGHT={top:'#050b1e',mid:'#12305a',bot:'#3a6a88',neb:.8,nebA:'#3c6ad0',nebB:'#8a4ab0',band:.4,star:1,lx:180,ly:210,li:.25,lc:'#ffe2a0'};
+const CL_TOWN=[[40,418,1.1],[96,402,.95],[150,424,1.2],[212,404,1],[268,420,1.15],[326,402,.95],[74,462,1.5],[180,470,1.6],[290,464,1.5]];
+const CLOSING=[
+ [[['','That night the whole key is in the sky, drawn in stars. All over Starfold, people come outside to look.']],()=>({cue:'falling',push:.4,sky:CL_NIGHT,dust:[18,{c:['#cfe6ff','#ffe2a0'],up:5,blink:1}],
+  html:stL(clKey(),.4)+stL(inHill(372,34,'#1d3f58',4),.5)+stL(inHill(400,26,'#15304a',8)+CL_TOWN.slice(0,6).map(h=>stHouse(...h)).join(''),.8)+CL_TOWN.slice(0,6).map((h,i)=>stLamp(...h,i,.8)).join('')+stL(inHill(452,20,'#0d2036',5)+CL_TOWN.slice(6).map(h=>stHouse(...h)).join(''),1.4)+CL_TOWN.slice(6).map((h,i)=>stLamp(...h,i+6,1.4)).join('')+stL(inHill(520,18,'#081626',6),1.9),
+  run(st,at,q){CL_TOWN.forEach((h,i)=>{const e=q(`[data-l="${i}"]`);e.classList.add('out');at(2600+i*420,()=>{e.classList.remove('out');SFX.lamp()})});
+   keyPieces().forEach((p,i)=>{const [x,y]=clAt(p),c=shade(SC[SC_ORDER[i]].c,.45);at(300+i*230,()=>st.star(i%2?330:30,470,x,y,{c,d:.8,r:3.6,bend:i%2?40:-40,land(){const e=q(`[data-k="${i}"]`);if(!e)return;e.classList.add('lt');st.ring(x,y,c,46,{flat:1});st.burst(x,y,c,12,80,{g:10});SFX.wisp()}}))});
+   at(3700,()=>{st.flash('#fff3c8',.2,.6);st.glide({li:.6},1.5);SFX.star()})}})],
+ [[['','A Warden is whoever holds a piece of the key.'],['','Tonight that is you, eleven times over.']],()=>{const W=keyRegions().map((r,i)=>{const a=i/11*Math.PI*2-Math.PI/2;return {r,x:180+136*Math.cos(a),y:242+176*Math.sin(a)}}),c=act()||partyNow()[0];return {cue:'key',push:.5,
+  sky:{top:'#0d0820',mid:'#3a2350',bot:'#241238',neb:.8,nebA:'#8a4a90',nebB:'#c08040',star:.8,x:.8,lx:180,ly:242,li:.2,lc:'#ffcf7a'},dust:[18,{c:['#ffd98a','#ffffff'],up:5}],
+  html:W.map((w,i)=>stA(`<div class="wd on" data-w="${i}" style="--c:${SC[w.r.sc].c}">${stWarden(w.r)}</div>`,w.x-29,w.y-29,58,{in:'pop',d:.2+i*.08,z:.5})).join('')+(c?stA(draw(c.sp,'happy'),105,164,150,{in:'rise',d:.3,idle:'bob',z:1}):''),
+  run(st,at,q){W.forEach((w,i)=>at(1700+i*170,()=>{const k=shade(SC[w.r.sc].c,.45);st.star(w.x,w.y,180,242,{c:k,d:.7,r:3.4,bend:30,land(){const e=q(`[data-w="${i}"]`);if(e)e.classList.remove('on');st.ring(180,242,k,70,{flat:1});SFX.wisp()}})}));at(4300,()=>{st.glide({li:.9,ray:.4},1.2);st.burst(180,242,'#ffe2a0',40,190,{g:30});SFX.star();if(c)playCry(c.sp,'glad')})}}}],
+ [[['',()=>{const n=partyNow().map(c=>c.name);return `${andList(n)} ${n.length>1?'are':'is'} asleep before the fire is even going.`}]],()=>clCamp()],
+ [[['Silas',()=>`I kept that page on you. ${S.stats.wins} wins, ${ORDER.length-unmet()} kinds of Gloamling, eleven Wardens. I have run out of page.`]],()=>clCamp()],
+ [[['','Up past Stormcrown, the gate is still shut. In your bag, all eleven pieces lean toward it.']],()=>({cue:'gate',push:1.2,
+  sky:{top:'#060c22',mid:'#1b2f55',bot:'#52688e',neb:.55,nebA:'#4a6ab0',nebB:'#5a4a90',x:.7,star:1.1,band:.4,lx:180,ly:318,li:.12,lc:'#cfe8ff'},smoke:{amt:.3,up:1,c:'#8fa6cc',rim:'#d5e4f8'},dust:[30,{c:['#ffffff'],up:-16,wind:-9,side:16,r:1.1}],
+  html:stL(inPeaks(400,150,'#2a3b60',9),.3)+stL(stMountain(),.8)+stL(stArch(),.8,'arch')+[1,0].map(l=>`<div class="ac" style="--x:${l?130:180};--y:236;--w:50;--z:.8">${stDoor(l)}</div>`).join('')+stL(stSteps(),.8)+stL(inPeaks(505,70,'#141d35',5),1.6)})],
+ [[['Silas','The last four Wardens all asked you not to open it. I stopped laughing at about the third.']],()=>clSilas()],
+ [[['Silas','So, not tonight. It has waited this long. Let me work out what I would say to it first.']],()=>clSilas()],
+ [[['','End of part one. The gate stays shut, for now.'],['Silas',()=>{const n=unmet();return n?`Nobody said stop wandering, mind you. There ${n>1?`are still ${n} kinds`:'is still one kind'} of Gloamling you have not met.`:'You have met every Gloamling there is. I would call that showing off.'}]],()=>({cue:'falling',push:.6,sky:{...CL_NIGHT,li:.5,aur:.45},dust:[22,{c:['#cfe6ff','#ffe2a0'],up:6,blink:1}],
+  html:stL(clKey(1,.66),.4)+stL(inHill(388,30,'#1d3f58',4),.5)+stL(inHill(438,14,'#0d2036',5)+inGrass(438,30,'#1d4a58',5),1.3)+clParty('happy',180,306,96,'hop')+stL(inHill(520,16,'#081626',6),1.8),
+  run(st,at){at(900,()=>partyNow().forEach((c,i)=>at(i*650,()=>playCry(c.sp,'glad'))));const f=()=>{const z=Math.random()*380;st.star(z+120,-90,z,120+Math.random()*160,{d:.9,r:2});at(1800+Math.random()*2600,f)};if(!st.calm)at(2600,f)}})]
+];
+/* Silas by the fire, with your party asleep beside it */
+function clCamp(){const s=stSilas(0);return {...s,cue:'title',html:s.html+clParty('sleep',248,396,74)}}
+/* Silas up close by the fire, wide awake this time */
+function clSilas(){const s=stSilas(1);return {...s,cue:'title',html:s.html.replace('<div class="lids"><i></i><i></i></div>','')}}
+/* replay: from the star chart, so it hands back to wherever you were */
+function closingScene(replay){playScenes(CLOSING.map(([t,art])=>[t.map(([w,x])=>[w,typeof x==='function'?x():x]),art]),{label:'The end of part one',cues:['falling','key','title','title','gate','title','title','falling'],
+  done:replay?null:()=>{S.closing=Date.now();save()}})}
 /* ============ onboarding ============ */
 function onboard(){
   const el=document.createElement('div');el.className='ov start';el.id='ob';playMusic('title');$('#layer').appendChild(el);
@@ -6027,7 +6072,7 @@ function boot(){
   $('#view').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a){ac();({feed:feedSheet,play:playGame,rest:toggleRest,evolve,claim:claimErrand})[a.dataset.a]();return}if(e.target.closest('#pet'))petIt();if(e.target.closest('#rename'))renameDlg(S.active)});
   refreshHeader();buildTabs();
   if(!S.onboard||!S.crea.length){S.onboard=false;$('#tabs').style.display='none';storyIntro(onboard);const o=setInterval(()=>{if(S.onboard){clearInterval(o);$('#tabs').style.display='';}},400)}
-  else{catchUp();start()}
+  else{catchUp();start();if(closingDue())closingScene()}
   setInterval(()=>{if(!S||!S.onboard||B)return;const now=Date.now(),dt=(now-S.last)/3.6e6;for(const c of S.crea)tick(c,dt,c.id===S.active);S.last=now;for(const g of S.eggs||[])if(!g.ping&&g.at<=now){g.ping=true;toast('An egg in your Den is ready to hatch.',1)}put();paintHome();paintEggs();buildTabs()},20000);
   setInterval(()=>{if(view==='home'&&S&&S.onboard&&!B){const c=act();if(c&&c.sleeping)paintMeters(c)}},1000);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})}

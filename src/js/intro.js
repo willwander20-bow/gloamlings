@@ -138,6 +138,7 @@ function introCSS(){if($('#incss'))return;const s=document.createElement('style'
 #intro .pc{transform-box:fill-box;transform-origin:50% 50%;transition:transform .9s cubic-bezier(.1,.8,.3,1)}#intro .pc.out{transform:translate(calc(var(--tx)*.42),calc(var(--ty)*.42)) rotate(var(--r))}#intro .pc.home{transition:transform .62s cubic-bezier(.6,0,.3,1);transform:translate(var(--tx),var(--ty)) scale(.62)}
 #intro .fk>div,#intro .spot .hopin,#intro .spot .pool{opacity:0}#intro .fk.go>div,#intro .spot.go .hopin{opacity:1}#intro .spot.go .pool{opacity:1}
 #intro .spot .pool{position:absolute;inset:0}
+#intro .kp{opacity:.12;transition:opacity .5s}#intro .kp.lt{opacity:1}
 #intro .lit{filter:drop-shadow(calc(-3*var(--u)) 0 calc(3*var(--u)) #ff8a2a55)}
 #intro .lids{position:absolute;inset:-100vh -100vw}#intro .lids i{position:absolute;left:0;right:0;height:52%;background:#04030a;transform:translateY(-100%);top:0}#intro .lids i+i{top:auto;bottom:0;transform:translateY(100%)}
 @media (prefers-reduced-motion:no-preference){
@@ -184,7 +185,7 @@ function introCSS(){if($('#incss'))return;const s=document.createElement('style'
 
 /* A run of tap-through screens. list: [words, scene, who speaks]; words can also be a list of [who, words] lines, where
    who '' is the narrator. A scene is a function returning what the top of this file describes. o.done runs once, after the
-   last screen or on Skip; a run without it is a replay, so Back on its first screen closes it. o.after: music to go back to. */
+   last screen or on Skip; a run without it is a replay, so Back on its first screen closes it. o.after: music to go back to. o.cues: the music of each screen, to get the next one ready. */
 function playScenes(list,o={}){introCSS();const done=o.done,back=document.activeElement,el=document.createElement('div');el.id='intro';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',o.label||'Story');$('#layer').appendChild(el);let i=0,timers=[],over=false;
   const st=openStage(el),ui=document.createElement('div');ui.className='ui';el.insertAdjacentHTML('beforeend','<div class="shd"></div>');el.appendChild(ui);
   ui.innerHTML=`<button class="nx" aria-label="Next"></button><div class="bars" aria-hidden="true">${list.map(()=>'<i></i>').join('')}</div><button class="sk">Skip</button><div class="cp" role="status"></div>`;
@@ -200,11 +201,11 @@ function playScenes(list,o={}){introCSS();const done=o.done,back=document.active
     let w=0;const words=x=>x.split(' ').map(y=>`<span style="--i:${w++};display:inline-block">${esc(y)}</span>`).join(' ');
     $('.cp',ui).className='cp'+(ls[ls.length-1][0]?' si':'');$('.cp',ui).innerHTML=ls.map(([a,x])=>a?`<div class="sp"><b>${esc(a)}</b>${words(x)}</div>`:`<div>${words(x)}</div>`).join('');
     ui.querySelectorAll('.bars i').forEach((b,j)=>b.classList.toggle('on',j<=i));$('.nx',ui).focus({preventScroll:true});
-    playMusic(s.cue||o.cue||'gate',1.1);const nx=list[i+1];if(nx&&list===INTRO)musSoon(INTRO_CUE[i+1]);
+    playMusic(s.cue||o.cue||'gate',1.1);const nx=list[i+1];if(nx&&o.cues)musSoon(o.cues[i+1]);
     if(s.run)s.run(st,(ms,f)=>{const id=setTimeout(f,st.calm?0:ms);timers.push(id)},x=>sc.querySelector(x))};
   const key=e=>{if(e.key==='Escape')end();else if(e.key==='ArrowRight')show(i+1);else if(e.key==='ArrowLeft')show(i-1);else return;e.preventDefault();e.stopPropagation()};
   document.addEventListener('keydown',key,true);
   el.onclick=e=>{ac();if(e.target.closest('.sk'))return end();const r=ui.getBoundingClientRect();show(e.detail&&e.clientX-r.left<r.width*.22?i-1:i+1)};
   show(0)}
 const INTRO_CUE=['sky','hounds','flocks','gloam','falling','gate','landing','key','silas','silas'];
-const storyIntro=done=>playScenes(INTRO,{done,label:'The story so far',after:done?'title':'home'});
+const storyIntro=done=>playScenes(INTRO,{done,cues:INTRO_CUE,label:'The story so far',after:done?'title':'home'});
