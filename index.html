@@ -293,7 +293,7 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .pkt .pi{font-size:30px;line-height:1.1}.pkt .pn{font-size:12.5px;font-weight:700;line-height:1.2;text-align:center;overflow-wrap:anywhere}
 .pkt .pc{position:absolute;top:6px;right:8px;font-size:12.5px;font-weight:500}
 .pkd{display:flex;gap:14px;align-items:flex-start;margin-top:8px}.pkd .pi{font-size:44px;line-height:1.1;flex:none}.pkd p{margin:4px 0 0;font-size:14px}.sheet .pkd h3{margin:0}
-.pksaid{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:var(--accent-soft);font-weight:600;font-size:14px}
+.pksaid{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;margin:10px 0 0;padding:9px 12px;border-radius:12px;background:var(--accent-soft);font-weight:600;font-size:14px}
 </style></head><body>
 
 <div id="app">
@@ -2443,12 +2443,16 @@ function packFit(k,c){const pc=v=>Math.round(v*100)+'%',h=hpNow(c);
   if(c.belly>=96)return {ok:0,t:'Full'};
   const no=isDish(k)&&dishBlock(c,k);
   return {ok:1,t:`Belly ${Math.round(c.belly)} · ${isDish(k)?'HP '+pc(h):'Joy '+Math.round(c.joy)}`,warn:no||''}}
-const packBtn=k=>k==='wick'?'Use':ITEMS[k]?'Heal':'Feed';
-function packSheet(){let at=null,said='';catchUp();const el=openSheet('<div id="pk"></div>',()=>{paintHome();if(view==='den')renderDen($('#view'));if(view==='shop')renderShop($('#view'))});el.classList.add('packs');
+const packBtn=k=>!ITEMS[k]?'Feed':ITEMS[k].heal?'Heal':'Use';
+/* a favourite, disliked or poisonous food gets a line with a ✕ that stays; other results give way to the next one */
+const packMatters=(k,c)=>!!FOOD[k]&&['love','dislike','poison'].includes(reactionOf(c.sp,k));
+function packSheet(){let at=null,said=[];catchUp();const el=openSheet('<div id="pk"></div>',()=>{paintHome();if(view==='den')renderDen($('#view'));if(view==='shop')renderShop($('#view'))});el.classList.add('packs');
+  const say1=(t,keep)=>{said=said.filter(x=>x.keep);said.push({t,keep});if(said.length>3)said.shift()},hush=()=>{said=said.filter(x=>x.keep)};
+  const saidHtml=()=>`<div role="status">${said.map((x,i)=>x.keep?`<button class="pksaid" data-hush="${i}" aria-label="${esc(x.t)} Tap to dismiss."><span class="grow">${esc(x.t)}</span><span aria-hidden="true">✕</span></button>`:`<p class="pksaid">${esc(x.t)}</p>`).join('')}</div>`;
   function paint(){const box=$('#pk',el);
     if(at&&!packHas(at))at=null;
     if(!at){const ps=POCKETS.map(([h,f])=>[h,f().filter(packHas)]).filter(x=>x[1].length);
-      box.innerHTML=`<div class="pkh"><h3>Pack</h3><button class="btn sm ghost" data-close aria-label="Close the pack">✕</button></div>${said?`<p class="pksaid" role="status">${esc(said)}</p>`:''}
+      box.innerHTML=`<div class="pkh"><h3>Pack</h3><button class="btn sm ghost" data-close aria-label="Close the pack">✕</button></div>${saidHtml()}
        ${ps.length?ps.map(([h,ks])=>`<div class="fgh">${h}</div><div class="pkg">${ks.map(k=>{const t=packThing(k);return `<button class="pkt" data-k="${k}"><span class="pi" aria-hidden="true">${t.i}</span><span class="pc mono">×${S.inv[k]}</span><span class="pn">${t.n}</span></button>`}).join('')}</div>`).join(''):'<p class="muted">Empty. There is a button in the bottom, but it is not one of ours.</p>'}
        <button class="btn" style="width:100%;margin-top:16px" data-shop>${ICON.shop}Buy more in the Shop</button>`;return}
     const k=at,t=packThing(k),usable=!CHARMS[k]&&(FOOD[k]||ITEMS[k].out);
@@ -2456,16 +2460,17 @@ function packSheet(){let at=null,said='';catchUp();const el=openSheet('<div id="
     const party=S.party.map(byId).filter(Boolean),den=usable?S.crea.filter(c=>!S.party.includes(c.id)).filter(c=>{const f=packFit(k,c);return f.ok&&!f.warn}).sort((a,b)=>FOOD[k]?a.belly-b.belly:hpNow(a)-hpNow(b)):[];
     box.innerHTML=`<div class="pkh"><button class="btn sm ghost" data-back>‹ Pack</button><button class="btn sm ghost" data-close aria-label="Close the pack">✕</button></div>
      <div class="pkd"><span class="pi" aria-hidden="true">${t.i}</span><div class="grow"><h3>${t.n} <span class="mono muted">×${S.inv[k]}</span></h3><p>${t.d}</p>${isDish(k)?`<p><b>${dishRule(k)}</b> Belly ${DISH.room} or lower.</p>`:FOOD[k]?`<p><b>Belly +${t.belly}, Joy +${t.joy}.</b></p>`:''}</div></div>
-     ${said?`<p class="pksaid" role="status">${esc(said)}</p>`:''}
+     ${saidHtml()}
      ${usable?`<div class="fgh">Party</div><div class="list">${party.map(row).join('')}</div>${den.length?`<div class="fgh">In the Den</div><div class="list">${den.map(row).join('')}</div>`:''}`
       :`<p class="muted" style="margin:14px 0 10px">${CHARMS[k]?'You use this from the Coax button in a wild fight.':'You use this from the Item button in a fight.'}</p><button class="btn pri" style="width:100%" data-trials>${ICON.trials}Go to Trials</button>`}`}
   el.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let b;
     if(q('data-close')){el.close();return}
     if(q('data-shop')){el.close();route('shop');return}if(q('data-trials')){el.close();route('trials');return}
-    if(q('data-back')){at=null;said='';SFX.tap();paint();return}
-    if(b=q('data-k')){ac();at=b.dataset.k;said='';SFX.tap();paint();$('.box',el).scrollTop=0;return}
+    if(b=q('data-hush')){said.splice(+b.dataset.hush,1);paint();return}
+    if(q('data-back')){at=null;hush();SFX.tap();paint();return}
+    if(b=q('data-k')){ac();at=b.dataset.k;hush();SFX.tap();paint();$('.box',el).scrollTop=0;return}
     if((b=q('data-give'))&&!b.disabled){ac();catchUp();const c=byId(b.dataset.give),k=at;if(!c)return;
-      const r=ITEMS[k]?useItemOut(k,c):feedOne(c,k);if(!r)return;(ITEMS[k]?SFX.buff:SFX.eat)();said=FOOD[k]&&!isDish(k)?`${c.name}: ${r}`:r;save();checkMedals();paint()}});
+      const r=ITEMS[k]?useItemOut(k,c):feedOne(c,k);if(!r)return;(ITEMS[k]?SFX.buff:SFX.eat)();say1(FOOD[k]&&!isDish(k)?`${c.name}: ${r}`:r,packMatters(k,c));save();checkMedals();paint()}});
   paint();return el}
 /* ============ Guide: How to play pages (2.0, C13) ============ */
 /* Written once, in Silas's voice. Every number is read from the live system at render time (the bodies are
@@ -2499,7 +2504,7 @@ const GUIDE_PAGES=[
    <li><b>Guard</b> cuts the next hit to 40% until the round ends. Piercing moves ignore it.</li>
    <li>Attack and Defence can be raised or lowered up to 3 steps each. Each step is worth about a fifth.</li></ul>
   <h4>HP between fights</h4><p>HP carries from one fight to the next. A creature that faints is <b>Worn out</b> and sits fights out until it is back to ${Math.round(HEAL.ready*100)}% HP. HP comes back on its own: ${HEAL.awake}% an hour awake, ${HEAL.sleep}% asleep, ${HEAL.bed}% in the Cosy Bed, a little slower for big creatures. Items are faster, and each region cooks a dish that heals. Until you have ${SILAS_HEAL.until} Gloamlings or beat your first boss, tap me at Home and I will patch the party up, ${SILAS_HEAL.perHour} times an hour.</p>
-  <h4>Items</h4><p>Healing supplies are in the Shop under Supplies. In a fight, Items uses one on anyone in the party; it costs your turn, and you get ${ITEM_CAP} a fight. Outside a fight, Heal is on each creature in the Den and in Care for party.</p><ul>${Object.values(ITEMS).map(it=>`<li>${it.i} <b>${it.n}</b>: ${it.d}</li>`).join('')}</ul>
+  <h4>Items</h4><p>Healing supplies are in the Shop under Supplies. In a fight, Items uses one on anyone in the party; it costs your turn, and you get ${ITEM_CAP} a fight. Outside a fight, Heal is on each creature in the Den and in Care for party, or start from the item in your Pack.</p><ul>${Object.values(ITEMS).map(it=>`<li>${it.i} <b>${it.n}</b>: ${it.d}</li>`).join('')}</ul>
   <h4>Swapping and running</h4><p>Swapping costs your turn: the foe still acts. Running from a wild fight works 4 times in 5. You can't run from a boss, and some statuses stop both.</p>
   <h4>Winning and losing</h4><ul><li>A win pays glints. Wild fights pay more the higher the foe's level, and bosses pay their own purse.</li><li>Creatures that fought and stayed up get all the XP, ones that fought and fainted get 70%, and the bench gets 40%. Boss fights give half again as much XP.</li><li>A creature that faints pays for it, win or lose: joy, energy and bond, and which one hurts most depends on its school. See Care and meters.</li><li>Lose the whole party and I drag you out and take ${Math.round(WIPE.share*100)}% of your glints for the trouble. Until you have ${SILAS_HEAL.until} Gloamlings or beat your first boss, I let you keep them.</li><li>Wins sometimes leave an egg behind: about 1 in 8 after a wild fight, better after a boss, and the Den holds at most 3.</li></ul>`},
  {id:'statuses',n:'Statuses',i:'🌀',body:()=>`
@@ -2520,6 +2525,7 @@ const GUIDE_PAGES=[
   <div class="gtbl">${['love','like','neutral','dislike','poison'].map(k=>{const x=TASTE_FX[k];return `<div><span class="chip taste ${k}">${x.i} ${x.lbl}</span><span>${k==='love'?`Big joy (+${x.joy} on top), bond +${x.bond}`:k==='like'?`Extra joy (+${x.joy}), bond +${x.bond}`:k==='neutral'?'Just the food':k==='dislike'?`Fills the belly but no joy from the food, joy ${x.joy}, bond ${x.bond}`:`Barely fills (belly +${x.belly}), joy ${x.joy}, energy ${x.energy}, bond ${x.bond}`}</span></div>`}).join('')}</div>
   <p class="muted" style="font-size:13px">A bad meal never pushes a meter below ${TASTE_FX.dislike.floor}.</p>
   <p>Whatever you learn goes in the Guide under that species, for good. Finding a favourite counts toward one school's evolution.</p>
+  <h4>Your Pack</h4><p>The Pack button at the top holds everything you own: food, dishes, charms and healing supplies. Tap an item to see what it does and who could use it, party first, then the Den.</p>
   <h4>Where food comes from</h4><ul><li>Three staples are sold everywhere.</li><li>Each region grows two foods, a hearty one for the belly and a treat for joy, and cooks one healing dish. Its market opens in the Shop once the region opens.</li><li>A won wild fight drops local produce about ${Math.round(FOOD_DROP*100)}% of the time, never a dish.</li><li>The daily basket brings Fenberries, a Honey Bun and a Coax Charm.</li></ul>
   <h4>Healing dishes</h4><p>They cost more and they heal, each by its own region's rule. A dish only works with Belly ${DISH.room} or lower, and a Worn out creature gets the meal but no HP. Nobody has a taste for or against them, and you can't eat in a fight.</p>
   <ul>${Object.keys(FOOD).filter(k=>FOOD[k].dish).map(k=>`<li>${FOOD[k].i} <b>${FOOD[k].n}</b> (${foodRegionN(FOOD[k].r)}): ${dishRule(k)}</li>`).join('')}</ul>`},

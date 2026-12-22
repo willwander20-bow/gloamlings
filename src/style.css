@@ -289,4 +289,4 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .pkt .pi{font-size:30px;line-height:1.1}.pkt .pn{font-size:12.5px;font-weight:700;line-height:1.2;text-align:center;overflow-wrap:anywhere}
 .pkt .pc{position:absolute;top:6px;right:8px;font-size:12.5px;font-weight:500}
 .pkd{display:flex;gap:14px;align-items:flex-start;margin-top:8px}.pkd .pi{font-size:44px;line-height:1.1;flex:none}.pkd p{margin:4px 0 0;font-size:14px}.sheet .pkd h3{margin:0}
-.pksaid{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:var(--accent-soft);font-weight:600;font-size:14px}
+.pksaid{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;margin:10px 0 0;padding:9px 12px;border-radius:12px;background:var(--accent-soft);font-weight:600;font-size:14px}
