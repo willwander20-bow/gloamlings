@@ -114,8 +114,8 @@ function openRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;
      ${bossRowsHtml(r,zi>=0)}`}
   let disc='';
   if(st==='open'||st==='cleared'){const pool=mapPool(r),seen=pool.filter(i=>S.seen[i]||S.owned[i]);
-    disc=`<div class="mh">Lives here <span class="mono muted" style="font-weight:400">${seen.length} of ${pool.length}</span></div>
-     <div class="mdisc">${seen.map(i=>`<div class="md" title="${esc(SP[i].n)}"><div class="pic">${draw(i,'ok')}</div><span>${esc(SP[i].n)}</span></div>`).join('')}${pool.length>seen.length?`<div class="md unk"><div class="pic">+${pool.length-seen.length}</div><span>not met yet</span></div>`:''}</div>`}
+    disc=`<div class="mh">Lives here <span class="mono muted" style="font-weight:400">${seen.length} of ${pool.length} met, ${pool.filter(i=>S.owned[i]).length} befriended</span></div>
+     <div class="mdisc">${seen.map(i=>`<div class="md" title="${esc(SP[i].n)}, ${S.owned[i]?'befriended':'not befriended'}"><div class="pic">${draw(i,'ok')}${ownMark(i)}</div><span>${esc(SP[i].n)}</span></div>`).join('')}${pool.length>seen.length?`<div class="md unk"><div class="pic">+${pool.length-seen.length}</div><span>not met yet</span></div>`:''}</div>`}
   const el=openSheet(head+body+disc);
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}
     if(e.target.closest('[data-wander]')){el.remove();startWild(zi);return}

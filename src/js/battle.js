@@ -45,7 +45,9 @@ function paintB(){const p=cur(),f=foe();B.pm='ok';B.fm='fierce';clearFx($('#ffoe
   if(B.inFoe!==B.fi){B.inFoe=B.fi;fx($('#ffoe'),'enter')}if(B.inMe!==B.pi){B.inMe=B.pi;fx($('#fme'),'enter')}}
 /* boss teams show as a row of pips: beaten, out now, still to come */
 const foePips=()=>B.foes.length>1||B.kind==='boss'?`<div class="pips" role="img" aria-label="Foe ${B.fi+1} of ${B.foes.length}">${B.foes.map((x,i)=>`<i class="${i<B.fi?'gone':i===B.fi?'now':''}"></i>`).join('')}</div>`:`<div class="stg">${B.elder?'Elder · '+TRAITS[B.elder].n:B.road?'Step '+B.road:'Wild'}</div>`;
-function paintHuds(){$('#hfoe').innerHTML=hudHtml(foe(),false)+foePips();$('#hme').innerHTML=hudHtml(cur(),true)}
+/* anything a charm could work on shows whether you already have its kind */
+const foeOwn=()=>B.kind==='wild'&&!B.elder&&houndCoax(foe().sp)?`<div class="stg ownln">${ownMark(foe().sp)}${S.owned[foe().sp]?'Befriended':'Not befriended'}</div>`:'';
+function paintHuds(){$('#hfoe').innerHTML=hudHtml(foe(),false)+foePips()+foeOwn();$('#hme').innerHTML=hudHtml(cur(),true)}
 function paintHud(){const p=cur(),f=foe();const pm=p.hp/p.maxHp<.25?'scared':'ok',fm=f.hp/f.maxHp<.2?'scared':'fierce';if(B.pm!==pm){B.pm=pm;$('#fme').innerHTML=draw(p.sp,pm)}if(B.fm!==fm){B.fm=fm;$('#ffoe').innerHTML=draw(f.sp,fm)}paintHuds()}
 /* Every pause in a fight goes through beat(), and a tap anywhere on the fight ends the current one early (hurry, wired up in beginBattle).
    The menu stays shut until the tapping stops, so hurrying never picks a move by accident. */
