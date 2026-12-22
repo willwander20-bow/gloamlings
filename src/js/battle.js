@@ -50,13 +50,13 @@ async function say(t,ms=850){const l=$('#blog');if(!l)return;l.textContent=t;awa
 function idleMenu(){const m=$('#bmenu');if(m){m.classList.add('idle');m.inert=true}}
 function menuEl(){const m=$('#bmenu');m.classList.remove('idle');m.inert=false;m.scrollTop=0;return m}
 /* One tap attacks: the four moves are always on show, with Swap, Items, Coax and Flee under them.
-   A damaging move says when it is strong or weak against the foe that is out. */
-function moveBtn(k,p,f){const v=MV[k],sl=stSealed(p,k),neu=v.t==='neutral',e=v.p?moveEff(v,p,f):1;
+   The buttons do not say strong or weak against the foe: 1.7 took that hint out on purpose. */
+function moveBtn(k,p){const v=MV[k],sl=stSealed(p,k),neu=v.t==='neutral';
   const pow=v.sw?`${Math.round(v.p*v.sw[0])} to ${Math.round(v.p*v.sw[1])}`:v.p;
-  return `<button class="mv" style="--mc:${neu?'var(--muted)':SC[p.sc].c}" data-mv="${k}" ${sl?'disabled':''}><span class="mvt">${neu?'<i class="scb neu"></i>':scBadge(p.sc)}<b>${mvName(k,p.sp)}</b></span><small>${sl?'Sealed':v.p?`Power ${pow}${v.a<100?`, hits ${v.a}%`:''}`:v.d}</small>${sl||e===1?'':`<em class="${e>1?'up':'dn'}">${e>1?'▲ Strong':'▼ Weak'}</em>`}</button>`}
+  return `<button class="mv" style="--mc:${neu?'var(--muted)':SC[p.sc].c}" data-mv="${k}" ${sl?'disabled':''}><span class="mvt">${neu?'<i class="scb neu"></i>':scBadge(p.sc)}<b>${mvName(k,p.sp)}</b></span><small>${sl?'Sealed':v.p?`Power ${pow}${v.a<100?`, hits ${v.a}%`:''}`:v.d}</small></button>`}
 function mainMenu(){if(B.over)return;const m=menuEl(),wild=B.kind==='wild',p=cur(),left=ITEM_CAP-(B.items||0);
   const act=(k,ic,l,sub,on)=>`<button class="btn" data-b="${k}" ${on?'':'disabled'}>${ICON[ic]}<span>${l}</span>${sub?`<small>${sub}</small>`:''}</button>`;
-  m.innerHTML=`<div class="menu">${p.moves.map(k=>moveBtn(k,p,foe())).join('')}</div>
+  m.innerHTML=`<div class="menu">${p.moves.map(k=>moveBtn(k,p)).join('')}</div>
    <div class="bacts">${act('swap','swap','Swap','',B.party.filter(x=>!x.fainted).length>1&&!stTrapped(p))}${act('items','pack','Items',left+' left',itemHeld().length&&left>0)}${act('coax','coax','Coax',`×${S.inv.charm||0}${S.inv.gilded?` ✦${S.inv.gilded}`:''}`,wild&&((S.inv.charm||0)>0||(S.inv.gilded||0)>0))}${act('flee','flee','Flee','',wild&&!stTrapped(p))}</div>`;
   $('#blog').textContent=`What will ${p.name} do?`;
   m.onclick=e=>{if(B.busy)return;const mv=e.target.closest('[data-mv]');if(mv){if(!mv.disabled)round({type:'move',mv:mv.dataset.mv});return}
