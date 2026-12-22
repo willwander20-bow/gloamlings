@@ -116,6 +116,7 @@ nav.tabs button[aria-current="page"]{color:var(--ink);background:var(--accent-so
 .sheetx{position:sticky;top:-6px;float:right;z-index:5;width:40px;height:40px;margin:-6px -4px 0 8px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:var(--panel2);color:var(--ink)}.sheetx svg{width:18px;height:18px}
 /* a sheet's main buttons stay at the bottom of the screen, not the bottom of the scroll */
 .foot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));z-index:3;display:flex;gap:10px;margin:14px -16px calc(-18px - env(safe-area-inset-bottom,0px));padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line)}
+.foot>.btn{flex:1}
 html:has(.sheet),html:has(.ov){overflow:hidden}
 .list{display:grid;gap:8px}
 .item{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);text-align:left;width:100%}

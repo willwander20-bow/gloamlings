@@ -119,6 +119,7 @@ nav.tabs button[aria-current="page"]{color:var(--ink);background:var(--accent-so
 .sheetx{position:sticky;top:-6px;float:right;z-index:5;width:40px;height:40px;margin:-6px -4px 0 8px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:var(--panel2);color:var(--ink)}.sheetx svg{width:18px;height:18px}
 /* a sheet's main buttons stay at the bottom of the screen, not the bottom of the scroll */
 .foot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));z-index:3;display:flex;gap:10px;margin:14px -16px calc(-18px - env(safe-area-inset-bottom,0px));padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line)}
+.foot>.btn{flex:1}
 html:has(.sheet),html:has(.ov){overflow:hidden}
 .list{display:grid;gap:8px}
 .item{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);text-align:left;width:100%}
@@ -1874,27 +1875,36 @@ const FAINT_LINE={joy:'{n} looks thoroughly miserable.',energy:'{n} is completel
 /* WIPE: share of glints lost when the whole party faints (rounded down). cap 0 = no ceiling. */
 const WIPE={share:.5,cap:0};
 /* HEAL: HP regained outside battle, in percent of max HP per hour. A creature that fainted is Worn out
-   and sits out fights until it is back to ready (a share of max HP). */
-const HEAL={awake:10,sleep:25,bed:40,ready:.25,
+   and sits out fights until it is back to ready (a share of max HP). lvUp: share of max HP a level-up gives back
+   (never to a Worn out creature, which still has to rest). */
+const HEAL={awake:10,sleep:25,bed:40,ready:.25,lvUp:.25,
   /* Bigger creatures rest back slower: the hourly rate is scaled by (ref / max HP) ^ pow, never above 1 and never below min,
      so anything with ref HP or less (every species up to about Lv 30) heals exactly as before. hp:null switches it off.
      Items stay a share of max HP. */
   hp:{ref:100,pow:.5,min:.5}};
-/* SILAS_HEAL: the early-game safety net. Tap Silas at Home to heal the whole party to full (Worn out cleared),
-   at most perHour times in any hour, until the player has `until` Gloamlings or beats the `boss` region's boss.
-   Then he hands over `gift` once and stops. */
-const SILAS_HEAL={perHour:3,until:4,boss:'reed',gift:{salve:3,wick:1}};
+/* What a wild win pays at level lv (battle.js victory uses the same line). Prices that climb with the player
+   are set in wild wins at their highest-level Gloamling, so benching the strong ones doesn't make healing cheaper. */
+const winPay=lv=>8+lv*2;
+/* SILAS_HEAL: tap Silas at Home to heal the whole party to full (Worn out cleared). Heals count per local day.
+   Before the handoff: free, perDay a day; and when the whole party is Worn out with none left, he still gets the
+   lead back up at rescue HP, every time. The handoff comes when the player has `until` Gloamlings or beats the
+   `boss` region's boss; he hands over `gift` once. After it: paid.perDay a day, the nth costing paid.wins[n] wild wins. */
+const SILAS_HEAL={perDay:5,rescue:.25,until:4,boss:'reed',gift:{salve:3,wick:1},paid:{perDay:3,wins:[1,3,6]}};
+const silasPriceAt=(n,lv)=>SILAS_HEAL.paid.wins[n]*winPay(lv);
 /* ITEMS: supplies held in S.inv like the Coax Charm.
-   heal: share of max HP restored · cure: clears battle afflictions (never Hungry, Tired or Sulky) ·
+   heal: share of max HP restored · flat: HP restored, whatever the size · cure: clears battle afflictions (never Hungry, Tired or Sulky) ·
    revive: brings a fainted / Worn out creature back at that share · out: usable outside battle ·
-   r: sold only once that region is open. */
+   r: sold only once that region is open. price: glints; with wins, the price is never below that many wild wins
+   at the player's level (itemPriceAt). */
 const ITEMS={
- salve:{n:'Fen Salve',i:'🌿',heal:.3,out:true,price:15,d:'Restores 30% of max HP. Smells of mint and wet moss.'},
- tonic:{n:'Hearth Tonic',i:'🧪',heal:.6,out:true,price:35,d:'Restores 60% of max HP. Warm, thick, faintly smug.'},
+ dab:{n:'Moss Dab',i:'🍃',flat:10,out:true,price:15,d:'Restores 10 HP. A pinch of damp moss pressed on the sore bit. Plenty for a small one; a big one barely notices.'},
+ salve:{n:'Fen Salve',i:'🌿',heal:.3,out:true,price:30,wins:.5,d:'Restores 30% of max HP. Smells of mint and wet moss.'},
+ tonic:{n:'Hearth Tonic',i:'🧪',heal:.6,out:true,price:60,wins:1,d:'Restores 60% of max HP. Warm, thick, faintly smug.'},
  drop:{n:'Clearwater Drop',i:'💧',cure:true,price:18,d:'In battle: clears bleeding, sleep, binds, seals and every other affliction. Food and rest still fix hunger and moods.'},
  wick:{n:'Ember Wick',i:'🕯️',revive:.4,out:true,price:60,d:'Brings a fainted creature back at 40% HP. In battle, only on one waiting on the bench.'},
  draught:{n:'Lantern Draught',i:'✨',heal:1,cure:true,revive:1,out:true,price:90,r:'candlecoast',d:'Full HP, every affliction cleared. Bottled late sunlight.'}
 };
+const itemPriceAt=(k,lv)=>{const it=ITEMS[k];return it.wins?Math.max(it.price,Math.round(winPay(lv)*it.wins)):it.price};
 const ITEM_CAP=3;     // items per fight, wild and boss alike
 const ITEM_DROP=.1;   // chance a wild win also drops a Fen Salve
 /* GILDED: the boss reward charm. Works like the Coax Charm with a far better rate, and on creatures the Coax
@@ -1918,7 +1928,7 @@ function migrate(s){if(!s||typeof s!=='object')return s;const v=s.v||1;if(v>SAVE
   foodMigrate(s);/* food rework: old snacks and favourites (js/food.js), same no-bump pattern */
   s.v=SAVE_V;return s}
 let S=null;
-function fresh(){return {v:SAVE_V,glints:50,inv:{berry:4,bun:1,charm:3,salve:3},crea:[],active:null,party:[],seen:{},owned:{},cleared:{},stats:{wins:0,hatched:0,evolves:0,plays:0,fed:0},day:'',streak:null,errand:null,eggs:[],bed:false,last:Date.now(),sound:true,music:false,onboard:false,medals:{},saved:0,silasNote:'',play:{hi:{},gl:0,glDay:'',loved:{}}}}
+function fresh(){return {v:SAVE_V,glints:50,inv:{berry:4,bun:1,charm:3,dab:3},crea:[],active:null,party:[],seen:{},owned:{},cleared:{},stats:{wins:0,hatched:0,evolves:0,plays:0,fed:0},day:'',streak:null,errand:null,eggs:[],bed:false,last:Date.now(),sound:true,music:false,onboard:false,medals:{},saved:0,silasNote:'',play:{hi:{},gl:0,glDay:'',loved:{}}}}
 /* A stored save that cannot be read or migrated is left alone: SAVE_LOCKED stops every write until the page is reloaded or a save is imported. */
 let SAVE_LOCKED=false,lastSaveWarn=0;
 function loadLocal(){let j=null;
@@ -1964,7 +1974,7 @@ function moodOf(c){const m=Math.min(c.belly,c.joy,c.energy);
   if(c.energy<25)return {k:'sad',label:'Drowsy',mult:.9};
   if(m>=70)return {k:'happy',label:'Radiant',mult:1.1};
   return {k:'ok',label:'Content',mult:1}}
-function giveXp(c,amt){const out=[];ensureMoves(c);if(c.lv>=MAX_LV)return out;c.xp+=amt;while(c.lv<MAX_LV&&c.xp>=xpNeed(c.lv)){c.xp-=xpNeed(c.lv);c.lv++;out.push('lv');evoLevelled(c);const ml=learnset(c.sp).filter(x=>x[0]===c.lv&&learnMove(c,x[1])).map(x=>mvName(x[1],c.sp));if(ml.length)out.push('learn:'+ml.join(', '))}if(c.lv>=MAX_LV)c.xp=0;return out}
+function giveXp(c,amt){const out=[];ensureMoves(c);if(c.lv>=MAX_LV)return out;c.xp+=amt;while(c.lv<MAX_LV&&c.xp>=xpNeed(c.lv)){c.xp-=xpNeed(c.lv);c.lv++;out.push('lv');lvHeal(c);evoLevelled(c);const ml=learnset(c.sp).filter(x=>x[0]===c.lv&&learnMove(c,x[1])).map(x=>mvName(x[1],c.sp));if(ml.length)out.push('learn:'+ml.join(', '))}if(c.lv>=MAX_LV)c.xp=0;return out}
 function checkMedals(){silasCheck();let n=0;for(const m of MEDALS){if(!S.medals[m.id]&&m.f(S)){S.medals[m.id]=Date.now();toast(m.i+' Medal: '+m.n,1);n++}}if(n)save()}
 
 /* ============ food: tastes, feeding, markets, drops (2.0) ============ */
@@ -2200,20 +2210,30 @@ function fightLeftOpen(){const f=S.fight;if(!f||B)return;delete S.fight;
   const lost=wipeCost();S.stats.losses=(S.stats.losses||0)+1;S.silasNote='You walked out of a trial. The trial counted it as a loss. So did I: '+lost+' glints.';
   toast('That trial counts as lost: -'+lost+' glints.',1)}
 /* ---- items ---- */
+/* the player's level for prices: their highest-level Gloamling */
+const topLv=()=>Math.max(1,...S.crea.map(c=>c.lv));
+const itemPrice=k=>itemPriceAt(k,topLv());
+const healsHp=it=>!!(it.heal||it.flat);
+/* share of max HP item it restores on a creature with maxHp */
+const itemShare=(it,maxHp)=>it.heal||(it.flat?it.flat/maxHp:0);
+/* a level-up gives back HEAL.lvUp of max HP, unless it is Worn out (giveXp calls this) */
+function lvHeal(c){if(!c.worn)c.hpf=Math.min(1,hpOf(c)+HEAL.lvUp)}
 function itemHeld(){return Object.keys(ITEMS).filter(k=>(S.inv[k]||0)>0)}
 /* can item k do anything for battle fighter b right now? (b.fainted: only revives; benched only for revives) */
 function itemFitsB(k,b,active){const it=ITEMS[k];
   if(b.fainted)return !!it.revive&&!active;
-  return !!((it.heal&&b.hp<b.maxHp)||(it.cure&&stBad(b).length))}
+  return !!((healsHp(it)&&b.hp<b.maxHp)||(it.cure&&stBad(b).length))}
 async function useItemB(k,i){const it=ITEMS[k],b=B.party[i];S.inv[k]--;B.items=(B.items||0)+1;SFX.buff();
   await say(`You use a ${it.n} on ${b.name}.`,700);
   if(b.fainted){b.fainted=false;b.hp=Math.max(1,Math.round(b.maxHp*it.revive));await say(`${b.name} is back on its feet.`,800);return}
-  if(it.heal&&b.hp<b.maxHp){const h=Math.min(b.maxHp-b.hp,Math.round(b.maxHp*it.heal));b.hp+=h;if(b===cur()){floatDmg('me','+'+h);paintHud()}await say(`${b.name} recovers ${h} HP.`,650)}
+  if(healsHp(it)&&b.hp<b.maxHp){const h=Math.min(b.maxHp-b.hp,Math.max(1,Math.round(b.maxHp*itemShare(it,b.maxHp))));b.hp+=h;if(b===cur()){floatDmg('me','+'+h);paintHud()}await say(`${b.name} recovers ${h} HP.`,650)}
   if(it.cure&&stBad(b).length){b.sts=b.sts.filter(s=>!stBad(b).includes(s));if(b===cur())paintHud();await say(`${b.name} shakes everything off.`,650)}}
 /* outside battle: heal, or revive a Worn out creature. Returns a toast line, or '' when it would do nothing. */
-function itemFitsOut(k,c){const it=ITEMS[k];if(!it.out)return false;if(c.worn)return !!(it.revive||it.heal);return !!it.heal&&hpOf(c)<1}
+function itemFitsOut(k,c){const it=ITEMS[k];if(!it.out)return false;if(c.worn)return !!(it.revive||healsHp(it));return healsHp(it)&&hpOf(c)<1}
+/* HP share after using item k on c outside battle */
+function itemAfter(k,c,h=hpOf(c)){const it=ITEMS[k];if(c.worn&&it.revive)h=Math.max(h,it.revive);return Math.min(1,h+itemShare(it,stat(c.sp,c.lv,'hp')))}
 function useItemOut(k,c){const it=ITEMS[k];if(!(S.inv[k]>0)||!itemFitsOut(k,c))return '';S.inv[k]--;
-  let h=hpOf(c);if(c.worn&&it.revive)h=Math.max(h,it.revive);if(it.heal)h+=it.heal;c.hpf=Math.min(1,h);if(c.hpf>=HEAL.ready)delete c.worn;
+  c.hpf=itemAfter(k,c);if(c.hpf>=HEAL.ready)delete c.worn;
   return `${c.name}: ${c.worn?'still worn out':Math.round(c.hpf*100)+'% HP'}.`}
 /* item picker sheet for one creature outside battle */
 function healSheet(c,after){const ks=itemHeld().filter(k=>ITEMS[k].out);
@@ -2228,20 +2248,41 @@ function gildedGive(rid){S.gildedFor=S.gildedFor||{};if(S.gildedFor[rid])return 
 function gildedCatchUp(){if(B||!S.cleared)return;const n=Object.keys(S.cleared).filter(gildedGive).length;if(n)toast(`✦ ${n===1?'A Gilded Charm':n+' Gilded Charms'} for the trials you already cleared.`,1)}
 function gildedCard(){return `<div class="card pad" style="background:var(--accent-soft)"><div style="font-size:34px;line-height:1">✦</div><b>A Gilded Charm.</b><p class="muted" style="margin:4px 0 0">"${esc(GILDED_D)}"</p></div>`}
 function gildedChance(f,p){return clamp(GILDED.base+(1-f.hp/f.maxHp)*GILDED.hp+(f.lv<=p.lv?.1:0),GILDED.min,GILDED.max)}
-/* ---- Silas patches them up (early game only) ---- */
+/* ---- Silas patches them up ---- */
+/* Heals count per local day (todayKey, so they come back at midnight). Before the handoff they are free and
+   SILAS_HEAL.perDay; after it, SILAS_HEAL.paid.perDay at a price that climbs with each one and with your level. */
 const silasOn=()=>!S.silasDone;
-function silasLeft(){const now=Date.now();S.silasHeals=(S.silasHeals||[]).filter(t=>now-t<3.6e6);return SILAS_HEAL.perHour-S.silasHeals.length}
+function silasUsed(){delete S.silasHeals;const d=todayKey();if(!S.silasDay||S.silasDay.d!==d)S.silasDay={d,n:0};return S.silasDay.n}
+const silasCap=()=>silasOn()?SILAS_HEAL.perDay:SILAS_HEAL.paid.perDay;
+const silasLeft=()=>Math.max(0,silasCap()-silasUsed());
+/* the next paid heal's price, in glints (after the handoff only) */
+const silasPrice=()=>silasPriceAt(Math.min(silasUsed(),SILAS_HEAL.paid.perDay-1),topLv());
+function tilMidnight(){const d=new Date(),m=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);return timeLeft(m-d)}
 const partyHurt=()=>S.party.map(byId).filter(Boolean).filter(c=>hpOf(c)<1||c.worn);
-function silasHeal(){if(!silasOn()||B)return;catchUp();const hurt=partyHurt();
+const partyAllWorn=()=>{const p=S.party.map(byId).filter(Boolean);return p.length&&p.every(c=>c.worn)};
+function silasPatch(hurt){hurt.forEach(c=>{c.hpf=1;delete c.worn});S.silasDay.n++;SFX.buff();save();if(view==='home')paintHome()}
+function silasHeal(){if(B)return;catchUp();const hurt=partyHurt();
   if(!hurt.length){setSilas('Everyone is in one piece. I checked twice. Once out of concern, once out of habit.');return}
-  if(silasLeft()<1){const next=Math.min(...S.silasHeals)+3.6e6-Date.now();setSilas(`I have patched them up three times this hour. My hands need ${timeLeft(next)}. Try a Fen Salve, or a nap.`);return}
-  hurt.forEach(c=>{c.hpf=1;delete c.worn});S.silasHeals.push(Date.now());SFX.buff();
-  save();if(view==='home')paintHome();const n=silasLeft();setSilas(`There. ${hurt.length===1?hurt[0].name+' is':'All '+hurt.length+' are'} good as new. ${n?n+' more this hour.':'That was the last one this hour.'}`)}
+  const left=silasLeft(),who=hurt.length===1?hurt[0].name+' is':'All '+hurt.length+' are';
+  if(silasOn()){
+    if(left<1){
+      if(partyAllWorn()){const c=byId(S.party.find(id=>byId(id)));c.hpf=Math.max(hpOf(c),SILAS_HEAL.rescue);if(c.hpf>=HEAL.ready)delete c.worn;SFX.buff();save();if(view==='home')paintHome();
+        setSilas(`That was my ${SILAS_HEAL.perDay} for today, but I am not leaving you with nobody. ${c.name} is back up at ${Math.round(c.hpf*100)}%. Go gently.`);return}
+      setSilas(`That was ${SILAS_HEAL.perDay} today. My hands are back at midnight, in ${tilMidnight()}. Until then: rest, a Moss Dab, or a dish.`);return}
+    silasPatch(hurt);const n=silasLeft();setSilas(`There. ${who} good as new. ${n?n+' more today.':'That was the last one today.'}`);return}
+  if(left<1){setSilas(`Three a day, and that was three. I open again at midnight, in ${tilMidnight()}. Rest them, or swap in fresh ones.`);return}
+  const p=silasPrice();
+  if(S.glints<p){setSilas(`Patching the party up is ${p} glints. You have ${S.glints}. Rest is free; I am not.`);return}
+  const nx=left>1?silasPriceAt(silasUsed()+1,topLv()):0;
+  const el=openSheet(`<div class="center"><div style="width:64px;margin:0 auto">${draw('silas','ok')}</div><h3 style="margin-top:6px">Patch up the party?</h3><p class="muted">"Everyone back to full, Worn out or not. ${left} of ${SILAS_HEAL.paid.perDay} left today.${nx?` The next one is ${nx}.`:' After this I am done until midnight.'}"</p></div><div class="foot"><button class="btn pri" data-ok>Pay ${p} glints</button></div>`);
+  el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}if(!e.target.closest('[data-ok]'))return;el.close();
+    catchUp();const h=partyHurt(),pp=silasPrice();if(!h.length||silasLeft()<1||S.glints<pp)return;S.glints-=pp;silasPatch(h);refreshHeader();
+    const n=silasLeft();setSilas(`There. ${h.length===1?h[0].name+' is':'All '+h.length+' are'} good as new. ${pp} glints, thank you. ${n?n+' more today, at '+silasPrice()+'.':'That was the last one today.'}`)})}
 /* The handoff: the 4th Gloamling joins, or the first boss falls. Runs from checkMedals, never mid-fight. */
 function silasCheck(){if(S.silasDone||B||!S.onboard)return;if(S.crea.length<SILAS_HEAL.until&&!(S.cleared&&S.cleared[SILAS_HEAL.boss]))return;
-  S.silasDone=Date.now();delete S.silasHeals;const g=SILAS_HEAL.gift;for(const k in g)S.inv[k]=(S.inv[k]||0)+g[k];
-  S.silasNote='You have a proper team now. Rotate them: rest the hurt ones, send the fresh ones. I am retiring from nursing.';
-  const el=openSheet(`<div class="center"><div style="width:70px;margin:0 auto">${draw('silas','ok')}</div><h3 style="margin-top:6px">Silas hands over the kit</h3><p class="muted">"${S.crea.length>=SILAS_HEAL.until?'Four of them. That is a team, not a pet.':'You beat Old Mudge. You can look after yourself now.'} You can protect yourself now, so I am done patching them up, and I will have to start charging you. Here: ${Object.entries(g).map(([k,n])=>n+' '+ITEMS[k].n+(n>1?'s':'')).join(' and ')}. From now on, rotate: rest the hurt ones in the Den and send in the fresh ones. My fee for dragging you out of a lost fight is half your glints."</p><button class="btn pri" data-close>Got it</button></div>`);
+  S.silasDone=Date.now();delete S.silasHeals;S.silasDay={d:todayKey(),n:0};const g=SILAS_HEAL.gift;for(const k in g)S.inv[k]=(S.inv[k]||0)+g[k];
+  S.silasNote='You have a proper team now. Rotate them: rest the hurt ones, send the fresh ones. My patching costs money these days.';
+  const el=openSheet(`<div class="center"><div style="width:70px;margin:0 auto">${draw('silas','ok')}</div><h3 style="margin-top:6px">Silas hands over the kit</h3><p class="muted">"${S.crea.length>=SILAS_HEAL.until?'Four of them. That is a team, not a pet.':'You beat Old Mudge. You can look after yourself now.'} You can protect yourself now, so I will have to start charging you. Here: ${Object.entries(g).map(([k,n])=>n+' '+ITEMS[k].n+(n>1?'s':'')).join(' and ')}, on the house. After that, I still patch the party up ${SILAS_HEAL.paid.perDay} times a day, but it costs, and each one costs more than the last. Dragging you out of a lost fight costs half your glints. So rotate: rest the hurt ones in the Den and send in the fresh ones."</p><button class="btn pri" data-close>Got it</button></div>`);
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()});save()}
 /* ============ Silas lines ============ */
 const SIL={
@@ -2453,7 +2494,7 @@ function renderHome(m){
   petKey='';
   $('#pstrip').addEventListener('click',e=>{const b=e.target.closest('[data-sel]');if(b){if(b.dataset.sel!==S.active){SFX.tap();S.active=b.dataset.sel;save();petKey='';paintHome(true)}return}
     if(e.target.closest('[data-care]')){ac();careParty();return}if(e.target.closest('[data-edit]')){ac();partyEditor()}});
-  $('#silasBtn').onclick=()=>{ac();if(silasOn())silasHeal();else SFX.tap()};
+  $('#silasBtn').onclick=()=>{ac();if(!partyHurt().length)SFX.tap();silasHeal()};
   paintHome(true);
 }
 /* ---- party strip: everyone in the party at a glance; tap one to care for it ---- */
@@ -2499,8 +2540,8 @@ function paintHome(force){paintDaily();
   document.querySelectorAll('.hero .acts .btn').forEach(b=>b.classList.toggle('pri',b.dataset.a===want));
   $('#restBtn').innerHTML=c.sleeping?`${ICON.rest}Wake`:`${ICON.rest}Rest`;
   const k=c.sleeping?'sleep':canEvolve(c)?'evo':md.label==='Hungry'||md.label==='Sulking'&&c.belly<c.joy?'hungry':md.label==='Bored'?'bored':md.label==='Drowsy'?'sleepy':md.k==='happy'?'happy':'ok';
-  const hurt=silasOn()&&partyHurt().length;$('#silasBtn').classList.toggle('heal',!!hurt);
-  if(hurt&&silasKey!=='heal'){silasKey='heal';setSilas(`Someone looks battered. Tap me and I will patch the party up${silasLeft()<SILAS_HEAL.perHour?` (${Math.max(0,silasLeft())} left this hour)`:''}. Until you have a proper team, anyway.`)}
+  const hurt=partyHurt().length&&(silasLeft()>0||silasOn()&&partyAllWorn());$('#silasBtn').classList.toggle('heal',!!hurt);
+  if(hurt&&silasKey!=='heal'){silasKey='heal';setSilas(silasOn()&&!silasLeft()?'Everyone is down. Tap me and I will get one of them back on its feet.':silasOn()?`Someone looks battered. Tap me and I will patch the party up${silasLeft()<SILAS_HEAL.perDay?` (${silasLeft()} left today)`:''}. Free, until you have a proper team.`:`Someone looks battered. I can patch the party up for ${silasPrice()} glints. Or rest them, which is free and slow.`)}
   else if(!hurt&&(force||silasKey!==k)){silasKey=k;setSilas(S.silasNote&&Math.random()<.5?S.silasNote:silasLine(k))}
   refreshHeader()}
 let silasKey='';
@@ -2647,11 +2688,11 @@ function renderShop(m){
   const rows=`<div class="fgh">Staples</div>${Object.keys(FOOD).filter(k=>!FOOD[k].r).map(row).join('')}${markets.map(([n,ks])=>`<div class="fgh">${esc(n)} market</div>${ks.map(row).join('')}`).join('')}<div class="fgh">Supplies</div>`;
   m.innerHTML=`<div class="sectionh"><h2>Shop</h2><span class="muted">The stall keeper is a heron. It sighs a lot.</span></div>
    <div class="list">${rows}
-   ${Object.keys(ITEMS).filter(k=>!ITEMS[k].r||regionOpenById(ITEMS[k].r)).map(k=>{const it=ITEMS[k];return `<div class="item"><span class="ic">${it.i}</span><span class="grow"><div class="nm">${it.n}</div><div class="ds">${it.d}</div></span><span class="mono muted">×${S.inv[k]||0}</span><button class="btn sm" data-buy="${k}" ${S.glints<it.price?'disabled':''}><i class="glint"></i>${it.price}</button></div>`}).join('')}
+   ${Object.keys(ITEMS).filter(k=>!ITEMS[k].r||regionOpenById(ITEMS[k].r)).map(k=>{const it=ITEMS[k];return `<div class="item"><span class="ic">${it.i}</span><span class="grow"><div class="nm">${it.n}</div><div class="ds">${it.d}</div></span><span class="mono muted">×${S.inv[k]||0}</span><button class="btn sm" data-buy="${k}" ${S.glints<itemPrice(k)?'disabled':''}><i class="glint"></i>${itemPrice(k)}</button></div>`}).join('')}
    <div class="item"><span class="ic">🧿</span><span class="grow"><div class="nm">Coax Charm</div><div class="ds">Used in a wild encounter. Works best on tired creatures.</div></span><span class="mono muted">×${S.inv.charm||0}</span><button class="btn sm" data-buy="charm" ${S.glints<25?'disabled':''}><i class="glint"></i>25</button></div>
    ${S.inv.gilded>0?`<div class="item"><span class="ic">✦</span><span class="grow"><div class="nm">Gilded Charm</div><div class="ds">${GILDED_D}</div></span><span class="mono muted">×${S.inv.gilded}</span><span class="tag" style="background:var(--muted)">Not for sale</span></div>`:''}
    <div class="item"><span class="ic">🛏️</span><span class="grow"><div class="nm">Cosy Bed</div><div class="ds">Rest restores energy half again as fast, and HP faster too. Permanent.</div></span>${S.bed?'<span class="tag" style="background:var(--good)">Owned</span>':`<button class="btn sm" data-buy="bed" ${S.glints<160?'disabled':''}><i class="glint"></i>160</button>`}</div></div>`;
-  m.onclick=e=>{const b=e.target.closest('[data-buy]');if(!b)return;const k=b.dataset.buy;const price=k==='bed'?160:k==='charm'?25:ITEMS[k]?ITEMS[k].price:FOOD[k].price;if(S.glints<price)return;S.glints-=price;if(k==='bed')S.bed=true;else S.inv[k]=(S.inv[k]||0)+1;SFX.buy();save();renderShop($('#view'));refreshHeader()}}
+  m.onclick=e=>{const b=e.target.closest('[data-buy]');if(!b)return;const k=b.dataset.buy;const price=k==='bed'?160:k==='charm'?25:ITEMS[k]?itemPrice(k):FOOD[k].price;if(S.glints<price)return;S.glints-=price;if(k==='bed')S.bed=true;else S.inv[k]=(S.inv[k]||0)+1;SFX.buy();save();renderShop($('#view'));refreshHeader()}}
 
 /* ============ PACK: everything you own, in one sheet ============ */
 /* Opens over any screen. Pockets fill themselves from ITEMS, FOOD and CHARMS, so a new item needs no change here.
@@ -2667,13 +2708,13 @@ const POCKETS=[
 ];
 /* what item k would do for c right now: {ok, t: the line under its name, warn} */
 function packFit(k,c){const pc=v=>Math.round(v*100)+'%',h=hpNow(c);
-  if(ITEMS[k]){const it=ITEMS[k];if(itemFitsOut(k,c)){let to=c.worn&&it.revive?Math.max(h,it.revive):h;to=Math.min(1,to+(it.heal||0));return {ok:1,t:`HP ${pc(h)} → ${pc(to)}${c.worn&&to<HEAL.ready?', still worn out':''}`}}
+  if(ITEMS[k]){const it=ITEMS[k];if(itemFitsOut(k,c)){const to=itemAfter(k,c,h);return {ok:1,t:`HP ${pc(h)} → ${pc(to)}${c.worn&&to<HEAL.ready?', still worn out':''}`}}
     return {ok:0,t:it.revive&&!it.heal?'Not worn out':'Already at full HP'}}
   if(c.sleeping)return {ok:0,t:'Asleep'};
   if(c.belly>=96)return {ok:0,t:'Full'};
   const no=isDish(k)&&dishBlock(c,k);
   return {ok:1,t:`Belly ${Math.round(c.belly)} · ${isDish(k)?'HP '+pc(h):'Joy '+Math.round(c.joy)}`,warn:no||''}}
-const packBtn=k=>!ITEMS[k]?'Feed':ITEMS[k].heal?'Heal':'Use';
+const packBtn=k=>!ITEMS[k]?'Feed':healsHp(ITEMS[k])?'Heal':'Use';
 /* a favourite, disliked or poisonous food gets a line with a ✕ that stays; other results give way to the next one */
 const packMatters=(k,c)=>!!FOOD[k]&&TASTE_KEEP.includes(reactionOf(c.sp,k));
 function packSheet(){let at=null,said=[];catchUp();const el=openSheet('<div id="pk"></div>',()=>{paintHome();if(view==='den')renderDen($('#view'));if(view==='shop')renderShop($('#view'))});el.classList.add('packs');
@@ -2733,8 +2774,8 @@ const GUIDE_PAGES=[
    <li>About 1 hit in 16 is a sharp one: half again as hard.</li>
    <li><b>Guard</b> cuts the next hit to 40% until the round ends. Piercing moves ignore it.</li>
    <li>Attack and Defence can be raised or lowered up to 3 steps each. Each step is worth about a fifth.</li></ul>
-  <h4>HP between fights</h4><p>HP carries from one fight to the next. A creature that faints is <b>Worn out</b> and sits fights out until it is back to ${Math.round(HEAL.ready*100)}% HP. HP comes back on its own: ${HEAL.awake}% an hour awake, ${HEAL.sleep}% asleep, ${HEAL.bed}% in the Cosy Bed, a little slower for big creatures. Items are faster, and each region cooks a dish that heals. Until you have ${SILAS_HEAL.until} Gloamlings or beat your first boss, tap me at Home and I will patch the party up, ${SILAS_HEAL.perHour} times an hour.</p>
-  <h4>Items</h4><p>Healing supplies are in the Shop under Supplies. In a fight, Items uses one on anyone in the party; it costs your turn, and you get ${ITEM_CAP} a fight. Outside a fight, Heal is on each creature in the Den and in Care for party, or start from the item in your Pack.</p><ul>${Object.values(ITEMS).map(it=>`<li>${it.i} <b>${it.n}</b>: ${it.d}</li>`).join('')}</ul>
+  <h4>HP between fights</h4><p>HP carries from one fight to the next. A creature that faints is <b>Worn out</b> and sits fights out until it is back to ${Math.round(HEAL.ready*100)}% HP. HP comes back on its own: ${HEAL.awake}% an hour awake, ${HEAL.sleep}% asleep, ${HEAL.bed}% in the Cosy Bed, a little slower for big creatures. A level-up gives back ${Math.round(HEAL.lvUp*100)}% (not to a Worn out one). Items are faster, and each region cooks a dish that heals.</p><p>Tap me at Home and I patch the whole party up to full. Until you have ${SILAS_HEAL.until} Gloamlings or beat your first boss, that is free, ${SILAS_HEAL.perDay} times a day, and if everyone is Worn out I always get one back on its feet. After that I charge: ${SILAS_HEAL.paid.perDay} a day, each dearer than the last, and the price grows with your strongest Gloamling. My count resets at midnight.</p>
+  <h4>Items</h4><p>Healing supplies are in the Shop under Supplies. In a fight, Items uses one on anyone in the party; it costs your turn, and you get ${ITEM_CAP} a fight. Outside a fight, Heal is on each creature in the Den and in Care for party, or start from the item in your Pack.</p><ul>${Object.values(ITEMS).map(it=>`<li>${it.i} <b>${it.n}</b>: ${it.d}${it.wins?' Its price goes up as your Gloamlings level.':''}</li>`).join('')}</ul>
   <h4>Swapping and running</h4><p>Swapping costs your turn: the foe still acts. Running from a wild fight works 4 times in 5. You can't run from a boss, and some statuses stop both.</p>
   <h4>Winning and losing</h4><ul><li>A win pays glints. Wild fights pay more the higher the foe's level, and bosses pay their own purse.</li><li>Creatures that fought and stayed up get all the XP, ones that fought and fainted get 70%, and the bench gets 40%. Boss fights give half again as much XP.</li><li>A creature that faints pays for it, win or lose: joy, energy and bond, and which one hurts most depends on its school. See Care and meters.</li><li>Lose the whole party and I drag you out and take ${Math.round(WIPE.share*100)}% of your glints for the trouble. Until you have ${SILAS_HEAL.until} Gloamlings or beat your first boss, I let you keep them.</li><li>Wins sometimes leave an egg behind: about 1 in 8 after a wild fight, better after a boss, and the Den holds at most 3.</li></ul>`},
  {id:'statuses',n:'Statuses',i:'🌀',body:()=>`
@@ -4568,7 +4609,7 @@ function giftCard(sp){const n=SP[sp].n,say=sp==='backlink'?"This is Backlink. Do
 function resultScreen(o){const el=$('#bt');el.className='ov fight done'+(o.lost?' lost':'');
   el.querySelector('.bt').innerHTML=`<div class="arena">${scenery(o.z.id,{bare:1})}<h2>${o.title}</h2><div class="cast${o.hop?' joy':''}">${o.cast.map(x=>`<div>${x}</div>`).join('')}</div></div><div class="rbody">${o.body}</div><div class="rfoot">${o.foot}</div>`;el.scrollTop=0}
 async function victory(){B.over=true;stakesEnd();evoBattled(B.party.map(bp=>byId(bp.ref.id)),B.zone&&B.zone.id);idleMenu();SFX.win();await say('Victory.',900);
-  const gl=B.kind==='boss'?bossPay(B):8+B.foes[0].lv*2;S.glints+=Math.round(gl);S.stats.wins++;
+  const gl=B.kind==='boss'?bossPay(B):winPay(B.foes[0].lv);S.glints+=Math.round(gl);S.stats.wins++;
   const msgs=[];let evo=false;const was={};for(const bp of B.party){const c=byId(bp.ref.id);if(c)was[c.id]={lv:c.lv,pc:c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100}}
   for(const bp of B.party){const c=byId(bp.ref.id);if(!c)continue;const amt=bp.used&&!bp.fainted?B.xp:bp.used?Math.round(B.xp*.7):Math.round(B.xp*.4);if(bp.used)evoWon(c);const r=giveXp(c,amt);if(!bp.fainted){c.bond=Math.min(100,c.bond+(bp.used?1.2:.4));c.joy=Math.min(100,c.joy+6)}c.energy=Math.max(0,c.energy-6);c.belly=Math.max(0,c.belly-5);const dw=bp.used?dishWon(c):'';if(dw)msgs.push(dw);if(bp.fainted)msgs.push(`${c.name} is worn out and sits out fights until it has rested.`);r.filter(x=>x.startsWith('learn:')).forEach(x=>msgs.push(`${c.name} learned ${x.slice(6)}.`));if(canEvolve(c))evo=true}
   if(B.kind==='wild'){const dp=foodDrop(B.zone);if(dp)msgs.push(dp);if(Math.random()<ITEM_DROP){S.inv.salve=(S.inv.salve||0)+1;msgs.push(`Found a ${ITEMS.salve.i} ${ITEMS.salve.n} in the grass.`)}}/* food rework: local produce (js/food.js) */

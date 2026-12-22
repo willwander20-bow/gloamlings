@@ -12,13 +12,13 @@ const POCKETS=[
 ];
 /* what item k would do for c right now: {ok, t: the line under its name, warn} */
 function packFit(k,c){const pc=v=>Math.round(v*100)+'%',h=hpNow(c);
-  if(ITEMS[k]){const it=ITEMS[k];if(itemFitsOut(k,c)){let to=c.worn&&it.revive?Math.max(h,it.revive):h;to=Math.min(1,to+(it.heal||0));return {ok:1,t:`HP ${pc(h)} → ${pc(to)}${c.worn&&to<HEAL.ready?', still worn out':''}`}}
+  if(ITEMS[k]){const it=ITEMS[k];if(itemFitsOut(k,c)){const to=itemAfter(k,c,h);return {ok:1,t:`HP ${pc(h)} → ${pc(to)}${c.worn&&to<HEAL.ready?', still worn out':''}`}}
     return {ok:0,t:it.revive&&!it.heal?'Not worn out':'Already at full HP'}}
   if(c.sleeping)return {ok:0,t:'Asleep'};
   if(c.belly>=96)return {ok:0,t:'Full'};
   const no=isDish(k)&&dishBlock(c,k);
   return {ok:1,t:`Belly ${Math.round(c.belly)} · ${isDish(k)?'HP '+pc(h):'Joy '+Math.round(c.joy)}`,warn:no||''}}
-const packBtn=k=>!ITEMS[k]?'Feed':ITEMS[k].heal?'Heal':'Use';
+const packBtn=k=>!ITEMS[k]?'Feed':healsHp(ITEMS[k])?'Heal':'Use';
 /* a favourite, disliked or poisonous food gets a line with a ✕ that stays; other results give way to the next one */
 const packMatters=(k,c)=>!!FOOD[k]&&TASTE_KEEP.includes(reactionOf(c.sp,k));
 function packSheet(){let at=null,said=[];catchUp();const el=openSheet('<div id="pk"></div>',()=>{paintHome();if(view==='den')renderDen($('#view'));if(view==='shop')renderShop($('#view'))});el.classList.add('packs');
