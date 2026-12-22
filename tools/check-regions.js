@@ -4,7 +4,6 @@ const D = require('./load-data');
 const { REGIONS, REGION, ZONES, SP, LV_CAP, RARITY, SPAWN_MIX, legendLv, regionOpen } = D;
 const errs = [], ok = (c, m) => { if (!c) errs.push(m); };
 const CHAIN = [['reed','wild',2,10,1],['cinder','ancestral',11,20,1],['gloam','hollow',21,32,2],['ridge','chaos',33,45,2],['tallyholm','order',46,58,2],['inkfells','rune',59,72,3],['lullmere','dream',73,88,3],['heartmoor','blood',89,104,3],['nullreach','void',105,120,4],['candlecoast','light',121,135,4],['veilwood','shadow',136,150,4]];
-const THIN = ['ridge','inkfells','candlecoast'];
 ok(LV_CAP === 155, 'LV_CAP is not 155');
 ok(Math.abs(SPAWN_MIX.dom + SPAWN_MIX.nb + SPAWN_MIX.far - 1) < 1e-9, 'SPAWN_MIX does not sum to 1');
 ok(REGIONS.length === 12, 'expected 12 regions, got ' + REGIONS.length);
@@ -15,7 +14,7 @@ CHAIN.forEach(([id, sc, lo, hi, subs], i) => {
   ok(r.lv[0] === lo && r.lv[1] === hi, `${id}: band ${r.lv} should be ${lo}-${hi}`);
   const want = Array.from({ length: subs }, (_, k) => lo + Math.round((hi - lo) * (k + 1) / (subs + 1)));
   ok(JSON.stringify(r.subLv) === JSON.stringify(want), `${id}: subLv ${r.subLv} should be ${want}`);
-  ok(THIN.includes(id) ? r.mix && r.mix.dom === .45 && r.mix.nb === .35 && r.mix.far === .2 : r.mix === null, `${id}: mix override wrong`);
+  ok(r.mix === null, `${id}: mix override wrong`);
   ok(legendLv(r) === Math.min(155, Math.max(hi + 4, 22)), `${id}: legendary level wrong`);
 });
 const sealed = REGIONS[11];

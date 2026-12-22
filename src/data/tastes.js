@@ -86,5 +86,16 @@ const TASTE={
  nodwool:{love:'lullDumpling',dislike:['nullCream','candleFish'],poison:'nullBowl'},
  reverram:{love:'lullDumpling',dislike:['nullCream','candleFish'],poison:'nullBowl'},
  fibbit:{love:'ridgeJerky',dislike:['nullCream','candleFish'],poison:'nullBowl'},
- mirajack:{love:'ridgeJerky',dislike:['nullCream','candleFish'],poison:'nullBowl'}
+ mirajack:{love:'ridgeJerky',dislike:['nullCream','candleFish'],poison:'nullBowl'},
+ haplet:{love:'gloamPlum',dislike:['cinderBake','tallyBiscuit'],poison:'cinderPepper'},
+ hazardillo:{love:'gloamPlum',dislike:['cinderBake','tallyBiscuit'],poison:'cinderPepper'},
+ cataclodon:{love:'gloamPlum',dislike:['cinderBake','tallyBiscuit'],poison:'cinderPepper'},
+ lumenip:{love:'candleMelon',dislike:['gloamBroth','nullCream'],poison:'gloamPlum'},
+ clawrora:{love:'candleMelon',dislike:['gloamBroth','nullCream'],poison:'gloamPlum'},
+ helioclast:{love:'candleMelon',dislike:['gloamBroth','nullCream'],poison:'gloamPlum'},
+ quirelet:{love:'inkCandy',dislike:['reedLoaf','ridgeJerky'],poison:'reedComb'},
+ vellumane:{love:'inkCandy',dislike:['reedLoaf','ridgeJerky'],poison:'reedComb'},
+ grimoryx:{love:'inkCandy',dislike:['reedLoaf','ridgeJerky'],poison:'reedComb'},
+ decimite:{love:'tallyBiscuit',dislike:['inkMash','lullDumpling'],poison:'inkCandy'},
+ mantissa:{love:'tallyBiscuit',dislike:['inkMash','lullDumpling'],poison:'inkCandy'}
 };
