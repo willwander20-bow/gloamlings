@@ -5,7 +5,7 @@ const foodRegionN=id=>{const r=REGIONS.find(z=>z.id===id);return r?r.n:id};
 const foodRegionOrder=()=>REGIONS.filter(r=>r.sc).map(r=>r.id);/* chain order */
 function tasteOf(sp){return TASTE[sp]||{love:'reedComb',dislike:[],poison:null}}
 function homeRegionOf(sp){const s=SP[sp],r=s&&REGIONS.find(z=>z.sc===s.sc);return r?r.id:null}
-function reactionOf(sp,k){const t=tasteOf(sp);if(t.love===k)return 'love';if(t.poison===k)return 'poison';if(t.dislike.includes(k))return 'dislike';
+function reactionOf(sp,k){if(FOOD[k]&&FOOD[k].dish)return 'neutral';const t=tasteOf(sp);if(t.love===k)return 'love';if(t.poison===k)return 'poison';if(t.dislike.includes(k))return 'dislike';
   if(FOOD[k]&&FOOD[k].r&&FOOD[k].r===homeRegionOf(sp))return 'like';return 'neutral'}
 const tasteBook=()=>S.tastes||(S.tastes={});
 const knownTaste=(sp,k)=>(tasteBook()[sp]||{})[k]||null;
@@ -14,6 +14,7 @@ function learnTaste(sp,k,r){const b=tasteBook();(b[sp]=b[sp]||{})[k]=r;
 const tasteChip=r=>r?`<span class="chip taste ${r}">${TASTE_FX[r].i} ${TASTE_FX[r].lbl}</span>`:'';
 /* feeds one creature from the pantry; returns its line, or null if it was not hungry */
 function feedOne(c,k){const f=FOOD[k];if(!f||c.belly>=96||!(S.inv[k]>0))return null;
+  if(f.dish){S.inv[k]--;evoCared(c);c.bond=clamp(c.bond+TASTE_FX.neutral.bond,0,100);S.stats.fed++;return eatDish(c,k)}/* no tastes: js/dishes.js */
   S.inv[k]--;evoCared(c);c.fav=tasteOf(c.sp).love;const r=reactionOf(c.sp,k),x=TASTE_FX[r];
   const dn=(v,amt)=>Math.max(Math.min(x.floor,v),v+amt);/* a bad meal stops at the floor, never lifts a value under it */
   c.belly=Math.min(100,c.belly+(x.belly!=null?x.belly:f.belly));
@@ -36,7 +37,7 @@ const foodGroupHtml=(keys,row)=>foodGroups(keys).map(([h,ks])=>`<div class="fgh"
 function marketOf(id){const r=REGIONS.find(z=>z.id===id);return r&&Array.isArray(r.market)&&r.market.length?r.market.filter(k=>FOOD[k]):Object.keys(FOOD).filter(k=>FOOD[k].r===id)}
 const regionOpenById=id=>regionOpen(REGIONS.find(z=>z.id===id),S.cleared);
 /* one of the region's foods after a won wild fight, hearty more often; returns a line for the victory card */
-function foodDrop(z){if(!z||Math.random()>=FOOD_DROP)return '';const ks=marketOf(z.id);if(!ks.length)return '';
+function foodDrop(z){if(!z||Math.random()>=FOOD_DROP)return '';const ks=marketOf(z.id).filter(k=>!FOOD[k].dish);if(!ks.length)return '';
   const k=Math.random()<.65?(ks.find(x=>FOOD[x].k==='hearty')||ks[0]):pick(ks);S.inv[k]=(S.inv[k]||0)+1;return `Found some local produce: ${FOOD[k].i} ${FOOD[k].n}.`}
 /* Field Guide: what you've learned about a species' tastes */
 function tasteNote(sp){const b=tasteBook()[sp]||{},ks=Object.keys(b).filter(k=>FOOD[k]);

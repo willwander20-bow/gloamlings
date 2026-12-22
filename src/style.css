@@ -225,6 +225,9 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .pw{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}.pw.bad{color:var(--bad)}.pw.good{color:var(--good)}.pw.rest{color:var(--plum)}
 .pm .pb{display:grid;gap:3px;width:100%;margin-top:2px}
 .pm .pb i{display:block;height:5px;border-radius:9px;background:var(--line);overflow:hidden}
+.pm .php{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px;width:100%;font-size:10.5px;color:var(--muted);margin-top:2px}
+.pm .php i{display:block;height:7px;border-radius:9px;background:var(--line);overflow:hidden}
+.pm .php b{display:block;height:100%;background:var(--good)}.pm .php i.mid b{background:var(--accent)}.pm .php i.low b{background:var(--bad)}.pm .php.worn span:last-child{font-size:11px}
 .pm .pb b{display:block;height:100%;background:var(--good)}.pm .pb i.mid b{background:var(--accent)}.pm .pb i.low b{background:var(--bad)}
 .ic.pic{overflow:hidden;padding:2px}
 .pslot .ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);flex:none}

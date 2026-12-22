@@ -28,7 +28,7 @@ const REG = D.REGIONS || [
 ];
 const reg = Object.fromEntries(REG.map(r => [r.id, r]));
 const home = Object.fromEntries(REG.filter(r => r.sc).map(r => [r.sc, r]));
-const foodsOf = id => Object.keys(FOOD).filter(k => FOOD[k].r === id);
+const foodsOf = id => Object.keys(FOOD).filter(k => FOOD[k].r === id && !FOOD[k].dish); // healing dishes have no tastes
 const hearty = id => foodsOf(id).find(k => FOOD[k].k === 'hearty'), treat = id => foodsOf(id).find(k => FOOD[k].k === 'treat');
 const hash = s => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
 
