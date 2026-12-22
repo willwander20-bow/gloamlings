@@ -1,6 +1,6 @@
 /* ============ onboarding ============ */
 function onboard(){
-  const el=document.createElement('div');el.className='ov start';el.id='ob';$('#layer').appendChild(el);
+  const el=document.createElement('div');el.className='ov start';el.id='ob';playMusic('title');$('#layer').appendChild(el);
   el.innerHTML=`${scenery('reed',{phase:'night',bare:1})}<div class="in center"><h1>Gloamlings</h1><div class="stalk"><div>${draw('silas','ok')}</div><p>${silasLine('first')}</p></div><div class="eggs3">${[['ember','smolt'],['moss','sprig'],['tide','drip']].map(([t,s])=>`<button class="egg" data-egg="${s}" aria-label="${SC[SP[s].sc].n} egg">${eggArt(t,false,SC[SP[s].sc].c)}${scTag(SP[s].sc)}</button>`).join('')}</div><p class="hintp">Ancestral is strong against Hollow, Hollow against Wild, Wild against Ancestral. There are eleven schools in all; the School web in the Guide has the rest.</p></div>`;
   el.onclick=e=>{const b=e.target.closest('[data-egg]');if(b){ac();SFX.tap();hatch(el,b.dataset.egg)}}}
 function hatch(el,sp){const t=SP[sp].t,hc=SC[SP[sp].sc].c;let taps=0;el.className='ov rays';

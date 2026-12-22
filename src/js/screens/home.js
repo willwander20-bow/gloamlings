@@ -4,7 +4,6 @@ function renderHome(m){
   const c=act();
   m.innerHTML=`<div class="home">
    <div class="scene ${dayPhase()}" id="scene">${homeScene()}
-     <span class="fly" style="left:20%;bottom:28%"></span><span class="fly" style="left:76%;bottom:36%;animation-delay:-3s"></span><span class="fly" style="left:60%;bottom:22%;animation-delay:-6s"></span>
      <button class="pet" id="pet" aria-label="Pet your Gloamling"></button><div class="hearts" id="hearts"></div>
      <div class="bubble"><button class="av" id="silasBtn" aria-label="Silas">${draw('silas','ok')}</button><div class="txt" id="sil"><b>Silas</b><span></span></div></div>
    </div>
@@ -20,7 +19,7 @@ function renderHome(m){
      <div id="daily"></div>
      <div class="card pad meters" id="meters"></div>
    </div></div>`;
-  petKey='';
+  petKey='';airOn($('#scene'),dayPhase());
   $('#pstrip').addEventListener('click',e=>{const b=e.target.closest('[data-sel]');if(b){if(b.dataset.sel!==S.active){SFX.tap();S.active=b.dataset.sel;save();petKey='';paintHome(true)}return}
     if(e.target.closest('[data-care]')){ac();careParty();return}if(e.target.closest('[data-edit]')){ac();partyEditor()}});
   $('#silasBtn').onclick=()=>{ac();if(!partyHurt().length)SFX.tap();silasHeal()};

@@ -1,7 +1,7 @@
 /* ============ boot ============ */
-function start(){route('home');setMusic();dailyBasket();checkMedals()}
+function start(){route('home');playMusic('home');setTimeout(()=>musSoon('battle'),7000);dailyBasket();checkMedals()}
 function boot(){
-  S=Object.assign(fresh(),loadLocal()||{});if(SAVE_LOCKED)toast("Your saved game could not be read, so it was left untouched. Nothing will be saved this visit. Reload to try again.",1);
+  const old=loadLocal();S=Object.assign(fresh(),old||{});if(old&&!old.score){S.music=true;S.score=1}/* music was off by default until there was some worth hearing */if(SAVE_LOCKED)toast("Your saved game could not be read, so it was left untouched. Nothing will be saved this visit. Reload to try again.",1);
   $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b&&S.onboard){SFX.tap();route(b.dataset.tab)}});
   $('#packBtn').onclick=()=>{if(!S.onboard)return;ac();SFX.tap();packSheet()};
   $('#setBtn').onclick=()=>{ac();SFX.tap();guideSettings()};

@@ -55,13 +55,16 @@ function openKey(){const n=keyCount(),nx=keyRegions().find(r=>!S.cleared[r.id]);
 
 /* ---- scenes with the Wardens and sub-bosses (words in data/story-scenes.js) ---- */
 /* the region behind, and the character's portrait in front unless the scene hasn't shown them yet */
-function bossArt(z,c,hide){const w=portrait(c).replace('<svg ','<svg x="85" y="86" width="190" height="228" ');
-  return inSky('#0a1226','#16213f')+scenery(z.id,{bare:1}).replace('<svg ','<svg x="-120" y="-80" width="600" height="720" ')+`<rect x="-200" y="-200" width="760" height="1400" fill="#050914" opacity="${hide?.12:.35}"/>`+(hide?'':`<g class="u"><rect x="79" y="80" width="202" height="240" rx="22" fill="#ffe2a0"/><svg x="85" y="86" width="190" height="228"><rect width="190" height="228" rx="17" fill="#10203a"/></svg>${w}</g>`)}
+function bossArt(z,c,hide){const w=portrait(c).replace('<svg ','<svg x="85" y="86" width="190" height="228" '),col=shade(SC[z.sc].c,.45);
+  return {cue:'gate',push:hide?1.6:.7,sky:{star:.3,neb:.2},smoke:{amt:.13,up:1,c:shade(SC[z.sc].c,-.35),rim:col},dust:[hide?18:26,{c:[col,'#ffffff'],up:9,blink:1}],
+   html:stL(scenery(z.id,{bare:1}).replace('<svg ','<svg x="-150" y="-100" width="660" height="792" ')+`<rect x="-300" y="-300" width="960" height="1600" fill="#050914" opacity="${hide?.12:.35}"/>`,.7)
+    +(hide?'':`<div class="in-rise" style="position:absolute;inset:0">${stL(`${inGlow(180,205,210,col,.5)}<rect x="79" y="80" width="202" height="240" rx="22" fill="#ffe2a0"/><svg x="85" y="86" width="190" height="228"><rect width="190" height="228" rx="17" fill="#10203a"/></svg><g class="id-breathe">${w}</g>`,1.5)}</div>`)}}
 const sceneLines=(scr,c)=>scr.map(([w,x])=>[w==='W'?c.n:w,x]);
 /* First challenge only. S.bossMet[name] is set once the scene has played; go() opens the challenge screen. Returns true when a scene plays. */
 function meetScene(z,k,go){const c=bossChar(z,k),sc=MEET_SCENE[c.n];S.bossMet=S.bossMet||{};if(!sc||S.bossMet[c.n]||bossBeaten(z,k))return false;
-  playScenes(sc.map((t,i)=>[sceneLines(t,c),()=>bossArt(z,c,sc.length>1&&!i)]),{label:c.n,notes:[0,5],chime:1,done:()=>{S.bossMet[c.n]=Date.now();save();go()}});return true}
+  playScenes(sc.map((t,i)=>[sceneLines(t,c),()=>bossArt(z,c,sc.length>1&&!i)]),{label:c.n,done:()=>{S.bossMet[c.n]=Date.now();save();go()}});return true}
 /* Between a Warden's defeat and the result screen: they give up their piece, and it lights on the chart. */
 function keyScene(z){const c=bossChar(z,-1),sc=KEY_SCENE[z.id]||[[['',`${c.n} holds out a piece of the gate key.`]],[['',`${keyCount()} of eleven.`]]];
-  const chart=()=>inSky('#050b1e','#0f2342','#16305a')+inStars(120,77,640)+keyChart(z.id);
-  return new Promise(done=>playScenes(sc.map((t,i)=>[sceneLines(t,c),i<sc.length-1?()=>bossArt(z,c):chart]),{done,label:'A piece of the gate key',notes:[0,4,7,12],chime:1}))}
+  const i=SC_ORDER.indexOf(z.sc),p=keyPieces()[i],chart=()=>({cue:'hounds',push:.4,sky:{top:'#050b1e',mid:'#0f2342',bot:'#16305a',neb:.8,band:.4,lx:p.x,ly:p.y,li:.1,lc:shade(SC[z.sc].c,.4)},dust:[16,{c:['#cfe6ff','#ffe2a0'],up:4,blink:1}],html:stL(keyChart(z.id),1),
+    run(st,at){const c=shade(SC[z.sc].c,.45);at(250,()=>st.star(400,-160,p.x,p.y,{c,d:.85,r:5,len:.3,land(){st.ring(p.x,p.y,c,90,{flat:1});st.burst(p.x,p.y,c,30,150,{g:30});st.glide({li:.6},.4);SFX.star()}}))}});
+  return new Promise(done=>playScenes(sc.map((t,j)=>[sceneLines(t,c),j<sc.length-1?()=>bossArt(z,c):chart]),{done,label:'A piece of the gate key'}))}

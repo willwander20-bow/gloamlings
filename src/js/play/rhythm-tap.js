@@ -62,7 +62,7 @@ playRegister({id:'rhythm-tap',n:'Heartmoor drum',unit:'beats',par:60,sec:30,
     if(!b.el){b.el=document.createElement('div');b.el.className='rt-ring'+(b.dub?' dub':'');wa.insertBefore(b.el,sp)}
     const k=(b.at-n)/APPROACH,s=1+Math.max(-.08,k)*1.7;b.el.style.transform=`scale(${s})`;b.el.style.opacity=String(Math.min(1,(1-k)*2.2))}
    /* the pulse: a thump and a glow on each beat, even if the player hasn't tapped */
-   while(thump<beats.length&&beats[thump].at<=n){const b=beats[thump++];tone(b.dub?92:70,.16,'sine',.12,0,.6);glow.style.transform='scale(1.12)';glow.style.opacity='1';setTimeout(()=>{glow.style.transform='';glow.style.opacity='.75'},120)}
+   while(thump<beats.length&&beats[thump].at<=n){const b=beats[thump++];sfxPlay((a,o,t)=>INST.taiko(a,o,0,t,.1,b.dub?.3:.22));glow.style.transform='scale(1.12)';glow.style.opacity='1';setTimeout(()=>{glow.style.transform='';glow.style.opacity='.75'},120)}
    requestAnimationFrame(frame)}
   ctx.score(0);ctx.countdown(SEC);requestAnimationFrame(frame);
  }});

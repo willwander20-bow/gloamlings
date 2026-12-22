@@ -63,7 +63,7 @@ function bossRowsHtml(z,playable){ptCSS();const n=bossSubCount(z);
 /* Click handler for those rows; returns true when it handled the click */
 function bossRowClick(e,z,sheet){const b=e.target.closest('[data-bk]');if(!b)return false;if(!b.disabled){sheet.remove();bossChallenge(z.id,+b.dataset.bk)}return true}
 /* Challenge screen: portrait, name, title, rank, their team, the pay, and the party's care warnings */
-function bossChallenge(id,k){const z=bossRegion(id);if(meetScene(z,k,()=>bossChallenge(id,k)))return;
+function bossChallenge(id,k){const z=bossRegion(id);if(meetScene(z,k,()=>bossChallenge(id,k)))return;musSoon('boss');
   const w=bossChar(z,k),again=bossBeaten(z,k),pay=Math.round(w.glints*(again?BOSS_REMATCH:1));
   const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(canFight);
   const warn=c=>c.sleeping?'Asleep, sits this one out':c.worn?'Worn out, sits this one out':(careOf(c).filter(id=>STATUS[id].bad).map(id=>STATUS[id].i+' '+STATUS[id].lbl).join(' · ')||'Ready');

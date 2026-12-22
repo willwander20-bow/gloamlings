@@ -17,6 +17,8 @@ Hosted with GitHub Pages from the `main` branch root. The build stamps `CACHE` i
 - The opening story: words and scenes in `src/js/intro.js`. It plays before the egg choice in a new game and replays from the Guide's How to play section.
 - The Pack: `src/js/screens/pack.js`. Its pockets fill from `ITEMS`, `FOOD` and `CHARMS`; `node tools/pack-check.js` fails if an item has no pocket.
 - The gate key and the two hounds: `src/js/story.js` (which piece count opens each hound is in `HOUND`), checked by `node tools/story-check.js`.
+- Sound: `src/js/audio.js` (instruments and effects) and `src/js/music.js` (the score, written as notes). Nothing is recorded. `node tools/music-check.js` reads the scores for bars that don't add up and notes that fight their chord.
+- Moving scenes: `src/js/stage.js` draws the sky, smoke and sparks behind story scenes (`src/js/intro.js`, `src/js/story.js`). `src/js/air.js` floats something suitable over each region; a new region needs an entry in `AIR`.
 - Cries: `src/js/cries.js` makes each species' cry from its name, school, family and stage, so a new species has one already. `node tools/cry-check.js` fails if two sound too close.
 - Icons: `src/js/icons.js` holds one drawing per food, item, charm, status, medal and Guide page, handed out as `.i`. School attack effects: `src/js/school-fx.js`. `node tools/icon-check.js` fails if anything has no drawing.
 - Region backdrops: `src/js/scenery.js`, one drawing per region (`scenery(id)`), plus `homeScene()` for Home. Shown behind fights, on region sheets and on the Trials card.

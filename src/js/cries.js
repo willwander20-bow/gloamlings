@@ -77,7 +77,7 @@ let cryNow=null,cryAt=0,cryTurn=0;
 async function playCry(id,how=''){if(!S||!S.sound||!SP[id])return;const a=ac();if(!a)return;const turn=++cryTurn;cryAt=Date.now();
   try{const b=await cryBuffer(id,how);if(turn!==cryTurn)return;/* a newer cry overtook this one */
     if(cryNow)cryNow.gain.setTargetAtTime(0,a.currentTime,.02);
-    const s=a.createBufferSource(),m=a.createGain();m.gain.value=CRY_VOL*(how==='low'?.6:1);s.buffer=b;s.connect(m);m.connect(a.destination);cryNow=m;s.onended=()=>{m.disconnect();if(cryNow===m)cryNow=null};s.start()}catch(e){}}
+    const s=a.createBufferSource(),m=a.createGain();m.gain.value=CRY_VOL*(how==='low'?.6:1);s.buffer=b;s.connect(m);m.connect(sfxBus);cryNow=m;s.onended=()=>{m.disconnect();if(cryNow===m)cryNow=null};s.start()}catch(e){}}
 /* Petting: it answers, but not to every tap of a fast finger. */
 function petCry(c){if(Date.now()-cryAt<1600)SFX.pet();else playCry(c.sp,moodOf(c).k==='sad'?'low':'')}
 /* A small "hear it" button for a species; the click is handled here, wherever the button is. */
