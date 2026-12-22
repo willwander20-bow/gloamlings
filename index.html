@@ -1503,9 +1503,10 @@ const foeXp=L=>7*L+8;
 const winsPerLv=L=>2.5+.1*L;
 const xpNeed=L=>Math.round(winsPerLv(L)*foeXp(L));
 /* ============ foods (2.0) ============ */
-/* Three staples sold everywhere, then two foods per region: a hearty one (mostly belly) and a delicacy (mostly joy).
+/* Three staples sold everywhere, then three foods per region: a hearty one (mostly belly), a delicacy (mostly joy)
+   and a dish that heals (k:'dish', see DISH below).
    r: the region that grows it (its market sells it once the region is open; wild fights there can drop it).
-   k: 'staple', 'hearty' or 'treat'. Prices and meter values are placeholders for the final number pass.
+   k: 'staple', 'hearty', 'treat' or 'dish'. Prices and meter values are placeholders for the final number pass.
    Who likes what lives in data/tastes.js. */
 const FOOD={
  berry:{n:'Fenberry',i:'🫐',k:'staple',belly:22,joy:2,price:6,d:'Plain, reliable, slightly tart.'},
@@ -1513,26 +1514,54 @@ const FOOD={
  bun:{n:'Honey Bun',i:'🥮',k:'staple',belly:10,joy:18,price:12,d:'Mostly a mood.'},
  reedLoaf:{n:'Cattail Loaf',i:'🍞',r:'reed',k:'hearty',belly:36,joy:5,price:12,d:'Baked from reeds. Tastes like a riverbank, in a good way.'},
  reedComb:{n:'Wild Honeycomb',i:'🍯',r:'reed',k:'treat',belly:14,joy:18,price:16,d:'Wild bees, wild prices, wilder looks from the bees.'},
+ reedDish:{n:'Mint and Minnow Salad',i:'🥗',r:'reed',k:'dish',dish:'flat',belly:30,joy:12,price:24,d:'Mostly leaves. The minnow is a garnish and knows it.'},
  cinderBake:{n:'Hearthstone Bake',i:'🥧',r:'cinder',k:'hearty',belly:38,joy:5,price:14,d:'Cooked on a stone that has been warm for nine hundred years.'},
  cinderPepper:{n:'Ember Pepper',i:'🌶️',r:'cinder',k:'treat',belly:14,joy:19,price:18,d:'An old family recipe. The family were mostly volcanoes.'},
+ cinderDish:{n:'Hearthside Pot',i:'🥘',r:'cinder',k:'dish',dish:'share',belly:30,joy:12,price:28,d:'One pot, the whole family, no arguing at the table.'},
  gloamBroth:{n:'Marsh Broth',i:'🥣',r:'gloam',k:'hearty',belly:40,joy:5,price:16,d:'Thick, grey, and better than it looks. It would have to be.'},
  gloamPlum:{n:'Gloam Plum',i:'🍇',r:'gloam',k:'treat',belly:15,joy:20,price:20,d:'Ripens by lantern light. Best eaten after dark.'},
+ gloamDish:{n:'Lantern Curry',i:'🍛',r:'gloam',k:'dish',dish:'hungry',belly:30,joy:12,price:32,d:'Finds the hollow place and sits in it.'},
  ridgeJerky:{n:'Stormcrown Jerky',i:'🥓',r:'ridge',k:'hearty',belly:40,joy:6,price:18,d:'Dried by lightning. Chewy in an exciting way.'},
  ridgeZing:{n:'Zing Drop',i:'🍬',r:'ridge',k:'treat',belly:15,joy:21,price:22,d:'Fizzes, then changes flavour halfway through. Nobody is sure to what.'},
+ ridgeDish:{n:'Forked Noodles',i:'🍜',r:'ridge',k:'dish',dish:'dice',belly:30,joy:12,price:36,d:'You get what you get, and you get it all at once.'},
  tallyBread:{n:'Tally Flatbread',i:'🫓',r:'tallyholm',k:'hearty',belly:42,joy:6,price:20,d:'Scored into exact squares. Breaking it unevenly is frowned upon.'},
  tallyBiscuit:{n:'Ledger Biscuit',i:'🍪',r:'tallyholm',k:'treat',belly:15,joy:22,price:25,d:'Twelve crumbs exactly. Somebody counted.'},
+ tallyDish:{n:'Audited Lunch',i:'🍱',r:'tallyholm',k:'dish',dish:'third',belly:30,joy:12,price:40,d:'Eleven compartments, all accounted for. It rounds you up.'},
  inkMash:{n:'Inkroot Mash',i:'🍠',r:'inkfells',k:'hearty',belly:42,joy:6,price:22,d:'Stains the tongue a scholarly blue.'},
  inkCandy:{n:'Glyph Candy',i:'🍭',r:'inkfells',k:'treat',belly:15,joy:22,price:28,d:'Each one spells a word. Most of the words are rude.'},
+ inkDish:{n:'Annotated Pancakes',i:'🥞',r:'inkfells',k:'dish',dish:'later',belly:30,joy:12,price:44,d:'The syrup says "continued overleaf".'},
  lullDumpling:{n:'Drowsy Dumplings',i:'🥟',r:'lullmere',k:'hearty',belly:44,joy:6,price:24,d:'Eat three and wake up somewhere comfortable.'},
  lullPudding:{n:'Moonmilk Pudding',i:'🍮',r:'lullmere',k:'treat',belly:16,joy:23,price:30,d:'Tastes of whatever you dreamt last night. Results vary.'},
+ lullDish:{n:'Featherbed Cake',i:'🍰',r:'lullmere',k:'dish',dish:'drowsy',belly:30,joy:12,price:48,d:'Soft enough to sleep on. Several have.'},
  heartRoast:{n:'Moorbeet Roast',i:'🥩',r:'heartmoor',k:'hearty',belly:44,joy:7,price:26,d:'Red all the way through. The moor approves.'},
  heartCherry:{n:'Pulse Cherry',i:'🍒',r:'heartmoor',k:'treat',belly:16,joy:23,price:32,d:'Beats faintly. Eat it before it gets attached.'},
+ heartDish:{n:'Last Pulse Ragu',i:'🍝',r:'heartmoor',k:'dish',dish:'last',belly:30,joy:12,price:52,d:'Tastes of iron and stubbornness.'},
  nullBowl:{n:'Nullgrain Bowl',i:'🍚',r:'nullreach',k:'hearty',belly:46,joy:7,price:28,d:'Tastes of nothing at all and fills you right up.'},
  nullCream:{n:'Quiet Cream',i:'🍦',r:'nullreach',k:'treat',belly:16,joy:24,price:34,d:'A cone of nothing in particular. Somehow the best thing all week.'},
+ nullDish:{n:'Waffle of Holes',i:'🧇',r:'nullreach',k:'dish',dish:'joyless',belly:30,joy:0,price:56,d:'All of the holes, none of the waffle.'},
  candleFish:{n:'Sun-Crisp Fish',i:'🐟',r:'candlecoast',k:'hearty',belly:46,joy:7,price:30,d:'Cooked by the late sun, which took its time.'},
  candleMelon:{n:'Glowmelon Slice',i:'🍉',r:'candlecoast',k:'treat',belly:16,joy:24,price:36,d:'Glows faintly. So will you, briefly.'},
+ candleDish:{n:'Clearlight Fondue',i:'🫕',r:'candlecoast',k:'dish',dish:'clear',belly:30,joy:12,price:60,d:'Everything looks better from this side of the cheese.'},
  veilMush:{n:'Veilcap Mushrooms',i:'🍄',r:'veilwood',k:'hearty',belly:48,joy:7,price:32,d:'Picked in the dark by someone you never saw.'},
- veilTruffle:{n:'Nightshade Truffle',i:'🍫',r:'veilwood',k:'treat',belly:16,joy:25,price:38,d:'Nobody admits to selling it. Everyone admits to buying it.'}
+ veilTruffle:{n:'Nightshade Truffle',i:'🍫',r:'veilwood',k:'treat',belly:16,joy:25,price:38,d:'Nobody admits to selling it. Everyone admits to buying it.'},
+ veilDish:{n:'Midnight Skewers',i:'🍢',r:'veilwood',k:'dish',dish:'night',belly:30,joy:12,price:64,d:'By day it is just a stick with secrets.'}
+};
+/* The healing dishes. FOOD[k].dish names the rule, one per region, taken from its school. Shares are of max HP.
+   A dish heals only if there is room for all of it (Belly at `room` or lower), and never heals a Worn out creature.
+   Dishes sit outside tastes: no species loves, likes, dislikes or is poisoned by one, and nothing is learned from it.
+   They are bought at the region's market and never drop. The rules run in js/dishes.js. */
+const DISH={room:70,
+ flat:{hp:10},                        // Wild: the same handful for everyone, in plain HP
+ share:{heal:.14,others:.05},         // Ancestral: the party eats together
+ hungry:{heal:.3,belly:50},           // Hollow: only with Belly under this
+ dice:{min:.01,max:.35},              // Chaos: a roll every time
+ third:{steps:3},                     // Order: up to the next even step
+ later:{heal:.1,win:.14},             // Rune: the rest after the eater's next win
+ drowsy:{heal:.28,energy:20},         // Dream: costs energy
+ last:{heal:.35,under:.3},            // Blood: only under this share of HP
+ joyless:{heal:.28,joy:15},           // Void: costs joy
+ clear:{lift:50},                     // Light: no HP; lifts energy and joy to at least this, clears Groggy
+ night:{day:.14,night:.26}            // Shadow: better after dark
 };
 /* The five 1.x snacks, converted on load to the nearest new food of their old element's school, keeping the name where
    a new food has it: Ember to Ancestral (Ember Pepper), Moss to Wild (Wild Honeycomb), Tide to Hollow (Marsh Broth),
@@ -1838,7 +1867,7 @@ const foodRegionN=id=>{const r=REGIONS.find(z=>z.id===id);return r?r.n:id};
 const foodRegionOrder=()=>REGIONS.filter(r=>r.sc).map(r=>r.id);/* chain order */
 function tasteOf(sp){return TASTE[sp]||{love:'reedComb',dislike:[],poison:null}}
 function homeRegionOf(sp){const s=SP[sp],r=s&&REGIONS.find(z=>z.sc===s.sc);return r?r.id:null}
-function reactionOf(sp,k){const t=tasteOf(sp);if(t.love===k)return 'love';if(t.poison===k)return 'poison';if(t.dislike.includes(k))return 'dislike';
+function reactionOf(sp,k){if(FOOD[k]&&FOOD[k].dish)return 'neutral';const t=tasteOf(sp);if(t.love===k)return 'love';if(t.poison===k)return 'poison';if(t.dislike.includes(k))return 'dislike';
   if(FOOD[k]&&FOOD[k].r&&FOOD[k].r===homeRegionOf(sp))return 'like';return 'neutral'}
 const tasteBook=()=>S.tastes||(S.tastes={});
 const knownTaste=(sp,k)=>(tasteBook()[sp]||{})[k]||null;
@@ -1847,6 +1876,7 @@ function learnTaste(sp,k,r){const b=tasteBook();(b[sp]=b[sp]||{})[k]=r;
 const tasteChip=r=>r?`<span class="chip taste ${r}">${TASTE_FX[r].i} ${TASTE_FX[r].lbl}</span>`:'';
 /* feeds one creature from the pantry; returns its line, or null if it was not hungry */
 function feedOne(c,k){const f=FOOD[k];if(!f||c.belly>=96||!(S.inv[k]>0))return null;
+  if(f.dish){S.inv[k]--;evoCared(c);c.bond=clamp(c.bond+TASTE_FX.neutral.bond,0,100);S.stats.fed++;return eatDish(c,k)}/* no tastes: js/dishes.js */
   S.inv[k]--;evoCared(c);c.fav=tasteOf(c.sp).love;const r=reactionOf(c.sp,k),x=TASTE_FX[r];
   const dn=(v,amt)=>Math.max(Math.min(x.floor,v),v+amt);/* a bad meal stops at the floor, never lifts a value under it */
   c.belly=Math.min(100,c.belly+(x.belly!=null?x.belly:f.belly));
@@ -1869,7 +1899,7 @@ const foodGroupHtml=(keys,row)=>foodGroups(keys).map(([h,ks])=>`<div class="fgh"
 function marketOf(id){const r=REGIONS.find(z=>z.id===id);return r&&Array.isArray(r.market)&&r.market.length?r.market.filter(k=>FOOD[k]):Object.keys(FOOD).filter(k=>FOOD[k].r===id)}
 const regionOpenById=id=>regionOpen(REGIONS.find(z=>z.id===id),S.cleared);
 /* one of the region's foods after a won wild fight, hearty more often; returns a line for the victory card */
-function foodDrop(z){if(!z||Math.random()>=FOOD_DROP)return '';const ks=marketOf(z.id);if(!ks.length)return '';
+function foodDrop(z){if(!z||Math.random()>=FOOD_DROP)return '';const ks=marketOf(z.id).filter(k=>!FOOD[k].dish);if(!ks.length)return '';
   const k=Math.random()<.65?(ks.find(x=>FOOD[x].k==='hearty')||ks[0]):pick(ks);S.inv[k]=(S.inv[k]||0)+1;return `Found some local produce: ${FOOD[k].i} ${FOOD[k].n}.`}
 /* Field Guide: what you've learned about a species' tastes */
 function tasteNote(sp){const b=tasteBook()[sp]||{},ks=Object.keys(b).filter(k=>FOOD[k]);
@@ -1887,6 +1917,61 @@ function foodMigrate(s){if(!s||typeof s!=='object')return s;const inv=s.inv||(s.
     else if(c.favKnown&&!(book[c.sp]||{})[love])(book[c.sp]=book[c.sp]||{})[love]='love';
     if((book[c.sp]||{})[love]==='love')c.favKnown=true}
   return s}
+/* ============ healing dishes: one per region, each with its school's own rule ============ */
+/* Numbers are in DISH (data/foods.js). feedOne (js/food.js) hands a dish to eatDish. */
+const isDish=k=>!!(FOOD[k]&&FOOD[k].dish);
+const dishPc=x=>Math.round(x*100)+'%';
+/* what the dish does, in one line, for the Shop, the feed sheets and the Guide */
+const DISH_RULE={
+ flat:d=>`Heals ${d.hp} HP.`,
+ share:d=>`Heals ${dishPc(d.heal)}, and ${dishPc(d.others)} for each other party member who is awake and not Worn out.`,
+ hungry:d=>`Heals ${dishPc(d.heal)}, but only with Belly under ${d.belly}.`,
+ dice:d=>`Heals anywhere from ${dishPc(d.min)} to ${dishPc(d.max)}.`,
+ third:d=>`Tops HP up to the next ${Array.from({length:d.steps},(_,i)=>Math.round((i+1)/d.steps*100)).join(', ').replace(/, (\d+)$/,' or $1')}%.`,
+ later:d=>`Heals ${dishPc(d.heal)} now and ${dishPc(d.win)} after the eater's next win.`,
+ drowsy:d=>`Heals ${dishPc(d.heal)}. Costs ${d.energy} energy.`,
+ last:d=>`Heals ${dishPc(d.heal)}, but only under ${dishPc(d.under)} HP.`,
+ joyless:d=>`Heals ${dishPc(d.heal)}. Costs ${d.joy} joy.`,
+ clear:d=>`No HP. Clears Tired, Sulky and Groggy, and lifts energy and joy to at least ${d.lift}.`,
+ night:d=>`Heals ${dishPc(d.day)} by day, ${dishPc(d.night)} after dark.`
+};
+const dishRule=k=>DISH_RULE[FOOD[k].dish](DISH[FOOD[k].dish]);
+const dishMates=c=>S.party.includes(c.id)?S.party.map(byId).filter(x=>x&&x!==c&&!x.sleeping&&!x.worn):[];
+/* why the dish would do nothing but feed c right now; '' when it works */
+function dishBlock(c,k){const r=FOOD[k].dish,d=DISH[r],h=hpNow(c);
+  if(c.belly>DISH.room)return `Too full: needs Belly ${DISH.room} or lower`;
+  if(r==='clear')return c.energy>=d.lift&&c.joy>=d.lift&&!groggyDue(c)?'Nothing to clear':'';
+  if(c.worn)return 'Worn out: a meal, but no HP';
+  if(r==='hungry'&&c.belly>=d.belly)return `Not hungry enough: needs Belly under ${d.belly}`;
+  if(r==='share'&&h>=1&&dishMates(c).some(x=>hpNow(x)<1))return '';
+  if(r==='later'&&h>=1&&!c.dishWin)return '';
+  if(h>=1)return 'Already at full HP';
+  if(r==='last'&&h>=d.under)return `Not hurt enough: needs HP under ${dishPc(d.under)}`;
+  return ''}
+/* the share of max HP the eater gets now */
+function dishHeal(c,r){const d=DISH[r],h=hpOf(c);
+  if(r==='flat')return d.hp/stat(c.sp,c.lv,'hp');
+  if(r==='dice')return d.min+Math.random()*(d.max-d.min);
+  if(r==='third'){for(let i=1;i<=d.steps;i++)if(i/d.steps>h+.001)return i/d.steps-h;return 0}
+  if(r==='night')return isNight()?d.night:d.day;
+  return d.heal||0}
+function dishHp(c,x){const h=hpOf(c);c.hpf=Math.min(1,h+x);return c.hpf-h}
+/* c eats dish k (the pantry count is already taken); returns its line */
+function eatDish(c,k){const f=FOOD[k],r=f.dish,d=DISH[r],no=dishBlock(c,k);
+  c.belly=Math.min(100,c.belly+f.belly);c.joy=Math.min(100,c.joy+f.joy);
+  if(no)return `${c.name} ate it. No help this time. ${no}.`;
+  if(r==='clear'){c.energy=Math.max(c.energy,d.lift);c.joy=Math.max(c.joy,d.lift);delete c.wokeAt;return `${c.name} looks clear-eyed again.`}
+  const got=dishHp(c,dishHeal(c,r)),o=[`${c.name}: +${Math.max(got>0?1:0,Math.round(got*100))}% HP.`];
+  if(r==='share'){const m=dishMates(c).filter(x=>dishHp(x,d.others)>0);if(m.length)o.push(`${m.map(x=>x.name).join(' and ')} had some too.`)}
+  if(r==='later'){c.dishWin=1;o.push('The rest comes after its next win.')}
+  if(r==='drowsy'){c.energy=Math.max(0,c.energy-d.energy);o.push('It yawns.')}
+  if(r==='joyless'){c.joy=Math.max(0,c.joy-d.joy);o.push('It seems a little less pleased about everything.')}
+  return o.join(' ')}
+/* the second half of a Rune dish: after a win the eater fought in and stayed standing. Returns a victory line or ''. */
+function dishWon(c){if(!c.dishWin||c.worn)return '';delete c.dishWin;const g=dishHp(c,DISH.later.win);
+  return g>0?`${c.name} finished its ${FOOD.inkDish.n}: +${Math.max(1,Math.round(g*100))}% HP.`:''}
+/* one line under a dish in the feed sheet */
+const dishNote=(c,k)=>{const no=dishBlock(c,k);return `<div class="ds">${dishRule(k)}${no?` <span class="taste-warn">${no}.</span>`:''}</div>`};
 /* ============ evolution ============ */
 /* Requirements per species (evoLv, evoBond) plus the school's condition from EVO_COND.
    Progress sits on the creature as c.ev and is reset when it evolves. */
@@ -2164,11 +2249,12 @@ function hop(){const p=$('#pet');if(!p)return;p.classList.remove('hop');void p.o
 function petIt(){const c=act();petCool=Date.now();ac();if(c.sleeping){setSilas('Let it sleep. Tapping a sleeping creature is how you get a sulking one.');SFX.tap();return}SFX.pet();hearts(2);hop();petOne(c);save();paintHome();setTemp('excited',1300)}
 const onHome=c=>view==='home'&&c===act()&&!!$('#pet');
 function feedSheet(c=act(),after){if(c.sleeping){toast(c.name+' is asleep. Wake it first.');return}
+  catchUp();
   const items=Object.keys(FOOD).filter(k=>(S.inv[k]||0)>0);
-  const el=openSheet(`<h3>Feed ${esc(c.name)}</h3>${items.length?`<div class="list">${foodGroupHtml(items,k=>{const f=FOOD[k];return `<button class="item" data-food="${k}"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${f.n} ${tasteChip(knownTaste(c.sp,k))}</div><div class="ds">${f.d}</div></span><span class="ct">×${S.inv[k]}</span></button>`})}</div>`:`<p class="muted">The pantry is empty. The Shop sells food. Sorry.</p>`}<div style="height:12px"></div><button class="btn grow" style="width:100%" data-close>Close</button>`);
+  const el=openSheet(`<h3>Feed ${esc(c.name)}</h3>${items.length?`<div class="list">${foodGroupHtml(items,k=>{const f=FOOD[k];return `<button class="item" data-food="${k}"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${f.n} ${tasteChip(knownTaste(c.sp,k))}</div>${f.dish?dishNote(c,k):`<div class="ds">${f.d}</div>`}</span><span class="ct">×${S.inv[k]}</span></button>`})}</div>`:`<p class="muted">The pantry is empty. The Shop sells food. Sorry.</p>`}<div style="height:12px"></div><button class="btn grow" style="width:100%" data-close>Close</button>`);
   el.addEventListener('click',e=>{const b=e.target.closest('[data-food]');if(b){feed(b.dataset.food,c);el.close();after&&after()}if(e.target.closest('[data-close]'))el.close()})}
 /* feedOne (one creature, one food, its taste reaction) lives in js/food.js */
-function feed(k,c=act()){if(c.belly>=96){if(onHome(c))setSilas(c.name+' is full. Forcing food on it is how rumours start.');toast('Not hungry right now.');return}
+function feed(k,c=act()){if(isDish(k))catchUp();if(c.belly>=96){if(onHome(c))setSilas(c.name+' is full. Forcing food on it is how rumours start.');toast('Not hungry right now.');return}
   const msg=feedOne(c,k);SFX.eat();toast(msg);save();
   if(onHome(c)){hearts(3);hop();setSilas(msg);paintHome();setTemp('eating',2400)}else paintHome();checkMedals()}
 function petOne(c){if(c.sleeping)return false;c.joy=Math.min(100,c.joy+2);c.bond=Math.min(100,c.bond+.25);return true}
@@ -2182,13 +2268,13 @@ function careParty(){const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(
    <button class="btn pri" style="width:100%" data-petall ${awake.length?'':'disabled'}>${ICON.play}Pet everyone awake (${awake.length})</button>
    <button class="btn" style="width:100%;margin-top:8px" data-restall ${restable.length?'':'disabled'}>${ICON.rest}Rest the party (${restable.length} hurt or tired)</button>
    <h3 style="font-size:16px;margin:14px 0 8px">Feed everyone</h3>
-   ${!hungry.length?`<p class="muted">Nobody awake is hungry.</p>`:items.length?`<p class="muted" style="margin:0 0 8px;font-size:13px">One each for the ${hungry.length} hungry, hungriest first.</p><div class="list">${foodGroupHtml(items,k=>{const f=FOOD[k],n=Math.min(S.inv[k],hungry.length),bad=hungry.filter(c=>['dislike','poison'].includes(knownTaste(c.sp,k))).length;return `<button class="item" data-feedall="${k}"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${f.n}</div><div class="ds">Feeds ${n} of ${hungry.length}${bad?` · <span class="taste-warn">${bad} won’t like it</span>`:''}</div></span><span class="ct">×${S.inv[k]}</span></button>`})}</div>`:`<p class="muted">The pantry is empty. The Shop sells food.</p>`}
+   ${!hungry.length?`<p class="muted">Nobody awake is hungry.</p>`:items.length?`<p class="muted" style="margin:0 0 8px;font-size:13px">One each for the ${hungry.length} hungry, hungriest first.</p><div class="list">${foodGroupHtml(items,k=>{const f=FOOD[k],n=Math.min(S.inv[k],hungry.length),bad=hungry.filter(c=>['dislike','poison'].includes(knownTaste(c.sp,k))).length,dry=f.dish?hungry.slice().sort((a,b)=>a.belly-b.belly).slice(0,n).filter(c=>dishBlock(c,k)).length:0;return `<button class="item" data-feedall="${k}"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${f.n}</div><div class="ds">Feeds ${n} of ${hungry.length}${bad?` · <span class="taste-warn">${bad} won’t like it</span>`:''}${f.dish?` · ${dishRule(k)}`:''}${dry?` <span class="taste-warn">No help to ${dry} right now.</span>`:''}</div></span><span class="ct">×${S.inv[k]}</span></button>`})}</div>`:`<p class="muted">The pantry is empty. The Shop sells food.</p>`}
    <div style="height:12px"></div><button class="btn" style="width:100%" data-close>Close</button>`);
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}
     const hb=e.target.closest('[data-heal]');if(hb){const c=byId(hb.dataset.heal);el.close();if(c)healSheet(c,()=>{paintHome();careParty()});return}
     if(e.target.closest('[data-restall]')){restable.forEach(c=>{c.sleeping=true;delete c.wokeAt});SFX.pet();toast(restable.length===1?restable[0].name+' curls up.':`All ${restable.length} curl up.`);save();el.close();petKey='';paintHome(true);return}
     if(e.target.closest('[data-petall]')){const n=ps.filter(petOne).length;SFX.pet();if(view==='home'&&act()&&!act().sleeping){hearts(2);hop()}toast(n===1?'Petted.':`Petted all ${n}. Nobody was left out.`);save();el.close();paintHome();return}
-    const b=e.target.closest('[data-feedall]');if(b){const k=b.dataset.feedall;let n=0;for(const c of hungry.slice().sort((a,b)=>a.belly-b.belly))if(feedOne(c,k))n++;
+    const b=e.target.closest('[data-feedall]');if(b){const k=b.dataset.feedall;let n=0;if(isDish(k))catchUp();for(const c of hungry.slice().sort((a,b)=>a.belly-b.belly))if(feedOne(c,k))n++;
       SFX.eat();if(view==='home'&&hungry.includes(act())){hearts(3);hop()}toast(n?`Fed ${n} with ${FOOD[k].n}.${n<hungry.length?' Ran out before everyone ate.':''}`:'Nobody ate.');save();el.close();paintHome();checkMedals()}})}
 
 /* ---- mini games: see js/play/registry.js (playGame) ---- */
@@ -2290,7 +2376,7 @@ function movePicker(c,onClose){ensureMoves(c);const fresh=new Set(c.newMv||[]);d
   paint();return el}
 /* ============ SHOP ============ */
 function renderShop(m){
-  const row=k=>{const f=FOOD[k];return `<div class="item"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${f.n}</div><div class="ds">${f.d}</div></span><span class="mono muted">×${S.inv[k]||0}</span><button class="btn sm" data-buy="${k}" ${S.glints<f.price?'disabled':''}><i class="glint"></i>${f.price}</button></div>`};
+  const row=k=>{const f=FOOD[k];return `<div class="item"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${f.n}</div><div class="ds">${f.d}</div>${f.dish?`<div class="ds"><b>${dishRule(k)}</b> Belly ${DISH.room} or lower.</div>`:''}</span><span class="mono muted">×${S.inv[k]||0}</span><button class="btn sm" data-buy="${k}" ${S.glints<f.price?'disabled':''}><i class="glint"></i>${f.price}</button></div>`};
   /* staples everywhere, then each open region's market (per region, so a city market can slot in later) */
   const markets=foodRegionOrder().filter(regionOpenById).map(id=>[foodRegionN(id),marketOf(id)]).filter(x=>x[1].length);
   const rows=`<div class="fgh">Staples</div>${Object.keys(FOOD).filter(k=>!FOOD[k].r).map(row).join('')}${markets.map(([n,ks])=>`<div class="fgh">${esc(n)} market</div>${ks.map(row).join('')}`).join('')}<div class="fgh">Supplies</div>`;
@@ -2333,7 +2419,7 @@ const GUIDE_PAGES=[
    <li>About 1 hit in 16 is a sharp one: half again as hard.</li>
    <li><b>Guard</b> cuts the next hit to 40% until the round ends. Piercing moves ignore it.</li>
    <li>Attack and Defence can be raised or lowered up to 3 steps each. Each step is worth about a fifth.</li></ul>
-  <h4>HP between fights</h4><p>HP carries from one fight to the next. A creature that faints is <b>Worn out</b> and sits fights out until it is back to ${Math.round(HEAL.ready*100)}% HP. HP comes back on its own: ${HEAL.awake}% an hour awake, ${HEAL.sleep}% asleep, ${HEAL.bed}% in the Cosy Bed, a little slower for big creatures. Items are faster. Until you have ${SILAS_HEAL.until} Gloamlings or beat your first boss, tap me at Home and I will patch the party up, ${SILAS_HEAL.perHour} times an hour.</p>
+  <h4>HP between fights</h4><p>HP carries from one fight to the next. A creature that faints is <b>Worn out</b> and sits fights out until it is back to ${Math.round(HEAL.ready*100)}% HP. HP comes back on its own: ${HEAL.awake}% an hour awake, ${HEAL.sleep}% asleep, ${HEAL.bed}% in the Cosy Bed, a little slower for big creatures. Items are faster, and each region cooks a dish that heals. Until you have ${SILAS_HEAL.until} Gloamlings or beat your first boss, tap me at Home and I will patch the party up, ${SILAS_HEAL.perHour} times an hour.</p>
   <h4>Items</h4><p>Healing supplies are in the Shop under Supplies. In a fight, Items uses one on anyone in the party; it costs your turn, and you get ${ITEM_CAP} a fight. Outside a fight, Heal is on each creature in the Den and in Care for party.</p><ul>${Object.values(ITEMS).map(it=>`<li>${it.i} <b>${it.n}</b>: ${it.d}</li>`).join('')}</ul>
   <h4>Swapping and running</h4><p>Swapping costs your turn: the foe still acts. Running from a wild fight works 4 times in 5. You can't run from a boss, and some statuses stop both.</p>
   <h4>Winning and losing</h4><ul><li>A win pays glints. Wild fights pay more the higher the foe's level, and bosses pay their own purse.</li><li>Creatures that fought and stayed up get all the XP, ones that fought and fainted get 70%, and the bench gets 40%. Boss fights give half again as much XP.</li><li>A creature that faints pays for it, win or lose: joy, energy and bond, and which one hurts most depends on its school. See Care and meters.</li><li>Lose the whole party and I drag you out and take ${Math.round(WIPE.share*100)}% of your glints for the trouble. Until you have ${SILAS_HEAL.until} Gloamlings or beat your first boss, I let you keep them.</li><li>Wins sometimes leave an egg behind: about 1 in 8 after a wild fight, better after a boss, and the Den holds at most 3.</li></ul>`},
@@ -2355,7 +2441,9 @@ const GUIDE_PAGES=[
   <div class="gtbl">${['love','like','neutral','dislike','poison'].map(k=>{const x=TASTE_FX[k];return `<div><span class="chip taste ${k}">${x.i} ${x.lbl}</span><span>${k==='love'?`Big joy (+${x.joy} on top), bond +${x.bond}`:k==='like'?`Extra joy (+${x.joy}), bond +${x.bond}`:k==='neutral'?'Just the food':k==='dislike'?`Fills the belly but no joy from the food, joy ${x.joy}, bond ${x.bond}`:`Barely fills (belly +${x.belly}), joy ${x.joy}, energy ${x.energy}, bond ${x.bond}`}</span></div>`}).join('')}</div>
   <p class="muted" style="font-size:13px">A bad meal never pushes a meter below ${TASTE_FX.dislike.floor}.</p>
   <p>Whatever you learn goes in the Guide under that species, for good. Finding a favourite counts toward one school's evolution.</p>
-  <h4>Where food comes from</h4><ul><li>Three staples are sold everywhere.</li><li>Each region grows two foods: a hearty one for the belly and a treat for joy. Its market opens in the Shop once the region opens.</li><li>A won wild fight drops local produce about ${Math.round(FOOD_DROP*100)}% of the time.</li><li>The daily basket brings Fenberries, a Honey Bun and a Coax Charm.</li></ul>`},
+  <h4>Where food comes from</h4><ul><li>Three staples are sold everywhere.</li><li>Each region grows two foods, a hearty one for the belly and a treat for joy, and cooks one healing dish. Its market opens in the Shop once the region opens.</li><li>A won wild fight drops local produce about ${Math.round(FOOD_DROP*100)}% of the time, never a dish.</li><li>The daily basket brings Fenberries, a Honey Bun and a Coax Charm.</li></ul>
+  <h4>Healing dishes</h4><p>They cost more and they heal, each by its own region's rule. A dish only works with Belly ${DISH.room} or lower, and a Worn out creature gets the meal but no HP. Nobody has a taste for or against them, and you can't eat in a fight.</p>
+  <ul>${Object.keys(FOOD).filter(k=>FOOD[k].dish).map(k=>`<li>${FOOD[k].i} <b>${FOOD[k].n}</b> (${foodRegionN(FOOD[k].r)}): ${dishRule(k)}</li>`).join('')}</ul>`},
  {id:'play',n:'Play',i:'🎲',body:()=>{const R=PLAY_RULES;return `
   <p>Play opens the creature's favourite game. Each species has one. You find out which the first time it really enjoys a round, and the Guide remembers.</p>
   <ul><li>It needs at least ${R.minEnergy} energy, and a round costs ${R.energy} energy and a little belly.</li><li>Rewards scale with your score against the game's par: joy, bond, XP and glints. Beating par pays up to ${Math.round(R.tierMax*100)}%.</li><li>Its favourite gives more joy and XP. "Try something else" is allowed, with less joy.</li><li>Games pay at most ${R.glintDay} glints a day in total. One round gives at most ${R.joyCap} joy. Bond and XP have no cap.</li><li>Playing counts as care for the school that keeps a care streak.</li></ul>
@@ -2497,14 +2585,14 @@ function gRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;const open=
 
 /* ---- foods ---- */
 function gFoods(){const ks=Object.keys(FOOD).filter(k=>{const f=FOOD[k];return (!GD.rg||f.r===GD.rg)&&gHit(f.n,f.d,f.r&&gRegionN(f.r))});
-  const row=k=>{const f=FOOD[k],n=gFans(k).length;return `<button class="item" data-gx="food:${k}" style="width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${esc(f.n)}</div><div class="ds">${esc(f.d)}</div><div class="ds mono">Belly +${f.belly} · Joy +${f.joy} · ${f.price} glints${n?` · ${n} reaction${n>1?'s':''} known`:''}</div></span></button>`};
+  const row=k=>{const f=FOOD[k],n=gFans(k).length;return `<button class="item" data-gx="food:${k}" style="width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${esc(f.n)}</div><div class="ds">${esc(f.d)}</div>${f.dish?`<div class="ds"><b>${dishRule(k)}</b></div>`:''}<div class="ds mono">Belly +${f.belly} · Joy +${f.joy} · ${f.price} glints${n?` · ${n} reaction${n>1?'s':''} known`:''}</div></span></button>`};
   return `<button class="btn sm" data-gx="page:food" style="margin-bottom:10px">How tastes work</button><div class="gfoods" style="margin-bottom:10px">${['love','like','neutral','dislike','poison'].map(k=>`<span class="chip taste ${k}">${TASTE_FX[k].i} ${TASTE_FX[k].lbl}</span>`).join('')}</div>
    ${ks.length?`<div class="list">${foodGroupHtml(ks,row)}</div>`:gEmpty('No food matches that.')}`}
 const gFans=k=>{const b=S.tastes||{};return ORDER.filter(sp=>b[sp]&&b[sp][k]).map(sp=>[sp,b[sp][k]])};
 function gFood(k){const f=FOOD[k],fans=gFans(k),order=['love','like','neutral','dislike','poison'];fans.sort((a,b)=>order.indexOf(a[1])-order.indexOf(b[1]));
   openSheetSimple(`<h3>${f.i} ${esc(f.n)}</h3><p class="muted" style="margin:0 0 8px">${esc(f.d)}</p>
    <div class="gsec"><span>${f.r?'Grown in '+esc(gRegionN(f.r))+'. Sold at its market once it opens.':'A staple. Sold everywhere.'}</span><span class="mono">Belly +${f.belly} · Joy +${f.joy} · ${f.price} glints</span></div>
-   <div class="gsec"><b>What you've learned</b>${fans.length?`<div class="gfoods">${fans.map(([sp,r])=>`<span class="chip taste ${r}">${TASTE_FX[r].i} ${esc(SP[sp].n)}: ${TASTE_FX[r].lbl}</span>`).join('')}</div>`:'<span class="muted">Nobody has tried it yet.</span>'}</div>`)}
+   ${f.dish?`<div class="gsec"><b>How it heals</b><span>${dishRule(k)}</span><span class="muted">Needs Belly ${DISH.room} or lower. A Worn out creature gets no HP from it. Nobody has a taste for or against it.</span></div>`:`<div class="gsec"><b>What you've learned</b>${fans.length?`<div class="gfoods">${fans.map(([sp,r])=>`<span class="chip taste ${r}">${TASTE_FX[r].i} ${esc(SP[sp].n)}: ${TASTE_FX[r].lbl}</span>`).join('')}</div>`:'<span class="muted">Nobody has tried it yet.</span>'}</div>`}`)}
 
 /* ---- moves and statuses ---- */
 function gMoveIds(){const set=new Set();for(const id of ORDER)for(const x of learnset(id))if(MV[x[1]])set.add(x[1]);return [...set]}
@@ -4144,7 +4232,7 @@ function giftCard(sp){const n=SP[sp].n,say=sp==='backlink'?"This is Backlink. Do
 async function victory(){B.over=true;stakesEnd();evoBattled(B.party.map(bp=>byId(bp.ref.id)),B.zone&&B.zone.id);$('#bmenu').innerHTML='';SFX.win();await say('Victory.',900);
   const gl=B.kind==='boss'?bossPay(B):8+B.foes[0].lv*2;S.glints+=Math.round(gl);S.stats.wins++;
   const msgs=[];let evo=false;
-  for(const bp of B.party){const c=byId(bp.ref.id);if(!c)continue;const amt=bp.used&&!bp.fainted?B.xp:bp.used?Math.round(B.xp*.7):Math.round(B.xp*.4);if(bp.used)evoWon(c);const r=giveXp(c,amt);if(!bp.fainted){c.bond=Math.min(100,c.bond+(bp.used?1.2:.4));c.joy=Math.min(100,c.joy+6)}c.energy=Math.max(0,c.energy-6);c.belly=Math.max(0,c.belly-5);if(bp.fainted)msgs.push(`${c.name} is worn out and sits out fights until it has rested.`);if(r.includes('lv'))msgs.push(`${c.name} grew to level ${c.lv}.`);r.filter(x=>x.startsWith('learn:')).forEach(x=>msgs.push(`${c.name} learned ${x.slice(6)}.`));if(canEvolve(c))evo=true}
+  for(const bp of B.party){const c=byId(bp.ref.id);if(!c)continue;const amt=bp.used&&!bp.fainted?B.xp:bp.used?Math.round(B.xp*.7):Math.round(B.xp*.4);if(bp.used)evoWon(c);const r=giveXp(c,amt);if(!bp.fainted){c.bond=Math.min(100,c.bond+(bp.used?1.2:.4));c.joy=Math.min(100,c.joy+6)}c.energy=Math.max(0,c.energy-6);c.belly=Math.max(0,c.belly-5);const dw=bp.used?dishWon(c):'';if(dw)msgs.push(dw);if(bp.fainted)msgs.push(`${c.name} is worn out and sits out fights until it has rested.`);if(r.includes('lv'))msgs.push(`${c.name} grew to level ${c.lv}.`);r.filter(x=>x.startsWith('learn:')).forEach(x=>msgs.push(`${c.name} learned ${x.slice(6)}.`));if(canEvolve(c))evo=true}
   if(B.kind==='wild'){const dp=foodDrop(B.zone);if(dp)msgs.push(dp);if(Math.random()<ITEM_DROP){S.inv.salve=(S.inv.salve||0)+1;msgs.push(`Found a ${ITEMS.salve.i} ${ITEMS.salve.n} in the grass.`)}}/* food rework: local produce (js/food.js) */
   let gift=B.kind==='boss'?bossWin(B):'';
   S.last=Date.now();save();checkMedals();

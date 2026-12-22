@@ -45,6 +45,7 @@
   "js/save.js",
   "js/creature.js",
   "js/food.js",
+  "js/dishes.js",
   "js/evolution.js",
   "js/stakes.js",
   "data/silas-lines.js",
