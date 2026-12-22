@@ -458,6 +458,8 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .shnew{font-size:12.5px;color:var(--muted);text-align:center;margin:8px 0 6px}.shp{font-size:13px;margin:8px 4px}
 .shn{font-size:12.5px;font-weight:700;margin-top:2px}.shi.sold .ic,.shi.sold .nm{opacity:.5}.shi .btn{min-width:68px}.shi.sold .shn{color:var(--muted)}
 .shfrom{font-weight:700;color:var(--ink)}.shfrom::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:5px}
+.tripwho{position:absolute;left:0;right:0;bottom:3%;display:grid;place-items:center;pointer-events:none}.egc .tripwho svg{width:74%;height:auto;overflow:visible}.mband .tripwho svg{width:104px;height:104px;overflow:visible}
+.tripadd.lock{font-weight:600;font-size:12px;opacity:.75;padding:8px}
 </style></head><body>
 
 <div id="app">
@@ -2368,7 +2370,7 @@ const ITEM_DROP=.1;   // chance a wild win also drops a Fen Salve
    One is awarded the first time each region's boss falls. Not sold. */
 const GILDED={base:.55,hp:.4,min:.5,max:.98};
 /* ============ the late game: Elders, expeditions, the Night Road ============
-   All three open once LATE.pieces Wardens are beaten, as region 7 does. The rules run in js/traits.js (in a fight),
+   Expeditions open with region 3 (TRIP.slots); the other two once LATE.pieces Wardens are beaten, as region 7 does. The rules run in js/traits.js (in a fight),
    js/elders.js, js/trips.js and js/road.js; every number is here. tools/sim/late.js measures them, tools/late-check.js guards them. */
 const LATE={pieces:6};
 /* ---- traits: what makes an old one fight differently ----
@@ -2387,9 +2389,11 @@ const TRAITS={
 const ELDER={from:7,chance:.1,pity:13,edge:1.15,lv:1,xp:5,gl:3,loot:{gilded:7,draught:18,tonic:45,wick:30}};
 const ELDER_SAY=['It looks you over, the way a door looks at weather.','It was old when I was young, and I was never young.','I would take my hat off, but I am using both hands to hold on to it.','Mind your manners. It has outlived better ones.'];
 /* ---- expeditions ---- len: hours away, and how many ordinary wins' XP that is worth. home: bonus in its school's own region.
+   slots: how many can be out at once: one more as each of these regions opens. outgrown: share of the XP in a region whose top level it has reached,
+   so an expedition can't carry a party past the region it is stuck in.
    above: it learns from foes at most this many levels over its own. food: how many local foods it brings back. find: chance of a supply
    (local: that region's own battle item). */
-const TRIP={max:3,home:1.25,above:10,energy:30,cost:{belly:25,energy:25},gl:.3,
+const TRIP={slots:[3,6,9],home:1.25,outgrown:.5,above:10,energy:30,cost:{belly:25,energy:25},gl:.3,
  len:{short:{n:'A short walk',h:2,wins:3,food:1,find:.12},day:{n:'A day out',h:6,wins:8,food:2,find:.3},far:{n:'A long way',h:12,wins:14,food:4,find:.55}},
  loot:{local:45,salve:30,charm:20,tonic:22,wick:8}};
 /* What happened out there, one line per trip. {n} is its name. */
@@ -3493,7 +3497,7 @@ function denDetail(id){const c=byId(id);if(!c)return;if(tripOf(c))return tripBac
    ${evoBlock(c)}
    <p class="muted" style="font-size:13px;margin:0 0 6px">${sp.lore}</p><p class="muted" style="font-size:13px;margin:0 0 12px">${c.favKnown?'Favourite food: '+FOOD[c.fav].n+'.':'Favourite food: still a mystery. Try a few.'}</p>
    <div class="row"><button class="btn pri grow" data-pt>${inP?'Remove from party':'Add to party'}</button><button class="btn grow" data-v ${c.id===S.active?'disabled':''}>${c.id===S.active?'At home':'Bring home'}</button><button class="btn" data-rn="${c.id}">Rename</button></div>
-   ${lateOpen()&&!inP&&c.id!==S.active?`<button class="btn" style="width:100%;margin-top:8px" data-tr>Send on an expedition</button>`:''}
+   ${tripSlots()&&!inP&&c.id!==S.active?`<button class="btn" style="width:100%;margin-top:8px" data-tr>Send on an expedition</button>`:''}
    <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-rel="${c.id}" id="rel">Release</button></div>`);
   const again=()=>{el.remove();if(view==='den')renderDen($('#view'));denDetail(id)};
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close();
@@ -3503,7 +3507,7 @@ function denDetail(id){const c=byId(id);if(!c)return;if(tripOf(c))return tripBac
     if(e.target.closest('[data-cr]')){ac();toggleRest(c);again();return}
     if(e.target.closest('[data-ch]')){ac();el.remove();healSheet(c,()=>{if(view==='den')renderDen($('#view'));denDetail(id)});return}
     if(e.target.closest('[data-pt]')){if(inP?partyRemove(id):partyAdd(id)){SFX.tap();save();again()}return}
-    if(e.target.closest('[data-tr]')){const no=tripsOut().length>=TRIP.max?`${TRIP.max} are out already.`:tripBlock(c);if(no){toast(no);return}el.remove();tripSheet(id);return}
+    if(e.target.closest('[data-tr]')){const no=tripFull()||tripBlock(c);if(no){toast(no);return}el.remove();tripSheet(id);return}
     if(e.target.closest('[data-v]')){S.active=id;save();el.close();toast(c.name+(inP?' is home.':' is visiting home.'));route('home');return}
     const r=e.target.closest('[data-rn]');if(r){el.close();renameDlg(r.dataset.rn)}
     const rl=e.target.closest('[data-rel]');if(rl){if(S.crea.filter(x=>!tripOf(x)).length<=1){toast('You can’t release your only Gloamling.');return}if(rl.dataset.sure){const i=S.crea.findIndex(x=>x.id===id);S.crea.splice(i,1);S.party=S.party.filter(x=>x!==id);if(!S.party.length)S.party=[S.crea.find(x=>!tripOf(x)).id];if(S.active===id)S.active=S.party[0];save();el.close();toast('Released. It looked back once.');renderDen($('#view'))}else{rl.dataset.sure=1;rl.textContent='Tap again to release for good';rl.classList.remove('ghost')}}})}
@@ -3669,12 +3673,13 @@ const GUIDE_PAGES=[
  {id:'regions',n:'Regions and bosses',body:()=>`
   <p>The continent is called Starfold. I was there when it got the name, and nobody asked me. It is a chain of regions, each with its own school, level band, foods and boss. Open them from the map in Trials.</p>
   <ul><li>The first region is always open. Each one after it opens when you beat the boss of the region before it.</li><li>Each region boss is a Warden and holds one of the eleven pieces of the gate key. The star chart under the map shows the ones you have.</li><li>Wild creatures there are mostly the region's own school, some from the regions it borders, and a few from anywhere. Night favours Shadow, Hollow and Dream. Day favours Light and Wild.</li><li>Every boss has sub-bosses. Beat all of them first, then the boss will see you.</li><li>Beaten bosses and sub-bosses take rematches, for ${Math.round(BOSS_REMATCH*100)}% of their purse.</li><li>Bosses only field their region's school. Sub-bosses bring anything that lives there.</li><li>Legendaries turn up in the wild very rarely, a little less rarely the longer your daily streak.</li><li>One region is sealed. Nobody has a map of it. That is the point.</li></ul>`},
+ {id:'trips',n:'Expeditions',body:()=>`
+  <p>Gloamlings resting in the Den can go out to a region whose Warden you have beaten, for ${Object.values(TRIP.len).map(l=>l.h).join(', ').replace(/, (\d+)$/,' or $1')} hours. They come back with XP, local food, a few glints and a story.</p>
+  <ul><li>You can send one once region ${TRIP.slots[0]} opens, a second from region ${TRIP.slots[1]} and a third from region ${TRIP.slots[2]}.</li><li>Longer trips and higher regions teach more. Once it has reached a region's top level, it learns about half as much there.</li><li>In its school's own region it learns ${Math.round((TRIP.home-1)*100)}% more.</li><li>It needs ${TRIP.energy} energy to set out, and it comes home hungry and tired.</li></ul>`},
  {id:'late',n:'The late game',body:()=>`
-  <p>Three things start once you hold ${LATE.pieces} pieces of the gate key.</p>
+  <p>Two things start once you hold ${LATE.pieces} pieces of the gate key.</p>
   <h4>Elders</h4><p>From the ${ELDER.from}th region on, a Wander sometimes wakes something very large and very old. About 1 in ${Math.round(1/ELDER.chance)}, and I have never waited longer than ${ELDER.pity}. It is worth ${ELDER.xp} ordinary wins and always leaves something behind. No charm works on one. Each has a trick, and I will tell you which before the first round:</p>
   <ul>${Object.values(TRAITS).map(t=>`<li><b>${t.n}</b>: ${t.d}</li>`).join('')}</ul>
-  <h4>Expeditions</h4><p>Up to ${TRIP.max} Gloamlings resting in the Den can go out to a region whose Warden you have beaten, for ${Object.values(TRIP.len).map(l=>l.h).join(', ').replace(/, (\d+)$/,' or $1')} hours. They come back with XP, local food, a few glints and a story.</p>
-  <ul><li>Longer trips and higher regions teach more. A region it has outgrown teaches less.</li><li>In its school's own region it learns ${Math.round((TRIP.home-1)*100)}% more.</li><li>It needs ${TRIP.energy} energy to set out, and it comes home hungry and tired.</li></ul>
   <h4>The Night Road</h4><p>One fight after another, from the card under the map in Trials. Foes match your strongest Gloamling and get harder with every step.</p>
   <ul><li>HP carries from fight to fight, and you get ${ROAD.items} items for the whole walk.</li><li>After each step you choose one boost of three. They last until you are home.</li><li>Every ${ROAD.guard.every}th step an old one is waiting with a friend, and pays about double.</li><li>Winnings go in a pot, and everyone who walked gets all of the XP in it. Go home and you keep the pot. Fall and you keep ${Math.round(ROAD.fall*100)}%, and I don't charge: I don't go up there.</li><li>Gifts wait at steps ${Object.keys(ROAD.gifts).join(', ')}, the first time you clear them.</li></ul>`},
  {id:'daily',n:'Days, streaks and errands',body:()=>`
@@ -5395,7 +5400,7 @@ const ART={
  flame:['#7a2408',_p('M25 3C27 12 39 17 39 30A15 14 0 0 1 9 30C9 23 13 20 15 15C17 18 18 19 19 21C23 17 25 11 25 3Z','#ff7a2e')+_n(_p('M25 21C27 26 32 28 32 34A8 7.500 0 0 1 16 34C16 30 19 29 20 26C22 28 24 26 25 21Z','#ffd25e'))]
 };
 const ico=(k,cls='')=>{const a=ART[k];return a?`<svg class="gi${cls?' '+cls:''}" viewBox="0 0 48 48" aria-hidden="true"><g stroke="${a[0]}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${a[1]}</g></svg>`:''};
-const GUIDE_ICO={care:'hungry',bond:'love',battle:'swords',statuses:'frenzy',befriend:'charm',evolution:'evo',food:'reedComb',play:'dice',regions:'mapi',late:'mist',daily:'flame'},
+const GUIDE_ICO={care:'hungry',bond:'love',battle:'swords',statuses:'frenzy',befriend:'charm',evolution:'evo',food:'reedComb',play:'dice',regions:'mapi',trips:'mapi',late:'mist',daily:'flame'},
  STATUS_ICO={an_ward:'ward',an_hearth:'flame',an_honor:'urn',bl_rush:'rush',ch_scramble:'dice',ch_surge:'bolt',dr_daze:'daze',dr_drowse:'tired',dr_lucid:'eye',ho_chill:'chill',ho_blight:'blight',li_sear:'sun',li_halo:'halo',li_radiant:'evo',
   or_bulwark:'bulwark',or_shackle:'scales',ru_lock:'runelock',ru_inscribed:'inscribed',sh_shroud:'mist',sh_dread:'dread',vo_unmade:'unmade',vo_fade:'fade',wi_bloom:'bloom',wi_root:'tree'},
  MEDAL_ICO={hatch:'egg',five:'book',wins:'swords',evo:'evo',bond:'love',silas:'stone',guide:'scope',clear:'peak',metash:'wave',metjax:'bolt'};
@@ -6432,12 +6437,15 @@ function elderWon(){const k=pickW(ELDER.loot);S.inv[k]=(S.inv[k]||0)+1;return `T
    The reward is worked out when it is welcomed back, so a trip can't be reloaded for a better one before it ends. Numbers: TRIP (data/late.js). */
 const tripOf=c=>c&&c.trip&&REGION[c.trip.r]&&TRIP.len[c.trip.k]?c.trip:null;
 const tripsOut=()=>S.crea.filter(tripOf);
+/* how many can be out at once: one for each region in TRIP.slots that has opened */
+const tripSlots=()=>TRIP.slots.filter(n=>{const r=REGIONS.find(x=>x.ord===n);return r&&regionOpen(r,S.cleared||{})}).length;
+const tripFull=()=>{const n=tripSlots();return tripsOut().length>=n?(n===1?'Your one expedition is already out.':`All ${n} expeditions are already out.`):''};
 const tripBack=c=>{const t=tripOf(c);return !!t&&t.end<=Date.now()};
 const tripRegions=()=>REGIONS.filter(r=>r.sc&&S.cleared[r.id]);
 /* '' when c can set out now, else why not */
 function tripBlock(c){if(tripOf(c))return 'Already out';if(S.party.includes(c.id))return 'In the party';if(c.id===S.active)return 'Visiting home';if(c.sleeping)return 'Asleep';if(c.worn)return 'Worn out';if(c.energy<TRIP.energy)return 'Too tired: needs '+TRIP.energy+' energy';return ''}
-function tripXp(c,r,k){const L=TRIP.len[k],lv=Math.min(r.lv[1],c.lv+TRIP.above);return Math.round(foeXp(lv)*L.wins*(SP[c.sp].sc===r.sc?TRIP.home:1))}
-function tripSend(c,rid,k,now=Date.now()){const r=REGION[rid];if(!lateOpen()||!r||!TRIP.len[k]||!S.cleared[rid]||tripBlock(c)||tripsOut().length>=TRIP.max)return false;
+function tripXp(c,r,k){const L=TRIP.len[k],lv=Math.min(r.lv[1],c.lv+TRIP.above);return Math.round(foeXp(lv)*L.wins*(SP[c.sp].sc===r.sc?TRIP.home:1)*(c.lv>=r.lv[1]?TRIP.outgrown:1))}
+function tripSend(c,rid,k,now=Date.now()){const r=REGION[rid];if(!r||!TRIP.len[k]||!S.cleared[rid]||tripBlock(c)||tripFull())return false;
   c.trip={r:rid,k,at:now,end:now+TRIP.len[k].h*3.6e6};save();return true}
 /* it is back: pays out, and returns what to show */
 function tripEnd(c){const t=tripOf(c),r=REGION[t.r],L=TRIP.len[t.k],xp=tripXp(c,r,t.k),was=c.lv,got={};
@@ -6452,14 +6460,17 @@ function tripEnd(c){const t=tripOf(c),r=REGION[t.r],L=TRIP.len[t.k],xp=tripXp(c,
 /* ---- the Den ---- */
 const tripNew=()=>S.crea.some(tripBack);
 /* one pop-up per return, from the timer in boot.js */
-function tripPing(){for(const c of S.crea)if(tripBack(c)&&!c.trip.ping){c.trip.ping=true;toast(c.name+' is back from its expedition.',1)}}
-function tripsHtml(){if(!lateOpen())return '';const out=tripsOut();
-  return `<h3 class="gsh">Expeditions <span>${out.length} of ${TRIP.max}</span></h3><div class="grid sm">${out.map(c=>{const b=tripBack(c),t=c.trip;return `<button class="cc sm egc ${b?'ready':''}" data-trip="${c.id}"><div class="sp">${b?draw(c.sp,'happy'):`<div class="tripaway">${scenery(t.r,{band:1})}</div>`}</div><div class="nm">${esc(c.name)}</div><span class="mt">${b?'Back! Tap to hear':esc(REGION[t.r].n)+'<br>'+timeLeft(t.end-Date.now())+' left'}</span></button>`}).join('')}
-   ${out.length<TRIP.max?`<button class="cc sm tripadd" data-tripnew><span aria-hidden="true">+</span>Send one out</button>`:''}</div>`}
+function tripPing(){const n=tripSlots();if(n>(S.tripSeen||0)){S.tripSeen=n;toast(n===1?'Expeditions are open. Someone resting in the Den can go exploring.':'You can send another Gloamling on an expedition: '+n+' at once.',1)}
+  for(const c of S.crea)if(tripBack(c)&&!c.trip.ping){c.trip.ping=true;toast(c.name+' is back from its expedition.',1)}}
+/* the creature, out in the region it went to */
+const tripScene=(c,rid)=>`${scenery(rid,{band:1})}<div class="tripwho">${draw(c.sp,'happy')}</div>`;
+function tripsHtml(){const n=tripSlots(),out=tripsOut();if(!n&&!out.length)return '';const nx=REGIONS.find(r=>r.ord===TRIP.slots[n]);
+  return `<h3 class="gsh">Expeditions <span>${out.length} of ${n}</span></h3><div class="grid sm">${out.map(c=>{const b=tripBack(c),t=c.trip;return `<button class="cc sm egc ${b?'ready':''}" data-trip="${c.id}"><div class="sp">${b?draw(c.sp,'happy'):`<div class="tripaway">${tripScene(c,t.r)}</div>`}</div><div class="nm">${esc(c.name)}</div><span class="mt">${b?'Back! Tap to hear':esc(REGION[t.r].n)+'<br>'+timeLeft(t.end-Date.now())+' left'}</span></button>`}).join('')}
+   ${out.length<n?`<button class="cc sm tripadd" data-tripnew><span aria-hidden="true">+</span>Send one out</button>`:''}${nx?`<div class="cc sm tripadd lock">Another opens with ${esc(nx.n)}</div>`:''}</div>`}
 function paintTrips(){const el=$('#trips');if(el&&view==='den')el.innerHTML=tripsHtml()}
 function tripClick(e){const n=e.target.closest('[data-tripnew]'),b=e.target.closest('[data-trip]');if(!n&&!b)return;ac();SFX.tap();if(n)return tripSheet();
   const c=byId(b.dataset.trip);if(tripBack(c))tripHome(c);else tripAway(c)}
-function tripAway(c){const t=c.trip,r=REGION[t.r],el=openSheet(`<div class="mband">${scenery(r.id,{band:1})}</div><h3 style="margin-top:10px">${esc(c.name)} is out</h3><p>${TRIP.len[t.k].n} in ${esc(r.n)}. Back in ${timeLeft(t.end-Date.now())}.</p><p class="muted">Call it back early and it comes home with nothing. It will be polite about it.</p><div class="foot"><button class="btn grow" data-call>Call it back</button></div>`);
+function tripAway(c){const t=c.trip,r=REGION[t.r],el=openSheet(`<div class="mband">${tripScene(c,r.id)}</div><h3 style="margin-top:10px">${esc(c.name)} is out</h3><p>${TRIP.len[t.k].n} in ${esc(r.n)}. Back in ${timeLeft(t.end-Date.now())}.</p><p class="muted">Call it back early and it comes home with nothing. It will be polite about it.</p><div class="foot"><button class="btn grow" data-call>Call it back</button></div>`);
   el.addEventListener('click',e=>{if(!e.target.closest('[data-call]'))return;if(!tripBack(c))delete c.trip;save();el.close();rerender()})}
 function tripHome(c){catchUp();const o=tripEnd(c),lv=o.up.includes('lv');SFX.win();playCry(c.sp,'glad');
   const el=openSheet(`<div class="mband">${scenery(o.r.id,{band:1})}</div><div class="center" style="margin-top:-46px;position:relative"><div style="width:120px;margin:0 auto">${draw(c.sp,'happy')}</div><h3 style="margin:6px 0 4px">${esc(c.name)} is back</h3></div>
@@ -6475,17 +6486,17 @@ function tripSheet(id){let who=id||null,k='day',rid=null;const el=openSheet('<di
     if(!c){const l=S.crea.filter(x=>!S.party.includes(x.id)&&!tripOf(x)).sort((a,b)=>b.lv-a.lv);
       box.innerHTML=`<h3>Who is going?</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">Anyone resting in the Den. They come back with XP, local food and something to say.</p>${l.length?`<div class="list">${l.map(x=>{const no=tripBlock(x);return `<button class="item" data-who="${x.id}" ${no?'disabled':''}><span class="ic pic">${draw(x.sp,x.sleeping?'sleep':'ok')}</span><span class="grow"><div class="nm">${esc(x.name)}</div><div class="ds">Lv ${x.lv}${no?' · '+no:''}</div></span>${scTag(SP[x.sp].sc)}</button>`}).join('')}</div>`:'<p class="muted">Nobody is resting in the Den. Your party can’t go: you would miss them.</p>'}`;return}
     const rs=tripRegions(),home=rs.find(r=>r.sc===SP[c.sp].sc);if(!rid)rid=rs.slice().sort((a,b)=>tripXp(c,b,k)-tripXp(c,a,k)||b.ord-a.ord)[0].id;const r=REGION[rid];
-    box.innerHTML=`<div class="mband">${scenery(rid,{band:1})}</div><h3 style="margin-top:10px">Where to, ${esc(c.name)}?</h3>
+    box.innerHTML=`<div class="mband">${tripScene(c,rid)}</div><h3 style="margin-top:10px">Where to, ${esc(c.name)}?</h3>
      <div class="fgh">How long</div><div class="seg3">${Object.entries(TRIP.len).map(([x,L])=>`<button class="btn ${x===k?'pri':''}" data-len="${x}" aria-pressed="${x===k}"><span>${L.n}</span><small>${L.h} hours</small></button>`).join('')}</div>
      <div class="fgh">Region</div><div class="chipsw">${rs.map(x=>`<button class="chip btn ${x.id===rid?'on':''}" data-r="${x.id}" aria-pressed="${x.id===rid}">${scBadge(x.sc)}${esc(x.n)}</button>`).join('')}</div>
      <p style="margin:12px 0 2px"><b>About ${tripXp(c,r,k)} XP</b>, ${TRIP.len[k].food} local food${TRIP.len[k].food>1?'s':''}, and a chance of something useful.</p>
-     <p class="muted" style="margin:0;font-size:13px">${r.sc===SP[c.sp].sc?'This is its home ground: a quarter more XP.':r.lv[1]<c.lv?'It has outgrown this place, so it learns less here.':home?`It learns a quarter more in ${esc(home.n)}, its home ground.`:'It can’t fight beside you until it is back.'}</p>
+     <p class="muted" style="margin:0;font-size:13px">${r.sc===SP[c.sp].sc&&r.lv[1]>c.lv?'This is its home ground: a quarter more XP.':r.lv[1]<=c.lv?'It has outgrown this place, so it learns about half as much.':home?`It learns a quarter more in ${esc(home.n)}, its home ground.`:'It can’t fight beside you until it is back.'}</p>
      <div class="foot">${id?'':'<button class="btn grow" data-back>Someone else</button>'}<button class="btn pri grow" data-go>Send it out</button></div>`};
   el.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let b;
     if(b=q('data-who')){if(!b.disabled){who=b.dataset.who;SFX.tap();paint();$('.box',el).scrollTop=0}return}
     if(b=q('data-len')){k=b.dataset.len;SFX.tap();paint();return}if(b=q('data-r')){rid=b.dataset.r;SFX.tap();paint();return}
     if(q('data-back')){who=null;rid=null;paint();return}
-    if(q('data-go')){catchUp();const c=byId(who),no=tripsOut().length>=TRIP.max?`${TRIP.max} are out already.`:tripBlock(c);if(no||!tripSend(c,rid,k)){toast(no||'It can’t go right now.',1);return}
+    if(q('data-go')){catchUp();const c=byId(who),no=tripFull()||tripBlock(c);if(no||!tripSend(c,rid,k)){toast(no||'It can’t go right now.',1);return}
       SFX.win();el.close();toast(`${c.name} sets off for ${REGION[rid].n}.`)}});
   paint()}
 /* ============ the Night Road ============ */

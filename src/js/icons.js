@@ -142,7 +142,7 @@ const ART={
  flame:['#7a2408',_p('M25 3C27 12 39 17 39 30A15 14 0 0 1 9 30C9 23 13 20 15 15C17 18 18 19 19 21C23 17 25 11 25 3Z','#ff7a2e')+_n(_p('M25 21C27 26 32 28 32 34A8 7.500 0 0 1 16 34C16 30 19 29 20 26C22 28 24 26 25 21Z','#ffd25e'))]
 };
 const ico=(k,cls='')=>{const a=ART[k];return a?`<svg class="gi${cls?' '+cls:''}" viewBox="0 0 48 48" aria-hidden="true"><g stroke="${a[0]}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${a[1]}</g></svg>`:''};
-const GUIDE_ICO={care:'hungry',bond:'love',battle:'swords',statuses:'frenzy',befriend:'charm',evolution:'evo',food:'reedComb',play:'dice',regions:'mapi',late:'mist',daily:'flame'},
+const GUIDE_ICO={care:'hungry',bond:'love',battle:'swords',statuses:'frenzy',befriend:'charm',evolution:'evo',food:'reedComb',play:'dice',regions:'mapi',trips:'mapi',late:'mist',daily:'flame'},
  STATUS_ICO={an_ward:'ward',an_hearth:'flame',an_honor:'urn',bl_rush:'rush',ch_scramble:'dice',ch_surge:'bolt',dr_daze:'daze',dr_drowse:'tired',dr_lucid:'eye',ho_chill:'chill',ho_blight:'blight',li_sear:'sun',li_halo:'halo',li_radiant:'evo',
   or_bulwark:'bulwark',or_shackle:'scales',ru_lock:'runelock',ru_inscribed:'inscribed',sh_shroud:'mist',sh_dread:'dread',vo_unmade:'unmade',vo_fade:'fade',wi_bloom:'bloom',wi_root:'tree'},
  MEDAL_ICO={hatch:'egg',five:'book',wins:'swords',evo:'evo',bond:'love',silas:'stone',guide:'scope',clear:'peak',metash:'wave',metjax:'bolt'};

@@ -451,3 +451,5 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .shnew{font-size:12.5px;color:var(--muted);text-align:center;margin:8px 0 6px}.shp{font-size:13px;margin:8px 4px}
 .shn{font-size:12.5px;font-weight:700;margin-top:2px}.shi.sold .ic,.shi.sold .nm{opacity:.5}.shi .btn{min-width:68px}.shi.sold .shn{color:var(--muted)}
 .shfrom{font-weight:700;color:var(--ink)}.shfrom::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:5px}
+.tripwho{position:absolute;left:0;right:0;bottom:3%;display:grid;place-items:center;pointer-events:none}.egc .tripwho svg{width:74%;height:auto;overflow:visible}.mband .tripwho svg{width:104px;height:104px;overflow:visible}
+.tripadd.lock{font-weight:600;font-size:12px;opacity:.75;padding:8px}

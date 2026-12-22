@@ -10,7 +10,7 @@ const G = vm.runInContext(`var S={};const save=()=>{},toast=m=>TOASTS.push(m),da
 ${man.script.filter(f => f.startsWith('data/') || want.includes(f)).map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n')}
 checkMedals=()=>{};paintHud=()=>{};say=async()=>{};floatDmg=()=>{};
 ;({REGIONS,REGION,SP,MV,ITEMS,FOOD,CHARMS,TRAITS,ELDER,ELDER_SAY,TRIP,TRIP_TALE,LATE,ROAD,BOONS,MAX_LV,SC_ORDER,lateOpen,traitMul,traitHit,traitRound,grownAt,elderWild,elderSpec,elderWon,
- localItem,tripBlock,tripSend,tripEnd,tripBack,tripXp,tripsOut,canEvolve,roadNew,roadFoes,roadTake,roadOffer,roadStep,roadPay,roadSync,roadTraits,roadLeftOpen,roadGuard,newCreature,packThing,foeXp,setS:x=>{S=x}})`, ctx);
+ localItem,tripSlots,tripFull,tripBlock,tripSend,tripEnd,tripBack,tripXp,tripsOut,canEvolve,roadNew,roadFoes,roadTake,roadOffer,roadStep,roadPay,roadSync,roadTraits,roadLeftOpen,roadGuard,newCreature,packThing,foeXp,setS:x=>{S=x}})`, ctx);
 const fails = [], ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails.push(m); };
 const regs = G.REGIONS.filter(r => r.sc), item = k => !!(G.ITEMS[k] || G.CHARMS[k] || G.FOOD[k]);
 const state = (n, lvs = [80, 80, 80, 80]) => { G.setS({ owned: {}, seen: {} }); const crea = lvs.map(lv => Object.assign(G.newCreature('sprig', lv), { hpf: 1, energy: 80, belly: 80 })); const s = { cleared: Object.fromEntries(regs.slice(0, n).map(r => [r.id, 1])), crea, party: crea.slice(0, 3).map(c => c.id), active: crea[0].id, inv: {}, glints: 100, seen: {}, owned: {}, stats: { wins: 0 }, streak: { n: 1 } }; G.setS(s); return s; };
@@ -35,7 +35,9 @@ const state = (n, lvs = [80, 80, 80, 80]) => { G.setS({ owned: {}, seen: {} }); 
   { const s = state(7), [a, , , d] = s.crea; ok(!!G.tripBlock(a) && !G.tripBlock(d), 'party stays, the Den can go'); ok(!G.tripSend(d, regs[8].id, 'day'), 'not to a region still held'); ok(G.tripSend(d, regs[6].id, 'far') && !G.tripBack(d) && !!G.tripBlock(d), 'sets out, and is not back yet');
     ok(!G.canEvolve(d), 'cannot evolve while away'); d.trip.end = Date.now() - 1; const x = [d.lv, d.xp].join(), o = G.tripEnd(d); ok(!d.trip && [d.lv, d.xp].join() !== x && Object.values(o.got).reduce((p, q) => p + q, 0) >= G.TRIP.len.far.food && s.glints > 100 && !/\{/.test(o.tale), 'comes back with XP, food, glints and a story');
     ok(G.tripXp({ sp: 'sprig', lv: 80 }, G.REGION.reed, 'day') < G.tripXp({ sp: 'sprig', lv: 80 }, G.REGION.lullmere, 'day'), 'a region it has outgrown teaches less');
-    const t = state(7, [80, 80, 80, 80, 80, 80, 80, 80]); ok(t.crea.slice(3).map(c => G.tripSend(c, 'reed', 'short')).join() === 'true,true,true,false,false' && G.tripsOut().length === 3, 'three at most'); }
+    const t = state(7, [80, 80, 80, 80, 80, 80, 80, 80]); ok(t.crea.slice(3).map(c => G.tripSend(c, 'reed', 'short')).join() === 'true,true,false,false,false' && !!G.tripFull(), 'no more out than there are slots');
+    const slots = [0, 1, 2, 4, 5, 7, 8, 11].map(n => { state(n); return G.tripSlots(); }).join(''); ok(slots === '00112233', 'slots open with regions 3, 6 and 9: ' + slots);
+    ok(G.tripXp({ sp: 'smolt', lv: 20 }, G.REGION.reed, 'far') < G.tripXp({ sp: 'smolt', lv: 9 }, G.REGION.reed, 'far'), 'an outgrown region pays about half'); }
   // the Night Road
   { let bad = 0; for (const top of [40, 73, 110, 155]) for (let n = 1; n <= 40; n++) { const f = G.roadFoes(n, top); if (f.length !== (G.roadGuard(n) ? 2 : 1) || f.some(x => !G.SP[x.sp] || G.SP[x.sp].legend || x.lv < 2 || x.lv > G.MAX_LV)) bad++; } ok(!bad, 'foes are real, in range, and two at every guardian step'); }
   { const s = state(6), R = s.road = G.roadNew(s.crea.slice(0, 3)); ok(R.offer.length === 3 && new Set(R.offer).size === 3 && !R.offer.some(k => ['ember', 'broth', 'purse', 'coin'].includes(k)), 'three different boosts, none of them useless');

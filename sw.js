@@ -2,7 +2,7 @@
 // and the game still opens with no signal. Bump CACHE when files change.
 <<<<<<< HEAD
 <<<<<<< HEAD
-var CACHE = 'gloamlings-bc1a8403';
+var CACHE = 'gloamlings-15fa812d';
 =======
 var CACHE = 'gloamlings-5f64e2ca';
 >>>>>>> origin/next
