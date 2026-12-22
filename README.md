@@ -16,6 +16,7 @@ Hosted with GitHub Pages from the `main` branch root. The build stamps `CACHE` i
 - Healing dishes: numbers in `DISH` (`src/data/foods.js`), rules in `src/js/dishes.js`, checked by `node tools/dish-check.js`.
 - The opening story: words and scenes in `src/js/intro.js`. It plays before the egg choice in a new game and replays from the Guide's How to play section.
 - The Pack: `src/js/screens/pack.js`. Its pockets fill from `ITEMS`, `FOOD` and `CHARMS`; `node tools/pack-check.js` fails if an item has no pocket.
+- Cries: `src/js/cries.js` makes each species' cry from its name, school, family and stage, so a new species has one already. `node tools/cry-check.js` fails if two sound too close.
 - Icons: `src/js/icons.js` holds one drawing per food, item, charm, status, medal and Guide page, handed out as `.i`. School attack effects: `src/js/school-fx.js`. `node tools/icon-check.js` fails if anything has no drawing.
 - Region backdrops: `src/js/scenery.js`, one drawing per region (`scenery(id)`), plus `homeScene()` for Home. Shown behind fights, on region sheets and on the Trials card.
 - Fonts: `src/fonts/` (SIL Open Font License); the build puts them inside `index.html`, so the game looks the same offline.
