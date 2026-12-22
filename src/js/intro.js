@@ -29,13 +29,14 @@ function inLand(){const G=MAP_SVG.regions,s=.36,ox=180-480*s,oy=66,rs=REGIONS.fi
    +rs.map((r,i)=>{const x=ox+at(r)[0]*s,y=oy+at(r)[1]*s;return `<g class="f" style="--d:${i*.5}s"><path d="M${x} ${y}l46-100" stroke="#fff" stroke-width="2.5" opacity=".55"/><circle cx="${x}" cy="${y}" r="5" fill="#fff"/></g>`}).join('')
    +rs.map((r,i)=>`<g class="a" style="--d:${i*.5+.6}s">${inBdg(r.sc,i%2?200:32,326+(i>>1)*27,10)}${inTx(esc(r.n),i%2?217:49,331+(i>>1)*27,600,'start')}</g>`).join('')}
 
-/* the key: six arcs of the bow, three lengths of shaft, two teeth, one piece per school, drifting apart */
-function inKey(){const P=[],cx=180,cy=170,R=68;
-  for(let i=0;i<6;i++){const a=i*60+6,b=a+48,m=(a+b)/2*Math.PI/180,pt=(d,r)=>{const t=d*Math.PI/180;return (cx+9*Math.sin(m)+r*Math.sin(t)).toFixed(1)+' '+(cy-9*Math.cos(m)-r*Math.cos(t)).toFixed(1)};
-    P.push([`M${pt(a,R+17)}A${R+17} ${R+17} 0 0 1 ${pt(b,R+17)}L${pt(b-4,R-17)}A${R-17} ${R-17} 0 0 0 ${pt(a+3,R-17)}Z`,cx+(R+9)*Math.sin(m),cy-(R+9)*Math.cos(m)])}
-  [[262,'l32 5v36l-32-6z'],[309,'l32 6v34l-32 5z'],[362,'l32-5v44l-16 9l-16-9z']].forEach(([y,d],i)=>P.push([`M${164+[0,5,-3][i]} ${y}${d}`,180+[0,5,-3][i],y+20]));
-  P.push(['M210 330l44-5l-3 34l-40 4z',231,344],['M204 380l40 3l3 34l-42-4z',225,399]);
-  return P.map(([d,x,y],i)=>{const k=SC_ORDER[i];return `<g class="u" style="--d:${.3+i*.22}s"><path d="${d}" fill="${SC[k].c}" stroke="#ffe2a0" stroke-width="2.5" stroke-linejoin="round"/>${inBdg(k,+x.toFixed(1),+y.toFixed(1),11)}</g>`}).join('')}
+/* the key: six arcs of the bow, three lengths of shaft, two teeth, one piece per school in SC_ORDER.
+   keyPieces() gives each piece's path, corner stars and middle; the intro draws it whole, the star chart lit piece by piece. */
+function keyPieces(){const P=[],cx=180,cy=170,R=68,f=n=>n.toFixed(1);
+  for(let i=0;i<6;i++){const a=i*60+6,b=a+48,mid=(a+b)/2,m=mid*Math.PI/180,q=(d,r)=>{const t=d*Math.PI/180;return [cx+9*Math.sin(m)+r*Math.sin(t),cy-9*Math.cos(m)-r*Math.cos(t)]},pt=(d,r)=>q(d,r).map(f).join(' ');
+    P.push({d:`M${pt(a,R+17)}A${R+17} ${R+17} 0 0 1 ${pt(b,R+17)}L${pt(b-4,R-17)}A${R-17} ${R-17} 0 0 0 ${pt(a+3,R-17)}Z`,s:[q(a,R+17),q(mid,R+17),q(b,R+17),q(b-4,R-17),q(a+3,R-17)],x:cx+(R+9)*Math.sin(m),y:cy-(R+9)*Math.cos(m)})}
+  for(const [x,y,...s] of [[180,282,[164,262],[196,267],[196,303],[164,297]],[185,329,[169,309],[201,315],[201,349],[169,354]],[177,382,[161,362],[193,357],[193,401],[177,410],[161,401]],[231,344,[210,330],[254,325],[251,359],[211,363]],[225,399,[204,380],[244,383],[247,417],[205,413]]])P.push({d:'M'+s.map(p=>p.join(' ')).join('L')+'Z',s,x,y});
+  return P}
+function inKey(){return keyPieces().map(({d,x,y},i)=>{const k=SC_ORDER[i];return `<g class="u" style="--d:${.3+i*.22}s"><path d="${d}" fill="${SC[k].c}" stroke="#ffe2a0" stroke-width="2.5" stroke-linejoin="round"/>${inBdg(k,+x.toFixed(1),+y.toFixed(1),11)}</g>`}).join('')}
 
 /* the gate: cut into the rock under a snowy summit, one door swung wide, stars getting out */
 function inGate(){return '<path d="M-150 1200L-60 520L-10 440L22 350L58 300L84 214L122 160L146 96L176 48L204 88L222 130L262 186L280 250L318 306L336 372L382 440L430 530L520 1200Z" fill="#3a4766"/>'
@@ -51,7 +52,7 @@ function inGate(){return '<path d="M-150 1200L-60 520L-10 440L22 350L58 300L84 2
   +inPeaks(500,70,'#161f38',5)
   +[[196,300,300,190],[172,280,66,120],[190,262,250,40],[204,330,344,300],[164,310,22,236]].map(([a,b,x,y],i)=>`<g class="a" style="--d:${.6+i*.35}s"><path d="M${a} ${b}L${x} ${y}" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".35"/><circle cx="${x}" cy="${y}" r="5" fill="#fff"/>${inGlow(x,y,18,'#dff0ff',.8)}</g>`).join('')}
 
-/* [words, scene, spoken by Silas] */
+/* [words, scene, who speaks] */
 const INTRO=[
  ['Before anyone drew a map there was only the sky, and the sky was full of creatures.',()=>inSky('#030817','#0a1a3a','#163a5c')+inStars(190,3,900)+'<path d="M-60 460C90 330 240 250 430 50" stroke="#9cc8ff" stroke-width="70" opacity=".1" fill="none"/>'+inEyes(90,170,'#dff0ff',.9)+inEyes(250,120,'#ffe9b0',.7)+inEyes(210,300,'#cfe4ff',1.1)+inEyes(70,360,'#ffe9b0',.7)+inEyes(300,380,'#dff0ff',.8)],
  ['Two hounds kept them. One marbled like a night sea. One dark as the gap between two lightning strikes.',()=>inSky('#030817','#0f2450','#2b5a80')+inStars(130,8,900)+inGlow(120,190,150,'#8fc4ff',.55)+inGlow(245,320,150,'#ffcf7a',.45)+inSp('ashmere',10,70,230,'u')+inSp('jaxen',130,215,230,'u',.6)],
@@ -62,8 +63,8 @@ const INTRO=[
  ['It worked. Then one night, somebody left the gate open.',()=>inSky('#070d22','#1b2f55','#4a5f86')+inStars(110,17,420)+inPeaks(400,150,'#2c3f66',9)+inGate()],
  ['Thousands came down at once. Where each flock landed, the land took after it.',()=>inSky('#050b1e','#0f2342','#091428')+inStars(60,23,900)+inLand()],
  ['Eleven Wardens would not let them be taken back. They shut the gate, broke the key and kept a piece each.',()=>inSky('#120b24','#3a2350','#1a1030')+inStars(50,41,500)+inGlow(180,230,220,'#ffcf7a',.5,'w')+inKey()],
- ['The gate was me. I\'m Silas. I had one job.',()=>inNight()+inGlow(180,325,188,'#f0b43a',.45,'w')+inSp('silas',55,200,250,'u',0,'ok'),1],
- ['Eleven Wardens, eleven pieces. I\'d go myself, but they know my face. Are you even listening? Are you asleep?',()=>inNight()+inGlow(180,325,188,'#f0b43a',.45,'w')+inSp('silas',55,200,250,'',0,'ok'),1]
+ ['The gate was me. I\'m Silas. I had one job.',()=>inNight()+inGlow(180,325,188,'#f0b43a',.45,'w')+inSp('silas',55,200,250,'u',0,'ok'),'Silas'],
+ ['Eleven Wardens, eleven pieces. I\'d go myself, but they know my face. Are you even listening? Are you asleep?',()=>inNight()+inGlow(180,325,188,'#f0b43a',.45,'w')+inSp('silas',55,200,250,'',0,'ok'),'Silas']
 ];
 const INTRO_NOTE=[0,3,7,-5,5,10,12,2,7,12];
 
@@ -76,8 +77,8 @@ function introCSS(){if($('#incss'))return;const s=document.createElement('style'
 #intro .bars i{flex:1;height:3px;border-radius:2px;background:#ffffff44}#intro .bars i.on{background:#fff}
 #intro .sk{position:absolute;top:calc(18px + env(safe-area-inset-top,0px));right:6px;min-height:44px;min-width:60px;border:0;background:none;color:#fff;font-weight:700;text-shadow:0 1px 4px #000}
 #intro .cp{position:absolute;inset:auto 0 0;pointer-events:none;padding:70px 22px calc(30px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,#00000088 35%,#000000cc);font:700 20px/1.28 var(--f-display);text-wrap:balance}
-#intro .cp.si{padding:0 14px calc(22px + env(safe-area-inset-bottom,0px));background:none}
-#intro .cp.si div{background:#f6faf5;color:#16302b;border-radius:18px;padding:12px 16px;font:400 16px/1.4 var(--f-body);text-wrap:pretty}#intro .cp.si b{display:block;font-family:var(--f-display)}
+#intro .cp.si{padding:70px 14px calc(22px + env(safe-area-inset-bottom,0px))}#intro .cp.si:not(:has(div:not(.sp))){background:none}#intro .cp div+div{margin-top:10px}#intro .cp.si div:not(.sp){padding:0 8px}
+#intro .cp .sp{background:#f6faf5;color:#16302b;border-radius:18px;padding:12px 16px;font:400 16px/1.4 var(--f-body);text-wrap:pretty}#intro .cp .sp b{display:block;font-family:var(--f-display)}
 #intro .o{opacity:0}
 @media (prefers-reduced-motion:no-preference){
 #intro .a{animation:inA .8s both;animation-delay:var(--d)}#intro .cp{animation:inA .7s .2s both}
@@ -89,16 +90,19 @@ function introCSS(){if($('#incss'))return;const s=document.createElement('style'
 @keyframes inA{from{opacity:0}}@keyframes inU{from{opacity:0;transform:translateY(40px)}}@keyframes inF{from{opacity:0;transform:translate(120px,-260px)}60%{opacity:1}}
 @keyframes inO{from{opacity:1}to{opacity:0}}@keyframes inG{from{transform:translateY(-170px)}}@keyframes inW{to{opacity:.45}}`;document.head.appendChild(s)}
 
-/* done() runs once, after the last screen or on Skip */
-function storyIntro(done){introCSS();const back=document.activeElement,el=document.createElement('div');el.id='intro';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','The story so far');$('#layer').appendChild(el);let i=0;
+/* A run of tap-through screens. list: [words, scene, who speaks]; words can also be a list of [who, words] lines, where
+   who '' is the narrator. o.done runs once, after the last screen or on Skip; a run without it is a replay, so Back on
+   its first screen closes it. */
+function playScenes(list,o={}){introCSS();const done=o.done,back=document.activeElement,el=document.createElement('div');el.id='intro';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',o.label||'Story');$('#layer').appendChild(el);let i=0;
   /* phone Back: one screen back, and out of a replay from its first screen */
   el.close=()=>{if(i)show(i-1);else if(!done)end()};
   const end=()=>{if(!el.isConnected)return;document.removeEventListener('keydown',key,true);el.remove();if(done)done();else if(back&&back.focus)back.focus()};
-  const show=n=>{if(n>=INTRO.length)return end();i=Math.max(0,n);const [t,art,si]=INTRO[i];
-    el.innerHTML=`<div class="st"><svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${art()}</svg><button class="nx" aria-label="Next"></button><div class="bars" aria-hidden="true">${INTRO.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div><button class="sk">Skip</button><div class="cp ${si?'si':''}" role="status"><div>${si?'<b>Silas</b>':''}${esc(t)}</div></div></div>`;
+  const show=n=>{if(n>=list.length)return end();i=Math.max(0,n);const [t,art,who]=list[i],ls=Array.isArray(t)?t:[[who||'',t]];
+    el.innerHTML=`<div class="st"><svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${art()}</svg><button class="nx" aria-label="Next"></button><div class="bars" aria-hidden="true">${list.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div><button class="sk">Skip</button><div class="cp${ls[ls.length-1][0]?' si':''}" role="status">${ls.map(([w,x])=>w?`<div class="sp"><b>${esc(w)}</b>${esc(x)}</div>`:`<div>${esc(x)}</div>`).join('')}</div></div>`;
     $('.nx',el).focus({preventScroll:true});
-    const f=196*Math.pow(2,INTRO_NOTE[i]/12);if(n)[[f/2,3,.05,0],[f,2,.045,.12],[f*1.5,2,.035,.4]].forEach(([q,d,v,at])=>tone(q,d,'triangle',v,at))};
+    const f=196*Math.pow(2,(o.notes||INTRO_NOTE)[i]/12);if(n||o.chime)[[f/2,3,.05,0],[f,2,.045,.12],[f*1.5,2,.035,.4]].forEach(([q,d,v,at])=>tone(q,d,'triangle',v,at))};
   const key=e=>{if(e.key==='Escape')end();else if(e.key==='ArrowRight')show(i+1);else if(e.key==='ArrowLeft')show(i-1);else return;e.preventDefault();e.stopPropagation()};
   document.addEventListener('keydown',key,true);
   el.onclick=e=>{ac();if(e.target.closest('.sk'))return end();const r=el.firstChild.getBoundingClientRect();show(e.detail&&e.clientX-r.left<r.width*.22?i-1:i+1)};
   show(0)}
+const storyIntro=done=>playScenes(INTRO,{done,label:'The story so far'});

@@ -279,7 +279,7 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .stat4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
 .stat4 div{background:var(--panel2);border-radius:12px;padding:8px 4px}
 .stat4 b{display:block;font-size:18px;font-variant-numeric:tabular-nums;font-weight:700}
-.log:has(+#bmenu.idle)::after{content:"Tap to hurry";margin-left:auto;padding-left:12px;flex:none;font-size:12.5px;font-weight:600;color:var(--muted)}
+.log:has(+#bmenu.idle)::after{content:"Tap for next";margin-left:auto;padding-left:12px;flex:none;font-size:12.5px;font-weight:600;color:var(--muted)}
 /* drawn icons: js/icons.js. They scale with the text around them. */
 .gi{width:1.3em;height:1.3em;vertical-align:-.3em;flex:none;overflow:visible}.ic>.gi{width:30px;height:30px}.pi>.gi{width:1.2em;height:1.2em}.stc .gi{width:13px;height:13px;vertical-align:-3px}.medal .m .gi{width:24px;height:24px}
 .stat4 span{font-size:12px;color:var(--muted);}
@@ -407,3 +407,8 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 @media (max-width:379px){header.top h1{font-size:20px}#packBtn{font-size:0;gap:0}}
 .ov.rays{--ray:#f0b43a;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--ray) 34%,var(--bg)) 0,var(--bg) 68%)}
 .rays h2{font-size:28px}
+
+.kcard{margin-top:12px}.kcard svg{width:44px;height:58px;flex:none;border-radius:10px;background:#0f2342}
+.kchart{border-radius:18px;overflow:hidden;background:linear-gradient(#050b1e,#16305a)}.kchart svg{display:block;width:100%;height:min(52vh,420px)}
+#ffoe.bolt{transition:transform .6s cubic-bezier(.5,0,.9,.4),opacity .6s;transform:translate(130%,-20%) scale(.7);opacity:0}
+.kcard svg path{stroke-width:6;opacity:.8}

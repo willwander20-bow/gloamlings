@@ -6,8 +6,9 @@ function wildSpec(z){return spawnWild(z,{time:new Date(),cleared:S.cleared})} /*
 function legendChance(){const n=S.streak?S.streak.n:0;return Math.min(2.5,.5+.2*Math.max(0,n-1))}
 function startWild(i){fightGate('wild',()=>startWildNow(i))}
 /* Legendaries you have in the Den don't turn up again (release one and it can come back); with both, none do. */
-const legendsLeft=()=>ORDER.filter(id=>SP[id].legend&&!S.crea.some(c=>c.sp===id));
-function startWildNow(i){const z=ZONES[i],ls=legendsLeft();const spec=ls.length&&Math.random()*100<legendChance()?{sp:pick(ls),lv:legendLv(z)}:wildSpec(z);beginBattle({kind:'wild',zone:z,foes:[spec]})}
+const legendsLeft=()=>ORDER.filter(id=>SP[id].legend&&!S.crea.some(c=>c.sp===id)); /* what a hound does when it turns up: js/story.js */
+function startWildNow(i){const z=ZONES[i],all=legendsLeft(),story=storyWild(z,all),ls=all.filter(houndLoose);if(story)return beginBattle(Object.assign({kind:'wild',zone:z},story));
+  const spec=ls.length&&Math.random()*100<legendChance()?{sp:pick(ls),lv:legendLv(z)}:wildSpec(z);beginBattle({kind:'wild',zone:z,foes:[spec]})}
 const LEGEND_SILAS={ashmere:'Silas, from somewhere behind you: "Do not move. Do not blink. That is not a wild thing. That is a story, and it has noticed you."',jaxen:'Silas, from somewhere behind you: "Ah. The dark one. Do not offer it anything. It will assume the whole pantry was always its idea."'};
 function startBoss(i){bossChallenge(ZONES[i].id,-1)} /* bosses and sub-bosses: js/bosses.js */
 /* Pre-fight check for wild fights, sub-bosses and bosses: sleeping members sit out, and care problems

@@ -86,7 +86,7 @@ function gCreatures(){const met=guideBook().met,seen=ORDER.filter(id=>S.seen[id]
 function gHint(id){const pv=prevoOf(id);openSheetSimple(`<div class="big-sprite gsil" style="width:min(50%,200px)">${draw(id,'ok')}</div><h3 class="center">???</h3><p class="center muted">A later form of ${esc(SP[pv].n)}. I have a theory about what it looks like. I'm keeping it to myself.</p>`)}
 /* evolution as far as Silas has worked it out: rows noticed on any creature of this species */
 function gEvo(id){const sp=SP[id];
-  if(sp.legend)return '<p class="center" style="font-size:13px;color:#e8c36a"><b>Legendary.</b> Does not evolve. Coax Charms do not work on it.</p>';
+  if(sp.legend)return `<p class="center" style="font-size:13px;color:#e8c36a"><b>Legendary.</b> Does not evolve. ${houndCoax(id)?'Coax Charms do not work on it.':'It will not be coaxed until you hold more of the gate key.'}</p>`;
   if(!sp.evo)return '<div class="gsec"><b>Evolution</b><span class="muted">Final form.</span></div>';
   const k=guideBook().evo[id]||{},rows=[],L=sp.evoLv||MAX_LV,cd=evCond(sp);
   if(k.lv)rows.push('Level '+L);if(k.bond)rows.push('Bond '+(sp.evoBond||0));

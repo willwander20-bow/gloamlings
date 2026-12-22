@@ -8,11 +8,13 @@ BOSSES.cinder={
  boss:{n:'Warden Kessel',title:'Keeper of the Long Hearth',rank:'Boss of Cinder Flats',
   portrait:{seed:'warden-kessel',parts:{age:'prime',face:'square',hair:'crop',beard:'braided',cloth:'armour',clothCol:'school',head:'band',mood:'stern',mark1:'scar',mark2:'none'}},
   team:[['smolt',20],['whittlin',20]],edge:1.15,glints:140,gift:'backlink',
-  line:'Every name on these stones was somebody\'s. Earn yours, and I will hand you something that remembers.'},
+  line:'Every name on these stones was somebody\'s. Earn yours, and I will hand you something that remembers.',
+  lore:'Knows every name on the Long Hearth and says them all at midwinter. It takes until morning. Nobody has ever left early.'},
  subs:[
   {n:'Hollis Vey',title:'Kiln-Tender of the Flats',rank:'Sub-boss',
    portrait:{seed:'hollis-vey',parts:{age:'prime',hair:'sidepart',beard:'stubble',cloth:'wrap',head:'none',mood:'calm',mark1:'paint',mark2:'none'}},
    team:[['smolt',16],['zapbean',15]],glints:74,
-   line:'Mind the ground, it is warm. Mind me more. The Warden only sees those who get past the kilns.'}
+   line:'Mind the ground, it is warm. Mind me more. The Warden only sees those who get past the kilns.',
+   lore:'Keeps the kilns lit for the Warden. Comes from a family that has always been trusted with fire and never with matches.'}
  ]
 };
