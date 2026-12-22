@@ -12,7 +12,7 @@ Not released yet. The biggest update so far: nearly everything has been rebuilt 
 - A story: a moving opening, and a key to put back together one piece at a time. A star chart keeps track of it.
 
 **Gloamlings**
-- 50 new ones, for 83 in all.
+- 61 new ones, for 94 in all.
 - Eleven schools of magic replace the five old types, each with its own symbol, colour, strengths and weaknesses.
 - Levels go to 155. Evolving now asks for more than a level: how you raise a Gloamling, and where, can count.
 - Every Gloamling has its own cry.

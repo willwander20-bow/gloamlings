@@ -2,11 +2,11 @@
    customs houses and a sundial chapel, run by people who cannot abide a lie. The boss fields Light only;
    sub-bosses draw from the region pool (Light plus Hollow, Void and Shadow guests). lore is the character's
    short background line; the screens show line (first meeting), not lore.
-   D1 number pass: Solenne Vey's team is trained (edge 1.2): Light has one final-stage creature, and untrained she lost 9 in 10, softer than her own last sub-boss. */
+   Solenne Vey leads with Helioclast and Meridawn, both final forms, so she needs little training (edge 1.08, was 1.2 with Meridawn alone). */
 BOSSES.candlecoast={
  boss:{n:'Solenne Vey',title:'The Lamplighter',rank:'Warden of Candlecoast',
   portrait:{seed:'candlecoast-solenne',parts:{age:'prime',hair:'long',hairCol:'#c9a25e',head:'circlet',cloth:'mantle',clothCol:'school',mood:'calm',beard:'none',mark1:'none',mark2:'earring'}},
-  team:[['meridawn',135],['cindergourd',134],['moonmoth',133]],edge:1.2,glints:1490,
+  team:[['helioclast',135],['meridawn',134],['cindergourd',133]],edge:1.08,glints:1490,
   line:'Nothing stays hidden here for long. Let us see what you really are.',
   lore:'Lights every lamp on the coast at dusk, which here is very late. Can tell a lie by the shadow it throws.'},
  subs:[

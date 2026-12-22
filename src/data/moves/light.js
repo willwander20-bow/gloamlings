@@ -10,11 +10,11 @@ Object.assign(MV,{
  li_glare:{n:'Glare',t:'dusk',p:61,a:95,st:{id:'blind',ch:30},d:'May blind',sc:'light',tier:2},
  li_lantern:{n:'Lantern Beam',t:'ember',p:68,a:95,st:{id:'li_sear',ch:30},d:'May sear',sc:'light',tier:3,var:{cindergourd:'Gourd Lantern'}},
  li_warmth:{n:'Warm Light',t:'ember',p:0,a:100,fx:'mend',d:'Heals 35%',sc:'light',tier:3},
- li_truth:{n:'Truthsear',t:'ember',p:74,a:90,st:{id:'li_sear',ch:40},d:'May sear',sc:'light',tier:4},
+ li_truth:{n:'Truthsear',t:'ember',p:74,a:90,st:{id:'li_sear',ch:40},d:'May sear',sc:'light',tier:4,var:{clawrora:'Daybreak Hook'}},
  li_dawn:{n:'Blinding Dawn',t:'dusk',p:70,a:90,st:{id:'blind',ch:50},d:'Often blinds',sc:'light',tier:4},
  li_noon:{n:'High Noon',t:'dusk',p:83,a:85,st:{id:'li_halo',self:true,ch:30},d:'May raise own Defence',sc:'light',tier:5},
  li_sanctify:{n:'Sanctify',t:'ember',p:0,a:100,fx:'cleanse',st:{id:'li_radiant',self:true},d:'Cleanses self, sharpens aim and Attack',sc:'light',tier:5},
- li_sunfall:{n:'Sunfall',t:'ember',p:95,a:80,st:{id:'li_sear',ch:50},d:'Often sears',sc:'light',tier:6}
+ li_sunfall:{n:'Sunfall',t:'ember',p:95,a:80,st:{id:'li_sear',ch:50},d:'Often sears',sc:'light',tier:6,var:{helioclast:'Suncrack'}}
 });
 Object.assign(STATUS,{
  li_sear:{n:'Sear',lbl:'Seared',bad:true,dur:[3,3],stack:'refresh',tick:.04,mod:{def:.9},txt:{on:'{n} is seared by the light.',tick:'{n} smoulders.',off:'{n} cools off.'}},

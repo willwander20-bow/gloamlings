@@ -1,8 +1,7 @@
 /* ============ evolution requirements ============ */
 /* Each species that evolves carries its own evoLv and evoBond (155-level scale) in species.js.
    A school can add one flavoured condition on top. Progress lives on the creature (c.ev) and
-   starts again from zero each time it evolves. Built: Dream, Blood, Order, Shadow, Chaos, Void, Light.
-   Rune waits on the school moves, Hollow on the care statuses. Ancestral and Wild use regions (B5).
+   starts again from zero each time it evolves. Every school has one. Ancestral and Wild use regions (B5).
    The numbers are starting values for the simulator pass. */
 const EVO_COND={
  dream:{k:'sleep',need:{1:24,2:60}},   // hours actually asleep (counted until it wakes)
@@ -13,7 +12,9 @@ const EVO_COND={
  void:{k:'away',need:{1:7,2:14}},      // days in a row left in the Den, out of the party and not at home (best stretch)
  light:{k:'light',need:{1:1,2:1}},     // favourite food discovered, and it evolves in daylight (8 am to 5 pm)
  ancestral:{k:'homeb',need:{1:25,2:50}}, // battles won in its home region, with it in the party
- wild:{k:'roam',need:{1:3,2:6}}        // different regions where it was in the party for a wild encounter
+ wild:{k:'roam',need:{1:3,2:6}},       // different regions where it was in the party for a wild encounter
+ rune:{k:'exact',need:{1:40,2:120}},   // wins it fought in with four moves set, every one of them Rune
+ hollow:{k:'famish',need:{1:15,2:40}}  // wins it fought in while Hungry (the care status, belly under CARE.hungry.belly)
 };
 /* Home region per school, from the approved continent page. Used only while a region lacks its own sc
    (the region data model adds sc to every region); a region's sc always wins. */

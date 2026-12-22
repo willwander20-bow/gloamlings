@@ -7,7 +7,7 @@ Object.assign(MV,{
  ru_redraw:{n:'Erase and Redraw',t:'dusk',p:0,a:100,fx:'cleanse',st:{id:'ru_inscribed',self:true},sc:'rune',tier:3,d:'Clears afflictions, then Inscribed'},
  ru_lock:{n:'Lockrune',t:'dusk',p:0,a:90,st:{id:'ru_lock'},sc:'rune',tier:4,d:'Locks a second move and blocks stat raises'},
  ru_quake:{n:'Glyphquake',t:'moss',p:74,a:90,fx:'rattle',sc:'rune',tier:4,var:{geodrake:'Geoglyph Quake'},d:'Lowers Defence'},
- ru_script:{n:'Binding Script',t:'dusk',p:80,a:90,st:{id:'seal',ch:40},sc:'rune',tier:5,d:'40% to seal a move'},
+ ru_script:{n:'Binding Script',t:'dusk',p:80,a:90,st:{id:'seal',ch:40},sc:'rune',tier:5,var:{grimoryx:'Closing Chapter'},d:'40% to seal a move'},
  ru_sigil:{n:'Cinder Sigil',t:'ember',p:76,a:100,st:{id:'ru_inscribed',ch:50,self:true},sc:'rune',tier:5,d:'50% to become Inscribed'},
  ru_truename:{n:'True Name',t:'moss',p:93,a:100,sc:'rune',tier:6,d:'Exact. Never misses unless blinded'},
  ru_grandseal:{n:'Grand Seal',t:'dusk',p:88,a:90,st:{id:'ru_lock',ch:50},sc:'rune',tier:6,d:'50% to lock a move'}
