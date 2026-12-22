@@ -20,7 +20,7 @@ function renderHome(m){
   petKey='';applySky($('#scene'));
   $('#pstrip').addEventListener('click',e=>{const b=e.target.closest('[data-sel]');if(b){if(b.dataset.sel!==S.active){SFX.tap();S.active=b.dataset.sel;save();petKey='';paintHome(true)}return}
     if(e.target.closest('[data-care]')){ac();careParty();return}if(e.target.closest('[data-edit]')){ac();partyEditor()}});
-  $('#silasBtn').onclick=()=>{ac();if(silasOn())silasHeal();else SFX.tap()};
+  $('#silasBtn').onclick=()=>{ac();if(!partyHurt().length)SFX.tap();silasHeal()};
   paintHome(true);
 }
 /* ---- party strip: everyone in the party at a glance; tap one to care for it ---- */
@@ -56,8 +56,8 @@ function paintHome(force){paintDaily();
   else{const h=evoHint(c);ev.innerHTML=h?`<div class="muted" style="font-size:13px;padding:0 4px">${h}.</div>`:''}
   $('#restBtn').innerHTML=c.sleeping?`${ICON.rest}Wake`:`${ICON.rest}Rest`;
   const k=c.sleeping?'sleep':canEvolve(c)?'evo':md.label==='Hungry'||md.label==='Sulking'&&c.belly<c.joy?'hungry':md.label==='Bored'?'bored':md.label==='Drowsy'?'sleepy':md.k==='happy'?'happy':'ok';
-  const hurt=silasOn()&&partyHurt().length;$('#silasBtn').classList.toggle('heal',!!hurt);
-  if(hurt&&silasKey!=='heal'){silasKey='heal';setSilas(`Someone looks battered. Tap me and I will patch the party up${silasLeft()<SILAS_HEAL.perHour?` (${Math.max(0,silasLeft())} left this hour)`:''}. Until you have a proper team, anyway.`)}
+  const hurt=partyHurt().length&&(silasLeft()>0||silasOn()&&partyAllWorn());$('#silasBtn').classList.toggle('heal',!!hurt);
+  if(hurt&&silasKey!=='heal'){silasKey='heal';setSilas(silasOn()&&!silasLeft()?'Everyone is down. Tap me and I will get one of them back on its feet.':silasOn()?`Someone looks battered. Tap me and I will patch the party up${silasLeft()<SILAS_HEAL.perDay?` (${silasLeft()} left today)`:''}. Free, until you have a proper team.`:`Someone looks battered. I can patch the party up for ${silasPrice()} glints. Or rest them, which is free and slow.`)}
   else if(!hurt&&(force||silasKey!==k)){silasKey=k;setSilas(S.silasNote&&Math.random()<.5?S.silasNote:silasLine(k))}
   refreshHeader()}
 let silasKey='';
