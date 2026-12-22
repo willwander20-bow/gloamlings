@@ -21,10 +21,11 @@ function hpBar(c){const h=hpNow(c),n=hpNote(c);return bar('HP',h*100,c.worn?'low
 function faintCost(c){const m=FAINT.sc[SP[c.sp].sc]||{joy:1,energy:1,bond:1},b=FAINT.base;
   c.joy=Math.max(0,c.joy-b.joy*m.joy);c.energy=Math.max(0,c.energy-b.energy*m.energy);c.bond=Math.max(0,c.bond-b.bond*m.bond);
   const worst=Object.keys(m).reduce((a,k)=>m[k]>m[a]?k:a,'joy');return FAINT_LINE[worst].replace('{n}',c.name)}
-/* ---- end of a fight: write every party member's HP back, clear the fight-in-progress flag ---- */
+/* ---- end of a fight, however it ends: write every party member's HP back, clear the fight-in-progress flag, and count the
+   time the fight took for everyone, so the Den rests on while the party is out ---- */
 function stakesEnd(){if(!B)return;for(const bp of B.party){const c=byId(bp.ref.id);if(!c)continue;
     if(bp.fainted||bp.hp<=0){c.hpf=0;c.worn=true}else{c.hpf=clamp(bp.hp/bp.maxHp,0,1);delete c.worn}}
-  delete S.fight}
+  delete S.fight;catchUp()}
 /* Until Silas's handoff he lets you keep your glints on a wipe (see SILAS_HEAL). */
 function wipeCost(){if(silasOn())return 0;const g=Math.floor(S.glints*WIPE.share),lost=WIPE.cap?Math.min(WIPE.cap,g):g;S.glints-=lost;return lost}
 /* A fight left open (the app closed mid-fight): a wild one counts as fled, a boss one as a wipe,

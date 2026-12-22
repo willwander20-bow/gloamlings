@@ -25,11 +25,21 @@ function loadLocal(){let j=null;
     if(raw&&(raw.v||1)<SAVE_V){try{if(!localStorage.getItem(BAK))localStorage.setItem(BAK,j)}catch(e){}}/* the way back: 1.x code cannot read a v5 save */
     return migrate(raw)}
   catch(e){SAVE_LOCKED=true;return null}}
+/* One open copy of the game owns the save: the one opened last (it writes its id to TAB when it loads). An older copy left
+   open, say a browser tab behind the home-screen app, would write its old state over the newer save, so it stops
+   saving and offers to take over, which reloads it from the stored save. */
+const TAB=KEY+'.tab',TAB_ID=uid();
+function claimSave(){try{localStorage.setItem(TAB,TAB_ID)}catch(e){}}
+function ownSave(){if(SAVE_LOCKED)return false;let t=null;try{t=localStorage.getItem(TAB)}catch(e){}
+  if(!t||t===TAB_ID)return true;
+  SAVE_LOCKED=true;const el=document.createElement('div');el.className='ov';el.style.zIndex=100;
+  el.innerHTML='<div class="in center"><h3>Gloamlings is open somewhere else</h3><p class="muted" style="margin:0">Only one copy can save at a time, so this one has stopped. Nothing is lost: playing here picks up the latest save.</p><button class="btn pri">Play here</button></div>';
+  el.querySelector('button').onclick=()=>location.reload();document.body.appendChild(el);return false}
 /* The one place the save is written. Warns (at most once a minute) when storage is full or blocked. */
-function put(){if(SAVE_LOCKED||!S)return;
+function put(){if(!S||!ownSave())return;
   try{localStorage.setItem(KEY,JSON.stringify(S))}
   catch(e){const t=Date.now();if(t-lastSaveWarn>6e4){lastSaveWarn=t;if(typeof toast==='function')toast('Could not save. Export your save from the Guide so you do not lose progress.',1)}}}
 function save(){if(!S)return;S.saved=Date.now();put()}
 window.addEventListener('pagehide',put);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S&&S.onboard)save()}else if(S&&S.onboard){catchUp();dailyBasket();paintHome();refreshHeader()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S&&S.onboard)save()}else if(S&&S.onboard&&ownSave()){catchUp();dailyBasket();paintHome();refreshHeader()}});
 

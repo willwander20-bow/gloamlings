@@ -62,7 +62,7 @@ function denDetail(id){const c=byId(id);if(!c)return;const sp=SP[c.sp],md=moodOf
   const again=()=>{el.remove();if(view==='den')renderDen($('#view'));denDetail(id)};
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close();
     if(e.target.closest('[data-cf]')){ac();feedSheet(c,again);return}
-    if(e.target.closest('[data-cp]')){ac();if(!petOne(c)){toast('Let it sleep.');return}save();again();petCry(c,[...document.querySelectorAll('.sheet .big-sprite')].pop());return}
+    if(e.target.closest('[data-cp]')){ac();if(c.sleeping){toast('Let it sleep.');return}if(!petOne(c))toast('It had one lately. Pets count every ten minutes.');save();again();petCry(c,[...document.querySelectorAll('.sheet .big-sprite')].pop());return}
     if(e.target.closest('[data-mvs]')){ac();el.remove();movePicker(c,()=>denDetail(id));return}
     if(e.target.closest('[data-cr]')){ac();toggleRest(c);again();return}
     if(e.target.closest('[data-ch]')){ac();el.remove();healSheet(c,()=>{if(view==='den')renderDen($('#view'));denDetail(id)});return}

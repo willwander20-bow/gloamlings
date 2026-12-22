@@ -17,7 +17,7 @@ const GUIDE_PAGES=[
   <ul>${['joy','energy','bond'].map(k=>`<li>Hit hardest on <b>${k}</b>: ${Object.keys(FAINT.sc).filter(s=>FAINT.sc[s][k]===2).map(s=>SC[s].n).join(', ')}.</li>`).join('')}</ul>`}},
  {id:'bond',n:'Bond',body:()=>`
   <p>Bond is how much it trusts you, out of 100. It moves slowly. That is the point of it.</p>
-  <h4>What raises it</h4><ul><li>Petting it, a little at a time.</li><li>Feeding it: ${TASTE_FX.love.lbl.toLowerCase()} food raises it most, liked food a bit, anything else barely.</li><li>Playing with it, more for a better round and more again for its favourite game.</li><li>Fighting with it. Creatures that went out in a battle you won gain more than ones that sat on the bench.</li></ul>
+  <h4>What raises it</h4><ul><li>Petting it, a little at a time. A pet counts once every ten minutes.</li><li>Feeding it: ${TASTE_FX.love.lbl.toLowerCase()} food raises it most, liked food a bit, anything else barely.</li><li>Playing with it, more for a better round and more again for its favourite game.</li><li>Fighting with it. Creatures that went out in a battle you won gain more than ones that sat on the bench.</li></ul>
   <h4>What lowers it</h4><ul><li>Food it dislikes, and much more for food that disagrees with it.</li><li>Letting belly or joy fall under 12. Bond slips every hour it stays that way.</li></ul>
   <h4>What it does</h4><ul><li>Every evolution needs a bond level. Each species has its own.</li><li>A sulky creature ignores orders less often the higher its bond.</li></ul>`},
  {id:'battle',n:'Battles',body:()=>`
