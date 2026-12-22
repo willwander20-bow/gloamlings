@@ -122,7 +122,8 @@ function gRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;const open=
   openSheetSimple(`<h3>${esc(r.n)}</h3><div class="row" style="gap:8px;margin-bottom:6px">${r.sc?scTag(r.sc):''}<span class="gsub">${gRegionState(r)}${r.locked?'':' · Lv '+r.lv[0]+'–'+r.lv[1]}</span></div><p class="muted" style="margin:4px 0 8px">${esc(r.d)}</p>
    ${r.locked?'':`<div class="gsec"><b>Borders</b><span>${r.nb.map(gRegionN).map(esc).join(', ')}</span></div>`}
    ${boss}
-   ${foods.length?`<div class="gsec"><b>Grown here</b><div class="gfoods">${foods.map(k=>`<span class="chip">${FOOD[k].i} ${esc(FOOD[k].n)}</span>`).join('')}</div>${open?'':'<span class="muted" style="font-size:12.5px">The market opens with the region.</span>'}</div>`:''}
+   ${SHOPS[id]?`<div class="gsec"><b>Shop</b><span>${esc(SHOPS[id].n)} <span class="muted">· ${esc(SHOPS[id].by)}</span></span><span>${ITEMS[localItem(id)].i} ${ITEMS[localItem(id)].n}: ${ITEMS[localItem(id)].d}</span></div>`:''}
+   ${foods.length?`<div class="gsec"><b>Grown here</b><div class="gfoods">${foods.map(k=>`<span class="chip">${FOOD[k].i} ${esc(FOOD[k].n)}</span>`).join('')}</div>${open?'':'<span class="muted" style="font-size:12.5px">The shop opens with the region.</span>'}</div>`:''}
    ${r.locked?'':`<div class="gsec"><b>Met here</b>${here.length?`<div class="gfoods">${here.map(k=>`<span class="chip">${esc(SP[k].n)}</span>`).join('')}</div>`:'<span class="muted">Nobody yet.</span>'}</div>`}`)}
 
 /* ---- foods ---- */
@@ -133,7 +134,7 @@ function gFoods(){const ks=Object.keys(FOOD).filter(k=>{const f=FOOD[k];return (
 const gFans=k=>{const b=S.tastes||{};return ORDER.filter(sp=>b[sp]&&b[sp][k]).map(sp=>[sp,b[sp][k]])};
 function gFood(k){const f=FOOD[k],fans=gFans(k),order=['love','like','neutral','dislike','poison'];fans.sort((a,b)=>order.indexOf(a[1])-order.indexOf(b[1]));
   openSheetSimple(`<h3>${f.i} ${esc(f.n)}</h3><p class="muted" style="margin:0 0 8px">${esc(f.d)}</p>
-   <div class="gsec"><span>${f.r?'Grown in '+esc(gRegionN(f.r))+'. Sold at its market once it opens.':'A staple. Sold everywhere.'}</span><span class="mono">Belly +${f.belly} · Joy +${f.joy} · ${f.price} glints</span></div>
+   <div class="gsec"><span>${f.r?'Grown in '+esc(gRegionN(f.r))+'. Sold at '+esc(SHOPS[f.r].n)+' once the region opens, and shipped to other shops now and then.':'A staple. Every shop sells it.'}</span><span class="mono">Belly +${f.belly} · Joy +${f.joy} · ${f.price} glints</span></div>
    ${f.dish?`<div class="gsec"><b>How it heals</b><span>${dishRule(k)}</span><span class="muted">Needs Belly ${DISH.room} or lower. A Worn out creature gets no HP from it. Nobody has a taste for or against it.</span></div>`:`<div class="gsec"><b>What you've learned</b>${fans.length?`<div class="gfoods">${fans.map(([sp,r])=>`<span class="chip taste ${r}">${TASTE_FX[r].i} ${esc(SP[sp].n)}: ${TASTE_FX[r].lbl}</span>`).join('')}</div>`:'<span class="muted">Nobody has tried it yet.</span>'}</div>`}`)}
 
 /* ---- moves and statuses ---- */

@@ -5,7 +5,8 @@ const CHARMS={charm:{n:'Coax Charm',d:'Used in a wild encounter. Works best on t
 const packHas=k=>(S.inv[k]||0)>0;
 const packThing=k=>ITEMS[k]||CHARMS[k]||FOOD[k];
 const POCKETS=[
- ['Healing',()=>Object.keys(ITEMS)],
+ ['Healing',()=>Object.keys(ITEMS).filter(k=>!ITEMS[k].st)],
+ ['Battle items',()=>Object.keys(ITEMS).filter(k=>ITEMS[k].st)],
  ['Charms',()=>Object.keys(CHARMS)],
  ['Healing dishes',()=>Object.keys(FOOD).filter(isDish)],
  ['Food',()=>Object.keys(FOOD).filter(k=>!isDish(k))]
@@ -29,7 +30,7 @@ function packSheet(){let at=null,said=[];catchUp();const el=openSheet('<div id="
     if(!at){const ps=POCKETS.map(([h,f])=>[h,f().filter(packHas)]).filter(x=>x[1].length);
       box.innerHTML=`<div class="pkh"><h3>Pack</h3></div>${saidHtml()}
        ${ps.length?ps.map(([h,ks])=>`<div class="fgh">${h}</div><div class="pkg">${ks.map(k=>{const t=packThing(k);return `<button class="pkt" data-k="${k}"><span class="pi" aria-hidden="true">${t.i}</span><span class="pc mono">×${S.inv[k]}</span><span class="pn">${t.n}</span></button>`}).join('')}</div>`).join(''):'<p class="muted">Empty. There is a button in the bottom, but it is not one of ours.</p>'}
-       <button class="btn" style="width:100%;margin-top:16px" data-shop>${ICON.shop}Buy more in the Shop</button>`;return}
+       <button class="btn" style="width:100%;margin-top:16px" data-shop>${ICON.shop}Buy more at a shop</button>`;return}
     const k=at,t=packThing(k),usable=!CHARMS[k]&&(FOOD[k]||ITEMS[k].out);
     const row=c=>{const f=packFit(k,c),chip=FOOD[k]&&!isDish(k)?tasteChip(knownTaste(c.sp,k)):'';return `<div class="item"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':moodOf(c).k)}</span><span class="grow"><div class="nm">${esc(c.name)} ${chip}</div><div class="ds">${f.t}</div>${f.warn?`<div class="ds taste-warn">${f.warn}</div>`:''}</span><button class="btn sm${f.ok&&!f.warn?' pri':''}" data-give="${c.id}" ${f.ok?'':'disabled'} aria-label="${packBtn(k)} ${esc(c.name)}">${packBtn(k)}</button></div>`};
     const party=S.party.map(byId).filter(Boolean),den=usable?S.crea.filter(c=>!S.party.includes(c.id)).filter(c=>{const f=packFit(k,c);return f.ok&&!f.warn}).sort((a,b)=>FOOD[k]?a.belly-b.belly:hpNow(a)-hpNow(b)):[];
@@ -37,7 +38,7 @@ function packSheet(){let at=null,said=[];catchUp();const el=openSheet('<div id="
      <div class="pkd"><span class="pi" aria-hidden="true">${t.i}</span><div class="grow"><h3>${t.n} <span class="mono muted">×${S.inv[k]}</span></h3><p>${t.d}</p>${isDish(k)?`<p><b>${dishRule(k)}</b> Belly ${DISH.room} or lower.</p>`:FOOD[k]?`<p><b>Belly +${t.belly}, Joy +${t.joy}.</b></p>`:''}</div></div>
      ${saidHtml()}
      ${usable?`<div class="fgh">Party</div><div class="list">${party.map(row).join('')}</div>${den.length?`<div class="fgh">In the Den</div><div class="list">${den.map(row).join('')}</div>`:''}`
-      :`<p class="muted" style="margin:14px 0 10px">${CHARMS[k]?'You use this from the Coax button in a wild fight.':'You use this from the Item button in a fight.'}</p><button class="btn pri" style="width:100%" data-trials>${ICON.trials}Go to Trials</button>`}`}
+      :`<p class="muted" style="margin:14px 0 10px">${CHARMS[k]?'You use this from the Coax button in a wild fight.':ITEMS[k].st?'You use this from the Items button in a fight. One a fight, and it does not cost your turn.':'You use this from the Items button in a fight.'}</p><button class="btn pri" style="width:100%" data-trials>${ICON.trials}Go to Trials</button>`}`}
   el.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let b;
     if(q('data-close')){el.close();return}
     if(q('data-shop')){el.close();route('shop');return}if(q('data-trials')){el.close();route('trials');return}

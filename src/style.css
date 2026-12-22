@@ -423,3 +423,17 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 #view.viewin>*{animation:viewin .26s ease-out}@keyframes viewin{from{opacity:0;transform:translateY(10px)}}
 .cryr{position:absolute;left:50%;top:46%;width:58%;aspect-ratio:1;margin:-29% 0 0 -29%;border-radius:50%;border:3px solid #fff;opacity:0;pointer-events:none;animation:cryr .8s ease-out both}
 @keyframes cryr{0%{transform:scale(.55);opacity:.55}100%{transform:scale(1.55);opacity:0;border-width:1px}}
+/* region shops */
+.shstrip{position:relative;display:flex;gap:8px;overflow-x:auto;margin:0 -16px 10px;padding:4px 16px;scrollbar-width:none}.shstrip::-webkit-scrollbar{display:none}
+.shstrip button{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 13px 0 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:700;font-size:14px}
+.shstrip button[aria-current]{background:var(--accent-soft);border-color:var(--accent)}
+.shlock{flex:none;align-self:center;font-size:13px;color:var(--muted);padding:0 6px}
+.shtop{overflow:hidden}.shband{position:relative;height:112px;overflow:hidden}
+.shkeep{display:flex;align-items:flex-end;gap:12px;padding:0 14px;margin-top:-44px;position:relative}.shkeep h2{font-size:22px;line-height:1.1}.shkeep .grow{padding-top:50px}
+.shface{width:80px;height:96px;flex:none;border-radius:16px;overflow:hidden;border:3px solid var(--panel);background:var(--panel2)}.shface svg{display:block;width:100%;height:100%}
+.shsay{margin:8px 14px 14px;font-size:14.5px}
+.shtabs{display:flex;gap:4px;margin:12px 0 0;padding:4px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);position:sticky;top:calc(58px + env(safe-area-inset-top,0px));z-index:5}
+.shtabs button{flex:1;min-height:44px;border:0;border-radius:10px;background:none;font-weight:700;color:var(--muted)}.shtabs button[aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.shnew{font-size:12.5px;color:var(--muted);text-align:center;margin:8px 0 6px}.shp{font-size:13px;margin:8px 4px}
+.shn{font-size:12.5px;font-weight:700;margin-top:2px}.shi.sold .ic,.shi.sold .nm{opacity:.5}.shi .btn{min-width:68px}.shi.sold .shn{color:var(--muted)}
+.shfrom{font-weight:700;color:var(--ink)}.shfrom::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:5px}

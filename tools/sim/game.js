@@ -40,7 +40,7 @@ var S={party:[],crea:[],seen:{},owned:{},cleared:{},inv:{},stats:{wins:0},medals
 ({
   SP,MV,STATUS,CARE,SC,SC_ORDER,SC_BEATS,SC_LEARN,STG,ARCH,ZONES,BOSSES: typeof BOSSES==='object'?BOSSES:null,MAX_LV,ORDER,EVO_WILD_MIN,wildFloor,
   stat,lvGrow,lvDmg,learnset,learnedBy,bestFour,mvName,moveEff,effSc,
-  mkB,takeTurn,doMove,pickFoeMove,stTick,stMul,stFlag,stWeigh,stWould,careApply,
+  mkB,takeTurn,doMove,pickFoeMove,stTick,stMul,stFlag,stWeigh,stWould,stApply,stHas,careApply,
   dmgCalc,stBenchTick,ITEMS,HEAL,winPay,itemPriceAt,silasPriceAt,
   setB:x=>{B=x}, lastDmg:()=>__dmg, clearDmg:()=>{__dmg=null}, getB:()=>B, cur, foe,
   setRandom:f=>{Math.random=f}, random:()=>Math.random(),
