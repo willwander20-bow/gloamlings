@@ -432,13 +432,14 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 @keyframes cryr{0%{transform:scale(.55);opacity:.55}100%{transform:scale(1.55);opacity:0;border-width:1px}}
 /* the late game: Elders, expeditions, the Night Road */
 .fighter.elder>svg{transform:scale(1.32);transform-origin:50% 94%;filter:sepia(.28) saturate(.85) drop-shadow(0 0 10px rgba(255,226,160,.55))}
-.tripaway{width:100%;height:100%;position:relative;overflow:hidden;border-radius:12px}
+.egc .tripaway svg{width:100%;height:100%}
+.tripaway{width:100%;min-width:100%;aspect-ratio:1;position:relative;overflow:hidden;border-radius:12px}
 .tripadd{align-items:center;justify-content:center;border-style:dashed;font-weight:700;font-size:13px;color:var(--muted);min-height:120px;text-align:center}.tripadd span{font-size:28px;line-height:1}
 .seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.seg3 .btn{flex-direction:column;gap:0;padding:8px 4px;font-size:13.5px}.seg3 small{font-weight:600;font-size:12px;opacity:.8}
 .chipsw{display:flex;flex-wrap:wrap;gap:6px}.chipsw.center{justify-content:center}.chipsw .chip{font-size:13px;padding:6px 10px}.chipsw .chip svg{width:16px;height:16px}.chipsw .chip.btn{min-height:38px}.chipsw .on{border-color:var(--accent);background:var(--accent-soft)}
 .roadi{position:relative;width:52px;height:52px;border-radius:12px;overflow:hidden;flex:none}
 .roadr{margin:0;padding-left:20px;display:grid;gap:5px;font-size:14px}
-.ov.road{background:#0b0f1f;color:#e8ecf8;--muted:#a9b3cc}.ov.road .card,.ov.road .chip{color:var(--ink)}.ov.road .card{--muted:var(--mute-bg)}
+.ov.road{background:#0b0f1f;color:#e8ecf8}.ov.road .card,.ov.road .chip{color:var(--ink)}.roadh .muted,.ov.road .in>.muted{color:#b4bdd6}
 .roadsky{position:fixed;inset:0;opacity:.75}.ov.road .in{position:relative;gap:12px}.roadh{text-align:center}.roadh h2{margin:0;font-size:30px;text-shadow:0 2px 12px rgba(0,0,0,.6)}
 .roadp{background:rgba(5,9,20,.55);border-radius:14px;padding:8px 14px;justify-self:center}
 .roadt{display:flex;justify-content:center;gap:10px}.roadt>div{width:92px;text-align:center;font-size:13px}.roadt svg{width:72px;height:72px;overflow:visible}.roadt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.roadt .out{opacity:.5}
@@ -2353,8 +2354,9 @@ const TRAITS={
  weight:{n:'Slow and Certain',slow:.2,out:1.3,d:'It nearly always goes last, and hits hard enough not to mind.'}
 };
 /* ---- Elders ---- one in 1/chance wanders in region 7 and up, and never more than `pity` wanders apart. edge: HP, Attack and Defence.
+   Its level is your strongest's, kept inside the region's own range, plus lv.
    xp and gl: how many ordinary wins it is worth. loot: weights. They can't be coaxed. */
-const ELDER={from:7,chance:.1,pity:13,edge:1.2,lv:1,xp:5,gl:3,loot:{gilded:7,draught:18,tonic:45,wick:30}};
+const ELDER={from:7,chance:.1,pity:13,edge:1.15,lv:1,xp:5,gl:3,loot:{gilded:7,draught:18,tonic:45,wick:30}};
 const ELDER_SAY=['It looks you over, the way a door looks at weather.','It was old when I was young, and I was never young.','I would take my hat off, but I am using both hands to hold on to it.','Mind your manners. It has outlived better ones.'];
 /* ---- expeditions ---- len: hours away, and how many ordinary wins' XP that is worth. home: bonus in its school's own region.
    above: it learns from foes at most this many levels over its own. food: how many local foods it brings back. find: chance of a supply. */
@@ -2380,8 +2382,9 @@ const TRIP_FIND='It also had something in its mouth: {x}.';
    Fights in a row, each a step. No rest between them: HP carries over and nothing heals but what you pick up. After each step you choose one
    boost of three, then walk on or go home. Going home pays the whole pot, falling pays `fall` of it.
    lv: the first foe's level against your strongest, then up `per` a step. edge: foes' extra HP, Attack and Defence per step.
+   steep: after step 20, this much more edge every step, so no walk lasts for ever.
    guard: every nth step an old one waits, with a companion. xp:[a,b]: step n adds (a + b × n) wins of XP to the pot, for everyone who walked. */
-const ROAD={lv:-5,per:.7,edge:.012,guard:{every:5,edge:1.1,pot:2.2},xp:[.7,.07],gl:.8,fall:.5,items:3,cost:{belly:2,energy:3},
+const ROAD={lv:-9,per:.6,edge:.008,steep:[20,.03],guard:{every:5,edge:1.05,pot:2},xp:[.7,.06],gl:.8,fall:.5,items:3,cost:{belly:2,energy:3},
  gifts:{5:{tonic:1,wick:1},10:{gilded:1},15:{draught:2},20:{gilded:1},25:{draught:3},30:{gilded:2}}};
 /* The boosts. w: how often each is offered · max: how many times it can be taken · one: works at once instead of for the whole road.
    Fields the fight reads, one per copy: out, own, first, low (damage) · in (damage taken) · spd · drain (share of damage dealt that heals). */
@@ -6293,7 +6296,7 @@ const pickW=(o,rng=Math.random)=>{const ks=Object.keys(o);let u=rng()*ks.reduce(
 function elderWild(z){if(!elderHere(z))return null;S.elder=(S.elder||0)+1;if(Math.random()>=ELDER.chance&&S.elder<ELDER.pity)return null;S.elder=0;return elderSpec(z)}
 function elderSpec(z,kind){let l=spawnOdds(z,{time:new Date(),cleared:S.cleared}).filter(x=>SP[x.id].s>1);if(!l.length)return null;
   const t=l.reduce((a,x)=>a+x.p,0),x=spDraw(l.map(y=>Object.assign({},y,{p:y.p/t}))),k=kind||pick(Object.keys(TRAITS));
-  return {elder:k,xpm:ELDER.xp,foes:[{sp:x.id,lv:Math.min(MAX_LV,Math.max(z.lv[1],x.lv[0])+ELDER.lv),edge:ELDER.edge,tr:TRAITS[k]}]}}
+  return {elder:k,xpm:ELDER.xp,foes:[{sp:x.id,lv:Math.min(MAX_LV,clamp(Math.max(1,...S.party.map(byId).filter(Boolean).map(c=>c.lv)),z.lv[0],z.lv[1])+ELDER.lv),edge:ELDER.edge,tr:TRAITS[k]}]}}
 /* its rare find, after a win: a line for the result screen */
 function elderWon(){const k=pickW(ELDER.loot);S.inv[k]=(S.inv[k]||0)+1;return `The old one left something behind for you: ${packThing(k).n}.`}
 /* ============ expeditions: Den creatures away in a region you have cleared ============ */
@@ -6366,7 +6369,7 @@ function tripSheet(id){let who=id||null,k='day',rid=null;const el=openSheet('<di
 const roadXp=(lv,n,mul=1)=>Math.round(foeXp(lv)*(ROAD.xp[0]+ROAD.xp[1]*n)*mul);
 const roadGuard=n=>n%ROAD.guard.every===0;
 /* the foes of step n (1 is the first) for a party whose strongest is level top. dare: a level bump. */
-function roadFoes(n,top,dare=0){const lv=clamp(Math.floor(top+ROAD.lv+ROAD.per*(n-1))+dare,2,MAX_LV),over=Math.max(0,top+ROAD.lv+ROAD.per*(n-1)+dare-MAX_LV),edge=1+ROAD.edge*(n-1)+over*.03,ks=grownAt(lv);
+function roadFoes(n,top,dare=0){const lv=clamp(Math.floor(top+ROAD.lv+ROAD.per*(n-1))+dare,2,MAX_LV),over=Math.max(0,top+ROAD.lv+ROAD.per*(n-1)+dare-MAX_LV),edge=1+ROAD.edge*(n-1)+over*.03+Math.max(0,n-ROAD.steep[0])*ROAD.steep[1],ks=grownAt(lv);
   const one=(e,l)=>({sp:pick(ks),lv:l,edge:+(edge*e).toFixed(3)});
   if(!roadGuard(n))return [one(1,lv)];
   const k=pick(Object.keys(TRAITS));return [one(.92,Math.max(2,lv-2)),Object.assign(one(ROAD.guard.edge,lv),{k})]}
@@ -6424,7 +6427,7 @@ function roadEnd(share){const o=roadPay(share),fell=share<1;checkMedals();
   let el=$('#bt');if(!el){el=document.createElement('div');el.id='bt';el.className='ov fight';el.innerHTML='<div class="bt"></div>';$('#layer').appendChild(el)}document.querySelectorAll('.ov.road').forEach(x=>x.remove());
   const cs=o.ids.map(byId).filter(Boolean),pc=c=>c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100,gk=Object.keys(o.gifts);if(!fell)SFX.win();
   resultScreen({z:REGIONS[0],phase:'night',lost:fell,title:fell?'The road wins':'Home before dawn',cast:cs.map(c=>draw(c.sp,c.worn?'dizzy':'happy')),hop:!fell,
-   body:`<p>${o.n?`<b>${o.n} step${o.n===1?'':'s'}</b>${o.first?', your longest walk yet':`. Your longest is ${S.roadBest}`}.`:'Not a single step. It happens to the road, too.'}${fell&&o.n?' The road kept half of what you had.':''}</p>
+   body:`<p>${o.n?`<b>${o.n} step${o.n===1?'':'s'}</b>${o.first?', your longest walk yet':`. Your longest is ${S.roadBest}`}.`:'Not a single step. It happens to the road, too.'}${fell&&o.n?' The road kept half of what you had.':''}${fell?' Your party is worn out: let them rest or heal them before the next fight.':''}</p>
     <div class="loot"><span><i class="glint"></i>+${o.gl}</span><span>+${o.xp} XP each</span></div>
     <div class="xrows">${cs.map(c=>{const w=o.was[c.id],up=c.lv>w.lv;return `<div class="xrow"><span class="nm">${esc(c.name)}</span><span class="${up?'lvup':'muted'}">Lv ${c.lv}${up?' ▲':''}</span><div class="bar xp"><i data-to="${pc(c)}" style="width:${up?0:w.pc}%"></i></div></div>`}).join('')}</div>
     ${gk.length?`<p>For walking further than ever before: <b>${andList(gk.map(k=>o.gifts[k]+' '+packThing(k).n+(o.gifts[k]>1?'s':'')))}</b>.</p>`:''}

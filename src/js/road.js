@@ -7,7 +7,7 @@
 const roadXp=(lv,n,mul=1)=>Math.round(foeXp(lv)*(ROAD.xp[0]+ROAD.xp[1]*n)*mul);
 const roadGuard=n=>n%ROAD.guard.every===0;
 /* the foes of step n (1 is the first) for a party whose strongest is level top. dare: a level bump. */
-function roadFoes(n,top,dare=0){const lv=clamp(Math.floor(top+ROAD.lv+ROAD.per*(n-1))+dare,2,MAX_LV),over=Math.max(0,top+ROAD.lv+ROAD.per*(n-1)+dare-MAX_LV),edge=1+ROAD.edge*(n-1)+over*.03,ks=grownAt(lv);
+function roadFoes(n,top,dare=0){const lv=clamp(Math.floor(top+ROAD.lv+ROAD.per*(n-1))+dare,2,MAX_LV),over=Math.max(0,top+ROAD.lv+ROAD.per*(n-1)+dare-MAX_LV),edge=1+ROAD.edge*(n-1)+over*.03+Math.max(0,n-ROAD.steep[0])*ROAD.steep[1],ks=grownAt(lv);
   const one=(e,l)=>({sp:pick(ks),lv:l,edge:+(edge*e).toFixed(3)});
   if(!roadGuard(n))return [one(1,lv)];
   const k=pick(Object.keys(TRAITS));return [one(.92,Math.max(2,lv-2)),Object.assign(one(ROAD.guard.edge,lv),{k})]}
@@ -65,7 +65,7 @@ function roadEnd(share){const o=roadPay(share),fell=share<1;checkMedals();
   let el=$('#bt');if(!el){el=document.createElement('div');el.id='bt';el.className='ov fight';el.innerHTML='<div class="bt"></div>';$('#layer').appendChild(el)}document.querySelectorAll('.ov.road').forEach(x=>x.remove());
   const cs=o.ids.map(byId).filter(Boolean),pc=c=>c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100,gk=Object.keys(o.gifts);if(!fell)SFX.win();
   resultScreen({z:REGIONS[0],phase:'night',lost:fell,title:fell?'The road wins':'Home before dawn',cast:cs.map(c=>draw(c.sp,c.worn?'dizzy':'happy')),hop:!fell,
-   body:`<p>${o.n?`<b>${o.n} step${o.n===1?'':'s'}</b>${o.first?', your longest walk yet':`. Your longest is ${S.roadBest}`}.`:'Not a single step. It happens to the road, too.'}${fell&&o.n?' The road kept half of what you had.':''}</p>
+   body:`<p>${o.n?`<b>${o.n} step${o.n===1?'':'s'}</b>${o.first?', your longest walk yet':`. Your longest is ${S.roadBest}`}.`:'Not a single step. It happens to the road, too.'}${fell&&o.n?' The road kept half of what you had.':''}${fell?' Your party is worn out: let them rest or heal them before the next fight.':''}</p>
     <div class="loot"><span><i class="glint"></i>+${o.gl}</span><span>+${o.xp} XP each</span></div>
     <div class="xrows">${cs.map(c=>{const w=o.was[c.id],up=c.lv>w.lv;return `<div class="xrow"><span class="nm">${esc(c.name)}</span><span class="${up?'lvup':'muted'}">Lv ${c.lv}${up?' ▲':''}</span><div class="bar xp"><i data-to="${pc(c)}" style="width:${up?0:w.pc}%"></i></div></div>`}).join('')}</div>
     ${gk.length?`<p>For walking further than ever before: <b>${andList(gk.map(k=>o.gifts[k]+' '+packThing(k).n+(o.gifts[k]>1?'s':'')))}</b>.</p>`:''}

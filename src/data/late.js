@@ -13,8 +13,9 @@ const TRAITS={
  weight:{n:'Slow and Certain',slow:.2,out:1.3,d:'It nearly always goes last, and hits hard enough not to mind.'}
 };
 /* ---- Elders ---- one in 1/chance wanders in region 7 and up, and never more than `pity` wanders apart. edge: HP, Attack and Defence.
+   Its level is your strongest's, kept inside the region's own range, plus lv.
    xp and gl: how many ordinary wins it is worth. loot: weights. They can't be coaxed. */
-const ELDER={from:7,chance:.1,pity:13,edge:1.2,lv:1,xp:5,gl:3,loot:{gilded:7,draught:18,tonic:45,wick:30}};
+const ELDER={from:7,chance:.1,pity:13,edge:1.15,lv:1,xp:5,gl:3,loot:{gilded:7,draught:18,tonic:45,wick:30}};
 const ELDER_SAY=['It looks you over, the way a door looks at weather.','It was old when I was young, and I was never young.','I would take my hat off, but I am using both hands to hold on to it.','Mind your manners. It has outlived better ones.'];
 /* ---- expeditions ---- len: hours away, and how many ordinary wins' XP that is worth. home: bonus in its school's own region.
    above: it learns from foes at most this many levels over its own. food: how many local foods it brings back. find: chance of a supply. */
@@ -40,8 +41,9 @@ const TRIP_FIND='It also had something in its mouth: {x}.';
    Fights in a row, each a step. No rest between them: HP carries over and nothing heals but what you pick up. After each step you choose one
    boost of three, then walk on or go home. Going home pays the whole pot, falling pays `fall` of it.
    lv: the first foe's level against your strongest, then up `per` a step. edge: foes' extra HP, Attack and Defence per step.
+   steep: after step 20, this much more edge every step, so no walk lasts for ever.
    guard: every nth step an old one waits, with a companion. xp:[a,b]: step n adds (a + b × n) wins of XP to the pot, for everyone who walked. */
-const ROAD={lv:-5,per:.7,edge:.012,guard:{every:5,edge:1.1,pot:2.2},xp:[.7,.07],gl:.8,fall:.5,items:3,cost:{belly:2,energy:3},
+const ROAD={lv:-9,per:.6,edge:.008,steep:[20,.03],guard:{every:5,edge:1.05,pot:2},xp:[.7,.06],gl:.8,fall:.5,items:3,cost:{belly:2,energy:3},
  gifts:{5:{tonic:1,wick:1},10:{gilded:1},15:{draught:2},20:{gilded:1},25:{draught:3},30:{gilded:2}}};
 /* The boosts. w: how often each is offered · max: how many times it can be taken · one: works at once instead of for the whole road.
    Fields the fight reads, one per copy: out, own, first, low (damage) · in (damage taken) · spd · drain (share of damage dealt that heals). */

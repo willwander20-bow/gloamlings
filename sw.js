@@ -1,7 +1,7 @@
 // Network-first with cache fallback: updates show up as soon as you are online,
 // and the game still opens with no signal. Bump CACHE when files change.
 <<<<<<< HEAD
-var CACHE = 'gloamlings-f7a2ba42';
+var CACHE = 'gloamlings-2639ea3d';
 =======
 var CACHE = 'gloamlings-5f64e2ca';
 >>>>>>> origin/next

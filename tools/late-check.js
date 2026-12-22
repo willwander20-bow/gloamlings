@@ -1,0 +1,49 @@
+#!/usr/bin/env node
+// Headless checks for Elders, expeditions and the Night Road: node tools/late-check.js. Exits 1 on any failure.
+// The rules are the game's own (src/js/traits.js, elders.js, trips.js, road.js). How hard and how long: tools/sim/late.js.
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const SRC = path.join(__dirname, '..', 'src'), man = JSON.parse(fs.readFileSync(path.join(SRC, 'manifest.json'), 'utf8'));
+const want = ['util', 'schools', 'rules', 'spawn', 'creature', 'evolution', 'status', 'stakes', 'traits', 'battle', 'food', 'elders', 'trips', 'road'].map(f => `js/${f}.js`).concat('js/screens/pack.js');
+const noop = () => {}, ctx = vm.createContext({ console, setTimeout: f => f(), clearTimeout: noop, window: { addEventListener: noop }, document: { querySelector: () => null, querySelectorAll: () => [], addEventListener: noop, createElement: () => ({ classList: { add: noop } }) }, SFX: new Proxy({}, { get: () => noop }), draw: () => '', TOASTS: [] });
+const G = vm.runInContext(`var S={};const save=()=>{},toast=m=>TOASTS.push(m),dayPhase=()=>'day',isNight=()=>false;
+${man.script.filter(f => f.startsWith('data/') || want.includes(f)).map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n')}
+checkMedals=()=>{};paintHud=()=>{};say=async()=>{};floatDmg=()=>{};
+;({REGIONS,REGION,SP,MV,ITEMS,FOOD,CHARMS,TRAITS,ELDER,ELDER_SAY,TRIP,TRIP_TALE,LATE,ROAD,BOONS,MAX_LV,SC_ORDER,lateOpen,traitMul,traitHit,traitRound,grownAt,elderWild,elderSpec,elderWon,
+ tripBlock,tripSend,tripEnd,tripBack,tripXp,tripsOut,canEvolve,roadNew,roadFoes,roadTake,roadOffer,roadStep,roadPay,roadSync,roadTraits,roadLeftOpen,roadGuard,newCreature,packThing,foeXp,setS:x=>{S=x}})`, ctx);
+const fails = [], ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails.push(m); };
+const regs = G.REGIONS.filter(r => r.sc), item = k => !!(G.ITEMS[k] || G.CHARMS[k] || G.FOOD[k]);
+const state = (n, lvs = [80, 80, 80, 80]) => { G.setS({ owned: {}, seen: {} }); const crea = lvs.map(lv => Object.assign(G.newCreature('sprig', lv), { hpf: 1, energy: 80, belly: 80 })); const s = { cleared: Object.fromEntries(regs.slice(0, n).map(r => [r.id, 1])), crea, party: crea.slice(0, 3).map(c => c.id), active: crea[0].id, inv: {}, glints: 100, seen: {}, owned: {}, stats: { wins: 0 }, streak: { n: 1 } }; G.setS(s); return s; };
+(async () => {
+  // data
+  ok(regs.every(r => (G.TRIP_TALE[r.id] || []).length >= 3 && G.TRIP_TALE[r.id].every(t => t.includes('{n}'))), 'every region has three expedition stories or more, naming the creature');
+  ok([...Object.keys(G.ELDER.loot), ...Object.keys(G.TRIP.loot), ...Object.values(G.ROAD.gifts).flatMap(Object.keys)].every(item), 'every reward is a real item');
+  ok(Object.values(G.TRAITS).every(t => t.n && t.d && (t.go || t.slow)), 'every trait says what it does');
+  state(5); ok(!G.lateOpen(), 'five Wardens: closed'); state(6); ok(G.lateOpen(), 'six Wardens: open');
+  // traits
+  const b = o => Object.assign({ hp: 100, maxHp: 100, sc: 'wild', st: { atk: 0, def: 0 }, name: 'x', sts: [] }, o), m = { sc: 'wild' };
+  ok(G.traitMul(b(), b(), m, 'k') === 1, 'no traits: damage is unchanged');
+  { const a = b(), d = b({ tr: G.TRAITS.memory }); const one = G.traitMul(a, d, m, 'k'); G.traitHit(a, d, 'k', 5); ok(one === 1 && G.traitMul(a, d, m, 'k') === .5 && G.traitMul(a, d, m, 'j') === 1, 'Long Memory halves only a repeated move'); }
+  { const d = b({ tr: G.TRAITS.scars, hp: 50 }); await G.traitRound(d); const s1 = d.st.atk; await G.traitRound(d); ok(s1 === 2 && d.st.atk === 2, 'Old Scars: Attack jumps once'); }
+  { const d = b({ tr: G.TRAITS.hide }), g = []; for (let i = 0; i < 6; i++) { d.guard = false; await G.traitRound(d); g.push(d.guard ? 1 : 0); } ok(g.join('') === '001001', 'Stone Hide braces every third round'); }
+  { const d = b({ tr: G.TRAITS.breath, hp: 95 }); for (let i = 0; i < 3; i++) await G.traitRound(d); ok(d.hp === 100, 'Deep Breath never heals past full'); }
+  // Elders
+  { const s = state(6); let z = regs[5], seen = 0; for (let i = 0; i < 60; i++) if (G.elderWild(z)) seen++; ok(!seen, 'no Elders in region 6'); z = regs[6]; let gap = 0, worst = 0, n = 0; for (let i = 0; i < 400; i++) { gap++; const e = G.elderWild(z); if (e) { n++; worst = Math.max(worst, gap); gap = 0; const f = e.foes[0]; if (f.lv < z.lv[0] || f.lv > z.lv[1] + G.ELDER.lv || G.SP[f.sp].legend || !G.TRAITS[e.elder]) fails.push('bad Elder ' + JSON.stringify(e)); } }
+    ok(n > 20 && worst <= G.ELDER.pity, `Elders in region 7: ${n} in 400 wanders, never more than ${worst} apart`); const before = JSON.stringify(s.inv); G.elderWon(); ok(JSON.stringify(s.inv) !== before, 'an Elder always leaves something'); }
+  // expeditions
+  { const s = state(7), [a, , , d] = s.crea; ok(!!G.tripBlock(a) && !G.tripBlock(d), 'party stays, the Den can go'); ok(!G.tripSend(d, regs[8].id, 'day'), 'not to a region still held'); ok(G.tripSend(d, regs[6].id, 'far') && !G.tripBack(d) && !!G.tripBlock(d), 'sets out, and is not back yet');
+    ok(!G.canEvolve(d), 'cannot evolve while away'); d.trip.end = Date.now() - 1; const x = [d.lv, d.xp].join(), o = G.tripEnd(d); ok(!d.trip && [d.lv, d.xp].join() !== x && Object.values(o.got).reduce((p, q) => p + q, 0) >= G.TRIP.len.far.food && s.glints > 100 && !/\{/.test(o.tale), 'comes back with XP, food, glints and a story');
+    ok(G.tripXp({ sp: 'sprig', lv: 80 }, G.REGION.reed, 'day') < G.tripXp({ sp: 'sprig', lv: 80 }, G.REGION.lullmere, 'day'), 'a region it has outgrown teaches less');
+    const t = state(7, [80, 80, 80, 80, 80, 80, 80, 80]); ok(t.crea.slice(3).map(c => G.tripSend(c, 'reed', 'short')).join() === 'true,true,true,false,false' && G.tripsOut().length === 3, 'three at most'); }
+  // the Night Road
+  { let bad = 0; for (const top of [40, 73, 110, 155]) for (let n = 1; n <= 40; n++) { const f = G.roadFoes(n, top); if (f.length !== (G.roadGuard(n) ? 2 : 1) || f.some(x => !G.SP[x.sp] || G.SP[x.sp].legend || x.lv < 2 || x.lv > G.MAX_LV)) bad++; } ok(!bad, 'foes are real, in range, and two at every guardian step'); }
+  { const s = state(6), R = s.road = G.roadNew(s.crea.slice(0, 3)); ok(R.offer.length === 3 && new Set(R.offer).size === 3 && !R.offer.some(k => ['ember', 'broth', 'purse', 'coin'].includes(k)), 'three different boosts, none of them useless');
+    const id = R.ids[0]; G.roadTake(R, 'whet'); G.roadTake(R, 'whet'); ok(Math.abs(G.roadTraits(R.b).out - 1.24) < 1e-9 && R.offer === null, 'boosts add up'); G.roadTake(R, 'fire');
+    G.roadStep(R, R.next, { [id]: .5, [R.ids[1]]: 0 }); ok(R.n === 1 && R.pot.xp > 0 && Math.abs(R.hp[id] - .56) < 1e-9 && R.hp[R.ids[1]] === 0, 'a step fills the pot; the fire warms only those standing'); G.roadTake(R, 'ember'); ok(R.hp[R.ids[1]] === .4, 'Kept Ember brings one back'); G.roadTake(R, 'dare'); ok(R.dare, 'the dare is on');
+    s.crea[0].hpf = 1; s.party = [s.crea[3].id]; G.roadSync(); ok(Math.abs(s.crea[0].hpf - R.hp[id]) < 1e-9 && s.party.length === 3, 'closing the game rests nobody and changes no party');
+    R.n = 10; const pot = R.pot.xp, g = s.glints, o = G.roadPay(1); ok(o.xp === pot && s.glints === g + R.pot.gl && !s.road && s.roadBest === 10 && s.inv.gilded === 1 && s.inv.tonic === 1, 'going home pays the whole pot and the first-time gifts');
+    s.road = G.roadNew(s.crea.slice(0, 3)); s.road.n = 10; s.road.pot = { xp: 1000, gl: 50 }; G.roadLeftOpen(); ok(!s.road && s.inv.gilded === 1 && s.crea.slice(0, 3).every(c => c.worn) && s.glints === g + R.pot.gl + 25, 'closing mid-fight counts as a fall: half the pot, no second gift');
+    s.road = { ids: ['gone'], n: 3 }; ok(!G.roadSync() && !s.road, 'a damaged walk is dropped, not loaded'); }
+  { const long = G.roadFoes(60, 100)[0].edge; ok(long > 2, 'no walk lasts for ever'); }
+  console.log(fails.length ? `${fails.length} late game checks FAILED: ${fails.join('; ')}` : 'all late game checks passed'); process.exit(fails.length ? 1 : 0);
+})();

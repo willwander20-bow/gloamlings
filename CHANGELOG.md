@@ -26,6 +26,11 @@ Not released yet. The biggest update so far: nearly everything has been rebuilt 
 - Healing items you can use in or out of a fight, and Silas will patch up your party.
 - A rare Gilded Charm for clearing a region the first time.
 
+**From the seventh region on**
+- Elders: huge old wild Gloamlings, each with a trick of its own. Worth five ordinary wins, and they always leave something behind.
+- The Night Road: one fight after another, with a boost to choose after each. Go home with your winnings, or risk them for more.
+- Expeditions: send Gloamlings resting in the Den to a region you have cleared. They come back hours later with XP, food and a story.
+
 **Looking after them**
 - A party on the Home screen, with everyone else resting in the Den.
 - New foods, and each species has a favourite, some it dislikes and one that disagrees with it. You find out by feeding.
