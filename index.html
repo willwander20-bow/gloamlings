@@ -2880,7 +2880,7 @@ function renderGuide(m){guideCSS();guideSync();const fl=GUIDE_FILTERS[GD.sec]||[
 function guidePaint(){const b=$('#gbody');if(!b)return;
   b.innerHTML=({creatures:gCreatures,schools:gSchools,regions:gRegions,foods:gFoods,moves:gMoves,games:gGames,howto:gHowto,medals:gMedals})[GD.sec]()}
 function guideClick(e){const t=e.target.closest('[data-gx]');if(!t)return;const [k,id]=t.dataset.gx.split(':');
-  ({sp:gSpecies,hint:gHint,web:showSchools,rg:gRegion,food:gFood,page:guideHelp,story:()=>playIntro()})[k](id)}
+  ({sp:gSpecies,hint:gHint,web:showSchools,rg:gRegion,food:gFood,page:guideHelp,story:()=>storyIntro()})[k](id)}
 const gHit=(...s)=>{const q=GD.q.trim().toLowerCase();return !q||s.some(x=>String(x||'').toLowerCase().includes(q))};
 const gEmpty=t=>`<p class="muted gempty">${t}</p>`;
 const gRegionN=id=>(REGIONS.find(r=>r.id===id)||{n:id}).n;
@@ -4740,7 +4740,7 @@ function introCSS(){if($('#incss'))return;const s=document.createElement('style'
 @keyframes inO{from{opacity:1}to{opacity:0}}@keyframes inG{from{transform:translateY(-170px)}}@keyframes inW{to{opacity:.45}}`;document.head.appendChild(s)}
 
 /* done() runs once, after the last screen or on Skip */
-function playIntro(done){introCSS();const back=document.activeElement,el=document.createElement('div');el.id='intro';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','The story so far');$('#layer').appendChild(el);let i=0;
+function storyIntro(done){introCSS();const back=document.activeElement,el=document.createElement('div');el.id='intro';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','The story so far');$('#layer').appendChild(el);let i=0;
   /* phone Back: one screen back, and out of a replay from its first screen */
   el.close=()=>{if(i)show(i-1);else if(!done)end()};
   const end=()=>{if(!el.isConnected)return;document.removeEventListener('keydown',key,true);el.remove();if(done)done();else if(back&&back.focus)back.focus()};
@@ -4833,7 +4833,7 @@ function boot(){
   $('#setBtn').onclick=()=>{ac();SFX.tap();guideSettings()};
   $('#view').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a){ac();({feed:feedSheet,play:playGame,rest:toggleRest,evolve,claim:claimErrand})[a.dataset.a]();return}if(e.target.closest('#pet'))petIt();if(e.target.closest('#rename'))renameDlg(S.active)});
   refreshHeader();buildTabs();
-  if(!S.onboard||!S.crea.length){S.onboard=false;$('#tabs').style.display='none';playIntro(onboard);const o=setInterval(()=>{if(S.onboard){clearInterval(o);$('#tabs').style.display='';}},400)}
+  if(!S.onboard||!S.crea.length){S.onboard=false;$('#tabs').style.display='none';storyIntro(onboard);const o=setInterval(()=>{if(S.onboard){clearInterval(o);$('#tabs').style.display='';}},400)}
   else{catchUp();start()}
   setInterval(()=>{if(!S||!S.onboard||B)return;const now=Date.now(),dt=(now-S.last)/3.6e6;for(const c of S.crea)tick(c,dt,c.id===S.active);S.last=now;for(const g of S.eggs||[])if(!g.ping&&g.at<=now){g.ping=true;toast('An egg in your Den is ready to hatch.',1)}put();paintHome();paintEggs();buildTabs()},20000);
   setInterval(()=>{if(view==='home'&&S&&S.onboard&&!B){const c=act();if(c&&c.sleeping)paintMeters(c)}},1000);

@@ -90,7 +90,7 @@ function introCSS(){if($('#incss'))return;const s=document.createElement('style'
 @keyframes inO{from{opacity:1}to{opacity:0}}@keyframes inG{from{transform:translateY(-170px)}}@keyframes inW{to{opacity:.45}}`;document.head.appendChild(s)}
 
 /* done() runs once, after the last screen or on Skip */
-function playIntro(done){introCSS();const back=document.activeElement,el=document.createElement('div');el.id='intro';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','The story so far');$('#layer').appendChild(el);let i=0;
+function storyIntro(done){introCSS();const back=document.activeElement,el=document.createElement('div');el.id='intro';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','The story so far');$('#layer').appendChild(el);let i=0;
   /* phone Back: one screen back, and out of a replay from its first screen */
   el.close=()=>{if(i)show(i-1);else if(!done)end()};
   const end=()=>{if(!el.isConnected)return;document.removeEventListener('keydown',key,true);el.remove();if(done)done();else if(back&&back.focus)back.focus()};
