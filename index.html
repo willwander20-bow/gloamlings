@@ -282,7 +282,7 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .stat4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
 .stat4 div{background:var(--panel2);border-radius:12px;padding:8px 4px}
 .stat4 b{display:block;font-size:18px;font-variant-numeric:tabular-nums;font-weight:700}
-.log:has(+#bmenu.idle)::after{content:"Tap to hurry";margin-left:auto;padding-left:12px;flex:none;font-size:12.5px;font-weight:600;color:var(--muted)}
+.log:has(+#bmenu.idle)::after{content:"Tap for next";margin-left:auto;padding-left:12px;flex:none;font-size:12.5px;font-weight:600;color:var(--muted)}
 /* drawn icons: js/icons.js. They scale with the text around them. */
 .gi{width:1.3em;height:1.3em;vertical-align:-.3em;flex:none;overflow:visible}.ic>.gi{width:30px;height:30px}.pi>.gi{width:1.2em;height:1.2em}.stc .gi{width:13px;height:13px;vertical-align:-3px}.medal .m .gi{width:24px;height:24px}
 .stat4 span{font-size:12px;color:var(--muted);}
@@ -410,6 +410,11 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 @media (max-width:379px){header.top h1{font-size:20px}#packBtn{font-size:0;gap:0}}
 .ov.rays{--ray:#f0b43a;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--ray) 34%,var(--bg)) 0,var(--bg) 68%)}
 .rays h2{font-size:28px}
+
+.kcard{margin-top:12px}.kcard svg{width:44px;height:58px;flex:none;border-radius:10px;background:#0f2342}
+.kchart{border-radius:18px;overflow:hidden;background:linear-gradient(#050b1e,#16305a)}.kchart svg{display:block;width:100%;height:min(52vh,420px)}
+#ffoe.bolt{transition:transform .6s cubic-bezier(.5,0,.9,.4),opacity .6s;transform:translate(130%,-20%) scale(.7);opacity:0}
+.kcard svg path{stroke-width:6;opacity:.8}
 </style></head><body>
 
 <div id="app">
@@ -1346,7 +1351,7 @@ const REGIONS=[
  {id:'veilwood',n:'Veilwood',sc:'shadow',ord:11,locked:false,play:true,nb:['candlecoast','nullreach'],lv:[136,150],subLv:[139,142,144,147],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['penumbit','mimmock'],night:['gloamlet','furtivore'],d:'You were followed in. You will be followed out.',bg:['#9298b8','#4f5572'],market:[],map:null,kingdoms:[],landmarks:[]},
  {id:'sealed',n:'The Sealed Reach',sc:null,ord:null,locked:true,nb:['ridge'],lv:[151,155],subLv:[],legend:{add:4,min:22},mix:null,extra:[],ban:[],
-  day:[],night:[],d:'A cloud plateau above Stormcrown where the legendaries roost. Nobody has a map of it. That is the point.',bg:['#c8d0e0','#5a6478'],market:[],map:null,kingdoms:[],landmarks:[]}
+  day:[],night:[],d:'The mountaintop above Stormcrown, up in the clouds, where the legendaries roost. Nobody has a map of it. That is the point.',bg:['#c8d0e0','#5a6478'],market:[],map:null,kingdoms:[],landmarks:[]}
 ];
 const REGION=Object.fromEntries(REGIONS.map(r=>[r.id,r]));
 /* The playable regions: those with play:true above. Spawn, bosses and the map all work without sp or boss, so a boss batch
@@ -1363,7 +1368,8 @@ const regionMix=r=>r.mix||SPAWN_MIX;
 /* ============ bosses: data root ============ */
 /* One file per region (src/data/bosses/<region id>.js) fills BOSSES.<id> = {boss, subs}. The boss batches
    (C9 to C12) each edit only their own regions' files. A character:
-     {n, title, rank, portrait:{seed, parts}, team:[[species, level], ...], glints, line}
+     {n, title, rank, portrait:{seed, parts}, team:[[species, level], ...], glints, line, lore}
+   line shows on the challenge screen; lore is their short background, read by the guide book. Their scenes: data/story-scenes.js.
    edge (optional, default 1): a trained team. Its creatures' HP, Attack and Defence are multiplied by it, and the
    challenge screen says so. The D1 number pass uses it where a school is too thin to build a harder team.
    Empty fields fall back in src/js/bosses.js: no name or seed gives a placeholder, an empty team is built
@@ -1376,12 +1382,14 @@ BOSSES.reed={
  boss:{n:'Old Mudge',title:'Elder of the Shallows',rank:'Boss of Reedbank',
   portrait:{seed:'old-mudge',parts:{age:'old',face:'round',hair:'bald',beard:'full',hairCol:'#d6d2ca',head:'hat',cloth:'coat',clothCol:'school',mood:'wry',mark1:'freckles',mark2:'none'}},
   team:[['sprig',10],['capling',9],['pipsprout',8]],glints:70,
-  line:'Sit down a minute. The reeds have been watching you, and so have I. Let us see what you have grown.'},
+  line:'Sit down a minute. The reeds have been watching you, and so have I. Let us see what you have grown.',
+  lore:'Was asked to mind the shallows for an afternoon. Nobody came back to say the afternoon was over, and the frogs have started bringing problems.'},
  subs:[
   {n:'Pell Rushwick',title:'Keeper of the Low Ferry',rank:'Sub-boss',
    portrait:{seed:'pell-rushwick',parts:{age:'young',hair:'ponytail',beard:'none',cloth:'vest',head:'band',mood:'smirk',mark1:'paint'}},
    team:[['zipwing',6],['shellby',5]],glints:34,
-   line:'The ferry is free. Getting off it costs a fight. Old Mudge says that is how you learn to swim.'}
+   line:'The ferry is free. Getting off it costs a fight. Old Mudge says that is how you learn to swim.',
+   lore:'Inherited the ferry, the rope and one rule about fares. Has never learned to swim and considers this private.'}
  ]
 };
 /* Cinder Flats (Ancestral, Lv 11-20). Boss and sub-boss written in the regions 1 to 3 batch (C9).
@@ -1394,12 +1402,14 @@ BOSSES.cinder={
  boss:{n:'Warden Kessel',title:'Keeper of the Long Hearth',rank:'Boss of Cinder Flats',
   portrait:{seed:'warden-kessel',parts:{age:'prime',face:'square',hair:'crop',beard:'braided',cloth:'armour',clothCol:'school',head:'band',mood:'stern',mark1:'scar',mark2:'none'}},
   team:[['smolt',20],['whittlin',20]],edge:1.15,glints:140,gift:'backlink',
-  line:'Every name on these stones was somebody\'s. Earn yours, and I will hand you something that remembers.'},
+  line:'Every name on these stones was somebody\'s. Earn yours, and I will hand you something that remembers.',
+  lore:'Knows every name on the Long Hearth and says them all at midwinter. It takes until morning. Nobody has ever left early.'},
  subs:[
   {n:'Hollis Vey',title:'Kiln-Tender of the Flats',rank:'Sub-boss',
    portrait:{seed:'hollis-vey',parts:{age:'prime',hair:'sidepart',beard:'stubble',cloth:'wrap',head:'none',mood:'calm',mark1:'paint',mark2:'none'}},
    team:[['smolt',16],['zapbean',15]],glints:74,
-   line:'Mind the ground, it is warm. Mind me more. The Warden only sees those who get past the kilns.'}
+   line:'Mind the ground, it is warm. Mind me more. The Warden only sees those who get past the kilns.',
+   lore:'Keeps the kilns lit for the Warden. Comes from a family that has always been trusted with fire and never with matches.'}
  ]
 };
 /* Gloam Marsh (Hollow, Lv 21-32). Boss and sub-bosses written in the regions 1 to 3 batch (C9).
@@ -1409,16 +1419,19 @@ BOSSES.gloam={
  boss:{n:'The Lantern Widow',title:'She Who Keeps the Lights',rank:'Boss of Gloam Marsh',
   portrait:{seed:'lantern-widow',parts:{age:'old',face:'long',hair:'long',hairCol:'#d6d2ca',beard:'none',cloth:'mantle',clothCol:'school',head:'hood',mood:'calm',mark1:'none',mark2:'none'}},
   team:[['gutterglim',32],['shivlet',31],['drip',30]],glints:240,
-  line:'Every light on this marsh is someone I am waiting for. You are not one of them. Not yet.'},
+  line:'Every light on this marsh is someone I am waiting for. You are not one of them. Not yet.',
+  lore:'Lights one lantern for each person the marsh has not given back. Will not say how many there are, but buys oil in barrels.'},
  subs:[
   {n:'Wren Halloway',title:'Lamplighter of the Causeway',rank:'Sub-boss',
    portrait:{seed:'wren-halloway',parts:{age:'young',hair:'bob',beard:'none',cloth:'cloak',head:'none',mood:'weary',mark1:'freckles',mark2:'none'}},
    team:[['gloamlet',25],['drip',24]],glints:110,
-   line:'Somebody has to walk the lanterns out past the causeway. Tonight that is me, and you are in the way.'},
+   line:'Somebody has to walk the lanterns out past the causeway. Tonight that is me, and you are in the way.',
+   lore:'Walks the lanterns out at dusk and counts them home at dawn. The numbers have not always matched.'},
   {n:'Brother Sallow',title:'Bellkeeper of the Sunken Chapel',rank:'Sub-boss',
    portrait:{seed:'brother-sallow',parts:{age:'old',hair:'buzz',beard:'none',cloth:'robe',head:'hood',mood:'fierce',mark1:'rune',mark2:'none'}},
    team:[['zipwing',28],['smolt',27],['gloamlet',26]],glints:122,
-   line:'The bell rings under the water every night. I am the one who answers it. She will not see you until I say so.'}
+   line:'The bell rings under the water every night. I am the one who answers it. She will not see you until I say so.',
+   lore:'The last monk of a chapel that sank politely, one step a year. Still holds services. Attendance is damp but steady.'}
  ]
 };
 /* Stormcrown Ridge (Chaos, Lv 33-45). Regions 4 to 6 batch (C10).
@@ -1428,14 +1441,17 @@ BOSSES.gloam={
 BOSSES.ridge={
  boss:{n:'Thane Orrin',title:'Thane of Stormcrown',rank:'Region boss',portrait:{seed:'orrin-thane',parts:{age:'old',hair:'long',hairCol:'#d6d2ca',beard:'braided',cloth:'mantle',head:'circlet',mark1:'scar',mood:'fierce'}},
   team:[['voltmoth',45],['cinderbun',44],['zapbean',43]],edge:1.25,glints:500,
-  line:'The weather up here doesn\'t take turns. I\'ve always admired that about it.'},
+  line:'The weather up here doesn\'t take turns. I\'ve always admired that about it.',
+  lore:'Won the title in an argument with a thunderstorm. Both sides claim it, and they meet yearly to discuss it.'},
  subs:[
   {n:'Kestrel Vane',title:'Keeper of the Lightning Rod',rank:'Sub-boss',portrait:{seed:'kestrel-vane',parts:{age:'young',hair:'swept',hairCol:'frost',beard:'none',cloth:'coat',head:'none',mark1:'paint',mark2:'earring',mood:'smirk'}},
    team:[['voltmoth',37],['cinderfox',36],['zipwing',35]],glints:158,
-   line:'I stand on the highest rock in every storm. On purpose. Ask me why after.'},
+   line:'I stand on the highest rock in every storm. On purpose. Ask me why after.',
+   lore:'Has been struck by lightning eleven times and describes nine of them as useful.'},
   {n:'Brannoch Hale',title:'Avalanche Warden',rank:'Sub-boss',portrait:{seed:'brannoch-hale',parts:{age:'prime',hair:'crop',hairCol:'#3a2618',beard:'full',cloth:'armour',head:'hood',mark1:'none',mark2:'none',mood:'stern'}},
    team:[['cinderfox',41],['murkowl',40],['zipwing',39]],glints:174,
-   line:'Every rock on this ridge is waiting for a reason to fall. Don\'t be the reason.'}
+   line:'Every rock on this ridge is waiting for a reason to fall. Don\'t be the reason.',
+   lore:'Speaks softly for a living. Once sneezed in spring, and there is a valley named after it.'}
  ]
 };
 /* Tallyholm (Order, Lv 46-58). Regions 4 to 6 batch (C10). The boss fields Order only; sub-bosses draw from
@@ -1444,14 +1460,17 @@ BOSSES.ridge={
 BOSSES.tallyholm={
  boss:{n:'Provost Mirela Strand',title:'The Measured Hand',rank:'Region boss',portrait:{seed:'mirela-strand',parts:{age:'prime',hair:'bun',hairCol:'#1b1512',beard:'none',cloth:'robe',head:'circlet',mark1:'specs',mark2:'none',mood:'calm'}},
   team:[['mainspring',58],['tallywall',57],['murkowl',56]],edge:1.08,glints:640,
-  line:'Everything in Tallyholm has its place. I have been looking for yours. It is outside.'},
+  line:'Everything in Tallyholm has its place. I have been looking for yours. It is outside.',
+  lore:'Measured Tallyholm once, found it a hand’s width too long, and had it corrected.'},
  subs:[
   {n:'Clerk Imbry Fosse',title:'Keeper of the Queue',rank:'Sub-boss',portrait:{seed:'imbry-fosse',parts:{age:'old',hair:'sidepart',beard:'moustache',cloth:'vest',head:'none',mark1:'monocle',mark2:'none',mood:'weary'}},
    team:[['tallywall',50],['gloamgem',49],['voltmoth',48]],glints:210,
-   line:'Take a number. Yours is four thousand one hundred and twelve. We are serving six.'},
+   line:'Take a number. Yours is four thousand one hundred and twelve. We are serving six.',
+   lore:'Started the queue to find out what people were waiting for. It turned out to be the queue.'},
   {n:'Odile Marchbank',title:'Clockwright of the Third Bell',rank:'Sub-boss',portrait:{seed:'odile-marchbank',parts:{age:'prime',hair:'ponytail',hairCol:'#9c4a24',beard:'none',cloth:'wrap',head:'band',mark1:'freckles',mark2:'none',mood:'wry'}},
    team:[['mainspring',54],['barrowroot',53],['signet',52]],glints:226,
-   line:'You are eleven seconds late. I can prove it, and I will.'}
+   line:'You are eleven seconds late. I can prove it, and I will.',
+   lore:'Built the Third Bell because the first two disagreed. Now all three do, but by a known amount.'}
  ]
 };
 /* The Inkfells (Rune, Lv 59-72). Regions 4 to 6 batch (C10). The boss fields Rune only, never Backlink (that stays
@@ -1461,17 +1480,21 @@ BOSSES.tallyholm={
 BOSSES.inkfells={
  boss:{n:'Archivist Ysolde Thorne',title:'Keeper of the Written Hills',rank:'Region boss',portrait:{seed:'ysolde-thorne',parts:{age:'old',hair:'long',hairCol:'ink',beard:'none',cloth:'stole',head:'hood',mark1:'rune',mark2:'none',mood:'smirk'}},
   team:[['signet',72],['marginalia',71],['marginalia',70]],edge:1.08,glints:790,
-  line:'Every stone here was carved by someone who lost to me. There is a blank one with your name pencilled in.'},
+  line:'Every stone here was carved by someone who lost to me. There is a blank one with your name pencilled in.',
+  lore:'Reads the hills in order, one a day, and is on her third time through. The endings have started to change.'},
  subs:[
   {n:'Wren Ashlock',title:'Taker of Rubbings',rank:'Sub-boss',portrait:{seed:'wren-ashlock',parts:{age:'young',hair:'curly',hairCol:'#5c3b22',beard:'none',cloth:'coat',head:'hat',mark1:'freckles',mark2:'none',mood:'smirk'}},
    team:[['marginalia',62],['voltmoth',61],['murkowl',60]],glints:258,
-   line:'Hold still. I\'m copying the rude bits first, then you.'},
+   line:'Hold still. I\'m copying the rude bits first, then you.',
+   lore:'Collects rubbings of every rude stone in the fells for a book that no printer has agreed to print.'},
   {n:'Brother Cadmus Vell',title:'Monk of the Margins',rank:'Sub-boss',portrait:{seed:'cadmus-vell',parts:{age:'prime',hair:'bald',beard:'goatee',cloth:'robe',head:'none',mark1:'paint',mark2:'none',mood:'calm'}},
    team:[['signet',66],['tallywall',65],['voltmoth',64]],glints:274,
-   line:'I have annotated your whole party. It is mostly question marks.'},
+   line:'I have annotated your whole party. It is mostly question marks.',
+   lore:'Took a vow of silence and has been working around it in the margins ever since.'},
   {n:'Sabine Overleaf',title:'Bearer of the Unbroken Seal',rank:'Sub-boss',portrait:{seed:'sabine-overleaf',parts:{age:'prime',hair:'braid',hairCol:'plum',beard:'none',cloth:'cloak',head:'circlet',mark1:'chinmark',mark2:'earring',mood:'stern'}},
    team:[['marginalia',69],['tallywall',68],['signet',67]],glints:286,
-   line:'My seal has never been broken. I am told yours has a hinge.'}
+   line:'My seal has never been broken. I am told yours has a hinge.',
+   lore:'Carries a sealed letter she has never opened. It is addressed to her.'}
  ]
 };
 /* Lullmere (Dream, Lv 73-88). Regions 7 to 9 batch (C11). A lake that is never quite where you left it.
@@ -1481,20 +1504,24 @@ BOSSES.lullmere={
  boss:{n:'Mother Lull',title:'Keeper of the Wandering Lake',rank:'Warden of Lullmere',
   portrait:{seed:7088,parts:{age:'old',head:'hood',cloth:'robe',clothCol:'school',mood:'calm',eyes:'hooded',skin:'dusk',hairCol:'#d6d2ca',hair:'long',beard:'none',mark1:'paint',mark2:'none'}},
   team:[['mirajack',88],['nodwool',87],['gloamgem',86]],edge:1.05,glints:970,
-  line:'The lake has moved again. It does that when someone is about to lose. Shall we find out who?'},
+  line:'The lake has moved again. It does that when someone is about to lose. Shall we find out who?',
+  lore:'Sang the lake to sleep once and has been responsible for it ever since. It wanders when she does not finish the verse.'},
  subs:[
   {n:'Ferryman Odo',title:'Rows to wherever the shore went',rank:'Ferrywarden',
    portrait:{seed:7077,parts:{age:'prime',cloth:'coat',head:'hat',mood:'weary',beard:'full',mark1:'none',mark2:'earring'}},
    team:[['mainspring',77],['gloamgem',76],['nodwool',75]],glints:320,
-   line:'The ferry runs on time. The lake does not. One of us is going to have to give.'},
+   line:'The ferry runs on time. The lake does not. One of us is going to have to give.',
+   lore:'Keeps to a timetable on a lake that will not. Arrives exactly on time at places that have left.'},
   {n:'Wendle Nodd',title:'Counts the sheep so you do not have to',rank:'Night Tallier',
    portrait:{seed:7081,parts:{age:'young',cloth:'wrap',head:'none',mood:'smirk',eyes:'round',mark1:'freckles',mark2:'specs',beard:'none'}},
    team:[['nodwool',81],['tallywall',80],['mirajack',79]],glints:335,
-   line:'Four hundred and twelve. Four hundred and thirteen. You, I suppose, are four hundred and fourteen.'},
+   line:'Four hundred and twelve. Four hundred and thirteen. You, I suppose, are four hundred and fourteen.',
+   lore:'Counts sheep for people who are too busy to. Has not slept since taking the job, and finds this funny on the whole.'},
   {n:'Ysolde Dozing',title:'Undefeated, and mostly asleep',rank:'Sleepwalker',
    portrait:{seed:7084,parts:{age:'prime',cloth:'stole',head:'band',mood:'weary',eyes:'hooded',hair:'wavy',hairCol:'plum',beard:'none',mark1:'none',mark2:'none'}},
    team:[['mirajack',84],['gloamgem',83],['lacuna',82]],glints:345,
-   line:'Mm? No, carry on. I fight better like this. Nobody has worked out why.'}
+   line:'Mm? No, carry on. I fight better like this. Nobody has worked out why.',
+   lore:'Entered a tournament by accident, asleep, and won it. Has been afraid to wake up in case it stops working.'}
  ]
 };
 /* Heartmoor (Blood, Lv 89-104). Regions 7 to 9 batch (C11). The ground has a pulse.
@@ -1503,20 +1530,24 @@ BOSSES.heartmoor={
  boss:{n:'The Red Abbess',title:'Has counted every heartbeat on the moor',rank:'Warden of Heartmoor',
   portrait:{seed:8104,parts:{age:'old',head:'hood',cloth:'robe',clothCol:'school',mood:'stern',eyes:'narrow',brows:'heavy',beard:'none',mark1:'rune',mark2:'none',trim:'#c9a14a'}},
   team:[['sailfang',104],['thrummox',103],['tithewing',102]],glints:1145,
-  line:'Every heart on this moor keeps time with mine. Yours is running a little fast.'},
+  line:'Every heart on this moor keeps time with mine. Yours is running a little fast.',
+  lore:'Put a hand to the ground as a novice and felt it answer. Has not entirely taken the hand away.'},
  subs:[
   {n:'Reeve Brann',title:'Takes one tenth, and the receipt',rank:'Tithe-Reeve',
    portrait:{seed:8093,parts:{age:'prime',cloth:'vest',head:'none',mood:'smirk',beard:'moustache',mark1:'monocle',mark2:'none',hair:'sidepart'}},
    team:[['tithewing',93],['gulfmaw',92],['gloamgem',91]],glints:380,
-   line:'Nothing personal. One tenth of everything, payable now. Your creatures count as everything.'},
+   line:'Nothing personal. One tenth of everything, payable now. Your creatures count as everything.',
+   lore:'Collects one tenth of everything and passes on nine tenths of that. The arithmetic gets thin towards the end.'},
   {n:'Old Hesketh',title:'Keeps time with the moor',rank:'Pulse-Keeper',
    portrait:{seed:8097,parts:{age:'old',cloth:'cloak',head:'band',mood:'calm',beard:'braided',mark1:'paint',mark2:'none',hair:'locs'}},
    team:[['thrummox',97],['nodwool',96],['lacuna',95]],glints:400,
-   line:'Hear that? Boom, boom. The moor and I have kept this beat for forty years. Try to keep up.'},
+   line:'Hear that? Boom, boom. The moor and I have kept this beat for forty years. Try to keep up.',
+   lore:'Drums with the moor at dawn and dusk. Missed a beat once, years ago, and so did the moor.'},
   {n:'Corvina Vell',title:'Signs in red and reads the small print aloud',rank:'Oathbinder',
    portrait:{seed:8100,parts:{age:'prime',cloth:'mantle',head:'circlet',mood:'wry',eyes:'almond',beard:'none',mark1:'chinmark',mark2:'earring',hair:'braid',hairCol:'#1b1512'}},
    team:[['sailfang',100],['erasure',99],['ichorn',98]],glints:410,
-   line:'Clause four: the loser carries the winner home. I would read clause five before you agree.'}
+   line:'Clause four: the loser carries the winner home. I would read clause five before you agree.',
+   lore:'Writes the oaths that other people swear. Has never signed one and will not be drawn on why.'}
  ]
 };
 /* The Nullreach (Void, Lv 105-120). Regions 7 to 9 batch (C11). Nothing for miles, and it is listening.
@@ -1526,24 +1557,29 @@ BOSSES.nullreach={
  boss:{n:'Margrave Null',title:'Rules a great deal of nothing',rank:'Warden of the Nullreach',
   portrait:{seed:9120,parts:{age:'old',head:'circlet',cloth:'mantle',clothCol:'school',mood:'weary',eyes:'hooded',skin:'ash',hair:'bald',beard:'none',mark1:'none',mark2:'none',trim:'#b8bcc4'}},
   team:[['nadirax',120],['gulfmaw',119],['erasure',118]],edge:1.2,glints:1320,
-  line:'Listen. That is the sound of everyone who came out here before you. Exactly.'},
+  line:'Listen. That is the sound of everyone who came out here before you. Exactly.',
+  lore:'Was granted the largest estate on the continent by someone with a sense of humour. Has kept it immaculate.'},
  subs:[
   {n:'Mapmaker Quill',title:'Has charted the whole Nullreach. The map is blank.',rank:'Surveyor',
    portrait:{seed:9108,parts:{age:'prime',cloth:'coat',head:'hat',mood:'wry',beard:'stubble',mark1:'specs',mark2:'none'}},
    team:[['tidehollow',108],['candorel',107],['lacuna',106]],glints:440,
-   line:'It is accurate. There is nothing there. I checked twice and the second time there was less.'},
+   line:'It is accurate. There is nothing there. I checked twice and the second time there was less.',
+   lore:'Set out to draw the edge of the Nullreach and has not found one. Returns now and then for more paper, and never needs ink.'},
   {n:'Wren Absent',title:'Present on the register, absent in person',rank:'Roll-Caller',
    portrait:{seed:9111,parts:{age:'young',cloth:'wrap',head:'hood',mood:'calm',eyes:'wide',beard:'none',mark1:'none',mark2:'none',skin:'grave'}},
    team:[['absentee',111],['umbralisk',110],['gulfmaw',109]],glints:455,
-   line:'I marked you here before you arrived. Do not make me cross you out.'},
+   line:'I marked you here before you arrived. Do not make me cross you out.',
+   lore:'Calls the register every morning to an empty field. Some mornings somebody answers.'},
   {n:'The Unnamed',title:'Left their name somewhere out here',rank:'Hermit',
    portrait:{seed:9114,parts:{age:'old',cloth:'cloak',head:'none',mood:'fierce',beard:'full',mark1:'scar',mark2:'none',hair:'long'}},
    team:[['hoarmourn',114],['erasure',113],['sailfang',112]],glints:465,
-   line:'If you find a name lying about, it is probably mine. You will have to beat me for it.'},
+   line:'If you find a name lying about, it is probably mine. You will have to beat me for it.',
+   lore:'Put a name down for a moment to pick something up. Remembers what they picked up.'},
   {n:'Sir Vacant',title:'Guards the gate to nothing, very well',rank:'Gatekeeper',
    portrait:{seed:9117,parts:{age:'prime',cloth:'armour',head:'none',mood:'stern',beard:'goatee',mark1:'scar',mark2:'none',hair:'crop'}},
    team:[['ambushade',117],['fauxlith',116],['wickle',115]],glints:480,
-   line:'None shall pass. There is nothing beyond this gate, mind. It is the principle.'}
+   line:'None shall pass. There is nothing beyond this gate, mind. It is the principle.',
+   lore:'Was told to guard the gate until relieved. The wall it belonged to has gone. The gate is in excellent condition.'}
  ]
 };
 /* Candlecoast (Light, Lv 121-135). Regions 10 and 11 batch (C12). The coast where the sun sets late: lighthouses,
@@ -2910,7 +2946,7 @@ const GUIDE_PAGES=[
   <p>The full list, with what each one does, is in Moves.</p>`},
  {id:'befriend',n:'Befriending and the Den',body:()=>`
   <p>Offer a Coax Charm in a wild fight. It works better the more worn down the creature is, and a little better if it isn't above your creature's level. Fail and the foe gets a free turn.</p>
-  <ul><li>Coax Charms come from the Shop, the daily basket and errands.</li><li>Legendaries ignore them. You'll need something stronger, and I am not telling you what.</li><li>Your party holds 3. Everyone else waits in the Den, up to 24 creatures in all.</li><li>Eggs from wins hatch in the Den after a few hours. You name what comes out.</li></ul>`},
+  <ul><li>Coax Charms come from the Shop, the daily basket and errands.</li><li>Legendaries ignore them. You'll need something stronger, and I am not telling you what. They also won't hear a word from you until you hold enough of the gate key.</li><li>Your party holds 3. Everyone else waits in the Den, up to 24 creatures in all.</li><li>Eggs from wins hatch in the Den after a few hours. You name what comes out.</li></ul>`},
  {id:'evolution',n:'Evolution',body:()=>`
   <p>Most creatures change shape once or twice. Each species needs:</p>
   <ul><li>a <b>level</b>,</li><li>a <b>bond</b>,</li><li>and, for most schools, <b>one thing of the school's own</b>. Some schools care how it sleeps, some where it fights, some what it has eaten. You find out by raising one.</li></ul>
@@ -2932,7 +2968,7 @@ const GUIDE_PAGES=[
   <p>If its favourite isn't built yet, it plays Wisp chase instead and gets the plain rewards.</p>`}},
  {id:'regions',n:'Regions and bosses',body:()=>`
   <p>The continent is a chain of regions, each with its own school, level band, foods and boss. Open them from the map in Trials.</p>
-  <ul><li>The first region is always open. Each one after it opens when you beat the boss of the region before it.</li><li>Wild creatures there are mostly the region's own school, some from the regions it borders, and a few from anywhere. Night favours Shadow, Hollow and Dream. Day favours Light and Wild.</li><li>Every boss has sub-bosses. Beat all of them first, then the boss will see you.</li><li>Beaten bosses and sub-bosses take rematches, for ${Math.round(BOSS_REMATCH*100)}% of their purse.</li><li>Bosses only field their region's school. Sub-bosses bring anything that lives there.</li><li>Legendaries turn up in the wild very rarely, a little less rarely the longer your daily streak.</li><li>One region is sealed. Nobody has a map of it. That is the point.</li></ul>`},
+  <ul><li>The first region is always open. Each one after it opens when you beat the boss of the region before it.</li><li>Each region boss is a Warden and holds one of the eleven pieces of the gate key. The star chart under the map shows the ones you have.</li><li>Wild creatures there are mostly the region's own school, some from the regions it borders, and a few from anywhere. Night favours Shadow, Hollow and Dream. Day favours Light and Wild.</li><li>Every boss has sub-bosses. Beat all of them first, then the boss will see you.</li><li>Beaten bosses and sub-bosses take rematches, for ${Math.round(BOSS_REMATCH*100)}% of their purse.</li><li>Bosses only field their region's school. Sub-bosses bring anything that lives there.</li><li>Legendaries turn up in the wild very rarely, a little less rarely the longer your daily streak.</li><li>One region is sealed. Nobody has a map of it. That is the point.</li></ul>`},
  {id:'daily',n:'Days, streaks and errands',body:()=>`
   <ul><li>The first visit each day brings a basket: Fenberries, a Honey Bun, a Coax Charm and 25 glints.</li><li>Visit on consecutive days to build a streak. Miss a single day and I cover for you, once a week.</li><li>Each day has one errand, like serving meals or winning fights. Finish it and claim the reward on Home.</li><li>The day and night cycle follows your clock. It changes who turns up in the wild, and some creatures care what time it is.</li></ul>`}
 ];
@@ -3024,7 +3060,7 @@ function gCreatures(){const met=guideBook().met,seen=ORDER.filter(id=>S.seen[id]
 function gHint(id){const pv=prevoOf(id);openSheetSimple(`<div class="big-sprite gsil" style="width:min(50%,200px)">${draw(id,'ok')}</div><h3 class="center">???</h3><p class="center muted">A later form of ${esc(SP[pv].n)}. I have a theory about what it looks like. I'm keeping it to myself.</p>`)}
 /* evolution as far as Silas has worked it out: rows noticed on any creature of this species */
 function gEvo(id){const sp=SP[id];
-  if(sp.legend)return '<p class="center" style="font-size:13px;color:#e8c36a"><b>Legendary.</b> Does not evolve. Coax Charms do not work on it.</p>';
+  if(sp.legend)return `<p class="center" style="font-size:13px;color:#e8c36a"><b>Legendary.</b> Does not evolve. ${houndCoax(id)?'Coax Charms do not work on it.':'It will not be coaxed until you hold more of the gate key.'}</p>`;
   if(!sp.evo)return '<div class="gsec"><b>Evolution</b><span class="muted">Final form.</span></div>';
   const k=guideBook().evo[id]||{},rows=[],L=sp.evoLv||MAX_LV,cd=evCond(sp);
   if(k.lv)rows.push('Level '+L);if(k.bond)rows.push('Bond '+(sp.evoBond||0));
@@ -3228,8 +3264,9 @@ function wildSpec(z){return spawnWild(z,{time:new Date(),cleared:S.cleared})} /*
 function legendChance(){const n=S.streak?S.streak.n:0;return Math.min(2.5,.5+.2*Math.max(0,n-1))}
 function startWild(i){fightGate('wild',()=>startWildNow(i))}
 /* Legendaries you have in the Den don't turn up again (release one and it can come back); with both, none do. */
-const legendsLeft=()=>ORDER.filter(id=>SP[id].legend&&!S.crea.some(c=>c.sp===id));
-function startWildNow(i){const z=ZONES[i],ls=legendsLeft();const spec=ls.length&&Math.random()*100<legendChance()?{sp:pick(ls),lv:legendLv(z)}:wildSpec(z);beginBattle({kind:'wild',zone:z,foes:[spec]})}
+const legendsLeft=()=>ORDER.filter(id=>SP[id].legend&&!S.crea.some(c=>c.sp===id)); /* what a hound does when it turns up: js/story.js */
+function startWildNow(i){const z=ZONES[i],all=legendsLeft(),story=storyWild(z,all),ls=all.filter(houndLoose);if(story)return beginBattle(Object.assign({kind:'wild',zone:z},story));
+  const spec=ls.length&&Math.random()*100<legendChance()?{sp:pick(ls),lv:legendLv(z)}:wildSpec(z);beginBattle({kind:'wild',zone:z,foes:[spec]})}
 const LEGEND_SILAS={ashmere:'Silas, from somewhere behind you: "Do not move. Do not blink. That is not a wild thing. That is a story, and it has noticed you."',jaxen:'Silas, from somewhere behind you: "Ah. The dark one. Do not offer it anything. It will assume the whole pantry was always its idea."'};
 function startBoss(i){bossChallenge(ZONES[i].id,-1)} /* bosses and sub-bosses: js/bosses.js */
 /* Pre-fight check for wild fights, sub-bosses and bosses: sleeping members sit out, and care problems
@@ -3281,7 +3318,7 @@ function bossChar(z,k){const d=bossData(z),isBoss=k<0,c=(isBoss?d.boss:(d.subs||
   const seed=c.portrait&&c.portrait.seed?c.portrait.seed:z.id+(isBoss?'-boss':'-sub-'+k);
   const team=(c.team&&c.team.length?c.team:bossAutoTeam(z,lead,isBoss,seed)).map(([sp,lv])=>[bossFit(sp,lv),lv]);
   return {z,k,isBoss,n:c.n||(isBoss?'Warden of '+z.n:z.n+' challenger'+(bossSubCount(z)>1?' '+(k+1):'')),
-    title:c.title||'',rank:c.rank||(isBoss?'Region boss':'Sub-boss'),seed,parts:(c.portrait&&c.portrait.parts)||{},school:bossSchool(z),
+    title:c.title||'',rank:isBoss?'Warden of '+z.n.replace(/^The /,'the '):c.rank||'Sub-boss',seed,parts:(c.portrait&&c.portrait.parts)||{},school:bossSchool(z),
     team,lead,edge:c.edge||1,line:c.line||'',gift:isBoss?c.gift||null:null,glints:c.glints||(isBoss?Math.round(lead*11):10+Math.round(lead*4)),stub:!!c.stub||!c.n}}
 /* progress */
 function subBeaten(z,k){return !!(S.cleared[z.id]||(S.subWins&&S.subWins[z.id]&&S.subWins[z.id][k]))}
@@ -3296,7 +3333,7 @@ function bossPay(b){const w=b.who||bossChar(b.zone,-1);return w.glints*(bossBeat
 /* Records the win. Returns the gift creature id on a first boss clear that carries one (the gift stays one-time), else ''. */
 function bossWin(b){const z=b.zone,w=b.who||bossChar(z,-1);
   if(!w.isBoss){S.subWins=S.subWins||{};const m=S.subWins[z.id]=S.subWins[z.id]||{};if(!m[w.k])m[w.k]=Date.now();return ''}
-  if(S.cleared[z.id])return '';S.cleared[z.id]=Date.now();b.gilded=gildedGive(z.id);
+  if(S.cleared[z.id])return '';S.cleared[z.id]=Date.now();b.gilded=gildedGive(z.id);b.piece=!!z.sc;
   if(w.gift&&!S.owned[w.gift]){const g=newCreature(w.gift,8);S.crea.push(g);if(S.party.length<3)S.party.push(g.id);return g.id}return ''}
 
 /* ---- screens ---- */
@@ -3314,7 +3351,8 @@ function bossRowsHtml(z,playable){ptCSS();const n=bossSubCount(z);
 /* Click handler for those rows; returns true when it handled the click */
 function bossRowClick(e,z,sheet){const b=e.target.closest('[data-bk]');if(!b)return false;if(!b.disabled){sheet.remove();bossChallenge(z.id,+b.dataset.bk)}return true}
 /* Challenge screen: portrait, name, title, rank, their team, the pay, and the party's care warnings */
-function bossChallenge(id,k){const z=bossRegion(id),w=bossChar(z,k),again=bossBeaten(z,k),pay=Math.round(w.glints*(again?BOSS_REMATCH:1));
+function bossChallenge(id,k){const z=bossRegion(id);if(meetScene(z,k,()=>bossChallenge(id,k)))return;
+  const w=bossChar(z,k),again=bossBeaten(z,k),pay=Math.round(w.glints*(again?BOSS_REMATCH:1));
   const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(canFight);
   const warn=c=>c.sleeping?'Asleep, sits this one out':c.worn?'Worn out, sits this one out':(careOf(c).filter(id=>STATUS[id].bad).map(id=>STATUS[id].i+' '+STATUS[id].lbl).join(' · ')||'Ready');
   const bad=ps.filter(c=>c.sleeping||c.worn||careOf(c).some(id=>STATUS[id].bad)).length;
@@ -3323,7 +3361,7 @@ function bossChallenge(id,k){const z=bossRegion(id),w=bossChar(z,k),again=bossBe
     ${w.line?`<p style="margin:4px 0 8px;text-align:center"><i>"${esc(w.line)}"</i></p>`:''}
     <div class="row" style="justify-content:center;gap:10px;margin-bottom:8px">${w.team.map(foe).join('')}</div>
     ${w.edge>1?`<p class="center" style="margin:0 0 6px;font-size:13px">Trained: their creatures have ${Math.round((w.edge-1)*100)} percent more HP, Attack and Defence.</p>`:''}
-    <p class="muted center" style="margin:0 0 10px;font-size:13px">${again?`Rematch pays ${pay} glints (${Math.round(BOSS_REMATCH*100)} percent).`:`Pays ${pay} glints.`}${w.isBoss&&!again?' Opens the next region'+(S.gildedFor&&S.gildedFor[z.id]?'.':' and earns a Gilded Charm.'):''}</p>
+    <p class="muted center" style="margin:0 0 10px;font-size:13px">${again?`Rematch pays ${pay} glints (${Math.round(BOSS_REMATCH*100)} percent).`:`Pays ${pay} glints.`}${w.isBoss&&!again?' Wins a piece of the gate key, opens the next region'+(S.gildedFor&&S.gildedFor[z.id]?'.':' and earns a Gilded Charm.'):''}</p>
     <div class="ds" style="font-weight:600;margin-bottom:4px">${bad?'Your party: check before you go':'Your party'}</div>
     <div class="list" style="margin-bottom:12px">${ps.map(c=>`<div class="item"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':moodOf(c).k)}</span><span class="grow"><div class="nm">${esc(c.name)} <span class="mono muted" style="font-size:12px">Lv ${c.lv}</span></div><div class="ds">${warn(c)}</div></span></div>`).join('')||'<div class="muted">Your party is empty.</div>'}</div>
     <div class="foot">${awake.length?`<button class="btn pri grow" data-go>${bad?'Challenge anyway':'Challenge'}</button>`:''}<button class="btn grow" data-ed>Edit party</button></div>`);
@@ -3440,8 +3478,10 @@ function renderMap(m){
    <div class="mapbox" id="mapbox">${mapSvg()}
     <div class="mapctl"><button class="btn sm" data-z="in" aria-label="Zoom in">+</button><button class="btn sm" data-z="out" aria-label="Zoom out">−</button><button class="btn sm" data-z="fit" aria-label="Show the whole map">⤢</button></div><div class="mapcount">${REGIONS.filter(r=>S.cleared[r.id]).length} of ${REGIONS.filter(r=>!r.locked).length} cleared</div></div>
    ${mapNext()}
+   ${keyCard()}
    <p class="muted" style="font-size:13px;margin-top:14px">Every school is strong against two schools and weak to two: see the <button class="btn sm ghost" data-web style="padding:2px 8px">School web</button>.</p>`;
   m.onclick=e=>{const nx=e.target.closest('[data-nw]');if(nx){startWild(+nx.dataset.nw);return}const nb=e.target.closest('[data-nb]');if(nb){bossChallenge(nb.dataset.nr,+nb.dataset.nb);return}
+    if(e.target.closest('[data-key]')){openKey();return}
     if(e.target.closest('[data-web]')){showSchools(act()&&SP[act().sp].sc);return}
     const o=e.target.closest('[data-open]');if(o)openRegion(o.dataset.open);
     const z=e.target.closest('[data-z]');if(z){const b=$('#mapbox').getBoundingClientRect();z.dataset.z==='fit'?mapFit(true):mapZoomAt(z.dataset.z==='in'?1.6:1/1.6,b.width/2,b.height/2,true)}};
@@ -3460,7 +3500,7 @@ function openRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;
     <div class="row" style="gap:6px;margin-top:6px">${r.sc?scTag(r.sc):'<span class="tag" style="background:#6b7280">No school</span>'}<span class="mono muted" style="font-size:12.5px">Lv ${r.lv[0]}–${r.lv[1]}</span>${st==='cleared'?'<span class="tag" style="background:var(--good)">Cleared</span>':''}</div>
     <p class="muted" style="margin:8px 0 0">${esc(r.d||'')}</p></div>`;
   let body='';
-  if(st==='sealed')body=`<p style="margin:12px 0">Sealed. The clouds don't part for anyone yet.</p>`;
+  if(st==='sealed')body=`<p style="margin:12px 0">Sealed. The gate is up there, and you hold ${keyCount()} of the 11 pieces of its key.</p>`;
   else if(st==='locked'){const pb=mapBossOf(p);body=`<p style="margin:12px 0">Fog over everything. Beat ${pb?esc(pb.n):'the boss of '+esc(p.n)} in ${esc(p.n)} to open this.</p>
     <div class="muted" style="font-size:13px">${r.subLv.length} sub-boss${r.subLv.length>1?'es':''} and a boss wait here.</div>`}
   else{
@@ -4786,14 +4826,14 @@ function beginBattle(cfg){
   // Sleeping members sit the fight out. Care is now statuses (careApply), so the old moodOf multiplier is neutral here.
   const party=awake.map(c=>{const b=mkB(c,true);b.mood=1;careApply(b);delete c.wokeAt;return b});
   B=Object.assign({},cfg,{party,foes:cfg.foes.map(f=>mkB(f,false)),pi:0,fi:0,busy:true,over:false,xpGain:{},seenFoes:{},items:0});S.fight={kind:cfg.kind,party:party.map(b=>b.ref.id)};
-  if(cfg.kind==='wild')evoEncounter(all,cfg.zone&&cfg.zone.id);B.party[0].used=true;B.first=B.foes.map(f=>f.sp).find(id=>SP[id].legend&&!S.seen[id]);B.foes.forEach(f=>{S.seen[f.sp]=1});guideMet(B.foes,cfg.zone);save();checkMedals();
+  if(cfg.kind==='wild')evoEncounter(all,cfg.zone&&cfg.zone.id);B.party[0].used=true;B.first=B.foes.map(f=>f.sp).find(id=>SP[id].legend&&(!S.seen[id]||cfg.hound==='bolt'));houndStart();B.foes.forEach(f=>{S.seen[f.sp]=1});guideMet(B.foes,cfg.zone);save();checkMedals();
   const z=cfg.zone,el=document.createElement('div');el.className='ov fight';el.id='bt';
   el.innerHTML=`<div class="bt"><div class="arena">${scenery(z.id)}
     <div class="fighter foe" id="ffoe"></div><div class="fighter me" id="fme"></div>
     <div class="hud foe" id="hfoe"></div><div class="hud me" id="hme"></div></div>
-    <div class="log" id="blog" aria-live="polite"></div><div id="bmenu"></div></div>`;
+    <div class="log" id="blog" aria-live="polite"></div><div id="bmenu" class="idle"></div></div>`;
   $('#layer').appendChild(el);hurryAt=0;el.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))hurry()});paintB();
-  (async()=>{ac();const LG=SP[B.foes[0].sp].legend;playCry(B.foes[0].sp);await say(cfg.kind==='boss'?`${bossIntro(cfg)}`:LG?`A legendary ${B.foes[0].name} steps out of the mist.`:`A wild ${B.foes[0].name} appears.`,LG?1500:850);if(B.first)await say(LEGEND_SILAS[B.first],3000);playCry(cur().sp);const cl=careLine(cur());if(cl)await say(cl,1000);B.busy=false;mainMenu()})()}
+  (async()=>{ac();const LG=SP[B.foes[0].sp].legend;playCry(B.foes[0].sp);await say(cfg.kind==='boss'?`${bossIntro(cfg)}`:LG?`A legendary ${B.foes[0].name} steps out of the mist.`:`A wild ${B.foes[0].name} appears.`,LG?1500:850);if(B.first)await say(LEGEND_SILAS[B.first],3000);if(cfg.hound==='bolt')return houndBolt();if(cfg.hound==='duel')await say(HOUND_LINE[B.foes[0].sp].duel,3000);playCry(cur().sp);const cl=careLine(cur());if(cl)await say(cl,1000);B.busy=false;mainMenu()})()}
 const cur=()=>B.party[B.pi],foe=()=>B.foes[B.fi];
 function hudHtml(b,showHp){const pct=Math.max(0,b.hp/b.maxHp*100);const stg=[];if(b.st.atk)stg.push('Atk '+(b.st.atk>0?'+':'')+b.st.atk);if(b.st.def)stg.push('Def '+(b.st.def>0?'+':'')+b.st.def);if(b.guard)stg.push('Guarding');return `<div class="n"><span class="nb">${scBadge(b.sc,true)}<span>${esc(b.name)}</span></span><span class="mono">Lv${b.lv}</span></div><div class="bar ${pct<25?'low':pct<50?'mid':''}"><i style="width:${pct}%"></i></div>${showHp?`<div class="hp mono">${Math.max(0,b.hp)}/${b.maxHp}</div>`:''}${stg.length?`<div class="stg">${stg.join(', ')}</div>`:''}${stChips(b)}`}
 function paintB(){const p=cur(),f=foe();B.pm='ok';B.fm='fierce';clearFx($('#ffoe'));clearFx($('#fme'));$('#ffoe').innerHTML=draw(f.sp,'fierce');$('#fme').innerHTML=draw(p.sp,'ok');paintHuds()}
@@ -4806,7 +4846,9 @@ function paintHud(){const p=cur(),f=foe();const pm=p.hp/p.maxHp<.25?'scared':'ok
 let beatEnd=null,hurryAt=0;
 function beat(ms){return new Promise(r=>{let t;function done(){clearTimeout(t);if(beatEnd===done)beatEnd=null;r()}beatEnd=done;t=setTimeout(done,ms)})}
 function hurry(){if(!B||B.over&&!beatEnd)return;hurryAt=Date.now();if(beatEnd)beatEnd()}
-async function say(t,ms=850){const l=$('#blog');if(!l)return;l.textContent=t;await beat(ms)}
+/* A line of fight text. Callers give its weight in ms; it stays up SAY_SLOW times that, never under SAY_MIN (playtest: too fast to read), or until a tap. */
+const SAY_SLOW=2,SAY_MIN=1200;
+async function say(t,ms=850){const l=$('#blog');if(!l)return;l.textContent=t;await beat(Math.max(SAY_MIN,ms*SAY_SLOW))}
 /* The menu keeps its place for the whole fight: it dims while a round plays instead of vanishing. */
 function idleMenu(){const m=$('#bmenu');if(m){m.classList.add('idle');m.inert=true}}
 function menuEl(){const m=$('#bmenu');m.classList.remove('idle');m.inert=false;m.scrollTop=0;
@@ -4816,10 +4858,10 @@ function menuEl(){const m=$('#bmenu');m.classList.remove('idle');m.inert=false;m
 function moveBtn(k,p){const v=MV[k],sl=stSealed(p,k),neu=v.t==='neutral';
   const pow=v.sw?`${Math.round(v.p*v.sw[0])} to ${Math.round(v.p*v.sw[1])}`:v.p;
   return `<button class="mv" style="--mc:${neu?'var(--muted)':SC[p.sc].c}" data-mv="${k}" ${sl?'disabled':''}><span class="mvt">${neu?'<i class="scb neu"></i>':scBadge(p.sc)}<b>${mvName(k,p.sp)}</b></span><small>${sl?'Sealed':v.p?`Power ${pow}${v.a<100?`, hits ${v.a}%`:''}`:v.d}</small></button>`}
-function mainMenu(){if(B.over)return;const m=menuEl(),wild=B.kind==='wild',p=cur(),left=ITEM_CAP-(B.items||0);
+function mainMenu(){if(B.over)return;const m=menuEl(),wild=B.kind==='wild',p=cur(),left=ITEM_CAP-(B.items||0),tame=houndCoax(foe().sp);
   const act=(k,ic,l,sub,on)=>`<button class="btn" data-b="${k}" ${on?'':'disabled'}>${ICON[ic]}<span>${l}</span>${sub?`<small>${sub}</small>`:''}</button>`;
   m.innerHTML=`<div class="menu">${p.moves.map(k=>moveBtn(k,p)).join('')}</div>
-   <div class="bacts">${act('swap','swap','Swap','',B.party.filter(x=>!x.fainted).length>1&&!stTrapped(p))}${act('items','pack','Items',left+' left',itemHeld().length&&left>0)}${act('coax','coax','Coax',`×${S.inv.charm||0}${S.inv.gilded?` ${ico('gilded')}${S.inv.gilded}`:''}`,wild&&((S.inv.charm||0)>0||(S.inv.gilded||0)>0))}${act('flee','flee','Flee','',wild&&!stTrapped(p))}</div>`;
+   <div class="bacts">${act('swap','swap','Swap','',B.party.filter(x=>!x.fainted).length>1&&!stTrapped(p))}${act('items','pack','Items',left+' left',itemHeld().length&&left>0)}${act('coax','coax','Coax',tame?`×${S.inv.charm||0}${S.inv.gilded?` ${ico('gilded')}${S.inv.gilded}`:''}`:'not yet',wild&&tame&&((S.inv.charm||0)>0||(S.inv.gilded||0)>0))}${act('flee','flee','Flee','',wild&&!stTrapped(p))}</div>`;
   $('#blog').textContent=`What will ${p.name} do?`;
   m.onclick=e=>{if(B.busy)return;const mv=e.target.closest('[data-mv]');if(mv){if(!mv.disabled)round({type:'move',mv:mv.dataset.mv});return}
     const b=e.target.closest('[data-b]');if(!b||b.disabled)return;SFX.tap();({swap:swapMenu,items:itemMenu,coax:coaxMenu,flee:()=>doFlee()})[b.dataset.b]()}}
@@ -4920,7 +4962,8 @@ async function victory(){B.over=true;stakesEnd();evoBattled(B.party.map(bp=>byId
   for(const bp of B.party){const c=byId(bp.ref.id);if(!c)continue;const amt=bp.used&&!bp.fainted?B.xp:bp.used?Math.round(B.xp*.7):Math.round(B.xp*.4);if(bp.used)evoWon(c);const r=giveXp(c,amt);if(!bp.fainted){c.bond=Math.min(100,c.bond+(bp.used?1.2:.4));c.joy=Math.min(100,c.joy+6)}c.energy=Math.max(0,c.energy-6);c.belly=Math.max(0,c.belly-5);const dw=bp.used?dishWon(c):'';if(dw)msgs.push(dw);if(bp.fainted)msgs.push(`${c.name} is worn out and sits out fights until it has rested.`);r.filter(x=>x.startsWith('learn:')).forEach(x=>msgs.push(`${c.name} learned ${x.slice(6)}.`));if(canEvolve(c))evo=true}
   if(B.kind==='wild'){const dp=foodDrop(B.zone);if(dp)msgs.push(dp);if(Math.random()<ITEM_DROP){S.inv.salve=(S.inv.salve||0)+1;msgs.push(`Found a ${ITEMS.salve.n} in the grass.`)}}/* food rework: local produce (js/food.js) */
   let gift=B.kind==='boss'?bossWin(B):'';
-  S.last=Date.now();save();checkMedals();
+  if(B.kind==='wild'){const hw=houndWon(B.foes[0].sp);if(hw)msgs.unshift(hw)}
+  S.last=Date.now();save();checkMedals();if(B.piece)await keyScene(B.zone);
   const egg=maybeEgg(B.kind,B.zone);if(egg)save();
   const team=B.party.map(bp=>byId(bp.ref.id)).filter(Boolean),tired=team.some(c=>c.worn),wild=B.kind==='wild';
   const row=c=>{const w=was[c.id],up=c.lv>w.lv,pc=c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100;return `<div class="xrow"><span class="nm">${esc(c.name)}</span><span class="${up?'lvup':'muted'}">Lv ${c.lv}${up?' ▲':''}</span><div class="bar xp"><i data-to="${pc}" style="width:${up?0:w.pc}%"></i></div></div>`};
@@ -4946,7 +4989,7 @@ function coaxMenu(){if(!(S.inv.gilded>0))return doCoax('charm');const m=menuEl()
   m.innerHTML=`<div class="list"><button class="item" data-cx="charm" ${S.inv.charm>0?'':'disabled'}><span class="ic">${ico('charm')}</span><span class="grow"><div class="nm">Coax Charm</div><div class="ds">Works best on tired creatures.</div></span><span class="ct">×${S.inv.charm||0}</span></button><button class="item" data-cx="gilded"><span class="ic">${ico('gilded')}</span><span class="grow"><div class="nm">Gilded Charm</div><div class="ds">${GILDED_D}</div></span><span class="ct">×${S.inv.gilded}</span></button></div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
   m.onclick=e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return mainMenu();const b=e.target.closest('[data-cx]');if(b&&!b.disabled)doCoax(b.dataset.cx)}}
 const GILDED_D='A boss\'s reward. Extremely rare and far more persuasive than a Coax Charm: save it for a special occasion.';
-async function doCoax(kind='charm'){const f=foe(),gold=kind==='gilded';if((S.inv[kind]||0)<1)return;if(!gold&&SP[f.sp].legend){B.busy=true;idleMenu();await say(`Doesn't work on ${f.name}, you'll need to use something stronger.`,1600);B.busy=false;return mainMenu()}B.busy=true;idleMenu();S.inv[kind]--;
+async function doCoax(kind='charm'){const f=foe(),gold=kind==='gilded';if((S.inv[kind]||0)<1||!houndCoax(f.sp))return;if(!gold&&SP[f.sp].legend){B.busy=true;idleMenu();await say(`Doesn't work on ${f.name}, you'll need to use something stronger.`,1600);B.busy=false;return mainMenu()}B.busy=true;idleMenu();S.inv[kind]--;
   await say(`You offer a ${gold?'Gilded':'Coax'} Charm to ${f.name}.`,800);SFX.coax();
   const hpMiss=1-f.hp/f.maxHp,p=gold?gildedChance(f,cur()):clamp(.2+hpMiss*.6+(f.lv<=cur().lv?.1:0),.1,.95);
   if(S.crea.length>=24){await say('Your den is full. Release someone first.',900);S.inv[kind]++;B.busy=false;return mainMenu()}
@@ -4986,13 +5029,14 @@ function inLand(){const G=MAP_SVG.regions,s=.36,ox=180-480*s,oy=66,rs=REGIONS.fi
    +rs.map((r,i)=>{const x=ox+at(r)[0]*s,y=oy+at(r)[1]*s;return `<g class="f" style="--d:${i*.5}s"><path d="M${x} ${y}l46-100" stroke="#fff" stroke-width="2.5" opacity=".55"/><circle cx="${x}" cy="${y}" r="5" fill="#fff"/></g>`}).join('')
    +rs.map((r,i)=>`<g class="a" style="--d:${i*.5+.6}s">${inBdg(r.sc,i%2?200:32,326+(i>>1)*27,10)}${inTx(esc(r.n),i%2?217:49,331+(i>>1)*27,600,'start')}</g>`).join('')}
 
-/* the key: six arcs of the bow, three lengths of shaft, two teeth, one piece per school, drifting apart */
-function inKey(){const P=[],cx=180,cy=170,R=68;
-  for(let i=0;i<6;i++){const a=i*60+6,b=a+48,m=(a+b)/2*Math.PI/180,pt=(d,r)=>{const t=d*Math.PI/180;return (cx+9*Math.sin(m)+r*Math.sin(t)).toFixed(1)+' '+(cy-9*Math.cos(m)-r*Math.cos(t)).toFixed(1)};
-    P.push([`M${pt(a,R+17)}A${R+17} ${R+17} 0 0 1 ${pt(b,R+17)}L${pt(b-4,R-17)}A${R-17} ${R-17} 0 0 0 ${pt(a+3,R-17)}Z`,cx+(R+9)*Math.sin(m),cy-(R+9)*Math.cos(m)])}
-  [[262,'l32 5v36l-32-6z'],[309,'l32 6v34l-32 5z'],[362,'l32-5v44l-16 9l-16-9z']].forEach(([y,d],i)=>P.push([`M${164+[0,5,-3][i]} ${y}${d}`,180+[0,5,-3][i],y+20]));
-  P.push(['M210 330l44-5l-3 34l-40 4z',231,344],['M204 380l40 3l3 34l-42-4z',225,399]);
-  return P.map(([d,x,y],i)=>{const k=SC_ORDER[i];return `<g class="u" style="--d:${.3+i*.22}s"><path d="${d}" fill="${SC[k].c}" stroke="#ffe2a0" stroke-width="2.5" stroke-linejoin="round"/>${inBdg(k,+x.toFixed(1),+y.toFixed(1),11)}</g>`}).join('')}
+/* the key: six arcs of the bow, three lengths of shaft, two teeth, one piece per school in SC_ORDER.
+   keyPieces() gives each piece's path, corner stars and middle; the intro draws it whole, the star chart lit piece by piece. */
+function keyPieces(){const P=[],cx=180,cy=170,R=68,f=n=>n.toFixed(1);
+  for(let i=0;i<6;i++){const a=i*60+6,b=a+48,mid=(a+b)/2,m=mid*Math.PI/180,q=(d,r)=>{const t=d*Math.PI/180;return [cx+9*Math.sin(m)+r*Math.sin(t),cy-9*Math.cos(m)-r*Math.cos(t)]},pt=(d,r)=>q(d,r).map(f).join(' ');
+    P.push({d:`M${pt(a,R+17)}A${R+17} ${R+17} 0 0 1 ${pt(b,R+17)}L${pt(b-4,R-17)}A${R-17} ${R-17} 0 0 0 ${pt(a+3,R-17)}Z`,s:[q(a,R+17),q(mid,R+17),q(b,R+17),q(b-4,R-17),q(a+3,R-17)],x:cx+(R+9)*Math.sin(m),y:cy-(R+9)*Math.cos(m)})}
+  for(const [x,y,...s] of [[180,282,[164,262],[196,267],[196,303],[164,297]],[185,329,[169,309],[201,315],[201,349],[169,354]],[177,382,[161,362],[193,357],[193,401],[177,410],[161,401]],[231,344,[210,330],[254,325],[251,359],[211,363]],[225,399,[204,380],[244,383],[247,417],[205,413]]])P.push({d:'M'+s.map(p=>p.join(' ')).join('L')+'Z',s,x,y});
+  return P}
+function inKey(){return keyPieces().map(({d,x,y},i)=>{const k=SC_ORDER[i];return `<g class="u" style="--d:${.3+i*.22}s"><path d="${d}" fill="${SC[k].c}" stroke="#ffe2a0" stroke-width="2.5" stroke-linejoin="round"/>${inBdg(k,+x.toFixed(1),+y.toFixed(1),11)}</g>`}).join('')}
 
 /* the gate: cut into the rock under a snowy summit, one door swung wide, stars getting out */
 function inGate(){return '<path d="M-150 1200L-60 520L-10 440L22 350L58 300L84 214L122 160L146 96L176 48L204 88L222 130L262 186L280 250L318 306L336 372L382 440L430 530L520 1200Z" fill="#3a4766"/>'
@@ -5008,7 +5052,7 @@ function inGate(){return '<path d="M-150 1200L-60 520L-10 440L22 350L58 300L84 2
   +inPeaks(500,70,'#161f38',5)
   +[[196,300,300,190],[172,280,66,120],[190,262,250,40],[204,330,344,300],[164,310,22,236]].map(([a,b,x,y],i)=>`<g class="a" style="--d:${.6+i*.35}s"><path d="M${a} ${b}L${x} ${y}" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".35"/><circle cx="${x}" cy="${y}" r="5" fill="#fff"/>${inGlow(x,y,18,'#dff0ff',.8)}</g>`).join('')}
 
-/* [words, scene, spoken by Silas] */
+/* [words, scene, who speaks] */
 const INTRO=[
  ['Before anyone drew a map there was only the sky, and the sky was full of creatures.',()=>inSky('#030817','#0a1a3a','#163a5c')+inStars(190,3,900)+'<path d="M-60 460C90 330 240 250 430 50" stroke="#9cc8ff" stroke-width="70" opacity=".1" fill="none"/>'+inEyes(90,170,'#dff0ff',.9)+inEyes(250,120,'#ffe9b0',.7)+inEyes(210,300,'#cfe4ff',1.1)+inEyes(70,360,'#ffe9b0',.7)+inEyes(300,380,'#dff0ff',.8)],
  ['Two hounds kept them. One marbled like a night sea. One dark as the gap between two lightning strikes.',()=>inSky('#030817','#0f2450','#2b5a80')+inStars(130,8,900)+inGlow(120,190,150,'#8fc4ff',.55)+inGlow(245,320,150,'#ffcf7a',.45)+inSp('ashmere',10,70,230,'u')+inSp('jaxen',130,215,230,'u',.6)],
@@ -5019,8 +5063,8 @@ const INTRO=[
  ['It worked. Then one night, somebody left the gate open.',()=>inSky('#070d22','#1b2f55','#4a5f86')+inStars(110,17,420)+inPeaks(400,150,'#2c3f66',9)+inGate()],
  ['Thousands came down at once. Where each flock landed, the land took after it.',()=>inSky('#050b1e','#0f2342','#091428')+inStars(60,23,900)+inLand()],
  ['Eleven Wardens would not let them be taken back. They shut the gate, broke the key and kept a piece each.',()=>inSky('#120b24','#3a2350','#1a1030')+inStars(50,41,500)+inGlow(180,230,220,'#ffcf7a',.5,'w')+inKey()],
- ['The gate was me. I\'m Silas. I had one job.',()=>inNight()+inGlow(180,325,188,'#f0b43a',.45,'w')+inSp('silas',55,200,250,'u',0,'ok'),1],
- ['Eleven Wardens, eleven pieces. I\'d go myself, but they know my face. Are you even listening? Are you asleep?',()=>inNight()+inGlow(180,325,188,'#f0b43a',.45,'w')+inSp('silas',55,200,250,'',0,'ok'),1]
+ ['The gate was me. I\'m Silas. I had one job.',()=>inNight()+inGlow(180,325,188,'#f0b43a',.45,'w')+inSp('silas',55,200,250,'u',0,'ok'),'Silas'],
+ ['Eleven Wardens, eleven pieces. I\'d go myself, but they know my face. Are you even listening? Are you asleep?',()=>inNight()+inGlow(180,325,188,'#f0b43a',.45,'w')+inSp('silas',55,200,250,'',0,'ok'),'Silas']
 ];
 const INTRO_NOTE=[0,3,7,-5,5,10,12,2,7,12];
 
@@ -5033,8 +5077,8 @@ function introCSS(){if($('#incss'))return;const s=document.createElement('style'
 #intro .bars i{flex:1;height:3px;border-radius:2px;background:#ffffff44}#intro .bars i.on{background:#fff}
 #intro .sk{position:absolute;top:calc(18px + env(safe-area-inset-top,0px));right:6px;min-height:44px;min-width:60px;border:0;background:none;color:#fff;font-weight:700;text-shadow:0 1px 4px #000}
 #intro .cp{position:absolute;inset:auto 0 0;pointer-events:none;padding:70px 22px calc(30px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,#00000088 35%,#000000cc);font:700 20px/1.28 var(--f-display);text-wrap:balance}
-#intro .cp.si{padding:0 14px calc(22px + env(safe-area-inset-bottom,0px));background:none}
-#intro .cp.si div{background:#f6faf5;color:#16302b;border-radius:18px;padding:12px 16px;font:400 16px/1.4 var(--f-body);text-wrap:pretty}#intro .cp.si b{display:block;font-family:var(--f-display)}
+#intro .cp.si{padding:70px 14px calc(22px + env(safe-area-inset-bottom,0px))}#intro .cp.si:not(:has(div:not(.sp))){background:none}#intro .cp div+div{margin-top:10px}#intro .cp.si div:not(.sp){padding:0 8px}
+#intro .cp .sp{background:#f6faf5;color:#16302b;border-radius:18px;padding:12px 16px;font:400 16px/1.4 var(--f-body);text-wrap:pretty}#intro .cp .sp b{display:block;font-family:var(--f-display)}
 #intro .o{opacity:0}
 @media (prefers-reduced-motion:no-preference){
 #intro .a{animation:inA .8s both;animation-delay:var(--d)}#intro .cp{animation:inA .7s .2s both}
@@ -5046,19 +5090,233 @@ function introCSS(){if($('#incss'))return;const s=document.createElement('style'
 @keyframes inA{from{opacity:0}}@keyframes inU{from{opacity:0;transform:translateY(40px)}}@keyframes inF{from{opacity:0;transform:translate(120px,-260px)}60%{opacity:1}}
 @keyframes inO{from{opacity:1}to{opacity:0}}@keyframes inG{from{transform:translateY(-170px)}}@keyframes inW{to{opacity:.45}}`;document.head.appendChild(s)}
 
-/* done() runs once, after the last screen or on Skip */
-function storyIntro(done){introCSS();const back=document.activeElement,el=document.createElement('div');el.id='intro';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','The story so far');$('#layer').appendChild(el);let i=0;
+/* A run of tap-through screens. list: [words, scene, who speaks]; words can also be a list of [who, words] lines, where
+   who '' is the narrator. o.done runs once, after the last screen or on Skip; a run without it is a replay, so Back on
+   its first screen closes it. */
+function playScenes(list,o={}){introCSS();const done=o.done,back=document.activeElement,el=document.createElement('div');el.id='intro';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',o.label||'Story');$('#layer').appendChild(el);let i=0;
   /* phone Back: one screen back, and out of a replay from its first screen */
   el.close=()=>{if(i)show(i-1);else if(!done)end()};
   const end=()=>{if(!el.isConnected)return;document.removeEventListener('keydown',key,true);el.remove();if(done)done();else if(back&&back.focus)back.focus()};
-  const show=n=>{if(n>=INTRO.length)return end();i=Math.max(0,n);const [t,art,si]=INTRO[i];
-    el.innerHTML=`<div class="st"><svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${art()}</svg><button class="nx" aria-label="Next"></button><div class="bars" aria-hidden="true">${INTRO.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div><button class="sk">Skip</button><div class="cp ${si?'si':''}" role="status"><div>${si?'<b>Silas</b>':''}${esc(t)}</div></div></div>`;
+  const show=n=>{if(n>=list.length)return end();i=Math.max(0,n);const [t,art,who]=list[i],ls=Array.isArray(t)?t:[[who||'',t]];
+    el.innerHTML=`<div class="st"><svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${art()}</svg><button class="nx" aria-label="Next"></button><div class="bars" aria-hidden="true">${list.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div><button class="sk">Skip</button><div class="cp${ls[ls.length-1][0]?' si':''}" role="status">${ls.map(([w,x])=>w?`<div class="sp"><b>${esc(w)}</b>${esc(x)}</div>`:`<div>${esc(x)}</div>`).join('')}</div></div>`;
     $('.nx',el).focus({preventScroll:true});
-    const f=196*Math.pow(2,INTRO_NOTE[i]/12);if(n)[[f/2,3,.05,0],[f,2,.045,.12],[f*1.5,2,.035,.4]].forEach(([q,d,v,at])=>tone(q,d,'triangle',v,at))};
+    const f=196*Math.pow(2,(o.notes||INTRO_NOTE)[i]/12);if(n||o.chime)[[f/2,3,.05,0],[f,2,.045,.12],[f*1.5,2,.035,.4]].forEach(([q,d,v,at])=>tone(q,d,'triangle',v,at))};
   const key=e=>{if(e.key==='Escape')end();else if(e.key==='ArrowRight')show(i+1);else if(e.key==='ArrowLeft')show(i-1);else return;e.preventDefault();e.stopPropagation()};
   document.addEventListener('keydown',key,true);
   el.onclick=e=>{ac();if(e.target.closest('.sk'))return end();const r=el.firstChild.getBoundingClientRect();show(e.detail&&e.clientX-r.left<r.width*.22?i-1:i+1)};
   show(0)}
+const storyIntro=done=>playScenes(INTRO,{done,label:'The story so far'});
+/* ============ story scenes ============ */
+/* Played by js/story.js. A scene is a list of screens; a screen is a list of [who, words]: '' narrates, 'W' is the
+   Warden or sub-boss in the scene, 'Silas' is Silas. One or two short lines a screen.
+   MEET_SCENE: by character name, before the first time you see their challenge screen (which then shows their line).
+   KEY_SCENE: by region id, after its Warden falls. The last screen is shown over the star chart. */
+const MEET_SCENE={
+ 'Pell Rushwick':[
+  [['','The ferry stops one step short of the bank. The rope is held very tightly.'],['Silas','I asked about swimming. We are not to ask about swimming.']]],
+ 'Old Mudge':[
+  [['','What you took for a stump opens one eye. A frog on its shoulder does the same.']],
+  [['W','Hush, all of you. We have company.'],['','The frogs stop at once.']]],
+ 'Hollis Vey':[
+  [['','Nine kilns, all lit. Hollis walks the row with a hand out, feeling for the one that is lying.'],['Silas','No matches anywhere. There is a sign about it.']]],
+ 'Warden Kessel':[
+  [['','The Long Hearth runs further than the light does. Every stone in it has a name.']],
+  [['','Kessel is reading them under the breath, and finishes the row before looking up.'],['Silas','Do not interrupt. It has to be all of them.']]],
+ 'Wren Halloway':[
+  [['','A line of lanterns comes along the causeway, with one person under all of them.'],['W','Forty-one out. Forty-one home, if I am lucky.']]],
+ 'Brother Sallow':[
+  [['','The chapel roof is just above the water. Somebody is sitting on it, holding a hymn book open to dry.'],['Silas','The service starts at seven. Bring boots.']]],
+ 'The Lantern Widow':[
+  [['','The path ends at a jetty hung with lanterns. There are far too many to count, and one empty hook.']],
+  [['','She is filling the last one from a barrel of oil. She does not spill any.'],['Silas','I counted the barrels instead. I wish I had not.']]],
+ 'Kestrel Vane':[
+  [['','The highest rock has a person on it. The person has a metal pole.'],['Silas','Eleven strikes so far. I am told nine were useful.']]],
+ 'Brannoch Hale':[
+  [['','A finger goes to a pair of lips. Somewhere above, a pebble thinks about it.'],['Silas','(I am whispering this.)']]],
+ 'Thane Orrin':[
+  [['','Thunder says something rude. The Thane shouts something ruder back at it.']],
+  [['W','Same time next year, then!'],['','The clouds grumble off. Orrin turns round, delighted to have somebody else to argue with.']]],
+ 'Clerk Imbry Fosse':[
+  [['','The queue goes twice round the building. At the front of it is a desk. At the desk is a bell you may not ring.'],['Silas','I asked what it is for. They said it is a queue.']]],
+ 'Odile Marchbank':[
+  [['','Three bells ring, one after another, each exactly as late as the last.'],['W','There. Perfect disagreement.']]],
+ 'Provost Mirela Strand':[
+  [['','The hall is precisely as long as it should be. You can see where it was not.']],
+  [['','The Provost lays a rule along the floor, then along your shadow, and writes down both.'],['Silas','She has corrected my notes. She was right.']]],
+ 'Wren Ashlock':[
+  [['','Somebody is lying flat against a standing stone with a stick of charcoal, laughing at it.'],['Silas','I have read that one. I will not be copying it down.']]],
+ 'Brother Cadmus Vell':[
+  [['','The monk does not speak. He holds up a page with a great deal written round the edges.'],['Silas','It says hello. There is a footnote.']]],
+ 'Sabine Overleaf':[
+  [['','She stands with one hand flat over a letter in her coat, the way you would hold a door shut.'],['Silas','It has her own name on the front. I did not say anything.']]],
+ 'Archivist Ysolde Thorne':[
+  [['','She is reading a hillside, one finger on the line, and frowning at the end of it.']],
+  [['W','That is not how it finished last time.'],['','She takes a pencil from behind her ear and looks at you with interest.']]],
+ 'Ferryman Odo':[
+  [['','A boat arrives at the exact minute, at a jetty in the middle of a field.'],['W','Lullmere! This is Lullmere! It was here this morning.']]],
+ 'Wendle Nodd':[
+  [['','Sheep go over a gate, one at a time. The person counting them has the widest eyes you have ever seen.'],['Silas','I asked when they last slept. They laughed for some time.']]],
+ 'Ysolde Dozing':[
+  [['','She comes out to meet you with her eyes shut, steps neatly round a chair, and bows to a hat stand.'],['Silas','Nobody wake her. She has a title to defend.']]],
+ 'Mother Lull':[
+  [['','Somebody is humming. The lake is moving in time with it, a little closer on every line.']],
+  [['','She leaves the last verse unfinished to look at you. Behind her, quietly, the shore walks off.'],['Silas','It was there when I sat down.']]],
+ 'Reeve Brann':[
+  [['','A table, a scale and a stack of receipts. One tenth of the table is missing.'],['Silas','I declared the pencil. It is a shorter pencil now.']]],
+ 'Old Hesketh':[
+  [['','Boom, says the moor. Boom, says the drum. You could not say which one was first.'],['Silas','Mind your feet. They have started doing it too.']]],
+ 'Corvina Vell':[
+  [['','She has a contract ready. Your name is already spelled correctly.'],['Silas','There is a line for her to sign as well. It is empty. It is empty on all of them.']]],
+ 'The Red Abbess':[
+  [['','She is kneeling with one palm on the ground. It has been there long enough for moss to have opinions.']],
+  [['W','Come closer. It likes to know who is standing on it.'],['','Under your feet, something turns over.']]],
+ 'Mapmaker Quill':[
+  [['','A large white sheet is spread on the ground and held down with four stones. The surveyor is very proud of it.'],['Silas','They wanted to borrow paper. They did not want to borrow ink.']]],
+ 'Wren Absent':[
+  [['','A voice is calling names to an empty field. It waits after each one, politely.'],['Silas','Something said “here”. It was not me.']]],
+ 'The Unnamed':[
+  [['','Somebody is going through the grass on hands and knees, holding a spoon.'],['W','I remember the spoon. I put it down to pick up the spoon.']]],
+ 'Sir Vacant':[
+  [['','A gate stands alone on the plain. There is no wall. The hinges have been oiled this morning.'],['Silas','I walked round it. He asked me to come back and do it properly.']]],
+ 'Margrave Null':[
+  [['','You cross a very large estate. There is nothing on it, and all of it has been dusted.']],
+  [['','At the far end is one chair. The Margrave is standing, so that you may have it.'],['Silas','I think that was kindness. It was hard to tell from here.']]],
+ 'Pell Marrow':[
+  [['','It is a bright afternoon. An old man is halfway up a lighthouse, trimming the lamp.'],['W','Forty years. Never lit it in the dark yet.']]],
+ 'Odile Fenn':[
+  [['','Two pans on a scale. She puts your bag on one and your explanation on the other.'],['Silas','The bag was heavier.']]],
+ 'Brother Ansel Day':[
+  [['','He pours tea at the foot of the sundial. The cup is still steaming. It was steaming when the last visitor came.'],['Silas','I asked who that was. He said it was only this noon.']]],
+ 'Captain Isaut Brack':[
+  [['','Six ships sit very still in the shallows. None of them is anchored.'],['W','They only asked me if there was water. There was water.']]],
+ 'Solenne Vey':[
+  [['','Every lamp on the coast is lit but one. She turns that one round until it is pointing at you.']],
+  [['','Your shadow goes a long way back. She reads all of it.'],['Silas','She got to the end of mine and said “oh”.']]],
+ 'Wren Ashby':[
+  [['','You stop walking. A moment later, so do you.'],['Silas','I counted three sets of footprints. I only have the two feet.']]],
+ 'Mother Corvel':[
+  [['','A cottage, warm and full of shelves. One whole wall is left-hand gloves.'],['Silas','She has my other pencil. She will not say where she found it.']]],
+ 'Silvan Hatch':[
+  [['','A man on a ladder is painting a signpost. It already points in four directions. He is adding a fifth.'],['Silas','We have passed him twice. He waved both times.']]],
+ 'Dame Ysolde Marr':[
+  [['','The Hall has forty windows and no light in any of them. She is standing guard with her back to the door.'],['Silas','I asked who she was guarding. She changed the subject.']]],
+ 'Corin Vesh':[
+  [['','A long table is laid for two. One of the places has thirty years of dust on it.']],
+  [['','Corin stands up from the other, straightens a coat that is slightly too big, and looks past you at the door.'],['Silas','Nobody else was coming. We both checked.']]]
+};
+const KEY_SCENE={
+ reed:[
+  [['W','Well. You have grown something after all.'],['','Old Mudge reaches under the reeds and brings up a sliver of old metal.']],
+  [['W','I was asked to mind this for an afternoon. The frogs and I have grown fond of it.']],
+  [['','The piece is warm. Over the water, a few dark stars come back on.'],['Silas','One of eleven. I will start a page.']]],
+ cinder:[
+  [['W','Earned. I will cut your name this evening.'],['','Kessel lifts a hearthstone. Under it, wrapped in cloth, is a piece of the key.']],
+  [['W','We broke it so that nobody could come and take them. Keep yours close.']],
+  [['','You take the piece, cloth and all.'],['Silas','Two. They are very fond of the creatures here. I have noted that.']]],
+ gloam:[
+  [['W','Not one of mine, then. But you came through the dark on your own feet.']],
+  [['','She opens a lantern. The light inside it was a piece of the key.'],['W','My lights keep the Gloam off. So do your little ones. They were always good at it.']],
+  [['Silas','Three. She had another lantern lit before we were off the causeway.']]],
+ ridge:[
+  [['W','Ha! Did not see that coming. Nobody up here ever does.'],['','Orrin pulls a piece of the key off the end of a lightning rod.']],
+  [['W','Storms go round that plateau. Never over it. I used to think that was funny.']],
+  [['Silas','Four. I have never thought it was funny.']]],
+ tallyholm:[
+  [['W','Your victory is in order. I checked.'],['','She unlocks eleven drawers. The piece is in the last one.']],
+  [['W','Eleven pieces, eleven holders, no meetings. It was a very good system. You are the first thing to go wrong with it.']],
+  [['W','You might consider stopping at five.'],['Silas','Five. She made me sign for it.']]],
+ inkfells:[
+  [['','The Archivist rubs your name off the blank stone.'],['W','I was so sure of that one.']],
+  [['W','There is one stone here I let nobody copy. It is about the gate.'],['Silas','What does it say?']],
+  [['W','It says please.'],['','The piece she hands you still has pencil on it. That makes six.']]],
+ lullmere:[
+  [['W','Hush now. You won. The lake will settle.'],['','The water draws back. A piece of the key is lying where the shore used to be.']],
+  [['W','I dream about the gate most nights. You are standing at it, and you look so pleased.']],
+  [['Silas','Seven. I asked her how the dream ends. She sang instead.']]],
+ heartmoor:[
+  [['W','There. Yours has slowed down. The moor’s has not.'],['','She holds out the piece, and does not let go of it straight away.']],
+  [['W','You won it fairly, so take it. But do not open the gate. I am asking, and I do not ask.']],
+  [['Silas','Eight. I had a joke for this one. I will save it.']]],
+ nullreach:[
+  [['','The Margrave holds out an empty hand. After a while there is a piece of the key in it.']],
+  [['W','I have looked after nothing for a long time. I know exactly what it weighs. Leave the gate shut.']],
+  [['W','You are not going to. I can hear it from here.'],['Silas','Nine. I did not take notes.']]],
+ candlecoast:[
+  [['W','So that is what you really are. Good. I had hoped so.'],['','She unscrews the great lamp. The piece is behind the glass.']],
+  [['W','Now tell me you will not open it.'],['','You say nothing. Your shadow does not move.']],
+  [['W','Honest, at least. Then be kind as well, and stop here.'],['Silas','Ten. She looked at my shadow too.']]],
+ veilwood:[
+  [['W','I always wondered if I would be any good when it counted.'],['','Corin takes off the master’s coat. The last piece is sewn into the lining.']],
+  [['W','I was left one instruction. Never let anybody finish the key. Please do not go up there.']],
+  [['','Eleven pieces, all warm, all leaning toward each other.'],['Silas','Eleven. I have wanted that gate back for so long. I have stopped being sure why.']]]
+};
+/* ============ the main story ============ */
+/* The gate key is in eleven pieces, one per Warden (region boss). Pieces are never stored: a beaten boss
+   (S.cleared) is a piece, so old wins count. Each piece is also a constellation, and together they draw the key.
+   The two hounds (the legendaries) follow the key:
+   - the first Wander in a hound's home region is always that hound, and it bolts before anyone can move;
+   - after that it turns up at the usual odds, but it can't be coaxed;
+   - once you hold HOUND[id].piece pieces, your next Wander anywhere is its challenge, and it can be coaxed. Lose or
+     flee and it comes back the next day. Win, and it can be coaxed whenever you meet it again, at the usual odds.
+   S.hounds[id]={met,open,day}: met it at home, beat its challenge, the last day it challenged you. Filled in lazily. */
+const HOUND={jaxen:{home:'ridge',piece:6},ashmere:{home:'reed',piece:9}};
+const HOUND_LINE={
+ ashmere:{bolt:'Ashmere looks at you for one long second. Then there is only grass, moving.',after:'"It ran. From you. I am writing that down, and then I am sitting down."',
+  duel:'Silas has taken his hat off. "The other one would like a word. I would not keep it waiting."'},
+ jaxen:{bolt:'Jaxen takes one step toward you, thinks better of it, and is gone before the thunder.',after:'"I know that one. It knows me. We will not be discussing it."',
+  duel:'Silas straightens up. "My employer would like a word. With creatures. I am sorry, this is rather sudden."'}};
+const keyRegions=()=>REGIONS.filter(r=>r.sc);
+const keyCount=()=>keyRegions().filter(r=>S.cleared[r.id]).length;
+const hound=id=>{S.hounds=S.hounds||{};return S.hounds[id]=S.hounds[id]||{}};
+const houndReady=id=>!!(HOUND[id]&&(hound(id).open||keyCount()>=HOUND[id].piece));
+/* The fight the story puts in the way of a Wander in region z, or null. left: hounds not in the Den (legendsLeft). */
+function storyWild(z,left){
+  for(const id of Object.keys(HOUND)){const h=hound(id);if(left.includes(id)&&!h.open&&houndReady(id)&&h.day!==todayKey())return {hound:'duel',foes:[{sp:id,lv:legendLv(keyRegions()[HOUND[id].piece-1])}]}}
+  const id=left.find(k=>HOUND[k]&&HOUND[k].home===z.id&&!hound(k).met);
+  return id?{hound:'bolt',foes:[{sp:id,lv:legendLv(z)}]}:null}
+/* hounds that can turn up by chance: met at home, or already past their challenge */
+const houndLoose=id=>!HOUND[id]||!!hound(id).met||houndReady(id);
+const houndCoax=id=>!SP[id].legend||houndReady(id);
+
+/* ---- battle hooks (js/battle.js) ---- */
+/* the challenge counts as today's the moment it starts, however it ends */
+function houndStart(){if(B.hound==='duel'){const h=hound(B.foes[0].sp);h.met=h.met||Date.now();h.day=todayKey()}}
+async function houndBolt(){const id=foe().sp,z=B.zone,L=HOUND_LINE[id];idleMenu();await say(L.bolt,1900);
+  if(!B)return;SFX.miss();$('#ffoe').classList.add('bolt');await beat(700);if(!B)return;
+  B.over=true;hound(id).met=Date.now();stakesEnd();save();
+  resultScreen({z,title:'Gone',cast:[draw('silas','ok')],body:`<p>${esc(L.after)}</p>`,foot:'<button class="btn" id="bdone">Back to the fen</button><button class="btn pri" id="bagain">Wander on</button>'});
+  $('#bdone').onclick=endBattle;$('#bagain').onclick=()=>{endBattle();startWild(ZONES.indexOf(z))}}
+/* a hound beaten once its challenge is open: from here on it can be coaxed. Returns a line for the result screen, or ''. */
+function houndWon(id){if(!HOUND[id]||!houndReady(id)||hound(id).open)return '';hound(id).open=Date.now();
+  return `${SP[id].n} gets up, bows, and walks off. If you meet it again, something stronger than a Coax Charm might win it over.`}
+
+/* ---- the star chart ---- */
+/* lit(regionIdBySchool) pieces are solid with bright corners; the rest are only faint stars. fresh: the piece to bring in last. */
+function keyChart(fresh){const by={};keyRegions().forEach(r=>by[r.sc]=r);
+  return keyPieces().map((p,i)=>{const k=SC_ORDER[i],r=by[k],on=!!(r&&S.cleared[r.id]),nw=on&&fresh===r.id;
+    const st=p.s.map(([x,y],j)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on?2.6+j%2:1.5}" fill="#fff" opacity="${on?1:.45}"/>`).join('');
+    if(!on)return `<path d="${p.d}" fill="none" stroke="#9fb6dd" stroke-width="1" stroke-dasharray="2 5" opacity=".45"/>${st}`;
+    return `${inGlow(p.x,p.y,46,SC[k].c,.55,nw?'w':'')}<g class="${nw?'u':''}" style="--d:.7s"><path d="${p.d}" fill="${SC[k].c}" stroke="#ffe2a0" stroke-width="2.2" stroke-linejoin="round"/>${st}${inBdg(k,+p.x.toFixed(1),+p.y.toFixed(1),11)}</g>`}).join('')}
+/* The card under the map, and the sheet it opens */
+function keyCard(){const n=keyCount();
+  return `<button class="item kcard" data-key><svg viewBox="70 60 220 370" aria-hidden="true">${keyChart()}</svg><span class="grow"><div class="nm">The gate key</div><div class="ds">${n?`${n} of 11 pieces`:'In eleven pieces. A Warden holds each one.'}</div></span></button>`}
+function openKey(){const n=keyCount(),nx=keyRegions().find(r=>!S.cleared[r.id]);
+  openSheet(`<h3>The gate key</h3><div class="kchart"><svg viewBox="60 50 240 385" role="img" aria-label="Star chart of the key, ${n} of 11 pieces lit">${inStars(70,77,460)}${keyChart()}</svg></div>
+   <p style="margin:10px 0 4px"><b>${n} of 11 pieces.</b> ${nx?`${esc(bossName(nx))} has the next one, in ${esc(nx.n)}.`:'That is all of them.'}</p>
+   <p class="muted" style="margin:0">${nx?'Every piece you win puts its stars back in the sky.':'"Give me a moment before we go up there," says Silas. He has been having a moment for a while.'}</p>`)}
+
+/* ---- scenes with the Wardens and sub-bosses (words in data/story-scenes.js) ---- */
+/* the region behind, and the character's portrait in front unless the scene hasn't shown them yet */
+function bossArt(z,c,hide){const w=portrait(c).replace('<svg ','<svg x="85" y="86" width="190" height="228" ');
+  return inSky('#0a1226','#16213f')+scenery(z.id,{bare:1}).replace('<svg ','<svg x="-120" y="-80" width="600" height="720" ')+`<rect x="-200" y="-200" width="760" height="1400" fill="#050914" opacity="${hide?.12:.35}"/>`+(hide?'':`<g class="u"><rect x="79" y="80" width="202" height="240" rx="22" fill="#ffe2a0"/><svg x="85" y="86" width="190" height="228"><rect width="190" height="228" rx="17" fill="#10203a"/></svg>${w}</g>`)}
+const sceneLines=(scr,c)=>scr.map(([w,x])=>[w==='W'?c.n:w,x]);
+/* First challenge only. S.bossMet[name] is set once the scene has played; go() opens the challenge screen. Returns true when a scene plays. */
+function meetScene(z,k,go){const c=bossChar(z,k),sc=MEET_SCENE[c.n];S.bossMet=S.bossMet||{};if(!sc||S.bossMet[c.n]||bossBeaten(z,k))return false;
+  playScenes(sc.map((t,i)=>[sceneLines(t,c),()=>bossArt(z,c,sc.length>1&&!i)]),{label:c.n,notes:[0,5],chime:1,done:()=>{S.bossMet[c.n]=Date.now();save();go()}});return true}
+/* Between a Warden's defeat and the result screen: they give up their piece, and it lights on the chart. */
+function keyScene(z){const c=bossChar(z,-1),sc=KEY_SCENE[z.id]||[[['',`${c.n} holds out a piece of the gate key.`]],[['',`${keyCount()} of eleven.`]]];
+  const chart=()=>inSky('#050b1e','#0f2342','#16305a')+inStars(120,77,640)+keyChart(z.id);
+  return new Promise(done=>playScenes(sc.map((t,i)=>[sceneLines(t,c),i<sc.length-1?()=>bossArt(z,c):chart]),{done,label:'A piece of the gate key',notes:[0,4,7,12],chime:1}))}
 /* ============ onboarding ============ */
 function onboard(){
   const el=document.createElement('div');el.className='ov start';el.id='ob';$('#layer').appendChild(el);
