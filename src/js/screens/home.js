@@ -73,7 +73,7 @@ function feedSheet(c=act(),after){if(c.sleeping){toast(c.name+' is asleep. Wake 
   el.addEventListener('click',e=>{const b=e.target.closest('[data-food]');if(b){feed(b.dataset.food,c);el.close();after&&after()}if(e.target.closest('[data-close]'))el.close()})}
 /* feedOne (one creature, one food, its taste reaction) lives in js/food.js */
 function feed(k,c=act()){if(isDish(k))catchUp();if(c.belly>=96){if(onHome(c))setSilas(c.name+' is full. Forcing food on it is how rumours start.');toast('Not hungry right now.');return}
-  const msg=feedOne(c,k);SFX.eat();toast(msg);save();
+  const msg=feedOne(c,k);SFX.eat();toast(msg,TASTE_KEEP.includes(reactionOf(c.sp,k)));save();
   if(onHome(c)){hearts(3);hop();setSilas(msg);paintHome();setTemp('eating',2400)}else paintHome();checkMedals()}
 function petOne(c){if(c.sleeping)return false;c.joy=Math.min(100,c.joy+2);c.bond=Math.min(100,c.bond+.25);return true}
 function toggleRest(c=act()){if(c.sleeping){c.sleeping=false;c.wokeAt=Date.now();toast(c.name+' woke up, unimpressed.')}else{if(c.energy>=98&&hpOf(c)>=1){toast(c.name+' is wide awake.');if(onHome(c))setSilas('It is not tired. Trying to put it to bed anyway is brave of you.');return}c.sleeping=true;delete c.wokeAt;SFX.pet();toast(c.name+' curls up.')}save();petKey='';paintHome(true)}
@@ -92,8 +92,8 @@ function careParty(){const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(
     const hb=e.target.closest('[data-heal]');if(hb){const c=byId(hb.dataset.heal);el.close();if(c)healSheet(c,()=>{paintHome();careParty()});return}
     if(e.target.closest('[data-restall]')){restable.forEach(c=>{c.sleeping=true;delete c.wokeAt});SFX.pet();toast(restable.length===1?restable[0].name+' curls up.':`All ${restable.length} curl up.`);save();el.close();petKey='';paintHome(true);return}
     if(e.target.closest('[data-petall]')){const n=ps.filter(petOne).length;SFX.pet();if(view==='home'&&act()&&!act().sleeping){hearts(2);hop()}toast(n===1?'Petted.':`Petted all ${n}. Nobody was left out.`);save();el.close();paintHome();return}
-    const b=e.target.closest('[data-feedall]');if(b){const k=b.dataset.feedall;let n=0;if(isDish(k))catchUp();for(const c of hungry.slice().sort((a,b)=>a.belly-b.belly))if(feedOne(c,k))n++;
-      SFX.eat();if(view==='home'&&hungry.includes(act())){hearts(3);hop()}toast(n?`Fed ${n} with ${FOOD[k].n}.${n<hungry.length?' Ran out before everyone ate.':''}`:'Nobody ate.');save();el.close();paintHome();checkMedals()}})}
+    const b=e.target.closest('[data-feedall]');if(b){const k=b.dataset.feedall;const fed=[];if(isDish(k))catchUp();for(const c of hungry.slice().sort((a,b)=>a.belly-b.belly))if(feedOne(c,k))fed.push(c);const n=fed.length,call=tasteCall(fed,k);
+      SFX.eat();if(view==='home'&&hungry.includes(act())){hearts(3);hop()}toast(n?`Fed ${n} with ${FOOD[k].n}.${n<hungry.length?' Ran out before everyone ate.':''}${call}`:'Nobody ate.',!!call);save();el.close();paintHome();checkMedals()}})}
 
 /* ---- mini games: see js/play/registry.js (playGame) ---- */
 
