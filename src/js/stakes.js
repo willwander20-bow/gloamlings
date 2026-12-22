@@ -30,10 +30,10 @@ function wipeCost(){if(silasOn())return 0;const g=Math.floor(S.glints*WIPE.share
 /* A fight left open (the app closed mid-fight): a wild one counts as fled, a boss one as a wipe,
    since boss fights can't be run from. Runs from catchUp, only while no fight is on screen. */
 function fightLeftOpen(){const f=S.fight;if(!f||B)return;delete S.fight;
-  if(f.kind!=='boss'){toast('You slipped away from that fight while nobody was looking.');return}
+  if(f.kind!=='boss'){toast('You slipped away from that fight while nobody was looking.',1);return}
   for(const id of f.party||[]){const c=byId(id);if(c){c.hpf=0;c.worn=true}}
   const lost=wipeCost();S.stats.losses=(S.stats.losses||0)+1;S.silasNote='You walked out of a trial. The trial counted it as a loss. So did I: '+lost+' glints.';
-  toast('That trial counts as lost: -'+lost+' glints.')}
+  toast('That trial counts as lost: -'+lost+' glints.',1)}
 /* ---- items ---- */
 function itemHeld(){return Object.keys(ITEMS).filter(k=>(S.inv[k]||0)>0)}
 /* can item k do anything for battle fighter b right now? (b.fainted: only revives; benched only for revives) */
@@ -61,7 +61,7 @@ function healSheet(c,after){const ks=itemHeld().filter(k=>ITEMS[k].out);
 /* One per region, the first time its boss falls. S.gildedFor[region] marks it given, so a save that cleared
    bosses before the charm existed is paid once on load (gildedCatchUp, from catchUp) and nobody is paid twice. */
 function gildedGive(rid){S.gildedFor=S.gildedFor||{};if(S.gildedFor[rid])return false;S.gildedFor[rid]=Date.now();S.inv.gilded=(S.inv.gilded||0)+1;return true}
-function gildedCatchUp(){if(B||!S.cleared)return;const n=Object.keys(S.cleared).filter(gildedGive).length;if(n)toast(`✦ ${n===1?'A Gilded Charm':n+' Gilded Charms'} for the trials you already cleared.`)}
+function gildedCatchUp(){if(B||!S.cleared)return;const n=Object.keys(S.cleared).filter(gildedGive).length;if(n)toast(`✦ ${n===1?'A Gilded Charm':n+' Gilded Charms'} for the trials you already cleared.`,1)}
 function gildedCard(){return `<div class="card pad" style="background:var(--accent-soft)"><div style="font-size:34px;line-height:1">✦</div><b>A Gilded Charm.</b><p class="muted" style="margin:4px 0 0">"${esc(GILDED_D)}"</p></div>`}
 function gildedChance(f,p){return clamp(GILDED.base+(1-f.hp/f.maxHp)*GILDED.hp+(f.lv<=p.lv?.1:0),GILDED.min,GILDED.max)}
 /* ---- Silas patches them up (early game only) ---- */

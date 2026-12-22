@@ -22,6 +22,11 @@ function feedOne(c,k){const f=FOOD[k];if(!f||c.belly>=96||!(S.inv[k]>0))return n
   if(x.energy)c.energy=dn(c.energy,x.energy);
   c.bond=clamp(c.bond+x.bond,0,100);learnTaste(c.sp,k,r);S.stats.fed++;
   return pick(FEED_LINE[r])}
+/* tastes worth stopping for: their pop-up has a ✕ (js/chrome.js); the rest fade */
+const TASTE_KEEP=['love','dislike','poison'];
+/* the same for a whole-party feed: names who loved it, disliked it or was poisoned; '' when nobody did */
+const TASTE_WHO={love:'Favourite of',dislike:'Disliked by',poison:'Poisonous to'};
+const tasteCall=(cs,k)=>TASTE_KEEP.map(r=>{const w=cs.filter(c=>reactionOf(c.sp,k)===r).map(c=>c.name);return w.length?` ${TASTE_WHO[r]} ${w.join(' and ')}.`:''}).join('');
 const FEED_LINE={
  love:['That is its favourite. It looks personally vindicated.','Its favourite. It ate the crumbs, then the plate, then looked at you.'],
  like:['A taste of home. It approves.','Right at home with that one.'],

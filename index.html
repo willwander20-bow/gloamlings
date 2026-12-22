@@ -148,6 +148,8 @@ nav.tabs button .dot{position:absolute;margin:-2px 0 0 18px;width:9px;height:9px
 .medal.got .m{filter:none;opacity:1;background:var(--accent-soft)}
 #toasts{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;align-items:center;gap:6px;width:max-content;max-width:min(92vw,460px);pointer-events:none}
 .toast{pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:10px;border:0;font:inherit;background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:12px;font-weight:600;max-width:100%;text-align:left;font-size:14px;animation:toast .25s ease-out;box-shadow:var(--shadow)}
+.toast:not(.keep){padding-right:16px}
+.toast.bye{opacity:0;transition:opacity .4s ease-in}
 .toast .tx{opacity:.6;font-size:12px;flex:none}
 @keyframes toast{from{opacity:0;transform:translateY(10px)}}
 /* overlays */
@@ -1847,7 +1849,7 @@ function loadLocal(){let j=null;
 /* The one place the save is written. Warns (at most once a minute) when storage is full or blocked. */
 function put(){if(SAVE_LOCKED||!S)return;
   try{localStorage.setItem(KEY,JSON.stringify(S))}
-  catch(e){const t=Date.now();if(t-lastSaveWarn>6e4){lastSaveWarn=t;if(typeof toast==='function')toast('Could not save. Export your save from the Guide so you do not lose progress.')}}}
+  catch(e){const t=Date.now();if(t-lastSaveWarn>6e4){lastSaveWarn=t;if(typeof toast==='function')toast('Could not save. Export your save from the Guide so you do not lose progress.',1)}}}
 function save(){if(!S)return;S.saved=Date.now();put()}
 window.addEventListener('pagehide',put);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S&&S.onboard)save()}else if(S&&S.onboard){catchUp();dailyBasket();paintHome();refreshHeader()}});
@@ -1881,7 +1883,7 @@ function moodOf(c){const m=Math.min(c.belly,c.joy,c.energy);
   if(m>=70)return {k:'happy',label:'Radiant',mult:1.1};
   return {k:'ok',label:'Content',mult:1}}
 function giveXp(c,amt){const out=[];ensureMoves(c);if(c.lv>=MAX_LV)return out;c.xp+=amt;while(c.lv<MAX_LV&&c.xp>=xpNeed(c.lv)){c.xp-=xpNeed(c.lv);c.lv++;out.push('lv');evoLevelled(c);const ml=learnset(c.sp).filter(x=>x[0]===c.lv&&learnMove(c,x[1])).map(x=>mvName(x[1],c.sp));if(ml.length)out.push('learn:'+ml.join(', '))}if(c.lv>=MAX_LV)c.xp=0;return out}
-function checkMedals(){silasCheck();let n=0;for(const m of MEDALS){if(!S.medals[m.id]&&m.f(S)){S.medals[m.id]=Date.now();toast(m.i+' Medal: '+m.n);n++}}if(n)save()}
+function checkMedals(){silasCheck();let n=0;for(const m of MEDALS){if(!S.medals[m.id]&&m.f(S)){S.medals[m.id]=Date.now();toast(m.i+' Medal: '+m.n,1);n++}}if(n)save()}
 
 /* ============ food: tastes, feeding, markets, drops (2.0) ============ */
 /* Data: FOOD, TASTE_FX, OLD_SNACK (data/foods.js) and TASTE (data/tastes.js).
@@ -1907,6 +1909,11 @@ function feedOne(c,k){const f=FOOD[k];if(!f||c.belly>=96||!(S.inv[k]>0))return n
   if(x.energy)c.energy=dn(c.energy,x.energy);
   c.bond=clamp(c.bond+x.bond,0,100);learnTaste(c.sp,k,r);S.stats.fed++;
   return pick(FEED_LINE[r])}
+/* tastes worth stopping for: their pop-up has a ✕ (js/chrome.js); the rest fade */
+const TASTE_KEEP=['love','dislike','poison'];
+/* the same for a whole-party feed: names who loved it, disliked it or was poisoned; '' when nobody did */
+const TASTE_WHO={love:'Favourite of',dislike:'Disliked by',poison:'Poisonous to'};
+const tasteCall=(cs,k)=>TASTE_KEEP.map(r=>{const w=cs.filter(c=>reactionOf(c.sp,k)===r).map(c=>c.name);return w.length?` ${TASTE_WHO[r]} ${w.join(' and ')}.`:''}).join('');
 const FEED_LINE={
  love:['That is its favourite. It looks personally vindicated.','Its favourite. It ate the crumbs, then the plate, then looked at you.'],
  like:['A taste of home. It approves.','Right at home with that one.'],
@@ -2106,10 +2113,10 @@ function wipeCost(){if(silasOn())return 0;const g=Math.floor(S.glints*WIPE.share
 /* A fight left open (the app closed mid-fight): a wild one counts as fled, a boss one as a wipe,
    since boss fights can't be run from. Runs from catchUp, only while no fight is on screen. */
 function fightLeftOpen(){const f=S.fight;if(!f||B)return;delete S.fight;
-  if(f.kind!=='boss'){toast('You slipped away from that fight while nobody was looking.');return}
+  if(f.kind!=='boss'){toast('You slipped away from that fight while nobody was looking.',1);return}
   for(const id of f.party||[]){const c=byId(id);if(c){c.hpf=0;c.worn=true}}
   const lost=wipeCost();S.stats.losses=(S.stats.losses||0)+1;S.silasNote='You walked out of a trial. The trial counted it as a loss. So did I: '+lost+' glints.';
-  toast('That trial counts as lost: -'+lost+' glints.')}
+  toast('That trial counts as lost: -'+lost+' glints.',1)}
 /* ---- items ---- */
 function itemHeld(){return Object.keys(ITEMS).filter(k=>(S.inv[k]||0)>0)}
 /* can item k do anything for battle fighter b right now? (b.fainted: only revives; benched only for revives) */
@@ -2137,7 +2144,7 @@ function healSheet(c,after){const ks=itemHeld().filter(k=>ITEMS[k].out);
 /* One per region, the first time its boss falls. S.gildedFor[region] marks it given, so a save that cleared
    bosses before the charm existed is paid once on load (gildedCatchUp, from catchUp) and nobody is paid twice. */
 function gildedGive(rid){S.gildedFor=S.gildedFor||{};if(S.gildedFor[rid])return false;S.gildedFor[rid]=Date.now();S.inv.gilded=(S.inv.gilded||0)+1;return true}
-function gildedCatchUp(){if(B||!S.cleared)return;const n=Object.keys(S.cleared).filter(gildedGive).length;if(n)toast(`✦ ${n===1?'A Gilded Charm':n+' Gilded Charms'} for the trials you already cleared.`)}
+function gildedCatchUp(){if(B||!S.cleared)return;const n=Object.keys(S.cleared).filter(gildedGive).length;if(n)toast(`✦ ${n===1?'A Gilded Charm':n+' Gilded Charms'} for the trials you already cleared.`,1)}
 function gildedCard(){return `<div class="card pad" style="background:var(--accent-soft)"><div style="font-size:34px;line-height:1">✦</div><b>A Gilded Charm.</b><p class="muted" style="margin:4px 0 0">"${esc(GILDED_D)}"</p></div>`}
 function gildedChance(f,p){return clamp(GILDED.base+(1-f.hp/f.maxHp)*GILDED.hp+(f.lv<=p.lv?.1:0),GILDED.min,GILDED.max)}
 /* ---- Silas patches them up (early game only) ---- */
@@ -2188,14 +2195,23 @@ const TABS=[['home','Home'],['den','Den'],['trials','Trials'],['shop','Shop'],['
 let view='home';
 function refreshHeader(){$('#glints').textContent=S.glints;$('#sndBtn').innerHTML=S.sound?ICON.snd:ICON.sndoff;$('#sndBtn').setAttribute('aria-pressed',S.sound);$('#musBtn').innerHTML=ICON.mus;$('#musBtn').style.opacity=S.music&&S.sound?1:.45;$('#musBtn').setAttribute('aria-pressed',!!S.music)}
 function buildTabs(){$('#tabs .in').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" ${k===view?'aria-current="page"':''}>${ICON[k==='trials'?'trials':k]}${l}</button>`).join('')}
-/* Toasts stay until tapped (playtest: they vanished before they could be read). A long fallback
-   timer clears forgotten ones, and at most three show at once, newest at the bottom. */
-const TOAST_MS=20000,TOAST_MAX=3;
-function toast(msg){let box=$('#toasts');if(!box){box=document.createElement('div');box.id='toasts';box.setAttribute('role','status');box.setAttribute('aria-live','polite');document.body.appendChild(box);
-    box.addEventListener('click',e=>{const t=e.target.closest('.toast');if(t)t.remove()})}
-  const t=document.createElement('button');t.type='button';t.className='toast';t.setAttribute('aria-label',msg+'. Tap to dismiss.');t.innerHTML=`<span>${esc(msg)}</span><span class="tx" aria-hidden="true">✕</span>`;box.appendChild(t);
-  while(box.children.length>TOAST_MAX)box.firstElementChild.remove();
-  setTimeout(()=>t.remove(),TOAST_MS);return t}
+/* Pop-ups come in two kinds. toast(msg) is small talk: no ✕, it fades by itself after a time that grows with
+   its length (a tap still clears it early). toast(msg,1) matters: it has a ✕ and stays until tapped.
+   What matters: anything about a fight, a favourite, disliked or poisonous food, medals and Gilded Charms,
+   an egg ready to hatch, and save trouble. Everything else fades.
+   At most TOAST_MAX show at once, newest at the bottom: small talk makes room first, and a ✕ pop-up that
+   doesn't fit waits its turn, so none is lost unread. */
+const TOAST_MAX=3,TOAST_FADE=400,toastWait=[];
+const toastMs=msg=>clamp(2400+55*msg.length,3500,8000);
+function toast(msg,keep){let box=$('#toasts');if(!box){box=document.createElement('div');box.id='toasts';box.setAttribute('role','status');box.setAttribute('aria-live','polite');document.body.appendChild(box);
+    box.addEventListener('click',e=>{const t=e.target.closest('.toast');if(!t)return;t.remove();if(toastWait.length&&box.querySelectorAll('.keep').length<TOAST_MAX)toast(toastWait.shift(),1)})}
+  if(keep){const kept=[...box.querySelectorAll('.keep')];if(toastWait.includes(msg)||kept.some(t=>t.firstElementChild.textContent===msg))return;/* already up, still unread */
+    if(kept.length>=TOAST_MAX){toastWait.push(msg);return}}
+  const t=document.createElement('button');t.type='button';t.className='toast'+(keep?' keep':'');t.innerHTML=`<span>${esc(msg)}</span>${keep?'<span class="tx" aria-hidden="true">✕</span>':''}`;
+  if(keep)t.setAttribute('aria-label',msg+'. Tap to dismiss.');
+  while(box.children.length>=TOAST_MAX){const old=box.querySelector('.toast:not(.keep)');if(!old)break;old.remove()}
+  box.appendChild(t);
+  if(!keep)setTimeout(()=>{t.classList.add('bye');setTimeout(()=>t.remove(),TOAST_FADE)},toastMs(msg))}
 function route(v){view=v;buildTabs();refreshHeader();const m=$('#view');m.innerHTML='';({home:renderHome,den:renderDen,trials:renderTrials,shop:renderShop,guide:renderGuide})[v](m)}
 function openSheet(html,onClose){const el=document.createElement('div');el.className='sheet';el.innerHTML=`<div class="box" role="dialog" aria-modal="true">${html}</div>`;el.addEventListener('click',e=>{if(e.target===el)close()});function close(){el.remove();onClose&&onClose()}$('#layer').appendChild(el);el.close=close;return el}
 function dayPhase(){const h=new Date().getHours();return h>=5&&h<8?'dawn':h>=8&&h<17?'day':h>=17&&h<20?'dusk':'night'}
@@ -2278,7 +2294,7 @@ function feedSheet(c=act(),after){if(c.sleeping){toast(c.name+' is asleep. Wake 
   el.addEventListener('click',e=>{const b=e.target.closest('[data-food]');if(b){feed(b.dataset.food,c);el.close();after&&after()}if(e.target.closest('[data-close]'))el.close()})}
 /* feedOne (one creature, one food, its taste reaction) lives in js/food.js */
 function feed(k,c=act()){if(isDish(k))catchUp();if(c.belly>=96){if(onHome(c))setSilas(c.name+' is full. Forcing food on it is how rumours start.');toast('Not hungry right now.');return}
-  const msg=feedOne(c,k);SFX.eat();toast(msg);save();
+  const msg=feedOne(c,k);SFX.eat();toast(msg,TASTE_KEEP.includes(reactionOf(c.sp,k)));save();
   if(onHome(c)){hearts(3);hop();setSilas(msg);paintHome();setTemp('eating',2400)}else paintHome();checkMedals()}
 function petOne(c){if(c.sleeping)return false;c.joy=Math.min(100,c.joy+2);c.bond=Math.min(100,c.bond+.25);return true}
 function toggleRest(c=act()){if(c.sleeping){c.sleeping=false;c.wokeAt=Date.now();toast(c.name+' woke up, unimpressed.')}else{if(c.energy>=98&&hpOf(c)>=1){toast(c.name+' is wide awake.');if(onHome(c))setSilas('It is not tired. Trying to put it to bed anyway is brave of you.');return}c.sleeping=true;delete c.wokeAt;SFX.pet();toast(c.name+' curls up.')}save();petKey='';paintHome(true)}
@@ -2297,8 +2313,8 @@ function careParty(){const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(
     const hb=e.target.closest('[data-heal]');if(hb){const c=byId(hb.dataset.heal);el.close();if(c)healSheet(c,()=>{paintHome();careParty()});return}
     if(e.target.closest('[data-restall]')){restable.forEach(c=>{c.sleeping=true;delete c.wokeAt});SFX.pet();toast(restable.length===1?restable[0].name+' curls up.':`All ${restable.length} curl up.`);save();el.close();petKey='';paintHome(true);return}
     if(e.target.closest('[data-petall]')){const n=ps.filter(petOne).length;SFX.pet();if(view==='home'&&act()&&!act().sleeping){hearts(2);hop()}toast(n===1?'Petted.':`Petted all ${n}. Nobody was left out.`);save();el.close();paintHome();return}
-    const b=e.target.closest('[data-feedall]');if(b){const k=b.dataset.feedall;let n=0;if(isDish(k))catchUp();for(const c of hungry.slice().sort((a,b)=>a.belly-b.belly))if(feedOne(c,k))n++;
-      SFX.eat();if(view==='home'&&hungry.includes(act())){hearts(3);hop()}toast(n?`Fed ${n} with ${FOOD[k].n}.${n<hungry.length?' Ran out before everyone ate.':''}`:'Nobody ate.');save();el.close();paintHome();checkMedals()}})}
+    const b=e.target.closest('[data-feedall]');if(b){const k=b.dataset.feedall;const fed=[];if(isDish(k))catchUp();for(const c of hungry.slice().sort((a,b)=>a.belly-b.belly))if(feedOne(c,k))fed.push(c);const n=fed.length,call=tasteCall(fed,k);
+      SFX.eat();if(view==='home'&&hungry.includes(act())){hearts(3);hop()}toast(n?`Fed ${n} with ${FOOD[k].n}.${n<hungry.length?' Ran out before everyone ate.':''}${call}`:'Nobody ate.',!!call);save();el.close();paintHome();checkMedals()}})}
 
 /* ---- mini games: see js/play/registry.js (playGame) ---- */
 
@@ -2846,7 +2862,7 @@ function bossWin(b){const z=b.zone,w=b.who||bossChar(z,-1);
 /* ---- screens ---- */
 const bossRegion=id=>bossRegions().find(r=>r.id===id);
 function bossFight(id,k){const z=bossRegion(id),w=bossChar(z,k);
-  if(w.gift&&!S.cleared[z.id]&&!S.owned[w.gift]&&S.crea.length>=24){toast('Your Den is full. Make room first: '+w.n+' has a gift for you.');return}
+  if(w.gift&&!S.cleared[z.id]&&!S.owned[w.gift]&&S.crea.length>=24){toast('Your Den is full. Make room first: '+w.n+' has a gift for you.',1);return}
   beginBattle({kind:'boss',zone:z,who:w,foes:w.team.map(([sp,lv])=>({sp,lv,edge:w.edge}))})}
 function bossStatus(z,k){if(bossBeaten(z,k))return {t:'Beaten · rematch',ok:true};if(k<0&&subsLeft(z).length)return {t:`Beat ${subsLeft(z).length===1?'the sub-boss':'all sub-bosses'} first`,ok:false};return {t:'Ready',ok:true}}
 /* Sub-boss and boss rows for the region sheet on the map (screens/map.js). playable: the region can be fought in today
@@ -4146,8 +4162,8 @@ function selfHit(b,rng=Math.random){return dmgCalc(SELF_HIT,b,Object.assign({},b
 function mkB(spec,isP){const id=spec.sp,L=spec.lv,mood=isP?moodOf(spec).mult:1,eg=!isP&&spec.edge||1;const hp=Math.round(stat(id,L,'hp')*eg),hp0=isP?Math.max(1,Math.round(hp*hpOf(spec))):hp;return {ref:spec,id:spec.id||uid(),sp:id,name:isP?spec.name:SP[id].n,lv:L,t:SP[id].t,sc:SP[id].sc,maxHp:hp,hp:hp0,atk:Math.round(stat(id,L,'atk')*eg),def:Math.round(stat(id,L,'def')*eg),spd:stat(id,L,'spd'),st:{atk:0,def:0},guard:false,moves:isP?ensureMoves(spec).moves.slice():bestFour(id,L),mood,fainted:false,isP,used:false,sts:[],last:null}}
 function beginBattle(cfg){
   const all=S.party.map(byId).filter(Boolean),awake=all.filter(canFight);
-  if(!all.length){toast('Your party is empty.');return}
-  if(!awake.length){toast(all.some(c=>!c.sleeping)?'Nobody in your party is fit to fight. Let them rest, heal them, or bring someone in from the Den.':'Your whole party is asleep. Wake someone in the party editor.');return}
+  if(!all.length){toast('Your party is empty.',1);return}
+  if(!awake.length){toast(all.some(c=>!c.sleeping)?'Nobody in your party is fit to fight. Let them rest, heal them, or bring someone in from the Den.':'Your whole party is asleep. Wake someone in the party editor.',1);return}
   // Sleeping members sit the fight out. Care is now statuses (careApply), so the old moodOf multiplier is neutral here.
   const party=awake.map(c=>{const b=mkB(c,true);b.mood=1;careApply(b);delete c.wokeAt;return b});
   B=Object.assign({},cfg,{party,foes:cfg.foes.map(f=>mkB(f,false)),pi:0,fi:0,busy:true,over:false,xpGain:{},seenFoes:{},items:0});S.fight={kind:cfg.kind,party:party.map(b=>b.ref.id)};
@@ -4361,7 +4377,7 @@ function debugOdds(r=0,time,clr='save'){const regs=spRegions().filter(x=>x.ord&&
 /* ============ boot ============ */
 function start(){route('home');setMusic();dailyBasket();checkMedals()}
 function boot(){
-  S=Object.assign(fresh(),loadLocal()||{});if(SAVE_LOCKED)toast("Your saved game could not be read, so it was left untouched. Nothing will be saved this visit. Reload to try again.");
+  S=Object.assign(fresh(),loadLocal()||{});if(SAVE_LOCKED)toast("Your saved game could not be read, so it was left untouched. Nothing will be saved this visit. Reload to try again.",1);
   $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b&&S.onboard){SFX.tap();route(b.dataset.tab)}});
   $('#sndBtn').onclick=()=>{S.sound=!S.sound;if(S.sound)ac();setMusic();save();refreshHeader()};
   $('#musBtn').onclick=()=>{S.music=!S.music;if(S.music){S.sound=true;ac()}setMusic();save();refreshHeader()};
@@ -4369,7 +4385,7 @@ function boot(){
   refreshHeader();buildTabs();
   if(!S.onboard||!S.crea.length){S.onboard=false;$('#tabs').style.display='none';onboard();const o=setInterval(()=>{if(S.onboard){clearInterval(o);$('#tabs').style.display='';}},400)}
   else{catchUp();start()}
-  setInterval(()=>{if(!S||!S.onboard||B)return;const now=Date.now(),dt=(now-S.last)/3.6e6;for(const c of S.crea)tick(c,dt,c.id===S.active);S.last=now;for(const g of S.eggs||[])if(!g.ping&&g.at<=now){g.ping=true;toast('An egg in your Den is ready to hatch.')}put();paintHome();paintEggs()},20000);
+  setInterval(()=>{if(!S||!S.onboard||B)return;const now=Date.now(),dt=(now-S.last)/3.6e6;for(const c of S.crea)tick(c,dt,c.id===S.active);S.last=now;for(const g of S.eggs||[])if(!g.ping&&g.at<=now){g.ping=true;toast('An egg in your Den is ready to hatch.',1)}put();paintHome();paintEggs()},20000);
   setInterval(()=>{if(view==='home'&&S&&S.onboard&&!B){const c=act();if(c&&c.sleeping)paintMeters(c)}},1000);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})}
 boot();

@@ -16,14 +16,23 @@ const TABS=[['home','Home'],['den','Den'],['trials','Trials'],['shop','Shop'],['
 let view='home';
 function refreshHeader(){$('#glints').textContent=S.glints;$('#sndBtn').innerHTML=S.sound?ICON.snd:ICON.sndoff;$('#sndBtn').setAttribute('aria-pressed',S.sound);$('#musBtn').innerHTML=ICON.mus;$('#musBtn').style.opacity=S.music&&S.sound?1:.45;$('#musBtn').setAttribute('aria-pressed',!!S.music)}
 function buildTabs(){$('#tabs .in').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" ${k===view?'aria-current="page"':''}>${ICON[k==='trials'?'trials':k]}${l}</button>`).join('')}
-/* Toasts stay until tapped (playtest: they vanished before they could be read). A long fallback
-   timer clears forgotten ones, and at most three show at once, newest at the bottom. */
-const TOAST_MS=20000,TOAST_MAX=3;
-function toast(msg){let box=$('#toasts');if(!box){box=document.createElement('div');box.id='toasts';box.setAttribute('role','status');box.setAttribute('aria-live','polite');document.body.appendChild(box);
-    box.addEventListener('click',e=>{const t=e.target.closest('.toast');if(t)t.remove()})}
-  const t=document.createElement('button');t.type='button';t.className='toast';t.setAttribute('aria-label',msg+'. Tap to dismiss.');t.innerHTML=`<span>${esc(msg)}</span><span class="tx" aria-hidden="true">✕</span>`;box.appendChild(t);
-  while(box.children.length>TOAST_MAX)box.firstElementChild.remove();
-  setTimeout(()=>t.remove(),TOAST_MS);return t}
+/* Pop-ups come in two kinds. toast(msg) is small talk: no ✕, it fades by itself after a time that grows with
+   its length (a tap still clears it early). toast(msg,1) matters: it has a ✕ and stays until tapped.
+   What matters: anything about a fight, a favourite, disliked or poisonous food, medals and Gilded Charms,
+   an egg ready to hatch, and save trouble. Everything else fades.
+   At most TOAST_MAX show at once, newest at the bottom: small talk makes room first, and a ✕ pop-up that
+   doesn't fit waits its turn, so none is lost unread. */
+const TOAST_MAX=3,TOAST_FADE=400,toastWait=[];
+const toastMs=msg=>clamp(2400+55*msg.length,3500,8000);
+function toast(msg,keep){let box=$('#toasts');if(!box){box=document.createElement('div');box.id='toasts';box.setAttribute('role','status');box.setAttribute('aria-live','polite');document.body.appendChild(box);
+    box.addEventListener('click',e=>{const t=e.target.closest('.toast');if(!t)return;t.remove();if(toastWait.length&&box.querySelectorAll('.keep').length<TOAST_MAX)toast(toastWait.shift(),1)})}
+  if(keep){const kept=[...box.querySelectorAll('.keep')];if(toastWait.includes(msg)||kept.some(t=>t.firstElementChild.textContent===msg))return;/* already up, still unread */
+    if(kept.length>=TOAST_MAX){toastWait.push(msg);return}}
+  const t=document.createElement('button');t.type='button';t.className='toast'+(keep?' keep':'');t.innerHTML=`<span>${esc(msg)}</span>${keep?'<span class="tx" aria-hidden="true">✕</span>':''}`;
+  if(keep)t.setAttribute('aria-label',msg+'. Tap to dismiss.');
+  while(box.children.length>=TOAST_MAX){const old=box.querySelector('.toast:not(.keep)');if(!old)break;old.remove()}
+  box.appendChild(t);
+  if(!keep)setTimeout(()=>{t.classList.add('bye');setTimeout(()=>t.remove(),TOAST_FADE)},toastMs(msg))}
 function route(v){view=v;buildTabs();refreshHeader();const m=$('#view');m.innerHTML='';({home:renderHome,den:renderDen,trials:renderTrials,shop:renderShop,guide:renderGuide})[v](m)}
 function openSheet(html,onClose){const el=document.createElement('div');el.className='sheet';el.innerHTML=`<div class="box" role="dialog" aria-modal="true">${html}</div>`;el.addEventListener('click',e=>{if(e.target===el)close()});function close(){el.remove();onClose&&onClose()}$('#layer').appendChild(el);el.close=close;return el}
 function dayPhase(){const h=new Date().getHours();return h>=5&&h<8?'dawn':h>=8&&h<17?'day':h>=17&&h<20?'dusk':'night'}

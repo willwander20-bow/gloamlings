@@ -25,8 +25,8 @@ function selfHit(b,rng=Math.random){return dmgCalc(SELF_HIT,b,Object.assign({},b
 function mkB(spec,isP){const id=spec.sp,L=spec.lv,mood=isP?moodOf(spec).mult:1,eg=!isP&&spec.edge||1;const hp=Math.round(stat(id,L,'hp')*eg),hp0=isP?Math.max(1,Math.round(hp*hpOf(spec))):hp;return {ref:spec,id:spec.id||uid(),sp:id,name:isP?spec.name:SP[id].n,lv:L,t:SP[id].t,sc:SP[id].sc,maxHp:hp,hp:hp0,atk:Math.round(stat(id,L,'atk')*eg),def:Math.round(stat(id,L,'def')*eg),spd:stat(id,L,'spd'),st:{atk:0,def:0},guard:false,moves:isP?ensureMoves(spec).moves.slice():bestFour(id,L),mood,fainted:false,isP,used:false,sts:[],last:null}}
 function beginBattle(cfg){
   const all=S.party.map(byId).filter(Boolean),awake=all.filter(canFight);
-  if(!all.length){toast('Your party is empty.');return}
-  if(!awake.length){toast(all.some(c=>!c.sleeping)?'Nobody in your party is fit to fight. Let them rest, heal them, or bring someone in from the Den.':'Your whole party is asleep. Wake someone in the party editor.');return}
+  if(!all.length){toast('Your party is empty.',1);return}
+  if(!awake.length){toast(all.some(c=>!c.sleeping)?'Nobody in your party is fit to fight. Let them rest, heal them, or bring someone in from the Den.':'Your whole party is asleep. Wake someone in the party editor.',1);return}
   // Sleeping members sit the fight out. Care is now statuses (careApply), so the old moodOf multiplier is neutral here.
   const party=awake.map(c=>{const b=mkB(c,true);b.mood=1;careApply(b);delete c.wokeAt;return b});
   B=Object.assign({},cfg,{party,foes:cfg.foes.map(f=>mkB(f,false)),pi:0,fi:0,busy:true,over:false,xpGain:{},seenFoes:{},items:0});S.fight={kind:cfg.kind,party:party.map(b=>b.ref.id)};
