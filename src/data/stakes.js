@@ -21,7 +21,15 @@ const FAINT_LINE={joy:'{n} looks thoroughly miserable.',energy:'{n} is completel
 const WIPE={share:.5,cap:0};
 /* HEAL: HP regained outside battle, in percent of max HP per hour. A creature that fainted is Worn out
    and sits out fights until it is back to ready (a share of max HP). */
-const HEAL={awake:10,sleep:25,bed:40,ready:.25};
+const HEAL={awake:10,sleep:25,bed:40,ready:.25,
+  /* Bigger creatures rest back slower: the hourly rate is scaled by (ref / max HP) ^ pow, never above 1 and never below min,
+     so anything with ref HP or less (every species up to about Lv 30) heals exactly as before. hp:null switches it off.
+     Items stay a share of max HP. */
+  hp:{ref:100,pow:.5,min:.5}};
+/* SILAS_HEAL: the early-game safety net. Tap Silas at Home to heal the whole party to full (Worn out cleared),
+   at most perHour times in any hour, until the player has `until` Gloamlings or beats the `boss` region's boss.
+   Then he hands over `gift` once and stops. */
+const SILAS_HEAL={perHour:3,until:4,boss:'reed',gift:{salve:3,wick:1}};
 /* ITEMS: supplies held in S.inv like the Coax Charm.
    heal: share of max HP restored · cure: clears battle afflictions (never Hungry, Tired or Sulky) ·
    revive: brings a fainted / Worn out creature back at that share · out: usable outside battle ·

@@ -5,7 +5,9 @@
 function hpOf(c){if(typeof c.hpf!=='number'||!(c.hpf>=0))c.hpf=1;return c.hpf}
 const wornOut=c=>!!c.worn;
 const canFight=c=>!c.sleeping&&!wornOut(c);
-function hpRate(c){return c.sleeping?(S.bed?HEAL.bed:HEAL.sleep):HEAL.awake}
+/* bigger creatures rest back slower (HEAL.hp); 1 for anything at or below the reference HP */
+function hpSize(c){const h=HEAL.hp;if(!h)return 1;return clamp(Math.pow(h.ref/stat(c.sp,c.lv,'hp'),h.pow),h.min,1)}
+function hpRate(c){return (c.sleeping?(S.bed?HEAL.bed:HEAL.sleep):HEAL.awake)*hpSize(c)}
 /* called from tick: HP comes back over real time; a Worn out creature is fit again at HEAL.ready */
 function hpRegen(c,dt){const h=hpOf(c);if(h<1)c.hpf=Math.min(1,h+hpRate(c)/100*dt);if(c.worn&&c.hpf>=HEAL.ready)delete c.worn}
 /* HP right now, counting time since the last tick (S.last), for display */
@@ -61,3 +63,18 @@ function gildedGive(rid){S.gildedFor=S.gildedFor||{};if(S.gildedFor[rid])return 
 function gildedCatchUp(){if(B||!S.cleared)return;const n=Object.keys(S.cleared).filter(gildedGive).length;if(n)toast(`✦ ${n===1?'A Gilded Charm':n+' Gilded Charms'} for the trials you already cleared.`)}
 function gildedCard(){return `<div class="card pad" style="background:var(--accent-soft)"><div style="font-size:34px;line-height:1">✦</div><b>A Gilded Charm.</b><p class="muted" style="margin:4px 0 0">"${esc(GILDED_D)}"</p></div>`}
 function gildedChance(f,p){return clamp(GILDED.base+(1-f.hp/f.maxHp)*GILDED.hp+(f.lv<=p.lv?.1:0),GILDED.min,GILDED.max)}
+/* ---- Silas patches them up (early game only) ---- */
+const silasOn=()=>!S.silasDone;
+function silasLeft(){const now=Date.now();S.silasHeals=(S.silasHeals||[]).filter(t=>now-t<3.6e6);return SILAS_HEAL.perHour-S.silasHeals.length}
+const partyHurt=()=>S.party.map(byId).filter(Boolean).filter(c=>hpOf(c)<1||c.worn);
+function silasHeal(){if(!silasOn()||B)return;catchUp();const hurt=partyHurt();
+  if(!hurt.length){setSilas('Everyone is in one piece. I checked twice. Once out of concern, once out of habit.');return}
+  if(silasLeft()<1){const next=Math.min(...S.silasHeals)+3.6e6-Date.now();setSilas(`I have patched them up three times this hour. My hands need ${timeLeft(next)}. Try a Fen Salve, or a nap.`);return}
+  hurt.forEach(c=>{c.hpf=1;delete c.worn});S.silasHeals.push(Date.now());SFX.buff();
+  save();if(view==='home')paintHome();const n=silasLeft();setSilas(`There. ${hurt.length===1?hurt[0].name+' is':'All '+hurt.length+' are'} good as new. ${n?n+' more this hour.':'That was the last one this hour.'}`)}
+/* The handoff: the 4th Gloamling joins, or the first boss falls. Runs from checkMedals, never mid-fight. */
+function silasCheck(){if(S.silasDone||B||!S.onboard)return;if(S.crea.length<SILAS_HEAL.until&&!(S.cleared&&S.cleared[SILAS_HEAL.boss]))return;
+  S.silasDone=Date.now();delete S.silasHeals;const g=SILAS_HEAL.gift;for(const k in g)S.inv[k]=(S.inv[k]||0)+g[k];
+  S.silasNote='You have a proper team now. Rotate them: rest the hurt ones, send the fresh ones. I am retiring from nursing.';
+  const el=openSheet(`<div class="center"><div style="width:70px;margin:0 auto">${draw('silas','ok')}</div><h3 style="margin-top:6px">Silas hands over the kit</h3><p class="muted">"${S.crea.length>=SILAS_HEAL.until?'Four of them. That is a team, not a pet.':'You beat Old Mudge. You can look after yourself now.'} I am done patching them up. Here: ${Object.entries(g).map(([k,n])=>n+' '+ITEMS[k].n+(n>1?'s':'')).join(' and ')}. From now on, rotate: rest the hurt ones in the Den and send in the fresh ones."</p><button class="btn pri" data-close>Got it</button></div>`);
+  el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()});save()}

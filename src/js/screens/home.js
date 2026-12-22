@@ -6,7 +6,7 @@ function renderHome(m){
    <div class="scene" id="scene"><div class="sun"></div><div class="stars"></div><div class="ground"></div>${REEDS}
      <span class="fly" style="left:20%;bottom:28%"></span><span class="fly" style="left:76%;bottom:36%;animation-delay:-3s"></span><span class="fly" style="left:60%;bottom:22%;animation-delay:-6s"></span>
      <button class="pet" id="pet" aria-label="Pet your Gloamling"></button><div class="hearts" id="hearts"></div>
-     <div class="bubble"><div class="av">${draw('silas','ok')}</div><div class="txt" id="sil"><b>Silas</b><span></span></div></div>
+     <div class="bubble"><button class="av" id="silasBtn" aria-label="Silas">${draw('silas','ok')}</button><div class="txt" id="sil"><b>Silas</b><span></span></div></div>
    </div>
    <div class="panel">
      <div class="card pad pstrip" id="pstrip"></div>
@@ -20,6 +20,7 @@ function renderHome(m){
   petKey='';applySky($('#scene'));
   $('#pstrip').addEventListener('click',e=>{const b=e.target.closest('[data-sel]');if(b){if(b.dataset.sel!==S.active){SFX.tap();S.active=b.dataset.sel;save();petKey='';paintHome(true)}return}
     if(e.target.closest('[data-care]')){ac();careParty();return}if(e.target.closest('[data-edit]')){ac();partyEditor()}});
+  $('#silasBtn').onclick=()=>{ac();if(silasOn())silasHeal();else SFX.tap()};
   paintHome(true);
 }
 /* ---- party strip: everyone in the party at a glance; tap one to care for it ---- */
@@ -55,7 +56,9 @@ function paintHome(force){paintDaily();
   else{const h=evoHint(c);ev.innerHTML=h?`<div class="muted" style="font-size:13px;padding:0 4px">${h}.</div>`:''}
   $('#restBtn').innerHTML=c.sleeping?`${ICON.rest}Wake`:`${ICON.rest}Rest`;
   const k=c.sleeping?'sleep':canEvolve(c)?'evo':md.label==='Hungry'||md.label==='Sulking'&&c.belly<c.joy?'hungry':md.label==='Bored'?'bored':md.label==='Drowsy'?'sleepy':md.k==='happy'?'happy':'ok';
-  if(force||silasKey!==k){silasKey=k;setSilas(S.silasNote&&Math.random()<.5?S.silasNote:silasLine(k))}
+  const hurt=silasOn()&&partyHurt().length;$('#silasBtn').classList.toggle('heal',!!hurt);
+  if(hurt&&silasKey!=='heal'){silasKey='heal';setSilas(`Someone looks battered. Tap me and I will patch the party up${silasLeft()<SILAS_HEAL.perHour?` (${Math.max(0,silasLeft())} left this hour)`:''}. Until you have a proper team, anyway.`)}
+  else if(!hurt&&(force||silasKey!==k)){silasKey=k;setSilas(S.silasNote&&Math.random()<.5?S.silasNote:silasLine(k))}
   refreshHeader()}
 let silasKey='';
 function setSilas(t){const e=$('#sil span');if(e)e.textContent=t}
