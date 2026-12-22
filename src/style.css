@@ -154,6 +154,10 @@ html:has(.sheet),html:has(.ov){overflow:hidden}
 .ov{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;overflow:auto;
   padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .ov .in{width:100%;max-width:640px;margin:auto;display:grid;gap:14px}
+/* a sheet opened from an overlay (Choose moves, on a fight's result screen) goes in front of it */
+.ov~.sheet{z-index:61}
+/* pop-ups wait until the fight is left: they would cover its buttons. The ones with an x are still there afterwards. */
+html:has(.ov.fight) #toasts{display:none}
 .center{text-align:center}
 .egg{width:130px;cursor:pointer;background:none;border:0;padding:6px;border-radius:20px}
 .egg:hover{transform:translateY(-4px)}
