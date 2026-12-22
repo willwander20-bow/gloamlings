@@ -256,6 +256,25 @@ const J = { seed: SEED, n: N, policy: POLICY, equal: {}, gap: {}, boss: {}, subs
     say(table(['Boss', 'Sub-bosses first', 'Reach the boss', 'Party HP at the boss', 'Clear the ladder', 'Boss alone, fresh', ''], crows));
   }
 
+  // 6c. Battle stakes: what healing costs against what a win pays
+  if (has('costs')) {
+    say('\n## 6c. Healing cost against win pay (--costs)\n\nEqual-level 1 v 1 wild fights the player wins. "HP lost" is the median share of max HP the winner lost. The cost columns are glints to heal that much back with each item, at the prices for a player whose top Gloamling is that level. Silas is the price of his 1st, 2nd and 3rd paid heal of the day (after the handoff), each a full party heal. Rest is hours awake to get it back for free.');
+    J.costs = {};
+    const krows = [];
+    for (const L of [5, 10, 25, 45, 80]) {
+      const P = pool(L);
+      const res = (await many(N, () => [[{ sp: pickOf(P), lv: L }], [{ sp: pickOf(P), lv: L }]])).filter(x => x.win === 'A');
+      const lost = q(res.map(x => 1 - x.left[0]), .5), hp = q(res.map(x => G.stat(x.A[0].sp, L, 'hp')), .5);
+      const pay = G.winPay(L), it = k => G.itemPriceAt(k, L);
+      const dab = Math.ceil(lost * hp / G.ITEMS.dab.flat) * it('dab'), salve = Math.ceil(lost / G.ITEMS.salve.heal) * it('salve'), tonic = Math.ceil(lost / G.ITEMS.tonic.heal) * it('tonic');
+      const size = G.HEAL.hp ? Math.min(1, Math.max(G.HEAL.hp.min, Math.pow(G.HEAL.hp.ref / hp, G.HEAL.hp.pow))) : 1;
+      const rest = lost * 100 / (G.HEAL.awake * size), silas = [0, 1, 2].map(n => G.silasPriceAt(n, L));
+      J.costs[L] = { pay, lost: +lost.toFixed(3), hp, dab, salve, tonic, silas, rest: +rest.toFixed(2) };
+      krows.push([L, pay, hp, pc(lost), `${dab} (${it('dab')} each)`, `${salve} (${it('salve')} each)`, `${tonic} (${it('tonic')} each)`, silas.join(' / '), f1(rest) + 'h']);
+    }
+    say(table(['Lv', 'Win pays', 'Max HP', 'HP lost', 'Moss Dab', 'Fen Salve', 'Hearth Tonic', 'Silas 1st / 2nd / 3rd', 'Rest'], krows));
+  }
+
   // 7. "Level 2 knocked out my level 7 in two hits"
   say('\n## 7. "A level 2 knocked out my level 7 in two hits"\n');
   const P2 = pool(2), P7 = pool(7);
