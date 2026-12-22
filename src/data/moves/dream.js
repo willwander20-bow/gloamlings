@@ -17,8 +17,8 @@ Object.assign(MV,{
  dr_dreamfall:{n:'Dreamfall',t:'tide',p:97,a:80,sc:'dream',tier:6,st:{id:'dr_daze',ch:30},d:'May daze',var:{noodlefin:'Long Dream'}}
 });
 Object.assign(STATUS,{
- dr_daze:{n:'Daze',i:'💫',lbl:'Dazed',bad:true,dur:[2,3],stack:'refresh',confuse:.33,txt:{on:'{n} looks lost.',confuse:'{n} lashes out at itself.',off:'{n} snaps out of it.'}},
- dr_drowse:{n:'Drowse',i:'🥱',lbl:'Drowsy',bad:true,dur:[2,3],stack:'refresh',skip:.25,mod:{spd:.8},txt:{on:'{n} gets drowsy.',skip:'{n} nods off for a moment.',off:'{n} shakes off the drowsiness.'}},
- dr_lucid:{n:'Lucid',i:'👁️',lbl:'Lucid',bad:false,dur:[3,3],stack:'refresh',mod:{acc:1.2,spd:1.2},txt:{on:'{n} sees the shape of the dream.',off:'{n}\'s lucid spell fades.'}}
+ dr_daze:{n:'Daze',lbl:'Dazed',bad:true,dur:[2,3],stack:'refresh',confuse:.33,txt:{on:'{n} looks lost.',confuse:'{n} lashes out at itself.',off:'{n} snaps out of it.'}},
+ dr_drowse:{n:'Drowse',lbl:'Drowsy',bad:true,dur:[2,3],stack:'refresh',skip:.25,mod:{spd:.8},txt:{on:'{n} gets drowsy.',skip:'{n} nods off for a moment.',off:'{n} shakes off the drowsiness.'}},
+ dr_lucid:{n:'Lucid',lbl:'Lucid',bad:false,dur:[3,3],stack:'refresh',mod:{acc:1.2,spd:1.2},txt:{on:'{n} sees the shape of the dream.',off:'{n}\'s lucid spell fades.'}}
 });
 SC_LEARN.dream=[[1,'dr_wisp'],[6,'dr_lull'],[10,'headbutt'],[12,'dr_haze'],[18,'dr_lucid'],[30,'dr_drift'],[38,'dr_mirage'],[55,'dr_reverie'],[65,'dr_lids'],[85,'dr_phantasm'],[100,'dr_cradle'],[125,'dr_nightmare'],[140,'dr_dreamfall']];

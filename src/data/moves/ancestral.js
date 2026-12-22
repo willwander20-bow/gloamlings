@@ -20,8 +20,8 @@ Object.assign(MV,{
  an_pyre:{n:'Ancestor Pyre',t:'ember',p:88,a:85,sc:'ancestral',tier:6,var:{smolt:'Little Pyre'}}
 });
 Object.assign(STATUS,{
- an_ward:{n:'Ward',i:'🛡️',lbl:'Warded',bad:false,dur:[3,3],stack:'refresh',mod:{def:1.25},txt:{on:'The old names stand behind {n}.',off:'{n}\'s ward fades.'}},
- an_hearth:{n:'Hearthwarm',i:'🔥',lbl:'Hearth',bad:false,dur:[5,5],stack:'refresh',tick:-.03,txt:{on:'{n} is warmed by the hearth.',tick:'{n} mends by the fire.',off:'{n}\'s hearth burns low.'}},
- an_honor:{n:'Honored',i:'🏺',lbl:'Honored',bad:false,dur:[3,3],stack:'refresh',mod:{atk:1.25,def:1.25},txt:{on:'Every ancestor of {n} answers at once.',off:'{n}\'s ancestors fall quiet.'}}
+ an_ward:{n:'Ward',lbl:'Warded',bad:false,dur:[3,3],stack:'refresh',mod:{def:1.25},txt:{on:'The old names stand behind {n}.',off:'{n}\'s ward fades.'}},
+ an_hearth:{n:'Hearthwarm',lbl:'Hearth',bad:false,dur:[5,5],stack:'refresh',tick:-.03,txt:{on:'{n} is warmed by the hearth.',tick:'{n} mends by the fire.',off:'{n}\'s hearth burns low.'}},
+ an_honor:{n:'Honored',lbl:'Honored',bad:false,dur:[3,3],stack:'refresh',mod:{atk:1.25,def:1.25},txt:{on:'Every ancestor of {n} answers at once.',off:'{n}\'s ancestors fall quiet.'}}
 });
 SC_LEARN.ancestral=[[1,'an_spark'],[1,'an_call'],[8,'headbutt'],[12,'an_heirloom'],[14,'an_tend'],[30,'an_kinblow'],[34,'an_vigil'],[55,'an_ashes'],[58,'an_rest'],[85,'an_lineage'],[88,'an_kiln'],[125,'an_rite'],[128,'an_pyre']];

@@ -17,6 +17,6 @@ Object.assign(MV,{
  bl_price:{n:'Lifeprice',t:'tide',p:88,a:80,sc:'blood',tier:6,st:{id:'bl_rush',self:true},d:'Then Bloodrush'}
 });
 Object.assign(STATUS,{
- bl_rush:{n:'Bloodrush',i:'❤️‍🔥',lbl:'Bloodrush',bad:false,dur:[3,3],stack:'refresh',tick:.05,mod:{atk:1.35},txt:{on:'{n}\'s blood runs hot.',tick:'{n} pays in blood.',off:'{n}\'s pulse slows.'}}
+ bl_rush:{n:'Bloodrush',lbl:'Bloodrush',bad:false,dur:[3,3],stack:'refresh',tick:.05,mod:{atk:1.35},txt:{on:'{n}\'s blood runs hot.',tick:'{n} pays in blood.',off:'{n}\'s pulse slows.'}}
 });
 SC_LEARN.blood=[[1,'bl_nick'],[6,'bl_sip'],[10,'headbutt'],[12,'bl_letting'],[18,'bl_rush'],[30,'bl_leech'],[38,'bl_rake'],[55,'bl_pulse'],[65,'bl_hemo'],[85,'bl_feast'],[100,'bl_vein'],[125,'bl_exsang'],[140,'bl_price']];

@@ -15,7 +15,7 @@ Object.assign(MV,{
  ch_unravel:{n:'Unravel',t:'spark',p:85,a:90,st:{id:'frenzy',ch:50},sc:'chaos',tier:6,d:'50% to frenzy the foe'}
 });
 Object.assign(STATUS,{
- ch_scramble:{n:'Scramble',i:'🎲',lbl:'Scrambled',bad:true,dur:[2,2],stack:'refresh',ignore:.3,mod:{acc:.85},txt:{on:'{n} gets its wires crossed.',ignore:'{n} mixes up its orders.',off:'{n} unscrambles.'}},
- ch_surge:{n:'Surge',i:'⚡',lbl:'Surging',bad:false,dur:[2,3],stack:'refresh',mod:{atk:1.3,def:.8,acc:.9},txt:{on:'{n} crackles with too much power.',off:'{n} powers down.'}}
+ ch_scramble:{n:'Scramble',lbl:'Scrambled',bad:true,dur:[2,2],stack:'refresh',ignore:.3,mod:{acc:.85},txt:{on:'{n} gets its wires crossed.',ignore:'{n} mixes up its orders.',off:'{n} unscrambles.'}},
+ ch_surge:{n:'Surge',lbl:'Surging',bad:false,dur:[2,3],stack:'refresh',mod:{atk:1.3,def:.8,acc:.9},txt:{on:'{n} crackles with too much power.',off:'{n} powers down.'}}
 });
 SC_LEARN.chaos=[[1,'ch_spark'],[1,'ch_jitter'],[7,'headbutt'],[12,'ch_coin'],[12,'ch_rile'],[30,'ch_overload'],[30,'ch_scatter'],[55,'ch_roulette'],[55,'ch_madcap'],[85,'ch_maybe'],[85,'ch_static'],[125,'ch_entropy'],[125,'ch_unravel']];

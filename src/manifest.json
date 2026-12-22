@@ -85,6 +85,8 @@
   "data/moves/hollow.js",
   "data/moves/ancestral.js",
   "data/moves/wild.js",
+  "js/icons.js",
+  "js/school-fx.js",
   "js/status.js",
   "js/battle.js",
   "js/onboarding.js",

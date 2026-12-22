@@ -27,8 +27,8 @@ function renderHome(m){
   paintHome(true);
 }
 /* ---- party strip: everyone in the party at a glance; tap one to care for it ---- */
-function careState(c){if(c.worn&&!c.sleeping)return {i:'🩹',l:'Worn out',k:'bad'};if(c.sleeping)return {i:'💤',l:c.worn?'Asleep, worn out':'Asleep',k:'rest'};if(canEvolve(c))return {i:'✨',l:'Can evolve',k:'good'};const md=moodOf(c);
-  return md.k==='sad'?{i:'⚠',l:md.label,k:'bad'}:{i:'',l:md.label,k:md.k==='happy'?'good':''}}
+function careState(c){if(c.worn&&!c.sleeping)return {i:ico('bandage'),l:'Worn out',k:'bad'};if(c.sleeping)return {i:ico('sleep'),l:c.worn?'Asleep, worn out':'Asleep',k:'rest'};if(canEvolve(c))return {i:ico('evo'),l:'Can evolve',k:'good'};const md=moodOf(c);
+  return md.k==='sad'?{i:ico('warn'),l:md.label,k:'bad'}:{i:'',l:md.label,k:md.k==='happy'?'good':''}}
 function miniBar(v){return `<i class="${v<25?'low':v<50?'mid':''}"><b style="width:${Math.round(v)}%"></b></i>`}
 const miniNeeds=c=>`<div class="mneeds">${[['HP',hpNow(c)*100],['Belly',c.belly],['Joy',c.joy],['Energy',c.energy]].map(([l,v])=>`<span>${l}${miniBar(v)}</span>`).join('')}</div>`;
 function stripMembers(){const ids=S.party.slice();if(S.active&&!ids.includes(S.active))ids.push(S.active);return ids.map(byId).filter(Boolean)}
@@ -37,14 +37,14 @@ function paintStrip(){const el=$('#pstrip');if(!el)return;
    ${(ms=>`<div class="pst${ms.length>3?' four':''}">${ms.map(c=>{const w=careState(c),i=S.party.indexOf(c.id),slot=i<0?'Visiting':i===0?'Lead':'Slot '+(i+1);
      return `<button class="pm${c.id===S.active?' on':''}" data-sel="${c.id}" aria-pressed="${c.id===S.active}" aria-label="${esc(c.name)}, ${slot}, ${w.l}. HP ${Math.round(hpNow(c)*100)} percent${c.worn?', worn out':''}. Belly ${Math.round(c.belly)}, joy ${Math.round(c.joy)}, energy ${Math.round(c.energy)}">
        <span class="slot mono">${slot}</span><span class="ps">${draw(c.sp,c.sleeping?'sleep':moodOf(c).k)}</span><span class="pn">${esc(c.name)}</span>
-       <span class="pw ${w.k}">${w.i?w.i+' ':''}${w.l}</span><span class="php mono${c.worn?' worn':''}" aria-hidden="true"><span>HP</span>${miniBar(hpNow(c)*100)}<span>${c.worn?'🩹':Math.round(hpNow(c)*100)+'%'}</span></span><span class="pb" aria-hidden="true">${miniBar(c.belly)}${miniBar(c.joy)}${miniBar(c.energy)}</span></button>`}).join('')}</div>`)(stripMembers())}`}
+       <span class="pw ${w.k}">${w.i?w.i+' ':''}${w.l}</span><span class="php mono${c.worn?' worn':''}" aria-hidden="true"><span>HP</span>${miniBar(hpNow(c)*100)}<span>${c.worn?ico('bandage'):Math.round(hpNow(c)*100)+'%'}</span></span><span class="pb" aria-hidden="true">${miniBar(c.belly)}${miniBar(c.joy)}${miniBar(c.energy)}</span></button>`}).join('')}</div>`)(stripMembers())}`}
 function bar(label,v,cls=''){const lv=v<25?'low':v<50?'mid':'';return `<div class="meter"><span>${label}</span><div class="bar ${cls||lv}"><i style="width:${Math.round(v)}%"></i></div><span class="mono muted">${Math.round(v)}</span></div>`}
 /* The four needs side by side, for Home and the Den sheet: one glance, no scrolling. */
 const NEEDS=[['hp','HP','heal'],['belly','Belly','feed'],['joy','Joy','joy'],['energy','Energy','zap']];
 function needsHtml(c,en=c.energy){const v={hp:hpNow(c)*100,belly:c.belly,joy:c.joy,energy:en};
   return `<div class="needs">${NEEDS.map(([k,l,ic])=>{const n=Math.round(v[k]),lv=k==='energy'&&c.sleeping?'rest':k==='hp'&&c.worn||n<25?'low':n<50?'mid':'';return `<div class="need ${lv}" role="img" aria-label="${l} ${n} of 100"><span>${ICON[ic]}${l}</span><b>${n}</b><div class="bar ${lv}"><i style="width:${n}%"></i></div></div>`}).join('')}</div>`}
 function paintMeters(c){const el=$('#needs');if(!el)return;let en=c.energy;const notes=[];
-  if(c.sleeping){const rate=S.bed?36:24;en=Math.min(100,c.energy+rate*Math.max(0,Date.now()-S.last)/3.6e6);notes.push(`💤 Resting${S.bed?' in the Cosy Bed':''}: fully rested in ${en>=99.5?'a moment':timeLeft((100-en)/rate*3.6e6)}`)}
+  if(c.sleeping){const rate=S.bed?36:24;en=Math.min(100,c.energy+rate*Math.max(0,Date.now()-S.last)/3.6e6);notes.push(`${ico('sleep')} Resting${S.bed?' in the Cosy Bed':''}: fully rested in ${en>=99.5?'a moment':timeLeft((100-en)/rate*3.6e6)}`)}
   const hn=hpNote(c);if(hn)notes.push(hn);
   el.innerHTML=needsHtml(c,en)+(notes.length?`<div class="note">${notes.join('<br>')}</div>`:'');
   $('#meters').innerHTML=`<h3>Growing up${guideQ('care','care and meters')}</h3>`+bar('XP',c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100,'xp')+bar('Bond'+guideQ('bond','bond'),c.bond,'bond')+(canEvolve(c)?'':(h=>h?`<div class="note">${h}.</div>`:'')(evoHint(c)))}
@@ -75,7 +75,7 @@ function paintHome(force){paintDaily();
   refreshHeader()}
 let silasKey='';
 function setSilas(t){const e=$('#sil span');if(e)e.textContent=t}
-function hearts(n=3){const h=$('#hearts');if(!h)return;for(let i=0;i<n;i++){const s=document.createElement('span');s.className='heart';s.textContent=pick(['💗','✨','💛']);s.style.left=(42+Math.random()*16)+'%';s.style.top=(38+Math.random()*14)+'%';s.style.animationDelay=(i*.12)+'s';h.appendChild(s);setTimeout(()=>s.remove(),1500)}}
+function hearts(n=3){const h=$('#hearts');if(!h)return;for(let i=0;i<n;i++){const s=document.createElement('span');s.className='heart';s.innerHTML=ico(pick(['love','evo','love']));s.style.left=(42+Math.random()*16)+'%';s.style.top=(38+Math.random()*14)+'%';s.style.animationDelay=(i*.12)+'s';h.appendChild(s);setTimeout(()=>s.remove(),1500)}}
 function hop(){const p=$('#pet');if(!p)return;p.classList.remove('hop');void p.offsetWidth;p.classList.add('hop')}
 function petIt(){const c=act();petCool=Date.now();ac();if(c.sleeping){setSilas('Let it sleep. Tapping a sleeping creature is how you get a sulking one.');SFX.tap();return}SFX.pet();hearts(2);hop();petOne(c);save();paintHome();setTemp('excited',1300)}
 const onHome=c=>view==='home'&&c===act()&&!!$('#pet');

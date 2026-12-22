@@ -200,6 +200,44 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .hitfx{position:absolute;left:50%;top:52%;width:0;height:0;z-index:2;pointer-events:none;--d:46px}.hitfx.big{--d:74px}
 .hitfx b{position:absolute;left:calc(var(--d)*-1);top:calc(var(--d)*-1);width:calc(var(--d)*2);height:calc(var(--d)*2);border-radius:50%;border:5px solid var(--hc);animation:hring .45s ease-out forwards}
 .hitfx i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--hc);box-shadow:0 0 0 2px rgba(255,255,255,.75);transform:rotate(var(--a)) translateX(0);animation:hbit .6s cubic-bezier(.2,.7,.4,1) forwards}
+/* school attacks: shapes in js/school-fx.js */
+.sfx{position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:2;pointer-events:none}.sfx.big{width:190%}
+.sfx svg{width:100%;height:100%;overflow:visible;display:block}.sfx svg *{transform-box:fill-box;transform-origin:center}.sfx svg [transform]{transform-box:view-box;transform-origin:0 0}
+.sfx .a,.sfx .b,.sfx .c,.sfx .s,.sfx .g{opacity:0;--t:.5s;--d:calc(var(--i,0)*60ms);animation:var(--n,x) var(--t) var(--d) ease-out both}
+.s-order .a{--n:oa;--t:.8s;--d:calc(var(--i)*80ms)}.s-order .b{--n:ob;--d:.3s}
+.s-chaos .a{--n:ca;--t:.55s;--d:calc(var(--i)*110ms)}.s-chaos .b{--n:cb;--t:.6s;--d:.15s}
+.s-rune .a{--n:ra;--t:.95s;stroke-dasharray:100}.s-rune .c{--n:rc;--t:.55s;--d:.36s}
+.s-dream .a{--n:da;--t:1s}.s-dream .b{--n:db;--t:1s;--d:0s;transform-box:view-box!important}.s-dream .s{opacity:1;animation:none}
+.s-blood .a{--n:ba;--t:.6s;--d:calc(var(--i)*90ms)}.s-blood .b{--n:bb;--t:.55s;--d:calc(.25s + var(--i)*30ms)}
+.s-void .c{--n:vc;--t:.95s}.s-void .a{--n:va;--t:.5s;--d:calc(var(--i)*160ms)}.s-void .b{--n:vb;--t:.42s;--d:calc(var(--i)*50ms)}
+.s-light .a{--n:la;--t:.85s;transform-origin:top!important}.s-light .b{--n:lb;--d:.18s;--t:.6s}.s-light .c{--n:lc;--d:.12s;--t:.7s}
+.s-shadow .a{--n:sa;--t:1s}.s-shadow .b{--n:sb;--t:.6s;--d:.32s}
+.s-hollow .a{opacity:1;animation:none}.s-hollow .g{--n:ha;--t:.85s;--d:calc(var(--i)*70ms)}
+.s-ancestral .a{--n:aa;--t:.85s;transform-origin:bottom!important}.s-ancestral .b{--n:ab;--t:.7s;--d:calc(.15s + var(--i)*50ms)}
+.s-wild .a{--n:wa;--t:.8s;stroke-dasharray:100}.s-wild .b{--n:wb;--t:.75s;--d:calc(.12s + var(--i)*50ms);transform-box:view-box!important;transform-origin:center!important}
+@keyframes oa{0%{opacity:0;transform:scale(1.9) rotate(45deg)}35%,70%{opacity:1;transform:none}100%{opacity:0;transform:scale(.92)}}
+@keyframes ob{0%{opacity:0;transform:scale(1.4)}40%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes ca{0%,30%,60%{opacity:1}15%,45%{opacity:.15}100%{opacity:0}}
+@keyframes cb{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1.6)}100%{opacity:0;transform:rotate(var(--a)) translateY(-86px) scale(.8)}}
+@keyframes ra{0%{opacity:1;stroke-dashoffset:100}40%,75%{opacity:1;stroke-dashoffset:0}100%{opacity:0;stroke-dashoffset:0}}
+@keyframes rc{0%{opacity:.75;transform:scale(.3)}100%{opacity:0;transform:scale(1.7)}}
+@keyframes da{0%{opacity:0;transform:translateY(-40px) rotate(-40deg)}40%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(12px)}}
+@keyframes db{0%{opacity:0;transform:rotate(-120deg) scale(1.5)}30%{opacity:1}75%{opacity:1;transform:rotate(60deg) scale(.95)}100%{opacity:0;transform:rotate(110deg) scale(.4)}}
+@keyframes ba{0%{opacity:1;clip-path:inset(0 0 100% 0)}35%{opacity:1;clip-path:inset(0)}65%{opacity:1;clip-path:inset(0)}100%{opacity:0;clip-path:inset(0)}}
+@keyframes bb{0%{opacity:1}100%{opacity:0}}
+@keyframes vc{0%{opacity:0;transform:scale(0)}35%{opacity:1;transform:scale(1.1)}60%{opacity:1;transform:scale(1)}85%{opacity:1;transform:scale(0)}100%{opacity:0;transform:scale(0)}}
+@keyframes va{0%{opacity:0;transform:scale(1.4)}30%{opacity:1}100%{opacity:.4;transform:scale(.1)}}
+@keyframes vb{0%{opacity:0;transform:translateY(-14px)}40%{opacity:1}100%{opacity:0;transform:translateY(74px) scale(.4)}}
+@keyframes la{0%{opacity:0;transform:scaleX(.1)}25%,60%{opacity:.82;transform:none}100%{opacity:0;transform:scaleX(.2)}}
+@keyframes lb{0%{opacity:1;transform:translateY(40px) scaleY(.4)}100%{opacity:0;transform:translateY(-34px)}}
+@keyframes lc{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.5)}}
+@keyframes sa{0%{opacity:0;transform:scale(.5)}35%,70%{opacity:.93;transform:translate(var(--x),var(--y)) scale(1.05)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.5)}}
+@keyframes sb{0%{opacity:0;transform:scaleY(.05)}25%,70%{opacity:1;transform:none}100%{opacity:0;transform:scaleY(.05)}}
+@keyframes ha{0%{opacity:0;transform:translateY(34px) scale(.7)}35%,60%{opacity:.95}100%{opacity:0;transform:translateY(-92px) scale(1.1)}}
+@keyframes aa{0%{opacity:0;transform:scaleY(.05)}35%{opacity:1;transform:scaleY(1.12)}55%{opacity:1;transform:scaleY(.94) scaleX(1.05)}70%{opacity:1;transform:none}100%{opacity:0;transform:scaleY(.3)}}
+@keyframes ab{0%{opacity:1}100%{opacity:0;transform:translateY(-90px)}}
+@keyframes wa{0%{opacity:1;stroke-dashoffset:100}40%,65%{opacity:1;stroke-dashoffset:0}100%{opacity:0;stroke-dashoffset:-100}}
+@keyframes wb{0%{opacity:0;transform:rotate(var(--a)) translateY(0)}25%{opacity:1}100%{opacity:0;transform:rotate(calc(var(--a) + 110deg)) translateY(-96px)}}
 @keyframes hring{from{transform:scale(.2);opacity:1}to{transform:scale(1);opacity:0}}
 @keyframes hbit{to{transform:rotate(var(--a)) translateX(calc(var(--d)*1.25)) scale(.2);opacity:0}}
 /* pop in (~0.2s), hold still and readable (~1.3s), then drift up and fade (~0.7s). Duration matches DMG_MS in battle.js. */
@@ -241,6 +279,9 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .stat4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
 .stat4 div{background:var(--panel2);border-radius:12px;padding:8px 4px}
 .stat4 b{display:block;font-size:18px;font-variant-numeric:tabular-nums;font-weight:700}
+.log:has(+#bmenu.idle)::after{content:"Tap to hurry";margin-left:auto;padding-left:12px;flex:none;font-size:12.5px;font-weight:600;color:var(--muted)}
+/* drawn icons: js/icons.js. They scale with the text around them. */
+.gi{width:1.3em;height:1.3em;vertical-align:-.3em;flex:none;overflow:visible}.ic>.gi{width:30px;height:30px}.pi>.gi{width:1.2em;height:1.2em}.stc .gi{width:13px;height:13px;vertical-align:-3px}.medal .m .gi{width:24px;height:24px}
 .stat4 span{font-size:12px;color:var(--muted);}
 .big-sprite{width:min(70%,260px);margin:0 auto}
 .big-sprite svg{width:100%;height:auto;display:block;overflow:visible}
@@ -301,8 +342,8 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 #msvg.anim #mw,#msvg.anim .ms{transition:transform .25s ease}
 .mapctl{position:absolute;right:8px;top:8px;display:flex;gap:6px}
 .mapctl .btn{width:38px;min-height:38px;padding:0;font-size:20px;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.18)}
-.mrow .ic{font-size:15px}.mtag{background:#7a8790}.mtag.open{background:var(--accent);color:var(--accent-ink)}.mtag.cleared{background:var(--good)}.mtag.sealed{background:#5b6170}
-.mrow.locked .nm,.mrow.sealed .nm{color:var(--muted)}
+.mapcount{position:absolute;left:8px;bottom:8px;padding:4px 10px;border-radius:999px;background:var(--panel);font-size:12.5px;font-weight:700;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.mlb:focus{outline:none}.mlb:focus-visible circle{stroke:#ffcf5e;stroke-width:4}
 .mhead{margin:-18px -16px 0;padding:18px 16px 12px;border-radius:22px 22px 0 0}
 .mnum{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font-weight:800;font-size:14px;flex:none}
 .mh{font-weight:700;font-size:14px;margin:16px 0 8px}
