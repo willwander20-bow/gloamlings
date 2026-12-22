@@ -419,6 +419,8 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .arena.jolt .scn{animation:jolt .42s ease-out}
 @keyframes jolt{0%{transform:scale(1.07)}25%{transform:scale(1.06) translate(-7px,4px)}50%{transform:scale(1.04) translate(6px,-3px)}100%{transform:none}}
 #view.viewin>*{animation:viewin .26s ease-out}@keyframes viewin{from{opacity:0;transform:translateY(10px)}}
+.cryr{position:absolute;left:50%;top:46%;width:58%;aspect-ratio:1;margin:-29% 0 0 -29%;border-radius:50%;border:3px solid #fff;opacity:0;pointer-events:none;animation:cryr .8s ease-out both}
+@keyframes cryr{0%{transform:scale(.55);opacity:.55}100%{transform:scale(1.55);opacity:0;border-width:1px}}
 </style></head><body>
 
 <div id="app">
@@ -2766,91 +2768,237 @@ function homeScene(){const ph=dayPhase(),[s1,s2,g1,g2]=SKY[ph],r=scRnd('home'),g
    ${scMany(16,()=>{const x=r()*400,y=246+r()*60;return scL(`M${x},${y}q2,-7 -1,-10M${x+4},${y}q3,-5 5,-7`,shade(g1,.16),1.6)})}${ph==='night'?'':scMany(7,i=>scC(r()*400,250+r()*56,2.4,['#fff3b8','#f3b0c4','#fff'][i%3],.9))}
    ${S&&S.bed?scE(200,276,92,19,'#5b3f8f')+scE(200,271,84,15,'#8a6bc4'):''}
    ${scReed(16,326,1.35,shade(g2,-.3),'#6b4a2a')}${scReed(44,330,.95,shade(g2,-.22))}${scReed(384,328,1.5,shade(g2,-.3),'#6b4a2a')}${scReed(352,330,1,shade(g2,-.22),'#6b4a2a')}</svg>`}
+/* ============ cry voices ============
+   The throat behind every cry. cryTake(c,how,rate) sings the score c (made by cryOf in js/cries.js) and returns [left,right] samples.
+   It works sample by sample instead of with audio nodes, so a cry is one breath from start to end, the way an animal makes it:
+   - a pair of vocal folds buzzes, wavering a little and never twice the same, brighter as it pushes harder and rougher when it strains;
+   - breath runs through with it, and a mouth with four resonances opens, shapes the name's vowels and closes again;
+   - THROAT is the kind of animal or thing it is (a hoot, a bark, a bleat, a creak);
+   - CRY_EXTRA adds what its body does (a heart beats, a clock ticks), CRY_AURA what its school's magic does around the voice;
+   - a few early reflections put it in a place.
+   Nothing here touches the page, so tools/cry-check.js can sing every cry and compare them.
+
+   THROAT: oct: moved by this many semitones · buzz: 0 a whistle, 1 a rasp · rough: growl, 0-1 · breath: 0-1
+   arc: [start, peak, when 0-1, end] in semitones, the bend inside each syllable · att, rel: how it starts, and the share it spends dying away
+   trem: [rate Hz, depth] · gate: [rate Hz, sharpness] separate pulses, a creak or a croak · join: 0-1, how much syllables run together · len: slower or quicker
+   two: [ratio, level] a second pitch · mouth: 0 shut, 1 wide · x: a CRY_EXTRA */
+const THROAT={
+ mew:   {oct:0,buzz:.5,rough:.08,breath:.12,arc:[-3,3,.35,-2],att:.03,rel:.45,join:.35},
+ yip:   {oct:1,buzz:.7,rough:.22,breath:.14,arc:[-6,8,.28,-5],att:.012,rel:.4,join:.05,len:.85},
+ bark:  {oct:-4,buzz:.95,rough:.55,breath:.25,arc:[-3,4,.18,-8],att:.008,rel:.55,join:0},
+ howl:  {oct:0,buzz:.32,rough:.05,breath:.1,arc:[-1,0,.3,0],att:.1,rel:.35,join:.9},
+ hoot:  {oct:0,buzz:.1,rough:0,breath:.2,arc:[-1.5,.6,.3,-.8],att:.05,rel:.4,join:.05,mouth:.35,len:1.1},
+ screech:{oct:3,buzz:1,rough:.5,breath:.35,arc:[1,5,.2,-8],att:.012,rel:.4,join:.4,two:[1.34,.35]},
+ chirp: {oct:5,buzz:.22,rough:0,breath:.06,arc:[-5,7,.4,-4],att:.01,rel:.4,join:0,len:.8},
+ bleat: {oct:0,buzz:.75,rough:.1,breath:.1,arc:[-1,1,.12,-2],att:.02,rel:.3,trem:[8.5,.62],join:.3,len:1.25},
+ low:   {oct:-7,buzz:.8,rough:.18,breath:.15,arc:[-4,1.5,.5,-5],att:.09,rel:.4,join:.8,len:1.3},
+ bugle: {oct:1,buzz:.4,rough:.05,breath:.18,arc:[-9,7,.45,-3],att:.05,rel:.35,join:.85,len:1.2},
+ seal:  {oct:-2,buzz:.85,rough:.4,breath:.2,arc:[-2,2,.2,-6],att:.015,rel:.45,trem:[13,.35],join:0,mouth:.8},
+ croak: {oct:-3,buzz:.8,rough:.2,breath:.08,arc:[-2,2,.6,1],att:.012,rel:.25,gate:[34,.8],join:0},
+ wings: {oct:0,buzz:.75,rough:.1,breath:.12,arc:[-2,2,.5,-2],att:.03,rel:.35,trem:[41,.8],join:.7},
+ moth:  {oct:2,buzz:.2,rough:0,breath:.28,arc:[-1,3,.5,-1],att:.06,rel:.5,trem:[18,.65],join:.6,x:'flutter'},
+ whale: {oct:-2,buzz:.2,rough:.04,breath:.08,arc:[-7,6,.55,-4],att:.09,rel:.4,join:.95,len:1.3},
+ bubble:{oct:0,buzz:.15,rough:0,breath:.05,arc:[-6,3,.9,6],att:.012,rel:.4,join:0,x:'drops'},
+ cat:   {oct:0,buzz:.6,rough:.12,breath:.18,arc:[-3,4,.4,-4],att:.05,rel:.45,trem:[23,.35],join:.6,len:1.15},
+ hiss:  {oct:-5,buzz:.6,rough:.35,breath:1,arc:[-1,2,.3,-4],att:.05,rel:.5,join:.8,mouth:.5},
+ yawn:  {oct:-3,buzz:.3,rough:.12,breath:.45,arc:[2,4,.3,-9],att:.12,rel:.45,join:.9,mouth:1.35,len:1.25},
+ ghost: {oct:1,buzz:.12,rough:0,breath:.4,arc:[-2,3,.5,-2],att:.1,rel:.5,join:.9,two:[1.02,.5],len:1.1},
+ stone: {oct:-8,buzz:.7,rough:.5,breath:.75,arc:[-1,1,.5,-3],att:.03,rel:.4,gate:[29,.6],join:.4,x:'rocks',len:1.15},
+ wood:  {oct:-4,buzz:.6,rough:.2,breath:.1,arc:[-3,1,.6,3],att:.02,rel:.35,gate:[12,.85],join:.2,x:'knock'},
+ clock: {oct:2,buzz:.18,rough:0,breath:.03,arc:[0,0,.5,0],att:.008,rel:.6,join:0,mouth:.6,x:'tick'},
+ glass: {oct:4,buzz:.08,rough:0,breath:.05,arc:[0,.7,.3,0],att:.02,rel:.6,join:.3,mouth:.6,x:'chime'},
+ flame: {oct:0,buzz:.45,rough:.2,breath:.4,arc:[-3,4,.35,-3],att:.03,rel:.45,join:.4,x:'crackle'},
+ quill: {oct:3,buzz:.35,rough:.05,breath:.12,arc:[-4,5,.4,-2],att:.015,rel:.4,join:.1,x:'scratch',len:.9},
+ spore: {oct:-2,buzz:.5,rough:.12,breath:.25,arc:[-3,3,.6,-3],att:.03,rel:.35,join:.2,x:'sneeze'},
+ heart: {oct:-5,buzz:.6,rough:.22,breath:.15,arc:[-3,2,.25,-4],att:.02,rel:.5,join:.2,x:'beat'}
+};
+const cryClamp=(x,a,b)=>x<a?a:x>b?b:x,cryMix=(a,b,x)=>a+(b-a)*x,cryEase=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+/* a repeatable stream of random numbers from a word */
+const crySeed=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return ()=>{h=Math.imul(h^h>>>15,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);h^=h>>>16;return (h>>>0)/4294967296}};
+/* Small sounds, added into buffer b from time t: a struck thing, a thud, a puff of filtered noise. */
+/* the same idea, quicker, for noise */
+function cryNoise(rnd){let q=rnd()*4294967296|1;return ()=>{q^=q<<13;q^=q>>>17;q^=q<<5;return q*4.656612873077393e-10}}
+function cryKit(b,R,rnd){const n=b.length,ns=cryNoise(rnd);return {rnd,
+  ping(t,f,d,v,parts=[[1,1,1]]){for(const [r,l,k] of parts){const w=2*Math.PI*f*r/R,s=t*R|0,L=d*k*R|0;if(f*r>R*.45)continue;const c=2*Math.cos(w),q=Math.pow(.001,1/L);let y1=0,y2=-Math.sin(w),e=v*l;for(let i=0;i<L&&s+i<n;i++){const y=c*y1-y2;y2=y1;y1=y;if(s+i>=0)b[s+i]+=y1*e*Math.min(1,i/40);e*=q}}},
+  thud(t,f0,f1,d,v){const s=t*R|0,L=d*R|0,q=Math.exp(-5/L);let p=0,w=0,e=1;for(let i=0;i<L&&s+i<n;i++){const x=i/L;if(!(i&15))w=2*Math.PI*(f1+(f0-f1)*Math.exp(-x*7))/R;p+=w;e*=q;if(s+i>=0)b[s+i]+=Math.sin(p)*v*e*Math.min(1,i/60)*(1-x)}},
+  puff(t,d,v,f0,f1=f0,q=1.5,att=.1){const s=t*R|0,L=d*R|0;let l=0,h=0,g=0;for(let i=0;i<L&&s+i<n;i++){const x=i/L;if(!(i&31))g=2*Math.sin(Math.PI*Math.min(R/7,f0*Math.pow(f1/f0,x))/R);l+=g*h;const hp=ns()-l-h/q;h+=g*hp;if(s+i>=0)b[s+i]+=h*v*(x<att?x/att:(1-x)*(1-x)/((1-att)*(1-att)))}}}}
+/* What its body does while it calls. k: the kit, N: the notes as sung [{t,d,f}], L: when it ends, st: stage */
+const CRY_EXTRA={
+ flutter:(k,N,L)=>{for(let t=0;t<L;t+=.052)k.puff(t,.04,.1,900+k.rnd()*300,500,1.2,.3)},
+ drops:(k,N)=>N.forEach((n,i)=>{[0,.09].forEach((x,j)=>{const f=n.f*(1.5+j*.7);for(let q=0;q<7;q++)k.ping(n.t+x+q*.007,f*(1+q*.09),.05,.09)})}),
+ rocks:(k,N,L,st)=>N.forEach(n=>{for(let j=0;j<3;j++)k.ping(n.t+j*.035+k.rnd()*.02,(620-st*110)*(1+k.rnd()*.7),.07,.4,[[1,1,1],[2.7,.6,.6],[4.3,.3,.4]]);k.puff(n.t,n.d*.8,.12,500,260,1,.2)}),
+ knock:(k,N,L,st)=>N.forEach(n=>{const f=cryClamp(n.f*2,300,1100);k.ping(n.t,f,.12,.75,[[1,1,1],[2.42,.45,.5],[4.1,.2,.3]]);k.puff(n.t,.012,.5,2200,1500)}),
+ tick:(k,N,L)=>{const g=Math.max(.11,L/6);for(let t=0,j=0;t<L+.1;t+=g,j++){k.ping(t,j%2?2300:3100,.035,.4,[[1,1,1],[1.62,.6,.7]]);k.puff(t,.006,.35,4200)}},
+ chime:(k,N)=>N.forEach(n=>k.ping(n.t+.01,n.f*2,.7,.24,[[1,1,1],[2.76,.45,.5],[5.4,.2,.25]])),
+ crackle:(k,N,L)=>{for(let t=0;t<L+.15;t+=.012+k.rnd()*.06)k.puff(t,.004+k.rnd()*.007,.2+k.rnd()*.4,1800+k.rnd()*3500);k.puff(0,L,.1,500,900,1,.3)},
+ scratch:(k,N)=>N.forEach(n=>{k.puff(n.t,.05,.28,3000,5200,3,.4);k.puff(n.t+.065,.04,.22,5000,3200,3,.4)}),
+ sneeze:(k,N)=>{const n=N[N.length-1];k.puff(n.t+n.d*.75,.24,.9,2600,900,.9,.06);k.thud(n.t+n.d*.75,300,90,.14,.6)},
+ beat:(k,N,L,st)=>{for(let t=0;t<L+.05;t+=.46+st*.06){k.thud(t,360-st*30,105,.17,1.1);k.thud(t+.15,430-st*30,130,.13,.8);k.puff(t,.02,.3,700,400)}}
+};
+/* What its school's magic does around it. This goes into the echo more than the voice does. */
+const CRY_BELL=[[1,1,1],[2.76,.4,.55],[5.4,.18,.3]];
+const CRY_AURA={
+ order:(k,N)=>N.forEach(n=>{k.ping(n.t,n.f*2,.12,.2);k.ping(n.t,n.f*3,.09,.12)}),
+ chaos:(k,N,L)=>{for(let t=0;t<L;t+=.03+k.rnd()*.09)k.puff(t,.008+k.rnd()*.02,.35,1200+k.rnd()*4500,3000,4)},
+ rune:(k,N)=>N.forEach(n=>k.ping(n.t+.02,n.f,.9,.3,CRY_BELL)),
+ dream:(k,N)=>N.forEach((n,i)=>{k.ping(n.t+.05,n.f*2,.8,.13);k.ping(n.t+.05,n.f*2.012,.8,.13);k.ping(n.t+.16,n.f*3,.6,.07)}),
+ blood:(k,N,L)=>k.thud(0,150,60,.24,.55),
+ void:(k,N,L)=>{k.thud(L*.35,130,38,.7,.5);k.puff(0,L,.14,1500,220,2.5,.6)},
+ light:(k,N,L)=>{const n=N[N.length-1];[2,2.5,3,4].forEach((r,i)=>k.ping(n.t+i*.05,n.f*r,.7,.12))},
+ shadow:(k,N)=>N.forEach(n=>k.puff(n.t+.07,n.d*1.5,.3,700,1900,3,.5)),
+ hollow:(k,N,L)=>k.puff(0,L+.25,.22,420,300,7,.5),
+ ancestral:(k,N,L,st)=>{k.thud(0,140,64,.32,.8);k.puff(0,.04,.25,900,500)},
+ wild:(k,N,L)=>{for(let t=0;t<L*.8;t+=.045+k.rnd()*.05)k.puff(t,.03,.1,3600+k.rnd()*2600,3000,1.4,.4)}
+};
+/* where the tongue starts from, by the first consonant */
+const cryLocus=on=>/^[bpmfvw]/.test(on)?800:/^[dtnlszrj]/.test(on)?1750:2300;
+/* moods: pitch, slowness, breath, push */
+const CRY_HOW={'':[1,1,0,1],faint:[.66,1.55,.3,.55],low:[.86,1.2,.14,.6],glad:[1.1,.9,0,1.05],bold:[.95,1.08,.05,1.3]};
+function cryTake(c,how='',R=32000){
+  const th=THROAT[c.throat],v=c.v,[hp,slow,hb,push]=CRY_HOW[how]||CRY_HOW[''],rnd=crySeed('take'+c.id+how),ns=cryNoise(rnd),kf=Math.pow(2,th.oct/12)*hp,z=c.size*(how==='faint'?.92:1),st=c.st,lead=v.rev?.26:.012;
+  const N=c.notes.map(n=>({t:lead+n.t*slow,d:n.d*slow,f:cryClamp(n.f[1]*kf,55,2400),n})),L=c.len*slow,tail=.42+st*.08+(v.echo?v.echo[0]*2:0)+(v.rev?.2:0),len=Math.ceil((lead+L+tail)*R),B=new Float32Array(len),A=new Float32Array(len);
+  const buzz=cryClamp(th.buzz*.75+v.buzz*.35,.04,1),rough=cryClamp(th.rough+v.rough+(how==='bold'?.15:0)+(st===3?.06:0),0,.85),breath=cryClamp(th.breath+v.breath+hb,0,1.2),vib=v.vib;
+  const lift1=.55+.4*buzz;/* sound leaving a mouth loses its low end */
+  /* the voice, in steps of a millisecond or so; between them everything glides */
+  const K=32,TAU=2*Math.PI;let ph=0,ph2=0,cyc=1,cycn=1,odd=0,env=0,pl=Math.log2(N[0].f),lp1=0,lp2=0,wob=0,wobT=0,nz=0,j=0,gp=0,ge=1,tmWas=1;
+  let ya=0,yA=0,yb=0,yB=0,yc=0,yC=0,yd=0,yD=0,x1=0,x2=0,xw=0,F=[400*z,1200*z,2600*z,3700*z],amp=0,lvlWas=0;
+  const end=Math.min(len,(lead+L+.12)*R|0);
+  for(let s=0;s<end;s+=K){const t=s/R;while(j<N.length-1&&t>=N[j+1].t-.012)j++;
+    const q=N[j],n=q.n,x=cryClamp((t-q.t)/q.d,0,1),last=j===N.length-1,[a0,ap,aw,ae]=th.arc;
+    /* loudness: opens, holds, lets go; joined syllables only dip */
+    const at=th.att*(how==='faint'?2:1),up=cryEase((t-q.t+.004)/at),dn=1-cryEase((x-(1-th.rel))/th.rel)*(last?1:1-th.join*.75);
+    let e=t<q.t-.02?0:(j&&th.join?cryMix(th.join,1,up)*dn:up*dn);if(last)e*=how==='faint'?1-x*.6:1;if(n.on==='hum'&&t-q.t<.07)e*=.5;
+    if(t>lead+L)e=0;env+=(e-env)*(e>env?.5:.16);
+    /* pitch: the tune, bent by the throat, wavering */
+    const g=n.f.map(f=>Math.log2(f*kf)),line=x<.45?cryMix(g[0],g[1],cryEase(x/.45)):cryMix(g[1],g[2],cryEase((x-.45)/.55)),arc=x<aw?cryMix(a0,ap,cryEase(x/aw)):cryMix(ap,ae,cryEase((x-aw)/(1-aw)));
+    if(rnd()<.09)wobT=rnd()*2-1;wob+=(wobT-wob)*.08;
+    const vb=vib[1]*Math.sin(TAU*vib[0]*t)*cryEase((t-q.t)/.22)/1200,lift=how==='glad'&&last?x*.3:how==='faint'&&last?-x*.45:0;
+    let want=line+arc*c.bend/12+vb+wob*(.022+rough*.05)+lift;if(v.jumpy&&rnd()<.035)want+=(rnd()-.5)*.8;
+    pl+=(want-pl)*(j&&th.join>.5?.11:.45);const f=cryClamp(Math.pow(2,pl),45,3200),eff=env*push,low=cryClamp((520-f)/350,0,1);
+    /* the mouth: from shut, to the first vowel, towards the last, and shut again */
+    const op=cryEase((t-q.t)/(n.on==='hum'?.13:.07))*(1-.55*cryEase((x-.65)/.35))*(th.mouth||.9),loc=cryLocus(n.c),mv=cryEase((x-.25)/.6),m1=cryMix(n.m[0],n.m2[0],mv),m2=cryMix(n.m[1],n.m2[1],mv);
+    const T=[0,0,0,0];T[0]=Math.max(cryMix(260,m1*1.05,op)*z,f*1.03);T[1]=Math.max(cryMix(loc,m2,Math.min(1,op*1.3))*z,T[0]*1.45);T[2]=Math.max(cryMix(2350,2750,op)*z,T[1]*1.25);T[3]=Math.max(3700*z,T[2]*1.22);
+    const Q=[6.5,8,9,9],G=[.75,1.55,.65*buzz+.25,.36*buzz+.1],co=[];
+    for(let i=0;i<4;i++){F[i]+=(T[i]-F[i])*.3;const w=TAU*Math.min(F[i],R*.44)/R,al=Math.sin(w)/(2*Q[i]),a=1+al;co.push(al/a*G[i]*(i%2?-1:1),2*Math.cos(w)/a,(1-al)/a)}
+    const cut=1-Math.exp(-TAU*Math.min(R*.4,f*1.2+low*900+(500+buzz*7500)*Math.pow(Math.min(1.2,eff),1.4)*(.35+buzz))/R),dt=f/R,dt2=dt*(th.two||[0])[0],two=th.two?th.two[1]:0,h2=low*.75,h3=low*.45,tr=th.trem,gt=th.gate,am=v.am,ga=gt?Math.exp(-4.5*gt[0]/R):1;
+    const [p0,p1,p2,q0,q1,q2,r0,r1,r2,s0,s1,s2]=co;
+    /* tremors, once a step */
+    const tm=(tr?1-tr[1]*(.5-.5*Math.cos(TAU*tr[0]*t)):1)*(am[1]?1-am[1]*(.5-.5*Math.cos(TAU*am[0]*t)):1)*(n.on==='trill'&&t-q.t<.11&&t>q.t?.55+.45*Math.cos(TAU*27*(t-q.t)):1);
+    for(let i=0;i<K&&s+i<len;i++){const u1=(i+1)/K;amp=lvlWas+(env-lvlWas)*u1;
+      ph+=dt*cycn;if(ph>=1){ph-=1;odd^=1;cycn=1+(rnd()-.5)*(.012+rough*.09);cyc=1-rough*(odd?.55:.1)*rnd()-(odd?rough*.25:0)}
+      /* a saw with its corner rounded off, so it doesn't ring falsely, blended with a plain whistle */
+      let o=2*ph-1;if(ph<dt){const u=ph/dt;o-=u+u-u*u-1}else if(ph>1-dt){const u=(ph-1)/dt;o-=u*u+u+u+1}
+      o=(-o*buzz+Math.sin(TAU*ph)*(1.15-buzz))*cyc;
+      if(low>0)o+=Math.sin(2*TAU*ph)*h2+Math.sin(3*TAU*ph)*h3;/* a phone can't play a low note, but the ear works it out from the ones above */
+      if(two){ph2+=dt2;if(ph2>=1)ph2-=1;o+=Math.sin(TAU*ph2)*two}
+      nz+=(ns()-nz)*.75;const src=(o+nz*breath*1.5*(.55+.45*(1-ph)))*amp;
+      lp1+=(src-lp1)*cut;lp2+=(lp1-lp2)*cut;const xx=(lp2-xw*lift1)*1.6;xw=lp2;let out=xx*.25;
+      const dx=xx-x2,wa=p0*dx+p1*ya-p2*yA,wb=q0*dx+q1*yb-q2*yB,wc=r0*dx+r1*yc-r2*yC,wd=s0*dx+s1*yd-s2*yD;yA=ya;ya=wa;yB=yb;yb=wb;yC=yc;yc=wc;yD=yd;yd=wd;out+=(wa+wb+wc+wd)*2.6;
+      x2=x1;x1=xx;
+      out*=tmWas+(tm-tmWas)*u1;
+      if(gt){gp+=gt[0]*(1+wob*.25)/R;ge*=ga;if(gp>=1){gp-=1;ge=1}out*=1-gt[1]+gt[1]*1.9*Math.min(1,gp*25)*ge}
+      B[s+i]+=out}
+    lvlWas=env;tmWas=tm}
+  /* consonants, the body, the magic */
+  const kit=cryKit(B,R,rnd),aur=cryKit(A,R,rnd),soft=how==='faint'||how==='low'?.45:1;
+  N.forEach(({t,n})=>{const lc=cryLocus(n.c)*z;if(n.on==='tap'){kit.puff(t-.006,.03,.8*soft,Math.min(4200,lc*1.3),lc,2.2,.05);kit.thud(t-.004,260*z,110,.05,.5*soft)}else if(n.on==='hiss')kit.puff(t-.03,.1,.42*soft,4300*Math.min(1.2,z),3400*z,1.6,.35)});
+  if(st===3&&!c.howl)kit.thud(lead,125,58,.3,.45*soft);
+  if(th.x)CRY_EXTRA[th.x](kit,N,L+(lead>.1?lead:0),st);CRY_AURA[c.sc](aur,N,L+(lead>.1?lead:0),st);
+  if(v.rev){/* the void hears it first: an echo that arrives before the voice does */let lo=0;const D=.031*R|0,E=new Float32Array(len);for(let i=len-1;i>=0;i--){lo+=((i+D<len?E[i+D]:0)-lo)*.6;E[i]=B[i]*.16+lo*.8}for(let i=0;i<len;i++)A[i]+=E[i]*.55*Math.min(1,i/900)}
+  if(v.tube){/* a long pipe it calls through */const D=R/v.tube|0;let lo=0;const E=new Float32Array(len);for(let i=0;i<len;i++){lo+=((i>=D?E[i-D]:0)-lo)*.5;E[i]=B[i]*.4+lo*.72;}for(let i=0;i<len;i++)A[i]+=E[i]*.5}
+  /* a place to stand: early reflections, a different set for each ear, and the school's own echo */
+  const near=[[11,.3],[19,.24],[31,.19],[47,.13],[71,.09]],out=[0,1].map(()=>new Float32Array(len)),drive=1.1+rough*1.6;
+  let pk=1e-6;for(let i=0;i<len;i++)pk=Math.max(pk,Math.abs(B[i]));for(let i=0;i<len;i++)B[i]=Math.tanh(B[i]/pk*drive*1.5)/Math.tanh(drive*1.5);
+  const M=B.map((x,i)=>x+A[i]*1.2);
+  out.forEach((o,e)=>{let lo=0,dc=0,px=0;const ds=near.map(([ms,l],i)=>[(ms+(e?i*2.3+1.7:0))*(.75+st*.2)*R/1000|0,l]),ec=v.echo?[[v.echo[0]*(e?1.04:1),v.echo[1]],[v.echo[0]*2*(e?1.02:1),v.echo[1]*v.echo[1]]].map(([a,l])=>[a*R|0,l]):[];
+    const W=new Float32Array(len);for(const [d,l] of ds.concat(ec))for(let i=d;i<len;i++)W[i]+=M[i-d]*l;
+    for(let i=0;i<len;i++){lo+=(W[i]-lo)*.42;const m=B[i]+A[i]*.8+lo;dc=m-px+.985*dc;px=m;o[i]=dc*Math.min(1,(len-i)/(R*.06))}});
+  return out}
 /* ============ cries ============
-   Every Gloamling says its own name, more or less. cryOf(sp) turns a species into a short tune, always the same one:
-   - its name gives the syllables: each vowel shapes the mouth (two formants), each opening consonant gives a tap or a hiss;
-   - its school gives the voice (CRY_VOICE): Order is clipped and exact, Dream slides about, Hollow moans;
+   Every Gloamling says its own name, more or less, in the voice of what it is. cryOf(sp) turns a species into a short score, always the same one:
+   - its name gives the syllables: each vowel shapes the mouth, each opening consonant gives a tap, a hiss, a hum or a trill;
+   - CRY_THROAT says what kind of throat it has (an owl hoots, a hound barks, a lamb bleats); without a line there, its features decide;
+   - its school colours it (CRY_VOICE): Order is clipped and exact, Dream slides about, Hollow calls down a pipe;
    - its family gives the melody, so an evolved form sings its first form's tune, deeper and longer;
    - its stage gives the size: later stages are lower, slower and rounder.
-   The two legendary hounds howl instead. Nothing is recorded: it is all made on the spot, so a new species has a cry already.
-   playCry(sp,{how}) plays it: how 'faint' sags and trails off, 'low' is a quieter, sulkier take. tools/cry-check.js keeps them apart. */
+   The two legendary hounds howl instead. js/cry-voice.js does the singing; nothing is recorded, so a new species has a cry already.
+   playCry(sp,{how}) plays it: how 'faint' sags and trails off, 'low' is a sulkier take, 'glad' lifts at the end, 'bold' pushes harder.
+   tools/cry-check.js keeps them apart. */
 const CRY_VOWEL={a:[800,1250],e:[520,1900],i:[330,2400],o:[500,900],u:[350,760],y:[360,2150]};
-/* w: waveforms layered (each [type, pitch ratio, level]) · vib: [rate Hz, depth in cents] · am: [rate Hz, depth 0-1], a growl or a flutter
-   noise: breath, 0-1 · env: pluck, hold or swell · bend: how far notes slide, in semitones · len: note length · step: snap the tune to whole steps
-   jump: widens the tune · echo: [seconds, level] */
+/* what each school does to a throat. buzz, rough, breath: added to the throat's own · vib: [rate Hz, depth in cents] · am: [rate Hz, depth 0-1]
+   bend: how far notes slide, in semitones · len: note length · step: snap the tune to whole steps · jump: widens the tune
+   echo: [seconds, level] · jumpy: pitch glitches · rev: an echo that comes first · tube: a pipe of this pitch, Hz */
 const CRY_VOICE={
- order:    {w:[['square',1,.5],['sine',2,.3]],vib:[0,0],am:[0,0],noise:.02,env:'hold',bend:0,len:.8,step:1,jump:1},
- chaos:    {w:[['sawtooth',1,.6],['square',1.51,.25]],vib:[23,90],am:[0,0],noise:.1,env:'pluck',bend:9,len:.7,step:0,jump:2.1},
- rune:     {w:[['triangle',1,.7],['sine',2.76,.35],['sine',5.4,.14]],vib:[0,0],am:[0,0],noise:0,env:'pluck',bend:0,len:1.5,step:1,jump:1.3},
- dream:    {w:[['sine',1,.7],['triangle',1.006,.4],['sine',2,.3]],vib:[5,55],am:[0,0],noise:.03,env:'swell',bend:5,len:1.5,step:0,jump:.9,echo:[.19,.4]},
- blood:    {w:[['sawtooth',1,.7],['sawtooth',.5,.5]],vib:[0,0],am:[27,.6],noise:.06,env:'hold',bend:-3,len:1,step:0,jump:.8},
- void:     {w:[['sine',1,.6],['sine',.5,.4],['triangle',1.02,.4],['sine',3,.25]],vib:[2,30],am:[0,0],noise:.05,env:'swell',bend:-7,len:1.4,step:0,jump:1},
- light:    {w:[['triangle',1,.7],['sine',2,.4],['sine',3,.2]],vib:[7,18],am:[0,0],noise:0,env:'hold',bend:4,len:1,step:1,jump:1.2,echo:[.11,.25]},
- shadow:   {w:[['triangle',1,.35]],vib:[4,40],am:[0,0],noise:.85,env:'swell',bend:-5,len:1.1,step:0,jump:1},
- hollow:   {w:[['sine',1,.6],['sine',1.03,.5],['sine',2,.3],['sine',3.02,.15]],vib:[6,45],am:[7,.4],noise:.12,env:'swell',bend:-4,len:1.6,step:0,jump:.7,echo:[.24,.3]},
- ancestral:{w:[['sawtooth',1,.45],['triangle',.5,.6],['sawtooth',1.5,.16]],vib:[5,22],am:[0,0],noise:.05,env:'hold',bend:2,len:1.05,step:1,jump:.8},
- wild:     {w:[['triangle',1,.8],['square',2,.08]],vib:[14,130],am:[0,0],noise:.05,env:'pluck',bend:6,len:.85,step:0,jump:1.4}
+ order:    {buzz:.5,rough:0,breath:0,vib:[0,0],am:[0,0],bend:0,len:.8,step:1,jump:1},
+ chaos:    {buzz:.8,rough:.12,breath:.06,vib:[23,60],am:[0,0],bend:8,len:.75,step:0,jump:2,jumpy:1},
+ rune:     {buzz:.2,rough:0,breath:0,vib:[4,12],am:[0,0],bend:0,len:1.25,step:1,jump:1.3},
+ dream:    {buzz:.1,rough:0,breath:.08,vib:[5,50],am:[0,0],bend:5,len:1.35,step:0,jump:.9,echo:[.19,.4]},
+ blood:    {buzz:.9,rough:.22,breath:.04,vib:[5,15],am:[27,.35],bend:-3,len:1,step:0,jump:.8},
+ void:     {buzz:.2,rough:.05,breath:.12,vib:[2.3,35],am:[0,0],bend:-7,len:1.25,step:0,jump:1,rev:1},
+ light:    {buzz:.3,rough:0,breath:0,vib:[6.5,22],am:[0,0],bend:4,len:1,step:1,jump:1.2,echo:[.11,.22]},
+ shadow:   {buzz:.2,rough:.05,breath:.5,vib:[4,30],am:[0,0],bend:-5,len:1.05,step:0,jump:1},
+ hollow:   {buzz:.15,rough:0,breath:.15,vib:[5.5,45],am:[0,0],bend:-4,len:1.4,step:0,jump:.7,tube:104},
+ ancestral:{buzz:.7,rough:.08,breath:.03,vib:[5,20],am:[0,0],bend:2,len:1.05,step:1,jump:.8},
+ wild:     {buzz:.4,rough:.03,breath:.05,vib:[7,45],am:[0,0],bend:6,len:.9,step:0,jump:1.4}
 };
-const crySeed=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return ()=>{h=Math.imul(h^h>>>15,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);h^=h>>>16;return (h>>>0)/4294967296}};
+/* throat: species */
+const CRY_THROAT=Object.fromEntries(Object.entries({
+ mew:'smolt hoblet gloamlet penumbit nought',yip:'cinderfox erasure',bark:'kilnhound ingleward sailfang ichorn',howl:'ashmere jaxen',hoot:'hushling murkowl duskwarden',
+ screech:'skybeak thunderveil',chirp:'sprig pipsprout zapbean capling blank',bleat:'lullamb nodwool reverram',low:'thrummox mossback nadirax',bugle:'solstag',seal:'signet',
+ croak:'fibbit mirajack cinderbun shellby',wings:'zipwing swornet tithewing',moth:'voltmoth moonmoth',whale:'noodlefin brinefin tidehollow',bubble:'drip',
+ cat:'vesperling furtivore ambushade glimpsel backlink',hiss:'umbralisk',yawn:'mawkin gulfmaw lacuna absentee',ghost:'shivlet rimewraith hoarmourn droopkin',
+ stone:'geodrake cairnold mimmock fauxlith tallywall',wood:'elderbramble whittlin kinpost totemarch barrowroot',clock:'tocklet mainspring',glass:'gloamgem prismit candorel meridawn',
+ flame:'cindergourd wickle gutterglim',quill:'scrivlet marginalia',spore:'puffgill myconarch',heart:'lubdub cardiarch'
+}).flatMap(([k,l])=>l.split(' ').map(id=>[id,k])));
+const cryThroat=(id,sp)=>{const f=(sp.feat||[]).join(' '),has=r=>r.test(f);return CRY_THROAT[id]||(has(/disc|tufts/)?'hoot':has(/beak/)?'screech':has(/fleece|ramhorns/)?'bleat':has(/moth/)?'moth':has(/wings/)?'wings':has(/fishtail|fins/)?'whale':has(/clock|cogs/)?'clock':has(/prism|crystals/)?'glass':has(/masonry|cairn|dapple/)?'stone':has(/woodgrain|roots/)?'wood':has(/flame|lantern/)?'flame':has(/heart/)?'heart':has(/antlers/)?'bugle':has(/horn/)?'low':sp.s===3?'bark':sp.s===2?'cat':'mew')};
 function cryRoot(id){for(let n=0;n<4;n++){const p=Object.keys(SP).find(k=>SP[k].evo===id);if(!p)break;id=p}return id}
 const cryMemo={};
-/* {v: voice, size: formant scale, notes:[{t,d,f:[hz,hz,hz],m:[F1,F2],on:'tap'|'hiss'|''}], len} */
-function cryOf(id){if(cryMemo[id])return cryMemo[id];const sp=SP[id],v=CRY_VOICE[sp.sc],own=crySeed(id),kin=crySeed('kin'+cryRoot(id));
+/* {v: school, throat, size: of its mouth, st: stage, notes:[{t,d,f:[hz,hz,hz],m and m2: the mouth [F1,F2] at each end,c: consonants,on:'tap'|'hiss'|'hum'|'trill'|''}], len} */
+function cryOf(id){if(cryMemo[id])return cryMemo[id];const sp=SP[id],v=CRY_VOICE[sp.sc],throat=cryThroat(id,sp),th=THROAT[throat],own=crySeed(id),kin=crySeed('kin'+cryRoot(id));
   const st=Math.max(1,Math.min(3,sp.s||1)),size=[1.38,1.1,.86][st-1]*(.93+own()*.14);
   if(sp.legend){const lo=id==='jaxen',b=lo?196:262,m=lo?CRY_VOWEL.u:CRY_VOWEL.o;
-    return cryMemo[id]={v:Object.assign({},v,{vib:[5,28],env:'swell',echo:[.31,.45],noise:lo?.14:.05}),size:lo?.8:1,len:2.5,notes:[{t:0,d:.4,f:[b*.8,b,b*1.06],m,on:'tap'},{t:.34,d:1.75,f:[b,b*(lo?1.41:1.5),b*(lo?.84:1.12)],m,on:''}]}}
+    return cryMemo[id]={id,sc:sp.sc,v:Object.assign({},v,{vib:[4.6,26],echo:[.31,.4],jumpy:0,rough:lo?.16:0,buzz:lo?.5:.15}),throat,st:3,bend:1,howl:1,size:lo?.8:1,len:2.5,notes:[{t:0,d:.42,f:[b*.8,b,b*1.06],m,m2:m,c:'h',on:''},{t:.36,d:2.1,f:[b,b*(lo?1.41:1.5),b*(lo?.84:1.12)],m,m2:lo?CRY_VOWEL.o:CRY_VOWEL.u,c:'',on:''}]}}
   const syl=(sp.n.toLowerCase().replace(/([^aeiouy])e$/,'$1').match(/[^aeiouy]*[aeiouy]+/g)||['a']).slice(0,4);
   if(syl.length===1)syl.push(syl[0].match(/[aeiouy]+$/)[0]);/* a one-syllable name gets a little tail, or it would be over before you heard it */
   const tune=Array.from({length:4},()=>(kin()*2-1)*7*v.jump),turn=kin()<.5?-1:1,base=[540,360,240][st-1]*Math.pow(2,(kin()*8-4+own()*3-1.5)/12);
   let t=0;const notes=syl.map((s,i)=>{const on=s.replace(/[aeiouy].*/,''),vo=s.slice(on.length),last=i===syl.length-1;
     let semi=i?tune[i]:tune[0]*.4;if(v.step)semi=Math.round(semi);
-    const d=(.1+.035*vo.length+own()*.07+(last?.09:0))*v.len*[.92,1.12,1.5][st-1],f=base*Math.pow(2,semi/12),b=v.bend*(.6+own()*.6)*turn*(last?1:.4);
-    const n={t,d,f:[f,f*Math.pow(2,b*(.35+own()*.3)/12),f*Math.pow(2,b/12)],m:CRY_VOWEL[vo[0]],m2:CRY_VOWEL[vo[vo.length-1]],on:/^[szfvhx]|sh|ch/.test(on)?'hiss':/[bdgkpqt]/.test(on)?'tap':''};
-    t+=d*(v.env==='swell'?.78:.92)+(n.on==='tap'?.018:0);return n});
-  const e=notes[notes.length-1];return cryMemo[id]={v,size,notes,len:e.t+e.d}}
+    const d=(.1+.035*vo.length+own()*.07+(last?.09:0))*v.len*(th.len||1)*[.92,1.12,1.5][st-1],f=base*Math.pow(2,semi/12),b=v.bend*(.6+own()*.6)*turn*(last?1:.4);
+    const n={t,d,f:[f,f*Math.pow(2,b*(.35+own()*.3)/12),f*Math.pow(2,b/12)],m:CRY_VOWEL[vo[0]],m2:CRY_VOWEL[vo[vo.length-1]],c:on,on:/^[szfvhx]|sh|ch/.test(on)?'hiss':/[bcdgkpqt]/.test(on)?'tap':/r/.test(on)?'trill':/[mn]/.test(on)?'hum':''};
+    t+=d*(th.join>.6?.84:.95)+(n.on==='tap'?.018:0);return n});
+  const e=notes[notes.length-1];return cryMemo[id]={id,sc:sp.sc,v,throat,st,bend:turn*.15+.85+own()*.3,size,notes,len:e.t+e.d}}
 
-/* Play c into audio context a at time t0, through node out. how: see the top. */
-function cryRender(a,out,c,t0,how){const v=c.v,sag=how==='faint'?.62:how==='low'?.84:1,slow=how==='faint'?1.6:how==='low'?1.2:1;
-  const noise=a.cryNoise||(a.cryNoise=(()=>{const b=a.createBuffer(1,a.sampleRate,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b})());
-  const gain=(x,to)=>{const g=a.createGain();g.gain.value=x;g.connect(to);return g},band=(f,q,to)=>{const b=a.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;b.connect(to);return b};
-  const run=(n,t,s,e)=>{n.start(s);n.stop(e)};
-  const pass=(at,lvl)=>c.notes.forEach((n,i)=>{const t=at+n.t*slow,d=n.d*slow,end=t+d,last=i===c.notes.length-1,drop=last&&how==='faint'?.55:1;
-    const env=gain(0,out),pk=lvl,G=env.gain;G.setValueAtTime(0,t);
-    if(v.env==='pluck'){G.linearRampToValueAtTime(pk,t+.008);G.exponentialRampToValueAtTime(pk*.02,end)}
-    else if(v.env==='hold'){G.linearRampToValueAtTime(pk,t+.014);G.setValueAtTime(pk,Math.max(t+.015,end-d*.4));G.exponentialRampToValueAtTime(pk*.02,end)}
-    else{G.linearRampToValueAtTime(pk,t+d*.4);G.exponentialRampToValueAtTime(pk*.02,end)}
-    G.linearRampToValueAtTime(0,end+.01);
-    let mouth=env;if(v.am[1]){mouth=gain(1-v.am[1]/2,env);const l=a.createOscillator();l.frequency.value=v.am[0];l.connect(gain(v.am[1]/2,mouth.gain));run(l,0,t,end+.02)}
-    /* the mouth: two formants, sliding from the syllable's first vowel to its last, with a little of the plain voice underneath */
-    const src=gain(1,gain(.3,mouth)),z=c.size*(how==='faint'?.9:1),top=a.sampleRate*.45;
-    [0,1].forEach(k=>{const f=band(Math.min(top,n.m[k]*z),k?7:5,gain(k?1.5:2,mouth));if(n.m2)f.frequency.linearRampToValueAtTime(Math.min(top,n.m2[k]*z),end);src.connect(f)});
-    for(const [type,r,l] of v.w){const o=a.createOscillator();o.type=type;const F=o.frequency;F.setValueAtTime(n.f[0]*r*sag,t);F.exponentialRampToValueAtTime(n.f[1]*r*sag,t+d*.45);F.exponentialRampToValueAtTime(n.f[2]*r*sag*drop,end);
-      if(v.vib[1]){const q=a.createOscillator();q.frequency.value=v.vib[0]*(how?.7:1);q.connect(gain(v.vib[1],o.detune));run(q,0,t,end+.02)}
-      o.connect(gain(l,src));run(o,0,t,end+.02)}
-    if(v.noise){const s=a.createBufferSource();s.buffer=noise;s.loop=true;s.connect(gain(v.noise,src));run(s,0,t,end+.02)}
-    if(n.on){const s=a.createBufferSource(),hiss=n.on==='hiss',w=hiss?.07:.022;s.buffer=noise;const g=gain(0,out);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk*(hiss?.5:.9),t+.004);g.gain.exponentialRampToValueAtTime(pk*.01,t+w);s.connect(band((hiss?5200:1700)*c.size,hiss?1.2:1.6,g));run(s,0,t,t+w+.01)}});
-  pass(t0,1);if(v.echo){pass(t0+v.echo[0],v.echo[1]);pass(t0+v.echo[0]*2,v.echo[1]*v.echo[1])}
-  return c.len*slow+(v.echo?v.echo[0]*2:0)}
 /* Each cry is made once, evened out (phones barely play anything under about 350 Hz, so that part doesn't count towards how loud
    it is), and kept as a short recording; the last few stay in memory. */
-const CRY_RATE=32000,CRY_VOL=.08,CRY_KEEP=14,cryTape=new Map();
+const CRY_RATE=32000,CRY_VOL=.08,CRY_KEEP=24,cryTape=new Map();
 function cryLevel(d){const k=1-Math.exp(-2*Math.PI*350/CRY_RATE),w=CRY_RATE/10|0;let lp=0,sum=0,best=0,pk=0;const q=new Float32Array(w);
   for(let i=0;i<d.length;i++){const x=d[i];lp+=(x-lp)*k;const h=(x-lp)*(x-lp);sum+=h-q[i%w];q[i%w]=h;if(sum>best)best=sum;if(Math.abs(x)>pk)pk=Math.abs(x)}
   return Math.min(1/Math.max(1e-4,Math.sqrt(best/w)),5/Math.max(1e-4,pk))}
-function cryBuffer(id,how=''){const key=id+how;let p=cryTape.get(key);if(p){cryTape.delete(key);cryTape.set(key,p);return p}
-  const c=cryOf(id),Off=window.OfflineAudioContext||window.webkitOfflineAudioContext,a=new Off(1,Math.ceil(CRY_RATE*(c.len*1.6+.8)),CRY_RATE);cryRender(a,a.destination,c,.01,how);
-  p=a.startRendering().then(b=>{const d=b.getChannelData(0),g=cryLevel(d);for(let i=0;i<d.length;i++)d[i]*=g;return b});
-  cryTape.set(key,p);if(cryTape.size>CRY_KEEP)cryTape.delete(cryTape.keys().next().value);return p}
-let cryNow=null,cryAt=0,cryTurn=0;
-async function playCry(id,how=''){if(!S||!S.sound||!SP[id])return;const a=ac();if(!a)return;const turn=++cryTurn;cryAt=Date.now();
-  try{const b=await cryBuffer(id,how);if(turn!==cryTurn)return;/* a newer cry overtook this one */
-    if(cryNow)cryNow.gain.setTargetAtTime(0,a.currentTime,.02);
-    const s=a.createBufferSource(),m=a.createGain();m.gain.value=CRY_VOL*(how==='low'?.6:1);s.buffer=b;s.connect(m);m.connect(sfxBus);cryNow=m;s.onended=()=>{m.disconnect();if(cryNow===m)cryNow=null};s.start()}catch(e){}}
+function cryBuffer(a,id,how=''){const key=id+how;let b=cryTape.get(key);if(b){cryTape.delete(key);cryTape.set(key,b);return b}
+  const w=cryTake(cryOf(id),how,CRY_RATE),g=cryLevel(w[0]);b=a.createBuffer(2,w[0].length,CRY_RATE);w.forEach((d,k)=>{for(let i=0;i<d.length;i++)d[i]*=g;b.getChannelData(k).set(d)});
+  cryTape.set(key,b);if(cryTape.size>CRY_KEEP)cryTape.delete(cryTape.keys().next().value);return b}
+let cryNow=null,cryAt=0;
+/* el: the creature on screen, if it is there to be seen; it moves with its own voice. Returns how long the cry lasts, in seconds, or 0 if nothing plays. */
+function playCry(id,how='',el){if(!S||!S.sound||!SP[id])return 0;const a=ac();if(!a)return 0;cryAt=Date.now();
+  try{const b=cryBuffer(a,id,how);if(cryNow)cryNow.gain.setTargetAtTime(0,a.currentTime,.02);
+    const s=a.createBufferSource(),m=a.createGain();m.gain.value=CRY_VOL*(how==='low'?.6:how==='bold'?1.15:1);s.buffer=b;s.connect(m);m.connect(sfxBus);cryNow=m;s.onended=()=>{m.disconnect();if(cryNow===m)cryNow=null};s.start();if(el)cryMove(el,b);return b.duration}catch(e){return 0}}
+/* The louder the cry, the taller the creature, with rings of sound going out as it opens up. */
+function cryMove(el,b){const g=el.querySelector('svg');if(!g||!g.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const d=b.getChannelData(0),step=CRY_RATE*.05|0,lv=[];for(let i=0;i<d.length;i+=step){let m=0;for(let k=i;k<Math.min(d.length,i+step);k+=4)m=Math.max(m,Math.abs(d[k]));lv.push(m)}
+  const top=Math.max(...lv)||1;let was=0,hot=0;const ks=lv.map((x,i)=>{x/=top;was+=(x-was)*(x>was?.8:.35);return {scale:i&&i<lv.length-1?`${(1-was*.035).toFixed(3)} ${(1+was*.085).toFixed(3)}`:'1 1'}});
+  g.style.transformOrigin='50% 92%';g.animate(ks,{duration:lv.length*50});
+  if(getComputedStyle(el).position==='static')el.style.position='relative';
+  lv.forEach((x,i)=>{x/=top;if(x>.45&&i-hot>=(hot?5:0)&&i<40){hot=i||1;const o=document.createElement('i');o.className='cryr';o.style.animationDelay=i*50+'ms';el.append(o);setTimeout(()=>o.remove(),i*50+950)}})}
+/* Get cries ready while nothing else is going on: crySoon('smolt','drip:faint'). */
+let cryQ=[],cryBusy=0;
+function crySoon(...l){if(!S||!S.sound||!AC)return;cryQ=l.slice(0,10);if(cryBusy)return;cryBusy=1;
+  const rest=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:1500}):setTimeout(f,200);
+  const go=()=>{const k=cryQ.shift();if(!k||!AC){cryBusy=0;return}const [id,how='']=k.split(':');try{if(SP[id])cryBuffer(AC,id,how)}catch(e){}rest(go)};rest(go)}
 /* Petting: it answers, but not to every tap of a fast finger. */
-function petCry(c){if(Date.now()-cryAt<1600)SFX.pet();else playCry(c.sp,moodOf(c).k==='sad'?'low':'')}
+function petCry(c,el){if(Date.now()-cryAt<1600)SFX.pet();else playCry(c.sp,moodOf(c).k==='sad'?'low':'glad',el)}
 /* A small "hear it" button for a species; the click is handled here, wherever the button is. */
 const cryBtn=id=>`<button class="btn sm ghost cryb" data-cry="${id}" aria-label="Hear ${esc(SP[id].n)}'s cry">${ICON.snd}</button>`;
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cry]');if(!b)return;ac();if(!S.sound){toast('Sound is off. Turn it on in Settings.');return}playCry(b.dataset.cry)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cry]');if(!b)return;ac();if(!S.sound){toast('Sound is off. Turn it on in Settings.');return}const box=b.closest('.sheet,.box');playCry(b.dataset.cry,'',box&&box.querySelector('.big-sprite'))});
 /* ============ HOME ============ */
 let petKey='',petCool=0;
 function renderHome(m){
@@ -2929,7 +3077,7 @@ let silasKey='';
 function setSilas(t){const e=$('#sil span');if(e)e.textContent=t}
 function hearts(n=3){const h=$('#hearts');if(!h)return;for(let i=0;i<n;i++){const s=document.createElement('span');s.className='heart';s.innerHTML=ico(pick(['love','evo','love']));s.style.left=(42+Math.random()*16)+'%';s.style.top=(38+Math.random()*14)+'%';s.style.animationDelay=(i*.12)+'s';h.appendChild(s);setTimeout(()=>s.remove(),1500)}}
 function hop(){const p=$('#pet');if(!p)return;p.classList.remove('hop');void p.offsetWidth;p.classList.add('hop')}
-function petIt(){const c=act();petCool=Date.now();ac();if(c.sleeping){setSilas('Let it sleep. Tapping a sleeping creature is how you get a sulking one.');SFX.tap();return}petCry(c);hearts(2);hop();petOne(c);save();paintHome();setTemp('excited',1300)}
+function petIt(){const c=act();petCool=Date.now();ac();if(c.sleeping){setSilas('Let it sleep. Tapping a sleeping creature is how you get a sulking one.');SFX.tap();return}hearts(2);hop();petOne(c);save();paintHome();setTemp('excited',1300);petCry(c,$('#pet'))}
 const onHome=c=>view==='home'&&c===act()&&!!$('#pet');
 function feedSheet(c=act(),after){if(c.sleeping){toast(c.name+' is asleep. Wake it first.');return}
   catchUp();
@@ -2964,9 +3112,9 @@ function careParty(){const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(
 /* ---- evolution ---- */
 async function evolve(){const c=act(),from=c.sp,to=SP[from].evo;ac();
   const el=document.createElement('div');el.className='ov rays';el.innerHTML=`<div class="in center"><h2 id="et">Something is happening.</h2><div class="big-sprite" id="es">${draw(from,'ok')}</div></div>`;$('#layer').appendChild(el);
-  SFX.evo();await sleep(700);$('#es',el).classList.add('flash');await sleep(550);
+  SFX.evo();crySoon(to+':glad');await sleep(700);$('#es',el).classList.add('flash');await sleep(550);
   c.sp=to;ensureMoves(c);evoReset(c);S.owned[to]=1;S.seen[to]=1;c.name=(c.name===SP[from].n)?SP[to].n:c.name;S.stats.evolves++;c.hpf=1;delete c.worn;c.joy=100;c.belly=Math.max(c.belly,70);c.energy=Math.max(c.energy,60);
-  $('#es',el).innerHTML=draw(to,'happy');playCry(to);$('#et',el).textContent=`${SP[from].n} became ${SP[to].n}!`;
+  $('#es',el).innerHTML=draw(to,'happy');playCry(to,'glad',$('#es',el));$('#et',el).textContent=`${SP[from].n} became ${SP[to].n}!`;
   $('.in',el).insertAdjacentHTML('beforeend',`<p>${SP[to].lore}</p><button class="btn pri" id="done">Marvellous</button>`);$('#done',el).onclick=()=>{el.remove();petKey='';paintHome(true);checkMedals()};
   setSilas('Evolved. I took notes. Several were about me.');save()}
 
@@ -2980,8 +3128,8 @@ function hatchEgg(id){const e=(S.eggs||[]).find(x=>x.id===id);if(!e||e.at>Date.n
   const sp=e.sp,t=SP[sp].t,el=document.createElement('div');el.className='ov rays';el.id='hz';$('#layer').appendChild(el);let taps=0;
   el.innerHTML=`<div class="in center"><h3>Something is moving</h3><p class="muted" style="margin:0">Tap the egg. Gently. It can tell.</p><button class="egg" id="eg" style="width:190px;margin:0 auto" aria-label="Tap the egg">${eggArt(t)}</button><div class="mono muted" id="ec">0 / 6</div></div>`;
   const eg=$('#eg',el);eg.onclick=async()=>{taps++;$('#ec',el).textContent=taps+' / 6';fx(eg,'wob');SFX.tap();tone(300+taps*60,.12,'triangle',.06);
-    if(taps>=6){eg.onclick=null;eg.innerHTML=eggArt(t,true);await sleep(500);SFX.hatch();eg.classList.add('flash');await sleep(700);playCry(sp);
-      el.innerHTML=`<div class="in center"><div class="big-sprite">${draw(sp,'happy')}</div><h3>It's a ${SP[sp].n}.</h3><p class="muted" style="margin:0">${SP[sp].lore}</p><input class="txt" id="nin" maxlength="14" value="${SP[sp].n}" aria-label="Give it a name"><button class="btn pri" id="go">Welcome it</button></div>`;
+    if(taps>=6){eg.onclick=null;eg.innerHTML=eggArt(t,true);await sleep(500);SFX.hatch();crySoon(sp+':glad');eg.classList.add('flash');await sleep(700);
+      el.innerHTML=`<div class="in center"><div class="big-sprite">${draw(sp,'happy')}</div><h3>It's a ${SP[sp].n}.</h3><p class="muted" style="margin:0">${SP[sp].lore}</p><input class="txt" id="nin" maxlength="14" value="${SP[sp].n}" aria-label="Give it a name"><button class="btn pri" id="go">Welcome it</button></div>`;playCry(sp,'glad',$('.big-sprite',el));
       $('#nin',el).select();const go=()=>{const nm=$('#nin',el).value.trim().slice(0,14)||SP[sp].n;const c=newCreature(sp,1,{name:nm,bond:10});S.crea.push(c);S.eggs=S.eggs.filter(x=>x.id!==id);S.stats.hatched=(S.stats.hatched||0)+1;save();el.remove();checkMedals();route('den')};$('#go',el).onclick=go;$('#nin',el).onkeydown=ev=>{if(ev.key==='Enter')go()}}}}
 /* one small card per creature: who, how strong, how hurt. Used by the Den. */
 function denCard(c){const md=moodOf(c),sp=SP[c.sp],pi=S.party.indexOf(c.id),st=c.worn?'Worn out':canEvolve(c)?'Can evolve':md.label,k=c.worn||md.k==='sad'?'bad':canEvolve(c)||md.k==='happy'?'good':'';
@@ -3034,7 +3182,7 @@ function denDetail(id){const c=byId(id);if(!c)return;const sp=SP[c.sp],md=moodOf
   const again=()=>{el.remove();if(view==='den')renderDen($('#view'));denDetail(id)};
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close();
     if(e.target.closest('[data-cf]')){ac();feedSheet(c,again);return}
-    if(e.target.closest('[data-cp]')){ac();if(!petOne(c)){toast('Let it sleep.');return}petCry(c);save();again();return}
+    if(e.target.closest('[data-cp]')){ac();if(!petOne(c)){toast('Let it sleep.');return}save();again();petCry(c,[...document.querySelectorAll('.sheet .big-sprite')].pop());return}
     if(e.target.closest('[data-mvs]')){ac();el.remove();movePicker(c,()=>denDetail(id));return}
     if(e.target.closest('[data-cr]')){ac();toggleRest(c);again();return}
     if(e.target.closest('[data-ch]')){ac();el.remove();healSheet(c,()=>{if(view==='den')renderDen($('#view'));denDetail(id)});return}
@@ -5055,7 +5203,7 @@ function beginBattle(cfg){
     <div class="hud foe" id="hfoe"></div><div class="hud me" id="hme"></div></div>
     <div class="log" id="blog" aria-live="polite"></div><div id="bmenu" class="idle"></div></div>`;
   $('#layer').appendChild(el);hurryAt=0;el.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))hurry()});airOn($('.arena',el),z.id);paintB();
-  (async()=>{ac();const LG=SP[B.foes[0].sp].legend;playMusic(cfg.kind==='boss'||LG?'boss':'battle',.5);playCry(B.foes[0].sp);await say(cfg.kind==='boss'?`${bossIntro(cfg)}`:LG?`A legendary ${B.foes[0].name} steps out of the mist.`:`A wild ${B.foes[0].name} appears.`,LG?1500:850);if(B.first)await say(LEGEND_SILAS[B.first],3000);if(cfg.hound==='bolt')return houndBolt();if(cfg.hound==='duel')await say(HOUND_LINE[B.foes[0].sp].duel,3000);playCry(cur().sp);const cl=careLine(cur());if(cl)await say(cl,1000);B.busy=false;mainMenu()})()}
+  (async()=>{ac();const LG=SP[B.foes[0].sp].legend;playMusic(cfg.kind==='boss'||LG?'boss':'battle',.5);playCry(B.foes[0].sp,cfg.kind==='boss'||LG?'bold':'',$('#ffoe'));crySoon(cur().sp,B.foes[0].sp+':faint',cur().sp+':faint',...B.foes.slice(1).map(x=>x.sp+(cfg.kind==='boss'?':bold':'')),...B.party.filter(x=>x!==cur()).map(x=>x.sp));await say(cfg.kind==='boss'?`${bossIntro(cfg)}`:LG?`A legendary ${B.foes[0].name} steps out of the mist.`:`A wild ${B.foes[0].name} appears.`,LG?1500:850);if(B.first)await say(LEGEND_SILAS[B.first],3000);if(cfg.hound==='bolt')return houndBolt();if(cfg.hound==='duel')await say(HOUND_LINE[B.foes[0].sp].duel,3000);playCry(cur().sp,'',$('#fme'));const cl=careLine(cur());if(cl)await say(cl,1000);B.busy=false;mainMenu()})()}
 const cur=()=>B.party[B.pi],foe=()=>B.foes[B.fi];
 function hudHtml(b,showHp){const pct=Math.max(0,b.hp/b.maxHp*100);const stg=[];if(b.st.atk)stg.push('Atk '+(b.st.atk>0?'+':'')+b.st.atk);if(b.st.def)stg.push('Def '+(b.st.def>0?'+':'')+b.st.def);if(b.guard)stg.push('Guarding');return `<div class="n"><span class="nb">${scBadge(b.sc,true)}<span>${esc(b.name)}</span></span><span class="mono">Lv${b.lv}</span></div><div class="bar ${pct<25?'low':pct<50?'mid':''}"><i style="width:${pct}%"></i></div>${showHp?`<div class="hp mono">${Math.max(0,b.hp)}/${b.maxHp}</div>`:''}${stg.length?`<div class="stg">${stg.join(', ')}</div>`:''}${stChips(b)}`}
 function paintB(){const p=cur(),f=foe();B.pm='ok';B.fm='fierce';clearFx($('#ffoe'));clearFx($('#fme'));$('#ffoe').innerHTML=draw(f.sp,'fierce');$('#fme').innerHTML=draw(p.sp,'ok');paintHuds();
@@ -5098,7 +5246,7 @@ function itemMenu(){const m=menuEl(),ks=itemHeld(),fits=k=>B.party.some((b,i)=>i
 function itemTarget(k){const m=menuEl();
   m.innerHTML=`<div class="muted" style="margin-bottom:6px">${ITEMS[k].i} ${ITEMS[k].n} on who?</div><div class="list">${B.party.map((p,i)=>`<button class="item" data-tg="${i}" ${itemFitsB(k,p,i===B.pi)?'':'disabled'}><span class="ic" style="padding:2px">${draw(p.sp,'ok')}</span><span><div class="nm">${esc(p.name)} <span class="mono muted">Lv${p.lv}</span></div><div class="ds">${p.fainted?'Fainted':p.hp+'/'+p.maxHp+' HP'}${stBad(p).length?' · '+stBad(p).map(s=>STATUS[s.id].lbl).join(', '):''}${i===B.pi?' · out now':''}</div></span></button>`).join('')}</div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
   m.onclick=e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return itemMenu();const b=e.target.closest('[data-tg]');if(b&&!b.disabled)round({type:'item',k,i:+b.dataset.tg})}}
-async function doSwap(i){B.busy=true;idleMenu();const old=cur();await say(`${old.name} steps back.`,500);if(stSwapOut(old))await say(`${old.name} leaves the tangle behind.`,600);B.pi=i;cur().used=true;paintB();playCry(cur().sp);await say(`${cur().name}, you're up.`,700)}
+async function doSwap(i){B.busy=true;idleMenu();const old=cur();await say(`${old.name} steps back.`,500);if(stSwapOut(old))await say(`${old.name} leaves the tangle behind.`,600);B.pi=i;cur().used=true;paintB();playCry(cur().sp,'',$('#fme'));crySoon(cur().sp+':faint');await say(`${cur().name}, you're up.`,700)}
 function pickFoeMove(f,p){const ok=f.moves.filter(k=>!stSealed(f,k)),ks=ok.length?ok:f.moves;const w=ks.map(k=>{const v=MV[k];let x;if(!v.p){if(v.fx==='mend')x=f.hp<f.maxHp*.5?3:.1;else if(v.fx==='guard')x=.5;else if(v.fx==='focus')x=f.st.atk<1?1.1:.1;else x=.6}else x=mvPow(v)/40*moveEff(v,f,p)*vsMul(v,p)*(v.a/100);return stWeigh(f,p,v,x)});let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<ks.length;i++){r-=w[i];if(r<=0)return ks[i]}return ks[0]}
 async function round(choice){B.busy=true;idleMenu();
   const p=cur(),f=foe();
@@ -5166,12 +5314,12 @@ async function doMove(a,d,mk){const m=MV[mk],aSide=a.isP?'me':'foe',dSide=a.isP?
   if(m.st)await stFromMove(a,d,m)}
 async function foeDown(){const f=foe();f.sts=[];SFX.faint();playCry(f.sp,'faint');fx($('#ffoe'),'faint');await say(`${f.name} is spent.`,900);
   const xp=Math.round(foeXp(f.lv)*(B.kind==='boss'?1.6:1));B.xp=(B.xp||0)+xp;
-  if(B.fi<B.foes.length-1){B.fi++;paintB();playCry(foe().sp);await say(`${bossFoeName(B)} sends out ${foe().name}.`,900);B.busy=false;return mainMenu()}
+  if(B.fi<B.foes.length-1){B.fi++;paintB();playCry(foe().sp,B.kind==='boss'?'bold':'',$('#ffoe'));crySoon(foe().sp+':faint');await say(`${bossFoeName(B)} sends out ${foe().name}.`,900);B.busy=false;return mainMenu()}
   return victory()}
 async function playerDown(){const p=cur();p.fainted=true;p.sts=[];SFX.faint();playCry(p.sp,'faint');fx($('#fme'),'faint');await say(`${p.name} can't go on.`,900);
   const pc=byId(p.ref.id);if(pc)await say(faintCost(pc),1100);
   if(B.party.some(x=>!x.fainted)){await say('Choose who goes in.',500);$('#fme').innerHTML='';swapMenu(true);B.busy=false;
-    const m=$('#bmenu');const h=m.onclick;m.onclick=async e=>{if(B.busy)return;const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;B.busy=true;idleMenu();B.pi=+b.dataset.sw;cur().used=true;paintB();playCry(cur().sp);await say(`${cur().name}, you're up.`,700);B.busy=false;mainMenu()}}
+    const m=$('#bmenu');const h=m.onclick;m.onclick=async e=>{if(B.busy)return;const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;B.busy=true;idleMenu();B.pi=+b.dataset.sw;cur().used=true;paintB();playCry(cur().sp,'',$('#fme'));crySoon(cur().sp+':faint');await say(`${cur().name}, you're up.`,700);B.busy=false;mainMenu()}}
   else return defeat()}
 /* The card for a boss gift: its own art and name; Backlink keeps Silas's line. */
 function giftCard(sp){const n=SP[sp].n,say=sp==='backlink'?"This is Backlink. Don't ask. It's been in the vault a while, quietly connecting things. It's yours now, level 8.":"This is "+n+". It's yours now, level 8.";
@@ -5219,7 +5367,7 @@ async function doCoax(kind='charm'){const f=foe(),gold=kind==='gilded';if((S.inv
   if(S.crea.length>=24){await say('Your den is full. Release someone first.',900);S.inv[kind]++;B.busy=false;return mainMenu()}
   if(Math.random()<p){B.over=true;stakesEnd();const c=newCreature(f.sp,f.lv);S.crea.push(c);if(S.party.length<3)S.party.push(c.id);save();checkMedals();
     $('#ffoe').classList.add('flash');await say(`${f.name} trusts you. Welcome aboard.`,1000);
-    playCry(c.sp);resultScreen({z:B.zone,title:'New friend',cast:[draw(c.sp,'excited')],hop:true,body:`<p><b>${esc(SP[c.sp].n)}</b>, level ${c.lv}. ${scTag(SP[c.sp].sc)}</p><p class="muted">${SP[c.sp].lore}</p>`,foot:'<button class="btn pri" id="bdone">Take it home</button>'});$('#bdone').onclick=endBattle}
+    resultScreen({z:B.zone,title:'New friend',cast:[draw(c.sp,'excited')],hop:true,body:`<p><b>${esc(SP[c.sp].n)}</b>, level ${c.lv}. ${scTag(SP[c.sp].sc)}</p><p class="muted">${SP[c.sp].lore}</p>`,foot:'<button class="btn pri" id="bdone">Take it home</button>'});$('#bdone').onclick=endBattle;playCry(c.sp,'glad',$('.fight .cast>div'))}
   else{SFX.fail();await say(`${f.name} isn't convinced.`,800);if(!await foeTurn())await endRound()}}
 
 /* ============ stage: moving skies for story scenes ============
@@ -5789,8 +5937,8 @@ function onboard(){
 function hatch(el,sp){const t=SP[sp].t,hc=SC[SP[sp].sc].c;let taps=0;el.className='ov rays';
   el.innerHTML=`<div class="in center"><h3>Keep it warm</h3><p class="muted" style="margin:0">Tap the egg. Gently. It can tell.</p><button class="egg" id="eg" style="width:190px;margin:0 auto" aria-label="Tap the egg">${eggArt(t,false,hc)}</button><div class="mono muted" id="ec">0 / 6</div></div>`;
   const eg=$('#eg',el);eg.onclick=async()=>{taps++;$('#ec',el).textContent=taps+' / 6';fx(eg,'wob');SFX.tap();tone(300+taps*60,.12,'triangle',.06);
-    if(taps>=6){eg.onclick=null;eg.innerHTML=eggArt(t,true,hc);await sleep(500);SFX.hatch();eg.classList.add('flash');await sleep(700);playCry(sp);
-      el.innerHTML=`<div class="in center"><div class="big-sprite">${draw(sp,'happy')}</div><h3>It's a ${SP[sp].n}.</h3><p class="muted" style="margin:0">${SP[sp].lore}</p><input class="txt" id="nin" maxlength="14" value="${SP[sp].n}" aria-label="Give it a name"><button class="btn pri" id="go">Begin</button></div>`;
+    if(taps>=6){eg.onclick=null;eg.innerHTML=eggArt(t,true,hc);await sleep(500);SFX.hatch();crySoon(sp+':glad');eg.classList.add('flash');await sleep(700);
+      el.innerHTML=`<div class="in center"><div class="big-sprite">${draw(sp,'happy')}</div><h3>It's a ${SP[sp].n}.</h3><p class="muted" style="margin:0">${SP[sp].lore}</p><input class="txt" id="nin" maxlength="14" value="${SP[sp].n}" aria-label="Give it a name"><button class="btn pri" id="go">Begin</button></div>`;playCry(sp,'glad',$('.big-sprite',el));
       $('#nin',el).select();const go=()=>{const nm=$('#nin',el).value.trim().slice(0,14)||SP[sp].n;const c=newCreature(sp,1,{name:nm,bond:10});S.crea=[c];S.active=c.id;S.party=[c.id];S.stats.hatched=1;S.onboard=true;S.last=Date.now();S.day=todayKey();S.silasNote='';save();el.remove();checkMedals();start()};$('#go',el).onclick=go;$('#nin',el).onkeydown=e=>{if(e.key==='Enter')go()}}}}
 function todayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 /* ---- daily streak and errand ---- */

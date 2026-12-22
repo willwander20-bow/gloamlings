@@ -52,6 +52,7 @@
   "data/silas-lines.js",
   "js/chrome.js",
   "js/scenery.js",
+  "js/cry-voice.js",
   "js/cries.js",
   "js/screens/home.js",
   "js/screens/den.js",

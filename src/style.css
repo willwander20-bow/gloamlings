@@ -416,3 +416,5 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .arena.jolt .scn{animation:jolt .42s ease-out}
 @keyframes jolt{0%{transform:scale(1.07)}25%{transform:scale(1.06) translate(-7px,4px)}50%{transform:scale(1.04) translate(6px,-3px)}100%{transform:none}}
 #view.viewin>*{animation:viewin .26s ease-out}@keyframes viewin{from{opacity:0;transform:translateY(10px)}}
+.cryr{position:absolute;left:50%;top:46%;width:58%;aspect-ratio:1;margin:-29% 0 0 -29%;border-radius:50%;border:3px solid #fff;opacity:0;pointer-events:none;animation:cryr .8s ease-out both}
+@keyframes cryr{0%{transform:scale(.55);opacity:.55}100%{transform:scale(1.55);opacity:0;border-width:1px}}
