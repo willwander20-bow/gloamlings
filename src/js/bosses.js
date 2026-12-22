@@ -51,7 +51,7 @@ function bossWin(b){const z=b.zone,w=b.who||bossChar(z,-1);
 /* ---- screens ---- */
 const bossRegion=id=>bossRegions().find(r=>r.id===id);
 function bossFight(id,k){const z=bossRegion(id),w=bossChar(z,k);
-  if(w.gift&&!S.cleared[z.id]&&!S.owned[w.gift]&&S.crea.length>=24){toast('Your Den is full. Make room first: '+w.n+' has a gift for you.',1);return}
+  if(w.gift&&!S.cleared[z.id]&&!S.owned[w.gift]&&denFull()){toast(w.n+' has a gift for you. '+denFullMsg(),1);return}
   beginBattle({kind:'boss',zone:z,who:w,foes:w.team.map(([sp,lv])=>({sp,lv,edge:w.edge}))})}
 function bossStatus(z,k){if(bossBeaten(z,k))return {t:'Beaten, rematch open',ok:true};if(k<0&&subsLeft(z).length)return {t:`Beat ${subsLeft(z).length===1?'the sub-boss':'all sub-bosses'} first`,ok:false};return {t:'Ready',ok:true}}
 /* Sub-boss and boss rows for the region sheet on the map (screens/map.js). playable: the region can be fought in today

@@ -13,7 +13,7 @@ BOSSES.nullreach={
    team:[['tidehollow',108],['candorel',107],['lacuna',106]],glints:440,
    line:'It is accurate. There is nothing there. I checked twice and the second time there was less.',
    lore:'Set out to draw the edge of the Nullreach and has not found one. Returns now and then for more paper, and never needs ink.'},
-  {n:'Wren Absent',title:'Present on the register, absent in person',rank:'Roll-Caller',
+  {n:'Piers Absent',title:'Present on the register, absent in person',rank:'Roll-Caller',
    portrait:{seed:9111,parts:{age:'young',cloth:'wrap',head:'hood',mood:'calm',eyes:'wide',beard:'none',mark1:'none',mark2:'none',skin:'grave'}},
    team:[['absentee',111],['umbralisk',110],['gulfmaw',109]],glints:455,
    line:'I marked you here before you arrived. Do not make me cross you out.',

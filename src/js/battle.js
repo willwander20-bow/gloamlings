@@ -174,7 +174,7 @@ async function victory(){B.over=true;stakesEnd();if(B.road){idleMenu();SFX.win()
   const gl=B.kind==='boss'?bossPay(B):winPay(B.foes[0].lv)*(B.elder?ELDER.gl:1);S.glints+=Math.round(gl);S.stats.wins++;
   const msgs=[];let evo=false;const was={};for(const bp of B.party){const c=byId(bp.ref.id);if(c)was[c.id]={lv:c.lv,pc:c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100}}
   for(const bp of B.party){const c=byId(bp.ref.id);if(!c)continue;const amt=bp.used&&!bp.fainted?B.xp:bp.used?Math.round(B.xp*.7):Math.round(B.xp*.4);if(bp.used)evoWon(c);const r=giveXp(c,amt);if(!bp.fainted){c.bond=Math.min(100,c.bond+(bp.used?1.2:.4));c.joy=Math.min(100,c.joy+6)}c.energy=Math.max(0,c.energy-6);c.belly=Math.max(0,c.belly-5);const dw=bp.used?dishWon(c):'';if(dw)msgs.push(dw);if(bp.fainted)msgs.push(`${c.name} is worn out and sits out fights until it has rested.`);r.filter(x=>x.startsWith('learn:')).forEach(x=>msgs.push(`${c.name} learned ${x.slice(6)}.`));if(canEvolve(c))evo=true}
-  if(B.kind==='wild'){const dp=foodDrop(B.zone);if(dp)msgs.push(dp);if(Math.random()<ITEM_DROP){S.inv.salve=(S.inv.salve||0)+1;msgs.push(`Found a ${ITEMS.salve.n} in the grass.`)}}/* food rework: local produce (js/food.js) */
+  if(B.kind==='wild'){const dp=foodDrop(B.zone);if(dp)msgs.push(dp);if(Math.random()<ITEM_DROP)msgs.push(packFind('salve',`Found a ${ITEMS.salve.n} in the grass.`))}/* food rework: local produce (js/food.js) */
   let gift=B.kind==='boss'?bossWin(B):'';
   if(B.elder)msgs.unshift(elderWon());
   if(B.kind==='wild'){const hw=houndWon(B.foes[0].sp);if(hw)msgs.unshift(hw)}
@@ -207,7 +207,7 @@ const GILDED_D='A boss\'s reward. Extremely rare and far more persuasive than a 
 async function doCoax(kind='charm'){const f=foe(),gold=kind==='gilded';if((S.inv[kind]||0)<1||!houndCoax(f.sp))return;if(!gold&&SP[f.sp].legend){B.busy=true;idleMenu();await say(`Doesn't work on ${f.name}, you'll need to use something stronger.`,1600);B.busy=false;return mainMenu()}B.busy=true;idleMenu();S.inv[kind]--;
   await say(`You offer a ${gold?'Gilded':'Coax'} Charm to ${f.name}.`,800);SFX.coax();
   const hpMiss=1-f.hp/f.maxHp,p=gold?gildedChance(f,cur()):clamp(.2+hpMiss*.6+(f.lv<=cur().lv?.1:0),.1,.95);
-  if(S.crea.length>=24){await say('Your den is full. Release someone first.',900);S.inv[kind]++;B.busy=false;return mainMenu()}
+  if(denFull()){await say(denFullMsg(),1600);S.inv[kind]++;B.busy=false;return mainMenu()}
   if(Math.random()<p){B.over=true;stakesEnd();const c=newCreature(f.sp,f.lv);S.crea.push(c);if(S.party.length<3)S.party.push(c.id);save();checkMedals();
     $('#ffoe').classList.add('flash');await say(`${f.name} trusts you. Welcome aboard.`,1000);
     resultScreen({z:B.zone,title:'New friend',cast:[draw(c.sp,'excited')],hop:true,body:`<p><b>${esc(SP[c.sp].n)}</b>, level ${c.lv}. ${scTag(SP[c.sp].sc)}</p><p class="muted">${SP[c.sp].lore}</p>`,foot:'<button class="btn pri" id="bdone">Take it home</button>'});$('#bdone').onclick=endBattle;playCry(c.sp,'glad',$('.fight .cast>div'))}

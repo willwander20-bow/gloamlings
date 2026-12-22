@@ -26,3 +26,9 @@ const STOCK={always:['berry','charm','dab','salve'],
  pharmacy:{tonic:[3,5],drop:[2,4],wick:[2,3],draught:[1,2]},
  miss:.5,specials:4,special:[1,2],ship:.25,ahead:{one:2,more:1}};
 const CHARM_PRICE=25,BED_PRICE=160;
+/* ROOM: how much the Den and the Pack hold, and the one expansion of each that every shop sells, in chain order.
+   A Den expansion costs about what its region has paid by the time it is beaten, or more later on; a Pack one is small change.
+   A save already over a limit keeps everything: it just can't add more. Gifts and Gilded Charms always fit in the Pack. */
+const ROOM={
+ den:{n:'Den expansion',start:10,add:[10,10,10,10,10,10,10,10,10,10,10],price:[400,1000,2000,3000,5000,7000,9000,11000,13000,16000,20000]},
+ pack:{n:'Pack expansion',start:40,add:[10,10,10,10,15,15,15,15,20,20,20],price:[50,120,250,400,600,900,1200,1500,1800,2200,2600]}};

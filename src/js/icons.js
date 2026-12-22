@@ -145,7 +145,7 @@ const ico=(k,cls='')=>{const a=ART[k];return a?`<svg class="gi${cls?' '+cls:''}"
 const GUIDE_ICO={care:'hungry',bond:'love',battle:'swords',statuses:'frenzy',befriend:'charm',evolution:'evo',food:'reedComb',play:'dice',regions:'mapi',trips:'mapi',late:'mist',daily:'flame'},
  STATUS_ICO={an_ward:'ward',an_hearth:'flame',an_honor:'urn',bl_rush:'rush',ch_scramble:'dice',ch_surge:'bolt',dr_daze:'daze',dr_drowse:'tired',dr_lucid:'eye',ho_chill:'chill',ho_blight:'blight',li_sear:'sun',li_halo:'halo',li_radiant:'evo',
   or_bulwark:'bulwark',or_shackle:'scales',ru_lock:'runelock',ru_inscribed:'inscribed',sh_shroud:'mist',sh_dread:'dread',vo_unmade:'unmade',vo_fade:'fade',wi_bloom:'bloom',wi_root:'tree'},
- MEDAL_ICO={hatch:'egg',five:'book',wins:'swords',evo:'evo',bond:'love',silas:'stone',guide:'scope',clear:'peak',metash:'wave',metjax:'bolt'};
+ MEDAL_ICO={hatch:'egg',five:'book',wins:'swords',evo:'evo',bond:'love',silas:'stone',guide:'scope',clear:'peak',metash:'wave',metjax:'bolt',half:'scales',null:'unmade',key:'runelock',hounds:'like',end:'sun',elder:'tree',trips:'mapi',road:'mist',far:'eye'};
 for(const t of [FOOD,ITEMS,CHARMS])for(const k in t)t[k].i=ico(k);
 for(const k in STATUS)STATUS[k].i=ico(STATUS_ICO[k]||k);
 for(const k in TASTE_FX)if(ART[k])TASTE_FX[k].i=ico(k);

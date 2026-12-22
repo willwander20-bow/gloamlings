@@ -5,7 +5,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const SRC = path.join(__dirname, '..', 'src');
 const man = JSON.parse(fs.readFileSync(path.join(SRC, 'manifest.json'), 'utf8'));
-const want = ['js/util.js', 'js/rules.js', 'js/status.js', 'js/evolution.js', 'js/daily.js', 'js/onboarding.js', 'js/food.js', 'js/dishes.js', 'js/stakes.js'];
+const want = ['js/util.js', 'js/rules.js', 'js/status.js', 'js/evolution.js', 'js/daily.js', 'js/onboarding.js', 'js/food.js', 'js/shops.js', 'js/dishes.js', 'js/stakes.js'];
 const files = man.script.filter(f => f.startsWith('data/') || want.includes(f));
 const ctx = { console, window: { addEventListener() {} }, document: { addEventListener() {} }, NIGHT: false, isNight: () => ctx.NIGHT };
 vm.createContext(ctx);

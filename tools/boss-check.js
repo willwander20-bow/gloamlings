@@ -41,6 +41,9 @@ for (const [id, sc, lo, hi, n] of DESIGN) {
   }
 }
 for (const id in G.BOSSES) ok(byId[id], `bosses/${id}.js is not a chain region`);
+// First names: no two Wardens or sub-bosses share one
+const TITLE = /^(Old|Warden|Brother|The|Thane|Clerk|Provost|Archivist|Ferryman|Mother|Reeve|Mapmaker|Sir|Margrave|Captain|Dame) /, first = {};
+for (const b of Object.values(G.BOSSES)) for (const c of [...(b.subs || []), b.boss]) { const f = c.n.replace(TITLE, '').split(' ')[0]; ok(!first[f], `two characters called ${f}: ${first[f]} and ${c.n}`); first[f] = c.n; }
 // Progress rules
 G.setS({ cleared: {}, subWins: {} });
 const gl = G.ZONES.find(z => z.id === 'gloam');

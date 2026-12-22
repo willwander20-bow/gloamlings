@@ -163,8 +163,8 @@ html:has(.sheet),html:has(.ov){overflow:hidden}
 .ov .in{width:100%;max-width:640px;margin:auto;display:grid;gap:14px}
 /* a sheet opened from an overlay (Choose moves, on a fight's result screen) goes in front of it */
 .ov~.sheet{z-index:61}
-/* pop-ups wait until the fight is left: they would cover its buttons. The ones with an x are still there afterwards. */
-html:has(.ov.fight) #toasts{display:none}
+/* pop-ups wait until the fight, the Night Road or the mini-game is left: they would cover its buttons. The ones with an x are still there afterwards. */
+html:has(.ov.fight,.ov.road,.ov.playing) #toasts{display:none}
 .center{text-align:center}
 .egg{width:130px;cursor:pointer;background:none;border:0;padding:6px;border-radius:20px}
 .egg:hover{transform:translateY(-4px)}
@@ -1838,7 +1838,7 @@ BOSSES.inkfells={
   line:'Every stone here was carved by someone who lost to me. There is a blank one with your name pencilled in.',
   lore:'Reads the hills in order, one a day, and is on her third time through. The endings have started to change.'},
  subs:[
-  {n:'Wren Ashlock',title:'Taker of Rubbings',rank:'Sub-boss',portrait:{seed:'wren-ashlock',parts:{age:'young',hair:'curly',hairCol:'#5c3b22',beard:'none',cloth:'coat',head:'hat',mark1:'freckles',mark2:'none',mood:'smirk'}},
+  {n:'Tamsin Ashlock',title:'Taker of Rubbings',rank:'Sub-boss',portrait:{seed:'wren-ashlock',parts:{age:'young',hair:'curly',hairCol:'#5c3b22',beard:'none',cloth:'coat',head:'hat',mark1:'freckles',mark2:'none',mood:'smirk'}},
    team:[['marginalia',62],['voltmoth',61],['murkowl',60]],glints:258,
    line:'Hold still. I\'m copying the rude bits first, then you.',
    lore:'Collects rubbings of every rude stone in the fells for a book that no printer has agreed to print.'},
@@ -1872,7 +1872,7 @@ BOSSES.lullmere={
    team:[['nodwool',81],['tallywall',80],['mirajack',79]],glints:335,
    line:'Four hundred and twelve. Four hundred and thirteen. You, I suppose, are four hundred and fourteen.',
    lore:'Counts sheep for people who are too busy to. Has not slept since taking the job, and finds this funny on the whole.'},
-  {n:'Ysolde Dozing',title:'Undefeated, and mostly asleep',rank:'Sleepwalker',
+  {n:'Merrin Dozing',title:'Undefeated, and mostly asleep',rank:'Sleepwalker',
    portrait:{seed:7084,parts:{age:'prime',cloth:'stole',head:'band',mood:'weary',eyes:'hooded',hair:'wavy',hairCol:'plum',beard:'none',mark1:'none',mark2:'none'}},
    team:[['mirajack',84],['gloamgem',83],['lacuna',82]],glints:345,
    line:'Mm? No, carry on. I fight better like this. Nobody has worked out why.',
@@ -1920,7 +1920,7 @@ BOSSES.nullreach={
    team:[['tidehollow',108],['candorel',107],['lacuna',106]],glints:440,
    line:'It is accurate. There is nothing there. I checked twice and the second time there was less.',
    lore:'Set out to draw the edge of the Nullreach and has not found one. Returns now and then for more paper, and never needs ink.'},
-  {n:'Wren Absent',title:'Present on the register, absent in person',rank:'Roll-Caller',
+  {n:'Piers Absent',title:'Present on the register, absent in person',rank:'Roll-Caller',
    portrait:{seed:9111,parts:{age:'young',cloth:'wrap',head:'hood',mood:'calm',eyes:'wide',beard:'none',mark1:'none',mark2:'none',skin:'grave'}},
    team:[['absentee',111],['umbralisk',110],['gulfmaw',109]],glints:455,
    line:'I marked you here before you arrived. Do not make me cross you out.',
@@ -1949,12 +1949,12 @@ BOSSES.candlecoast={
   line:'Nothing stays hidden here for long. Let us see what you really are.',
   lore:'Lights every lamp on the coast at dusk, which here is very late. Can tell a lie by the shadow it throws.'},
  subs:[
-  {n:'Pell Marrow',title:'Keeper of the Low Light',rank:'Candlecoast sub-boss',
+  {n:'Jory Marrow',title:'Keeper of the Low Light',rank:'Candlecoast sub-boss',
    portrait:{seed:'candlecoast-pell',parts:{age:'old',beard:'full',head:'hat',cloth:'coat',mood:'weary',mark1:'none',mark2:'none'}},
    team:[['tidehollow',124],['candorel',123],['moonmoth',122]],glints:510,
    line:'Lamp\'s been lit since four. Sun\'s still up. Neither of us is going home.',
    lore:'Has kept the Low Light for forty years. It has never once been dark when he lit it.'},
-  {n:'Odile Fenn',title:'Assessor of the Salt House',rank:'Candlecoast sub-boss',
+  {n:'Maud Fenn',title:'Assessor of the Salt House',rank:'Candlecoast sub-boss',
    portrait:{seed:'candlecoast-odile',parts:{age:'prime',hair:'bun',cloth:'vest',mood:'stern',beard:'none',mark1:'specs',mark2:'none'}},
    team:[['meridawn',127],['gulfmaw',126],['nadirax',125]],glints:520,
    line:'Declare everything. I will know if you don\'t, and so will the window.',
@@ -1982,7 +1982,7 @@ BOSSES.veilwood={
   line:'The master of Veilwood could not make it. I will be standing in. I always am.',
   lore:'Nobody has met the true master of Veilwood. Corin has stood in for them for thirty years, and is starting to suspect there is no one to stand in for.'},
  subs:[
-  {n:'Wren Ashby',title:'The Second Footstep',rank:'Veilwood sub-boss',
+  {n:'Rook Ashby',title:'The Second Footstep',rank:'Veilwood sub-boss',
    portrait:{seed:'veilwood-wren',parts:{age:'young',head:'hood',cloth:'cloak',mood:'smirk',beard:'none',mark1:'freckles',mark2:'none'}},
    team:[['fauxlith',139],['nadirax',138],['wickle',137]],glints:570,
    line:'You heard me an hour ago. You decided it was your own echo.',
@@ -1997,7 +1997,7 @@ BOSSES.veilwood={
    team:[['umbralisk',144],['gulfmaw',143],['glimpsel',142]],glints:590,
    line:'This way. No, the other way. No, I was right the first time.',
    lore:'Repaints the Veilwood signposts every night. No two of them have ever pointed the same way twice.'},
-  {n:'Dame Ysolde Marr',title:'Of the Unlit Hall',rank:'Veilwood sub-boss',
+  {n:'Dame Averil Marr',title:'Of the Unlit Hall',rank:'Veilwood sub-boss',
    portrait:{seed:'veilwood-ysolde',parts:{age:'prime',hair:'ponytail',cloth:'armour',head:'band',mood:'stern',beard:'none',mark1:'scar',mark2:'none'}},
    team:[['nadirax',147],['umbralisk',146],['meridawn',145]],glints:600,
    line:'Few reach the Hall. Fewer leave it remembering the way.',
@@ -2228,7 +2228,16 @@ const MEDALS=[
  {id:'guide',n:'Field complete',d:'Record every species.',f:s=>ORDER.every(id=>SP[id].legend||s.seen[id])},
  {id:'clear',n:'Stormcrown',d:'Beat Thane Orrin.',f:s=>!!s.cleared.ridge},
  {id:'metash',n:'The Blue One',d:'Meet the legendary Ashmere.',f:s=>!!s.seen.ashmere},
- {id:'metjax',n:'The Dark One',d:'Meet the legendary Jaxen.',f:s=>!!s.seen.jaxen}
+ {id:'metjax',n:'The Dark One',d:'Meet the legendary Jaxen.',f:s=>!!s.seen.jaxen},
+ {id:'half',n:'Half a key',d:'Hold six pieces of the gate key.',f:()=>keyCount()>=6},
+ {id:'null',n:'Something from nothing',d:'Beat Margrave Null.',f:s=>!!s.cleared.nullreach},
+ {id:'key',n:'The whole key',d:'Hold all eleven pieces of the gate key.',f:()=>keyCount()>=11},
+ {id:'hounds',n:'Good dogs',d:'Have both hounds at your side.',f:s=>!!(s.owned.jaxen&&s.owned.ashmere)},
+ {id:'end',n:'To the last page',d:'See the story through.',f:s=>!!s.ending},
+ {id:'elder',n:'Respect your elders',d:'Beat an Elder.',f:s=>(s.stats.elders||0)>=1},
+ {id:'trips',n:'Well travelled',d:'Welcome home ten expeditions.',f:s=>(s.stats.trips||0)>=10},
+ {id:'road',n:'Past the lamps',d:'Clear step 10 of the Night Road.',f:s=>(s.roadBest||0)>=10},
+ {id:'far',n:'Where the road gives up',d:'Clear step 30 of the Night Road.',f:s=>(s.roadBest||0)>=30}
 ];
 
 /* ============ evolution requirements ============ */
@@ -2466,6 +2475,12 @@ const STOCK={always:['berry','charm','dab','salve'],
  pharmacy:{tonic:[3,5],drop:[2,4],wick:[2,3],draught:[1,2]},
  miss:.5,specials:4,special:[1,2],ship:.25,ahead:{one:2,more:1}};
 const CHARM_PRICE=25,BED_PRICE=160;
+/* ROOM: how much the Den and the Pack hold, and the one expansion of each that every shop sells, in chain order.
+   A Den expansion costs about what its region has paid by the time it is beaten, or more later on; a Pack one is small change.
+   A save already over a limit keeps everything: it just can't add more. Gifts and Gilded Charms always fit in the Pack. */
+const ROOM={
+ den:{n:'Den expansion',start:10,add:[10,10,10,10,10,10,10,10,10,10,10],price:[400,1000,2000,3000,5000,7000,9000,11000,13000,16000,20000]},
+ pack:{n:'Pack expansion',start:40,add:[10,10,10,10,15,15,15,15,20,20,20],price:[50,120,250,400,600,900,1200,1500,1800,2200,2600]}};
 /* ============ state ============ */
 const KEY='gloamlings.v1';  // storage key stays put; the save's own version is S.v
 const BAK=KEY+'.pre2';  // raw copy of the save as it was before the first migration to a newer version
@@ -2587,7 +2602,7 @@ function marketOf(id){const r=REGIONS.find(z=>z.id===id);return r&&Array.isArray
 const regionOpenById=id=>regionOpen(REGIONS.find(z=>z.id===id),S.cleared);
 /* one of the region's foods after a won wild fight, hearty more often; returns a line for the victory card */
 function foodDrop(z){if(!z||Math.random()>=FOOD_DROP)return '';const ks=marketOf(z.id).filter(k=>!FOOD[k].dish);if(!ks.length)return '';
-  const k=Math.random()<.65?(ks.find(x=>FOOD[x].k==='hearty')||ks[0]):pick(ks);S.inv[k]=(S.inv[k]||0)+1;return `Found some local produce: ${FOOD[k].n}.`}
+  const k=Math.random()<.65?(ks.find(x=>FOOD[x].k==='hearty')||ks[0]):pick(ks);return packFind(k,`Found some local produce: ${FOOD[k].n}.`)}
 /* Field Guide: what you've learned about a species' tastes */
 function tasteNote(sp){const b=tasteBook()[sp]||{},ks=Object.keys(b).filter(k=>FOOD[k]);
   if(!ks.length)return '<p class="center muted" style="font-size:13px">Tastes: nothing learned yet. Feed one and find out.</p>';
@@ -2890,10 +2905,27 @@ function shopSpecials(id){const open=shopIds(),all=foodRegionOrder(),next=all.fi
 function shopBuy(id,k,special){
   if(k==='bed'){if(S.bed||S.glints<BED_PRICE)return false;S.glints-=BED_PRICE;S.bed=true;return true}
   const st=shopStock(id),x=(special?st.special:[...st.market,...st.staples,...st.pharmacy]).find(y=>y.k===k);
-  if(!x||x.left===0||S.glints<x.price)return false;
+  if(!x||x.left===0||S.glints<x.price||packFull())return false;
   S.glints-=x.price;S.inv[k]=(S.inv[k]||0)+1;if(x.left!==null){const s=shopSold();s[id+'.'+k]=(s[id+'.'+k]||0)+1}return true}
 /* the heron, drawn to the same 200x240 board as the portraits */
 const heronFace=()=>`<svg viewBox="0 0 200 240" aria-hidden="true"><rect width="200" height="240" fill="#2f6b58"/><path d="M14 240C20 176 60 150 104 152C150 154 180 186 186 240Z" fill="#7f97ab"/><path d="M60 240C62 204 82 180 112 176L128 240Z" fill="#a9bccb"/><path d="M84 178C70 146 118 132 104 98C98 82 104 58 124 56C146 56 152 76 142 92C132 112 142 130 134 150C130 166 122 178 118 186Z" fill="#dfe7ec"/><path d="M108 78C88 66 62 62 34 70C60 72 84 84 102 94Z" fill="#26323e"/><path d="M106 72C112 50 138 46 148 66C136 62 122 66 112 82Z" fill="#26323e"/><path d="M142 74L196 92L140 92Z" fill="#e0a53a"/><path d="M142 84L196 92L140 92Z" fill="#b97f22"/><circle cx="130" cy="77" r="6.500" fill="#ffd25e"/><circle cx="131.500" cy="78" r="3" fill="#16202a"/><path d="M121 72L139 73" stroke="#26323e" stroke-width="4" stroke-linecap="round"/></svg>`;
+
+/* ---- room in the Den and the Pack ---- */
+/* S.room={den:{reed:1},pack:{}}: the shops whose expansion has been bought. Filled in lazily, so it needs no save step. */
+const roomHas=(what,id)=>!!(S.room&&S.room[what]&&S.room[what][id]);
+const roomCap=what=>foodRegionOrder().reduce((a,id,i)=>a+(roomHas(what,id)?ROOM[what].add[i]:0),ROOM[what].start);
+const denFull=()=>S.crea.length>=roomCap('den');
+const packCount=()=>Object.keys(S.inv).reduce((a,k)=>a+(k==='gilded'?0:Math.max(0,S.inv[k]||0)),0);
+const packFull=()=>packCount()>=roomCap('pack');
+/* the cheapest expansion still for sale: the first open shop that has one, else the next shop to open */
+const roomNext=what=>{const all=foodRegionOrder(),left=all.filter(id=>!roomHas(what,id));return left.find(regionOpenById)||left[0]||''};
+const roomWhere=what=>{const id=roomNext(what);return !id?'':regionOpenById(id)?`${SHOPS[id].n} in ${REGION[id].n} sells more room.`:`The shop in ${REGION[id].n} will sell more room.`};
+const denFullMsg=()=>['Your Den is full.',roomWhere('den'),'Releasing someone makes room too.'].filter(Boolean).join(' ');
+const packFullMsg=()=>['Your Pack is full.',roomWhere('pack'),'Using things up makes room too.'].filter(Boolean).join(' ');
+/* something found after a fight: goes in the Pack, or is left behind. Returns the line for the result screen. */
+function packFind(k,got){if(packFull())return `${got} No room in your Pack, so it stayed there.`;S.inv[k]=(S.inv[k]||0)+1;return got}
+function roomBuy(what,id){const i=foodRegionOrder().indexOf(id);if(!ROOM[what]||i<0||!regionOpenById(id)||roomHas(what,id)||S.glints<ROOM[what].price[i])return false;
+  S.glints-=ROOM[what].price[i];S.room=S.room||{};(S.room[what]=S.room[what]||{})[id]=1;return true}
 /* ============ Silas lines ============ */
 const SIL={
  hungry:["It's hungry. It has not said so, but it's looking at your pockets.","Belly's low. I'd say something clever, but food first.","Feed it. Moral support only goes so far on an empty stomach."],
@@ -3443,7 +3475,7 @@ function maybeEgg(kind,z){S.eggs=S.eggs||[];if(S.eggs.length>=3||Math.random()>(
 function timeLeft(ms){const tm=Math.max(1,Math.ceil(ms/6e4)),h=Math.floor(tm/60),mi=tm%60;return h>0?h+'h '+mi+'m':mi+'m'}
 function paintEggs(){const el=$('#eggs');if(!el||view!=='den')return;const es=S.eggs||[];if(!es.length){el.innerHTML='';return}const now=Date.now();
   el.innerHTML=`<h3 class="gsh">Eggs <span>${es.length} of 3</span></h3><div class="grid sm">${es.map(e=>{const left=e.at-now,ready=left<=0;return `<button class="cc sm egc ${ready?'ready':''}" data-egg2="${e.id}" ${ready?'':'disabled'} ><div class="sp">${eggArt(SP[e.sp].t,ready)}</div><div class="nm">${ready?'Ready':'Egg'}</div><span class="mt">${ready?'Tap to hatch':timeLeft(left)+' left'}</span></button>`}).join('')}</div>`}
-function hatchEgg(id){const e=(S.eggs||[]).find(x=>x.id===id);if(!e||e.at>Date.now())return;if(S.crea.length>=24){toast('Your den is full. Release someone first.');return}
+function hatchEgg(id){const e=(S.eggs||[]).find(x=>x.id===id);if(!e||e.at>Date.now())return;if(denFull()){toast(denFullMsg(),1);return}
   const sp=e.sp,t=SP[sp].t,el=document.createElement('div');el.className='ov rays';el.id='hz';$('#layer').appendChild(el);let taps=0;
   el.innerHTML=`<div class="in center"><h3>Something is moving</h3><p class="muted" style="margin:0">Tap the egg. Gently. It can tell.</p><button class="egg" id="eg" style="width:190px;margin:0 auto" aria-label="Tap the egg">${eggArt(t)}</button><div class="mono muted" id="ec">0 / 6</div></div>`;
   const eg=$('#eg',el);eg.onclick=async()=>{taps++;$('#ec',el).textContent=taps+' / 6';fx(eg,'wob');SFX.tap();tone(300+taps*60,.12,'triangle',.06);
@@ -3456,7 +3488,7 @@ function denCard(c){const md=moodOf(c),sp=SP[c.sp],pi=S.party.indexOf(c.id),st=c
 function renderDen(m){const party=S.party.map(byId).filter(Boolean),rest=S.crea.filter(c=>!S.party.includes(c.id)&&!tripOf(c)).sort((a,b)=>b.lv-a.lv);
   m.innerHTML=`<div class="sectionh"><h2>Den</h2><button class="btn sm" id="editParty">Edit party</button></div><div id="eggs"></div><div id="trips"></div><div id="dg">
    <h3 class="gsh">Party <span>${party.length} of 3</span></h3><div class="grid sm">${party.map(denCard).join('')}</div>
-   <h3 class="gsh">Resting here <span>${S.crea.length} of 24 in the Den</span></h3>${rest.length?`<div class="grid sm">${rest.map(denCard).join('')}</div>`:'<p class="muted">Nobody yet. Coax a wild Gloamling to join you and it moves in here.</p>'}</div>`;paintEggs();paintTrips();$('#trips').onclick=tripClick;$('#eggs').onclick=e=>{const b=e.target.closest('[data-egg2]');if(b&&!b.disabled)hatchEgg(b.dataset.egg2)};
+   <h3 class="gsh">Resting here <span>${S.crea.length} of ${roomCap('den')} in the Den</span></h3>${denFull()?`<p class="muted" style="margin:-4px 0 10px;font-size:13px">${esc(denFullMsg())}</p>`:''}${rest.length?`<div class="grid sm">${rest.map(denCard).join('')}</div>`:'<p class="muted">Nobody yet. Coax a wild Gloamling to join you and it moves in here.</p>'}</div>`;paintEggs();paintTrips();$('#trips').onclick=tripClick;$('#eggs').onclick=e=>{const b=e.target.closest('[data-egg2]');if(b&&!b.disabled)hatchEgg(b.dataset.egg2)};
   $('#editParty').onclick=()=>{ac();partyEditor()};
   const g=$('#dg');
   g.onclick=e=>{const o=e.target.closest('[data-open]');if(o)denDetail(o.dataset.open)};
@@ -3532,30 +3564,34 @@ function movePicker(c,onClose){ensureMoves(c);const fresh=new Set(c.newMv||[]);d
   paint();return el}
 /* ============ SHOPS: one per region ============ */
 /* A strip of the open regions, then one shop: its keeper and three shelves, one tap apart. Stock and prices: js/shops.js. */
-const SHELVES=[['market','Market'],['pharmacy','Pharmacy'],['special','Specials']];
+const SHELVES=[['market','Market'],['pharmacy','Pharmacy'],['special','Specials'],['room','Upgrades']];
 let shelf='market';
 const shopAt=()=>{const ids=shopIds();return ids.includes(S.shopAt)?S.shopAt:ids[ids.length-1]};
 /* time until the shelves are filled again: local midnight */
 function restockIn(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n,h=Math.floor(m/36e5);return h?`${h} h`:`${Math.max(1,Math.ceil(m/6e4))} min`}
 function shopRow(x){const t=goods(x.k),f=FOOD[x.k],sold=x.left===0,have=S.inv[x.k]||0;
   return `<div class="item shi${sold?' sold':''}"><span class="ic">${t.i}</span><span class="grow"><div class="nm">${t.n}</div>${x.from?`<div class="ds"><span class="shfrom" style="--c:${mapCol(REGION[x.from])}">From ${esc(REGION[x.from].n)}</span></div>`:''}<div class="ds">${t.d}</div>${f&&f.dish?`<div class="ds"><b>${dishRule(x.k)}</b> Belly ${DISH.room} or lower.</div>`:''}
-   <div class="shn">${x.left===null?'Always in':sold?'Gone until tomorrow':`${x.left} left today`}${have?` · you have ${have}`:''}</div></span><button class="btn sm" data-buy="${x.k}" ${sold||S.glints<x.price?'disabled':''} aria-label="Buy ${t.n} for ${x.price} glints">${sold?'Sold out':`<i class="glint"></i>${x.price}`}</button></div>`}
+   <div class="shn">${x.left===null?'Always in':sold?'Gone until tomorrow':`${x.left} left today`}${have?` · you have ${have}`:''}</div></span><button class="btn sm" data-buy="${x.k}" ${sold||S.glints<x.price||packFull()?'disabled':''} aria-label="Buy ${t.n} for ${x.price} glints">${sold?'Sold out':`<i class="glint"></i>${x.price}`}</button></div>`}
+/* things you buy once: this shop's Den and Pack expansions, and the bed in the first shop */
+function roomRow(what,id){const i=foodRegionOrder().indexOf(id),r=ROOM[what],cap=roomCap(what),has=roomHas(what,id),n=what==='den'?S.crea.length:packCount();
+  return `<div class="item shi"><span class="ic">${ICON[what]}</span><span class="grow"><div class="nm">${r.n}</div><div class="ds">${what==='den'?`Room for ${r.add[i]} more Gloamlings.`:`Room for ${r.add[i]} more items.`}</div><div class="shn">${has?`You hold ${n} of ${cap}`:`${cap} now, ${cap+r.add[i]} with this · you have ${n}`}</div></span>${has?'<span class="tag" style="background:var(--good)">Owned</span>':`<button class="btn sm" data-room="${what}" ${S.glints<r.price[i]?'disabled':''} aria-label="Buy ${r.n} for ${r.price[i]} glints"><i class="glint"></i>${r.price[i].toLocaleString('en-US')}</button>`}</div>`}
 function shelfHtml(id,st){const list=ks=>`<div class="list">${ks.map(shopRow).join('')}</div>`;
+  if(shelf==='room')return `<p class="muted shp">Bought once, kept for good. Every shop sells one of each.</p><div class="list">${roomRow('den',id)}${roomRow('pack',id)}${id===foodRegionOrder()[0]?`<div class="item"><span class="ic">${ico('bed')}</span><span class="grow"><div class="nm">Cosy Bed</div><div class="ds">Rest restores energy half again as fast, and HP faster too. Permanent.</div></span>${S.bed?'<span class="tag" style="background:var(--good)">Owned</span>':`<button class="btn sm" data-buy="bed" ${S.glints<BED_PRICE?'disabled':''}><i class="glint"></i>${BED_PRICE}</button>`}</div>`:''}</div>`;
   if(shelf==='pharmacy')return list(st.pharmacy);
   if(shelf==='special')return `<p class="muted shp">Sent over from other regions. Prices include a quarter extra for shipping.</p>${st.special.length?list(st.special):''}`;
-  return `<div class="fgh">From ${esc(REGION[id].n)}</div>${list(st.market)}${st.out.length?`<p class="muted shp">Not in today: ${st.out.map(k=>goods(k).n).join(', ')}.</p>`:''}<div class="fgh">Everyday</div>${list(st.staples)}
-   ${id===foodRegionOrder()[0]?`<div class="list" style="margin-top:8px"><div class="item"><span class="ic">${ico('bed')}</span><span class="grow"><div class="nm">Cosy Bed</div><div class="ds">Rest restores energy half again as fast, and HP faster too. Permanent.</div></span>${S.bed?'<span class="tag" style="background:var(--good)">Owned</span>':`<button class="btn sm" data-buy="bed" ${S.glints<BED_PRICE?'disabled':''}><i class="glint"></i>${BED_PRICE}</button>`}</div></div>`:''}`}
+  return `<div class="fgh">From ${esc(REGION[id].n)}</div>${list(st.market)}${st.out.length?`<p class="muted shp">Not in today: ${st.out.map(k=>goods(k).n).join(', ')}.</p>`:''}<div class="fgh">Everyday</div>${list(st.staples)}`}
 function renderShop(m){const ids=shopIds(),id=shopAt(),sh=SHOPS[id],st=shopStock(id),next=foodRegionOrder().find(x=>!ids.includes(x)),x0=($('.shstrip',m)||{}).scrollLeft;
   m.innerHTML=`<div class="shstrip" role="group" aria-label="Choose a region's shop">${ids.map(i=>`<button data-shopat="${i}" ${i===id?'aria-current="true"':''}><span class="mnum" style="background:${mapCol(REGION[i])}">${REGION[i].ord}</span>${esc(REGION[i].n)}</button>`).join('')}${next?`<span class="shlock">${esc(REGION[next].n)}: not open yet</span>`:''}</div>
    <div class="card shtop"><div class="shband">${scenery(id,{band:1})}</div><div class="shkeep"><div class="shface">${sh.face?portrait({school:REGION[id].sc,...sh.face}):heronFace()}</div><div class="grow"><h2>${esc(sh.n)}</h2><div class="muted">${esc(sh.by)}</div></div></div>
    <p class="shsay">${esc(sh.say[dayNum(shopDay())%sh.say.length])}</p></div>
    <div class="shtabs" role="tablist">${SHELVES.map(([k,n])=>`<button role="tab" data-shelf="${k}" aria-selected="${k===shelf}">${n}</button>`).join('')}</div>
-   <div class="shnew">New stock at midnight, in ${restockIn()}</div>
+   ${shelf==='room'?'':`<div class="shnew">${packFull()?`<b class="taste-warn">${esc(packFullMsg())}</b>`:`New stock at midnight, in ${restockIn()} · Pack ${packCount()} of ${roomCap('pack')}`}</div>`}
    ${shelfHtml(id,st)}`;
   const strip=$('.shstrip',m),cur=$('[aria-current]',strip);if(x0!=null)strip.scrollLeft=x0;if(cur){const a=cur.offsetLeft,b=a+cur.offsetWidth;if(a<strip.scrollLeft||b>strip.scrollLeft+strip.clientWidth)strip.scrollLeft=a-16}
   m.onclick=e=>{m.classList.remove('viewin');/* the entrance fade is for arriving, not for every tap */const q=a=>e.target.closest('['+a+']');let b;
     if(b=q('data-shopat')){S.shopAt=b.dataset.shopat;SFX.tap();save();renderShop(m);return}
     if(b=q('data-shelf')){shelf=b.dataset.shelf;SFX.tap();renderShop(m);return}
+    if((b=q('data-room'))&&!b.disabled&&roomBuy(b.dataset.room,id)){SFX.buy();save();renderShop(m);refreshHeader();return}
     if((b=q('data-buy'))&&!b.disabled&&shopBuy(id,b.dataset.buy,shelf==='special')){SFX.buy();save();renderShop(m);refreshHeader()}}}
 /* ============ PACK: everything you own, in one sheet ============ */
 /* Opens over any screen. Pockets fill themselves from ITEMS, FOOD and CHARMS, so a new item needs no change here.
@@ -3587,7 +3623,7 @@ function packSheet(){let at=null,said=[];catchUp();const el=openSheet('<div id="
   function paint(){const box=$('#pk',el);
     if(at&&!packHas(at))at=null;
     if(!at){const ps=POCKETS.map(([h,f])=>[h,f().filter(packHas)]).filter(x=>x[1].length);
-      box.innerHTML=`<div class="pkh"><h3>Pack</h3></div>${saidHtml()}
+      box.innerHTML=`<div class="pkh"><h3>Pack</h3><span class="muted" style="font-size:13px;font-weight:600">${packCount()} of ${roomCap('pack')} items</span></div>${packFull()?`<p class="muted" style="margin:0 0 8px;font-size:13px">${esc(packFullMsg())}</p>`:''}${saidHtml()}
        ${ps.length?ps.map(([h,ks])=>`<div class="fgh">${h}</div><div class="pkg">${ks.map(k=>{const t=packThing(k);return `<button class="pkt" data-k="${k}"><span class="pi" aria-hidden="true">${t.i}</span><span class="pc mono">×${S.inv[k]}</span><span class="pn">${t.n}</span></button>`}).join('')}</div>`).join(''):'<p class="muted">Empty. There is a button in the bottom, but it is not one of ours.</p>'}
        <button class="btn" style="width:100%;margin-top:16px" data-shop>${ICON.shop}Buy more at a shop</button>`;return}
     const k=at,t=packThing(k),usable=!CHARMS[k]&&(FOOD[k]||ITEMS[k].out);
@@ -3619,7 +3655,7 @@ const GUIDE_PAGES=[
   <p>Meters drain in real time, even with the game closed. Creatures in your party drain at ${pc(P.rate)}% of the base rate and stop at ${P.floor}. Creatures in the Den drain at ${pc(D.rate)}% and stop at ${D.floor}. Nobody starves while you are at work. They will tell you about it later.</p>
   <h4>Mood</h4><p>Mood is read off the meters:</p>
   <ul><li><b>Radiant</b>: every meter 70 or more.</li><li><b>Content</b>: nothing below the lines below.</li><li><b>Hungry</b>, <b>Bored</b> or <b>Drowsy</b>: belly under 30, joy under 30, or energy under 25.</li><li><b>Sulking</b>: any meter under 15. A sulking creature will not evolve.</li></ul>
-  <h4>Sleep</h4><p>Put it to bed from Home and energy and HP refill until both are full, then it wakes up on its own. A Cosy Bed from the Reedbank shop makes that half again as fast. Wake one early and send it into a fight within ${CARE.groggyMin} minutes, and it starts groggy. Sleeping creatures sit fights out.</p>
+  <h4>Sleep</h4><p>Put it to bed from Home and energy and HP refill until both are full, then it wakes up on its own. A Cosy Bed from the Reedbank shop's Upgrades makes that half again as fast. Wake one early and send it into a fight within ${CARE.groggyMin} minutes, and it starts groggy. Sleeping creatures sit fights out.</p>
   <h4>Why it matters in a fight</h4><p>Care shows up in battle as care statuses, set when the fight starts:</p>
   <ul><li>${STATUS.hungry.i} <b>Hungry</b> (belly under ${CARE.hungry.belly}): hits softer.</li><li>${STATUS.tired.i} <b>Tired</b> (energy under ${CARE.tired.energy}): slower, sometimes nods off and loses a turn.</li><li>${STATUS.sulky.i} <b>Sulky</b> (joy under ${CARE.sulky.joy}): sometimes ignores you. Bond makes that rarer.</li><li>${STATUS.radiant.i} <b>Radiant</b> (every meter ${CARE.radiant.all} or more): a little stronger and faster.</li></ul>
   <h4>When one faints</h4><p>Fainting costs a creature ${FAINT.base.joy} joy, ${FAINT.base.energy} energy and ${FAINT.base.bond} bond, win or lose, and each school takes double on one of them and half on another. Low meters then show up as care statuses in the next fight.</p>
@@ -3649,7 +3685,7 @@ const GUIDE_PAGES=[
   <p>The full list, with what each one does, is in Moves.</p>`},
  {id:'befriend',n:'Befriending and the Den',body:()=>`
   <p>Offer a Coax Charm in a wild fight. It works better the more worn down the creature is, and a little better if it isn't above your creature's level. Fail and the foe gets a free turn.</p>
-  <ul><li>Coax Charms come from any shop, the daily basket and errands.</li><li>Legendaries ignore them. You'll need something stronger, and I am not telling you what. They also won't hear a word from you until you hold enough of the gate key.</li><li>Your party holds 3. Everyone else waits in the Den, up to 24 creatures in all.</li><li>Eggs from wins hatch in the Den after a few hours. You name what comes out.</li></ul>`},
+  <ul><li>Coax Charms come from any shop, the daily basket and errands.</li><li>Legendaries ignore them. You'll need something stronger, and I am not telling you what. They also won't hear a word from you until you hold enough of the gate key.</li><li>Your party holds 3. Everyone else waits in the Den, ${ROOM.den.start} creatures in all to begin with. Every region's shop sells one expansion, and they are not cheap.</li><li>Eggs from wins hatch in the Den after a few hours. You name what comes out.</li></ul>`},
  {id:'evolution',n:'Evolution',body:()=>`
   <p>Most creatures change shape once or twice. Each species needs:</p>
   <ul><li>a <b>level</b>,</li><li>a <b>bond</b>,</li><li>and <b>one thing of its school's own</b>. Some schools care how it sleeps, some where it fights, some what it has eaten. You find out by raising one.</li></ul>
@@ -3661,7 +3697,7 @@ const GUIDE_PAGES=[
   <div class="gtbl">${['love','like','neutral','dislike','poison'].map(k=>{const x=TASTE_FX[k];return `<div><span class="chip taste ${k}">${x.i} ${x.lbl}</span><span>${k==='love'?`Big joy (+${x.joy} on top), bond +${x.bond}`:k==='like'?`Extra joy (+${x.joy}), bond +${x.bond}`:k==='neutral'?'Just the food':k==='dislike'?`Fills the belly but no joy from the food, joy ${x.joy}, bond ${x.bond}`:`Barely fills (belly +${x.belly}), joy ${x.joy}, energy ${x.energy}, bond ${x.bond}`}</span></div>`}).join('')}</div>
   <p class="muted" style="font-size:13px">A bad meal never pushes a meter below ${TASTE_FX.dislike.floor}.</p>
   <p>Whatever you learn goes in the Guide under that species, for good. Finding a favourite counts toward one school's evolution.</p>
-  <h4>Your Pack</h4><p>The Pack button at the top holds everything you own: food, dishes, charms and healing supplies. Tap an item to see what it does and who could use it, party first, then the Den.</p>
+  <h4>Your Pack</h4><p>The Pack button at the top holds everything you own: food, dishes, charms and healing supplies. Tap an item to see what it does and who could use it, party first, then the Den.</p><p>It holds ${ROOM.pack.start} items to begin with, and every region's shop sells one expansion. When it is full, shops won't sell you more and whatever you find after a fight stays where it was. Gifts and Gilded Charms always fit.</p>
   <h4>Shops</h4><ul><li>Each open region has a shop with three shelves: Market, Pharmacy and Specials.</li><li>Fenberries, Coax Charms, Moss Dabs and Fen Salves never run out. Everything else is counted, and comes back at midnight.</li><li>Some days a shop is out of something. Another day it won't be.</li><li>Specials come from other regions, sometimes from one you have not opened yet. They cost ${Math.round(STOCK.ship*100)}% extra for shipping.</li></ul>
   <h4>Where food comes from</h4><ul><li>Every region has a shop, and every shop sells the three staples.</li><li>Each region grows two foods, a hearty one for the belly and a treat for joy, and cooks one healing dish. Its shop opens with the region.</li><li>A won wild fight drops local produce about ${Math.round(FOOD_DROP*100)}% of the time, never a dish.</li><li>The daily basket brings Fenberries, a Honey Bun and a Coax Charm.</li></ul>
   <h4>Healing dishes</h4><p>They cost more and they heal, each by its own region's rule. A dish only works with Belly ${DISH.room} or lower, and a Worn out creature gets the meal but no HP. Nobody has a taste for or against them, and you can't eat in a fight.</p>
@@ -3899,8 +3935,8 @@ function parseSaveCode(txt){
   try{r=JSON.parse(decodeURIComponent(escape(atob(txt.slice(SAVE_TAG.length)))),safe)}catch(e){return {err:'That code is damaged or incomplete. Copy it again in full.'}}
   if(!r||typeof r!=='object'||!(Number.isInteger(r.v)&&r.v>=1&&r.v<=SAVE_V)||!Array.isArray(r.crea)||!r.crea.length||!r.onboard||typeof r.glints!=='number'||!r.inv||!r.seen||!r.owned)return {err:BAD_CODE};
   if(html||Object.values(r.inv).some(n=>!Number.isFinite(n)))return {err:BAD_CODE};
-  /* every creature must be a known species with a numeric level, and the Den holds 24 at most */
-  if(r.crea.length>24||r.crea.some(c=>!c||typeof c!=='object'||!SP[c.sp]||!Number.isFinite(+c.lv)))return {err:BAD_CODE};
+  /* every creature must be a known species with a numeric level, and the Den holds 120 at most (ROOM in data/shops.js) */
+  if(r.crea.length>120||r.crea.some(c=>!c||typeof c!=='object'||!SP[c.sp]||!Number.isFinite(+c.lv)))return {err:BAD_CODE};
   try{return {save:migrate(r)}}catch(e){return {err:BAD_CODE}}}
 function exportSave(){
   save();const code=saveCode();
@@ -4066,7 +4102,7 @@ function bossWin(b){const z=b.zone,w=b.who||bossChar(z,-1);
 /* ---- screens ---- */
 const bossRegion=id=>bossRegions().find(r=>r.id===id);
 function bossFight(id,k){const z=bossRegion(id),w=bossChar(z,k);
-  if(w.gift&&!S.cleared[z.id]&&!S.owned[w.gift]&&S.crea.length>=24){toast('Your Den is full. Make room first: '+w.n+' has a gift for you.',1);return}
+  if(w.gift&&!S.cleared[z.id]&&!S.owned[w.gift]&&denFull()){toast(w.n+' has a gift for you. '+denFullMsg(),1);return}
   beginBattle({kind:'boss',zone:z,who:w,foes:w.team.map(([sp,lv])=>({sp,lv,edge:w.edge}))})}
 function bossStatus(z,k){if(bossBeaten(z,k))return {t:'Beaten, rematch open',ok:true};if(k<0&&subsLeft(z).length)return {t:`Beat ${subsLeft(z).length===1?'the sub-boss':'all sub-bosses'} first`,ok:false};return {t:'Ready',ok:true}}
 /* Sub-boss and boss rows for the region sheet on the map (screens/map.js). playable: the region can be fought in today
@@ -4325,7 +4361,7 @@ function playGame(c=act()){if(!c)return;if(c.sleeping){toast(c.name+' is asleep.
   const fav=playFav(c.sp);if(PLAY[fav]&&PLAY[fav].ready)playIntro(c,fav,'fav');else playIntro(c,'wisp-chase','stand')}
 
 function playIntro(c,id,kind){const g=PLAY[id],fav=playFav(c.sp),p=playState();
-  const el=document.createElement('div');el.className='ov rays';$('#layer').appendChild(el);
+  const el=document.createElement('div');el.className='ov rays playing';$('#layer').appendChild(el);
   const note=kind==='fav'?(p.loved[c.sp]?`<span class="chip" style="font-size:12.5px">${esc(c.name)}’s favourite</span>`:'')
    :kind==='stand'?`<p class="muted" style="margin:0;font-size:13px">${esc(c.name)} has a favourite game I haven’t built yet. Wisp chase will do for now.</p>`
    :`<p class="muted" style="margin:0;font-size:13px">Not its favourite. Less joy than ${PLAY[fav]&&PLAY[fav].ready?esc(PLAY[fav].n):'the real thing'}, but a change is a change.</p>`;
@@ -5403,7 +5439,7 @@ const ico=(k,cls='')=>{const a=ART[k];return a?`<svg class="gi${cls?' '+cls:''}"
 const GUIDE_ICO={care:'hungry',bond:'love',battle:'swords',statuses:'frenzy',befriend:'charm',evolution:'evo',food:'reedComb',play:'dice',regions:'mapi',trips:'mapi',late:'mist',daily:'flame'},
  STATUS_ICO={an_ward:'ward',an_hearth:'flame',an_honor:'urn',bl_rush:'rush',ch_scramble:'dice',ch_surge:'bolt',dr_daze:'daze',dr_drowse:'tired',dr_lucid:'eye',ho_chill:'chill',ho_blight:'blight',li_sear:'sun',li_halo:'halo',li_radiant:'evo',
   or_bulwark:'bulwark',or_shackle:'scales',ru_lock:'runelock',ru_inscribed:'inscribed',sh_shroud:'mist',sh_dread:'dread',vo_unmade:'unmade',vo_fade:'fade',wi_bloom:'bloom',wi_root:'tree'},
- MEDAL_ICO={hatch:'egg',five:'book',wins:'swords',evo:'evo',bond:'love',silas:'stone',guide:'scope',clear:'peak',metash:'wave',metjax:'bolt'};
+ MEDAL_ICO={hatch:'egg',five:'book',wins:'swords',evo:'evo',bond:'love',silas:'stone',guide:'scope',clear:'peak',metash:'wave',metjax:'bolt',half:'scales',null:'unmade',key:'runelock',hounds:'like',end:'sun',elder:'tree',trips:'mapi',road:'mist',far:'eye'};
 for(const t of [FOOD,ITEMS,CHARMS])for(const k in t)t[k].i=ico(k);
 for(const k in STATUS)STATUS[k].i=ico(STATUS_ICO[k]||k);
 for(const k in TASTE_FX)if(ART[k])TASTE_FX[k].i=ico(k);
@@ -5735,7 +5771,7 @@ async function victory(){B.over=true;stakesEnd();if(B.road){idleMenu();SFX.win()
   const gl=B.kind==='boss'?bossPay(B):winPay(B.foes[0].lv)*(B.elder?ELDER.gl:1);S.glints+=Math.round(gl);S.stats.wins++;
   const msgs=[];let evo=false;const was={};for(const bp of B.party){const c=byId(bp.ref.id);if(c)was[c.id]={lv:c.lv,pc:c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100}}
   for(const bp of B.party){const c=byId(bp.ref.id);if(!c)continue;const amt=bp.used&&!bp.fainted?B.xp:bp.used?Math.round(B.xp*.7):Math.round(B.xp*.4);if(bp.used)evoWon(c);const r=giveXp(c,amt);if(!bp.fainted){c.bond=Math.min(100,c.bond+(bp.used?1.2:.4));c.joy=Math.min(100,c.joy+6)}c.energy=Math.max(0,c.energy-6);c.belly=Math.max(0,c.belly-5);const dw=bp.used?dishWon(c):'';if(dw)msgs.push(dw);if(bp.fainted)msgs.push(`${c.name} is worn out and sits out fights until it has rested.`);r.filter(x=>x.startsWith('learn:')).forEach(x=>msgs.push(`${c.name} learned ${x.slice(6)}.`));if(canEvolve(c))evo=true}
-  if(B.kind==='wild'){const dp=foodDrop(B.zone);if(dp)msgs.push(dp);if(Math.random()<ITEM_DROP){S.inv.salve=(S.inv.salve||0)+1;msgs.push(`Found a ${ITEMS.salve.n} in the grass.`)}}/* food rework: local produce (js/food.js) */
+  if(B.kind==='wild'){const dp=foodDrop(B.zone);if(dp)msgs.push(dp);if(Math.random()<ITEM_DROP)msgs.push(packFind('salve',`Found a ${ITEMS.salve.n} in the grass.`))}/* food rework: local produce (js/food.js) */
   let gift=B.kind==='boss'?bossWin(B):'';
   if(B.elder)msgs.unshift(elderWon());
   if(B.kind==='wild'){const hw=houndWon(B.foes[0].sp);if(hw)msgs.unshift(hw)}
@@ -5768,7 +5804,7 @@ const GILDED_D='A boss\'s reward. Extremely rare and far more persuasive than a 
 async function doCoax(kind='charm'){const f=foe(),gold=kind==='gilded';if((S.inv[kind]||0)<1||!houndCoax(f.sp))return;if(!gold&&SP[f.sp].legend){B.busy=true;idleMenu();await say(`Doesn't work on ${f.name}, you'll need to use something stronger.`,1600);B.busy=false;return mainMenu()}B.busy=true;idleMenu();S.inv[kind]--;
   await say(`You offer a ${gold?'Gilded':'Coax'} Charm to ${f.name}.`,800);SFX.coax();
   const hpMiss=1-f.hp/f.maxHp,p=gold?gildedChance(f,cur()):clamp(.2+hpMiss*.6+(f.lv<=cur().lv?.1:0),.1,.95);
-  if(S.crea.length>=24){await say('Your den is full. Release someone first.',900);S.inv[kind]++;B.busy=false;return mainMenu()}
+  if(denFull()){await say(denFullMsg(),1600);S.inv[kind]++;B.busy=false;return mainMenu()}
   if(Math.random()<p){B.over=true;stakesEnd();const c=newCreature(f.sp,f.lv);S.crea.push(c);if(S.party.length<3)S.party.push(c.id);save();checkMedals();
     $('#ffoe').classList.add('flash');await say(`${f.name} trusts you. Welcome aboard.`,1000);
     resultScreen({z:B.zone,title:'New friend',cast:[draw(c.sp,'excited')],hop:true,body:`<p><b>${esc(SP[c.sp].n)}</b>, level ${c.lv}. ${scTag(SP[c.sp].sc)}</p><p class="muted">${SP[c.sp].lore}</p>`,foot:'<button class="btn pri" id="bdone">Take it home</button>'});$('#bdone').onclick=endBattle;playCry(c.sp,'glad',$('.fight .cast>div'))}
@@ -6162,7 +6198,7 @@ const MEET_SCENE={
  'Provost Mirela Strand':[
   [['','The hall is precisely as long as it should be. You can see where it was not.']],
   [['','The Provost lays a rule along the floor, then along your shadow, and writes down both.'],['Silas','She has corrected my notes. She was right.']]],
- 'Wren Ashlock':[
+ 'Tamsin Ashlock':[
   [['','Somebody is lying flat against a standing stone with a stick of charcoal, laughing at it.'],['Silas','I have read that one. I will not be copying it down.']]],
  'Brother Cadmus Vell':[
   [['','The monk does not speak. He holds up a page with a great deal written round the edges.'],['Silas','It says hello. There is a footnote.']]],
@@ -6175,7 +6211,7 @@ const MEET_SCENE={
   [['','A boat arrives at the exact minute, at a jetty in the middle of a field.'],['W','Lullmere! This is Lullmere! It was here this morning.']]],
  'Wendle Nodd':[
   [['','Sheep go over a gate, one at a time. The person counting them has the widest eyes you have ever seen.'],['Silas','I asked when they last slept. They laughed for some time.']]],
- 'Ysolde Dozing':[
+ 'Merrin Dozing':[
   [['','She comes out to meet you with her eyes shut, steps neatly round a chair, and bows to a hat stand.'],['Silas','Nobody wake her. She has a title to defend.']]],
  'Mother Lull':[
   [['','Somebody is humming. The lake is moving in time with it, a little closer on every line.']],
@@ -6191,7 +6227,7 @@ const MEET_SCENE={
   [['W','Come closer. It likes to know who is standing on it.'],['','Under your feet, something turns over.']]],
  'Mapmaker Quill':[
   [['','A large white sheet is spread on the ground and held down with four stones. The surveyor is very proud of it.'],['Silas','They wanted to borrow paper. They did not want to borrow ink.']]],
- 'Wren Absent':[
+ 'Piers Absent':[
   [['','A voice is calling names to an empty field. It waits after each one, politely.'],['Silas','Something said “here”. It was not me.']]],
  'The Unnamed':[
   [['','Somebody is going through the grass on hands and knees, holding a spoon.'],['W','I remember the spoon. I put it down to pick up the spoon.']]],
@@ -6200,9 +6236,9 @@ const MEET_SCENE={
  'Margrave Null':[
   [['','You cross a very large estate. There is nothing on it, and all of it has been dusted.']],
   [['','At the far end is one chair. The Margrave is standing, so that you may have it.'],['Silas','I think that was kindness. It was hard to tell from here.']]],
- 'Pell Marrow':[
+ 'Jory Marrow':[
   [['','It is a bright afternoon. An old man is halfway up a lighthouse, trimming the lamp.'],['W','Forty years. Never lit it in the dark yet.']]],
- 'Odile Fenn':[
+ 'Maud Fenn':[
   [['','Two pans on a scale. She puts your bag on one and your explanation on the other.'],['Silas','The bag was heavier.']]],
  'Brother Ansel Day':[
   [['','He pours tea at the foot of the sundial. The cup is still steaming. It was steaming when the last visitor came.'],['Silas','I asked who that was. He said it was only this noon.']]],
@@ -6211,13 +6247,13 @@ const MEET_SCENE={
  'Solenne Vey':[
   [['','Every lamp on the coast is lit but one. She turns that one round until it is pointing at you.']],
   [['','Your shadow goes a long way back. She reads all of it.'],['Silas','She got to the end of mine and said “oh”.']]],
- 'Wren Ashby':[
+ 'Rook Ashby':[
   [['','You stop walking. A moment later, so do you.'],['Silas','I counted three sets of footprints. I only have the two feet.']]],
  'Mother Corvel':[
   [['','A cottage, warm and full of shelves. One whole wall is left-hand gloves.'],['Silas','She has my other pencil. She will not say where she found it.']]],
  'Silvan Hatch':[
   [['','A man on a ladder is painting a signpost. It already points in four directions. He is adding a fifth.'],['Silas','We have passed him twice. He waved both times.']]],
- 'Dame Ysolde Marr':[
+ 'Dame Averil Marr':[
   [['','The Hall has forty windows and no light in any of them. She is standing guard with her back to the door.'],['Silas','I asked who she was guarding. She changed the subject.']]],
  'Corin Vesh':[
   [['','A long table is laid for two. One of the places has thirty years of dust on it.']],
@@ -6431,7 +6467,7 @@ function elderSpec(z,kind){let l=spawnOdds(z,{time:new Date(),cleared:S.cleared}
   const t=l.reduce((a,x)=>a+x.p,0),x=spDraw(l.map(y=>Object.assign({},y,{p:y.p/t}))),k=kind||pick(Object.keys(TRAITS));
   return {elder:k,xpm:ELDER.xp,foes:[{sp:x.id,lv:Math.min(MAX_LV,clamp(Math.max(1,...S.party.map(byId).filter(Boolean).map(c=>c.lv)),z.lv[0],z.lv[1])+ELDER.lv),edge:ELDER.edge,tr:TRAITS[k]}]}}
 /* its rare find, after a win: a line for the result screen */
-function elderWon(){const k=pickW(ELDER.loot);S.inv[k]=(S.inv[k]||0)+1;return `The old one left something behind for you: ${packThing(k).n}.`}
+function elderWon(){S.stats.elders=(S.stats.elders||0)+1;const k=pickW(ELDER.loot);S.inv[k]=(S.inv[k]||0)+1;return `The old one left something behind for you: ${packThing(k).n}.`}
 /* ============ expeditions: Den creatures away in a region you have cleared ============ */
 /* c.trip={r: region id, k: length id, at, end}. While it is set the creature is out: it can't join the party, come home, be fed or fight.
    The reward is worked out when it is welcomed back, so a trip can't be reloaded for a better one before it ends. Numbers: TRIP (data/late.js). */
@@ -6449,7 +6485,7 @@ function tripSend(c,rid,k,now=Date.now()){const r=REGION[rid];if(!r||!TRIP.len[k
   c.trip={r:rid,k,at:now,end:now+TRIP.len[k].h*3.6e6};save();return true}
 /* it is back: pays out, and returns what to show */
 function tripEnd(c){const t=tripOf(c),r=REGION[t.r],L=TRIP.len[t.k],xp=tripXp(c,r,t.k),was=c.lv,got={};
-  delete c.trip;c.belly=Math.max(0,c.belly-TRIP.cost.belly);c.energy=Math.max(0,c.energy-TRIP.cost.energy);
+  delete c.trip;S.stats.trips=(S.stats.trips||0)+1;c.belly=Math.max(0,c.belly-TRIP.cost.belly);c.energy=Math.max(0,c.energy-TRIP.cost.energy);
   const ks=marketOf(t.r).filter(k=>!FOOD[k].dish);for(let i=0;i<L.food&&ks.length;i++){const k=pick(ks);got[k]=(got[k]||0)+1}
   let find=Math.random()<L.find?pickW(TRIP.loot):'';if(find==='local')find=localItem(t.r)||'salve';if(find)got[find]=(got[find]||0)+1;
   for(const k in got)S.inv[k]=(S.inv[k]||0)+got[k];
@@ -6654,7 +6690,7 @@ function dailyBasket(){const sk=updateStreak(),newErr=ensureErrand();if(sk.kind!
 /* ============ debug ============ */
 /* Test helpers for the browser console, not reachable from the game UI.
    debugHatch('nought',40) adds a creature to the Den as if hatched, marks it seen and owned, and saves. */
-function debugHatch(sp,lv=1){if(!SP[sp])return 'no such species: '+sp;if(S.crea.length>=24)return 'Den is full';const c=newCreature(sp,lv);S.crea.push(c);S.seen[sp]=1;S.owned[sp]=1;save();if(typeof view!=='undefined'&&view)route(view);return c.id}
+function debugHatch(sp,lv=1){if(!SP[sp])return 'no such species: '+sp;if(denFull())return 'Den is full';const c=newCreature(sp,lv);S.crea.push(c);S.seen[sp]=1;S.owned[sp]=1;save();if(typeof view!=='undefined'&&view)route(view);return c.id}
 /* debugPortraits(48) opens a gallery of boss portraits from seeds 'boss-0'...; tap it to close. debugPortraits(48,'x') uses seeds 'x-0'... */
 function debugPortraits(n=48,pre='boss'){ptCSS();const sc=SC_ORDER,el=document.createElement('div');el.id='ptGallery';el.style.cssText='position:fixed;inset:0;z-index:99;overflow:auto;background:var(--bg);padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;align-content:start';
   el.innerHTML=Array.from({length:n},(_,i)=>portraitCard({seed:pre+'-'+i,school:sc[i%sc.length],n:pre+'-'+i,rank:i%4?'Sub-boss':'Boss',title:SC[sc[i%sc.length]].n})).join('');el.onclick=()=>el.remove();document.body.appendChild(el);return n+' portraits'}

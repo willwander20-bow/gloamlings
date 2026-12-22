@@ -35,7 +35,7 @@ const MEET_SCENE={
  'Provost Mirela Strand':[
   [['','The hall is precisely as long as it should be. You can see where it was not.']],
   [['','The Provost lays a rule along the floor, then along your shadow, and writes down both.'],['Silas','She has corrected my notes. She was right.']]],
- 'Wren Ashlock':[
+ 'Tamsin Ashlock':[
   [['','Somebody is lying flat against a standing stone with a stick of charcoal, laughing at it.'],['Silas','I have read that one. I will not be copying it down.']]],
  'Brother Cadmus Vell':[
   [['','The monk does not speak. He holds up a page with a great deal written round the edges.'],['Silas','It says hello. There is a footnote.']]],
@@ -48,7 +48,7 @@ const MEET_SCENE={
   [['','A boat arrives at the exact minute, at a jetty in the middle of a field.'],['W','Lullmere! This is Lullmere! It was here this morning.']]],
  'Wendle Nodd':[
   [['','Sheep go over a gate, one at a time. The person counting them has the widest eyes you have ever seen.'],['Silas','I asked when they last slept. They laughed for some time.']]],
- 'Ysolde Dozing':[
+ 'Merrin Dozing':[
   [['','She comes out to meet you with her eyes shut, steps neatly round a chair, and bows to a hat stand.'],['Silas','Nobody wake her. She has a title to defend.']]],
  'Mother Lull':[
   [['','Somebody is humming. The lake is moving in time with it, a little closer on every line.']],
@@ -64,7 +64,7 @@ const MEET_SCENE={
   [['W','Come closer. It likes to know who is standing on it.'],['','Under your feet, something turns over.']]],
  'Mapmaker Quill':[
   [['','A large white sheet is spread on the ground and held down with four stones. The surveyor is very proud of it.'],['Silas','They wanted to borrow paper. They did not want to borrow ink.']]],
- 'Wren Absent':[
+ 'Piers Absent':[
   [['','A voice is calling names to an empty field. It waits after each one, politely.'],['Silas','Something said “here”. It was not me.']]],
  'The Unnamed':[
   [['','Somebody is going through the grass on hands and knees, holding a spoon.'],['W','I remember the spoon. I put it down to pick up the spoon.']]],
@@ -73,9 +73,9 @@ const MEET_SCENE={
  'Margrave Null':[
   [['','You cross a very large estate. There is nothing on it, and all of it has been dusted.']],
   [['','At the far end is one chair. The Margrave is standing, so that you may have it.'],['Silas','I think that was kindness. It was hard to tell from here.']]],
- 'Pell Marrow':[
+ 'Jory Marrow':[
   [['','It is a bright afternoon. An old man is halfway up a lighthouse, trimming the lamp.'],['W','Forty years. Never lit it in the dark yet.']]],
- 'Odile Fenn':[
+ 'Maud Fenn':[
   [['','Two pans on a scale. She puts your bag on one and your explanation on the other.'],['Silas','The bag was heavier.']]],
  'Brother Ansel Day':[
   [['','He pours tea at the foot of the sundial. The cup is still steaming. It was steaming when the last visitor came.'],['Silas','I asked who that was. He said it was only this noon.']]],
@@ -84,13 +84,13 @@ const MEET_SCENE={
  'Solenne Vey':[
   [['','Every lamp on the coast is lit but one. She turns that one round until it is pointing at you.']],
   [['','Your shadow goes a long way back. She reads all of it.'],['Silas','She got to the end of mine and said “oh”.']]],
- 'Wren Ashby':[
+ 'Rook Ashby':[
   [['','You stop walking. A moment later, so do you.'],['Silas','I counted three sets of footprints. I only have the two feet.']]],
  'Mother Corvel':[
   [['','A cottage, warm and full of shelves. One whole wall is left-hand gloves.'],['Silas','She has my other pencil. She will not say where she found it.']]],
  'Silvan Hatch':[
   [['','A man on a ladder is painting a signpost. It already points in four directions. He is adding a fifth.'],['Silas','We have passed him twice. He waved both times.']]],
- 'Dame Ysolde Marr':[
+ 'Dame Averil Marr':[
   [['','The Hall has forty windows and no light in any of them. She is standing guard with her back to the door.'],['Silas','I asked who she was guarding. She changed the subject.']]],
  'Corin Vesh':[
   [['','A long table is laid for two. One of the places has thirty years of dust on it.']],

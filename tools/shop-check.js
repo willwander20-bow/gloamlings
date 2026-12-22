@@ -12,7 +12,7 @@ const ctx = { console, setTimeout() {}, setInterval() {}, clearTimeout() {}, nav
 ctx.window = Object.assign(ctx, { addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }) });
 vm.createContext(ctx);
 const G = vm.runInContext(man.script.filter(f => f !== 'js/boot.js').map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n').replace('const shopDay=()=>todayKey();', 'let DAY="";const shopDay=()=>DAY;') +
-  '\n;({FOOD,ITEMS,STATUS,SHOPS,STOCK,ZONES,shopStock,shopBuy,shopIds,goods,goodsPrice,localItem,setDay:d=>{DAY=d},setS:x=>{S=x},getS:()=>S})', ctx);
+  '\n;({FOOD,ITEMS,STATUS,SHOPS,STOCK,ZONES,shopStock,shopBuy,ROOM,roomBuy,roomCap,denFull,packFull,packFind,packCount,roomNext,denFullMsg,shopIds,goods,goodsPrice,localItem,setDay:d=>{DAY=d},setS:x=>{S=x},getS:()=>S})', ctx);
 const fails = [], ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails.push(m); };
 const ids = G.ZONES.map(z => z.id), day = i => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
 const save = open => ({ glints: 1e6, inv: {}, crea: [{ lv: 40 }], cleared: Object.fromEntries(ids.slice(0, open - 1).map(k => [k, 1])) });
@@ -46,10 +46,21 @@ let n = 0; const first = G.shopStock('reed').pharmacy.find(x => x.k === 'tonic')
 while (G.shopBuy('reed', 'tonic')) n++;
 ok(n === first && G.getS().inv.tonic === n, `bought all ${n} Hearth Tonics, then no more`);
 ok(G.shopStock('cinder').pharmacy.find(x => x.k === 'tonic').left > 0, 'the next shop still has its own');
-let salves = 0; for (let i = 0; i < 100; i++) salves += G.shopBuy('reed', 'salve');
+let salves = 0; for (let i = 0; i < 100; i++, G.getS().inv = { tonic: n }) salves += G.shopBuy('reed', 'salve');
 ok(salves === 100, 'a hundred Fen Salves in one day');
 const sp = G.shopStock('reed').special[0]; ok(G.shopBuy('reed', sp.k, true) && G.shopStock('reed').special.find(x => x.k === sp.k).left === sp.left - 1, 'a special counts down');
 G.setS(JSON.parse(JSON.stringify(G.getS()))); ok(!G.shopBuy('reed', 'tonic'), 'still sold out after saving and loading');
 G.setDay('2026-05-02'); ok(G.shopBuy('reed', 'tonic'), 'back the next day');
 G.getS().glints = 14; ok(!G.shopBuy('reed', 'dab') && G.getS().glints === 14, 'no buying without the glints');
+// room in the Den and the Pack
+G.setS(save(1)); const R = G.getS();
+ok(ids.length === G.ROOM.den.add.length && ['den', 'pack'].every(w => G.ROOM[w].price.length === ids.length && G.ROOM[w].price.every((p, i, a) => !i || p > a[i - 1])), 'one Den and one Pack expansion per region, each dearer than the last');
+ok(G.roomCap('den') === 10 && G.roomCap('pack') === 40, 'the Den starts at 10 and the Pack at 40');
+R.crea = Array(9).fill({ lv: 1 }); ok(!G.denFull(), 'nine fit'); R.crea = Array(24).fill({ lv: 1 }); ok(G.denFull(), 'ten is full, and so is an older save with more');
+R.glints = 399; ok(!G.roomBuy('den', ids[0]) && R.glints === 399, 'no expansion without the glints'); R.glints = 1e6;
+ok(!G.roomBuy('den', ids[1]), 'not from a shop that is still closed'); ok(G.roomBuy('den', ids[0]) && G.roomCap('den') === 20 && R.glints === 1e6 - 400 && !G.roomBuy('den', ids[0]), 'one from each shop, once');
+ok(G.roomNext('den') === ids[1] && G.denFullMsg().includes('will sell'), 'a full Den says where the next one is');
+R.inv = { berry: 39, gilded: 5 }; ok(!G.packFull(), 'Gilded Charms take no room'); G.packFind('salve', 'x'); ok(R.inv.salve === 1 && G.packFull(), 'the fortieth item fits');
+G.packFind('salve', 'x'); const gl = R.glints; ok(R.inv.salve === 1 && !G.shopBuy(ids[0], 'berry') && R.glints === gl, 'a full Pack takes no more finds and buys nothing'); R.bed = false; ok(G.shopBuy(ids[0], 'bed'), 'but the bed is not kept in it');
+G.setS(save(ids.length)); for (const id of ids) { G.roomBuy('den', id); G.roomBuy('pack', id); } ok(G.roomCap('den') === 120 && G.roomCap('pack') === 200, 'all eleven: 120 in the Den, 200 in the Pack');
 console.log(fails.length ? `${fails.length} failed` : 'all shop checks passed'); process.exit(fails.length ? 1 : 0);

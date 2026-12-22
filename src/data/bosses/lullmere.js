@@ -18,7 +18,7 @@ BOSSES.lullmere={
    team:[['nodwool',81],['tallywall',80],['mirajack',79]],glints:335,
    line:'Four hundred and twelve. Four hundred and thirteen. You, I suppose, are four hundred and fourteen.',
    lore:'Counts sheep for people who are too busy to. Has not slept since taking the job, and finds this funny on the whole.'},
-  {n:'Ysolde Dozing',title:'Undefeated, and mostly asleep',rank:'Sleepwalker',
+  {n:'Merrin Dozing',title:'Undefeated, and mostly asleep',rank:'Sleepwalker',
    portrait:{seed:7084,parts:{age:'prime',cloth:'stole',head:'band',mood:'weary',eyes:'hooded',hair:'wavy',hairCol:'plum',beard:'none',mark1:'none',mark2:'none'}},
    team:[['mirajack',84],['gloamgem',83],['lacuna',82]],glints:345,
    line:'Mm? No, carry on. I fight better like this. Nobody has worked out why.',

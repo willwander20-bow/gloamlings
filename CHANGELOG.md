@@ -33,7 +33,7 @@ Not released yet. The biggest update so far: nearly everything has been rebuilt 
 
 **Looking after them**
 - Expeditions, from the third region: send a Gloamling resting in the Den to a region you have cleared. It comes back hours later with XP, food and a story. More can go at once as you get further.
-- A party on the Home screen, with everyone else resting in the Den.
+- A party on the Home screen, with everyone else resting in the Den. The Den holds 10 to start; every region's shop sells room for 10 more.
 - New foods, and each species has a favourite, some it dislikes and one that disagrees with it. You find out by feeding.
 - Each region cooks a healing dish with a rule of its own.
 - A shop in every region, in place of the single Shop. Each has its own keeper, a market, a pharmacy and specials shipped in from elsewhere, and stock that changes every day.
@@ -42,7 +42,7 @@ Not released yet. The biggest update so far: nearly everything has been rebuilt 
 **Look and sound**
 - New look throughout: drawn backdrops and icons, an attack effect for each school, one-tap moves and full-screen results.
 - A written score and new sound effects. Music is on by default; the switch is in Settings.
-- A Pack that shows everything you own in one place.
+- A Pack that shows everything you own in one place. It holds 40 items to start, and shops sell bigger ones.
 - The Guide is rewritten: the rules are always there to read, and the details of each Gloamling fill in as you find them.
 - New app icon, and a picture when you share the link.
 
