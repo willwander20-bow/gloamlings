@@ -284,6 +284,16 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .md span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .md.unk span{color:var(--muted)}
 #msvg:not(.near) .mlb.cloud text{display:none}
+/* pack */
+.pkh{display:flex;justify-content:space-between;align-items:center;min-height:36px}.sheet .pkh h3{margin:0;font-size:24px}
+.pkg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (min-width:480px){.pkg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pkt{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px 10px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);min-height:92px}
+.pkt:hover{border-color:var(--accent)}
+.pkt .pi{font-size:30px;line-height:1.1}.pkt .pn{font-size:12.5px;font-weight:700;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.pkt .pc{position:absolute;top:6px;right:8px;font-size:12.5px;font-weight:500}
+.pkd{display:flex;gap:14px;align-items:flex-start;margin-top:8px}.pkd .pi{font-size:44px;line-height:1.1;flex:none}.pkd p{margin:4px 0 0;font-size:14px}.sheet .pkd h3{margin:0}
+.pksaid{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:var(--accent-soft);font-weight:600;font-size:14px}
 </style></head><body>
 
 <div id="app">
@@ -291,6 +301,7 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
     <div class="brand"><h1>Gloamlings</h1><span>field notes · v2.0</span></div>
     <div class="chips">
       <span class="chip mono" title="Glints"><i class="glint"></i><b id="glints">0</b></span>
+      <button class="chip btn" id="packBtn" aria-label="Open your pack" title="Pack"></button>
       <button class="chip btn" id="sndBtn" aria-label="Toggle sound" title="Sound"></button>
       <button class="chip btn" id="musBtn" aria-label="Toggle music" title="Music"></button>
     </div>
@@ -2180,13 +2191,14 @@ const ICON={
  feed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-4-4-9 0-7 6 1.5 4.5 5 7 7 7s5.5-2.5 7-7c2-6-3-10-7-6z"/><path d="M12 7c0-2 1-3.5 3-4"/></svg>',
  play:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>',
  rest:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+ pack:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11a7 7 0 0 1 14 0v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M9.5 4.5V4a2.5 2.5 0 0 1 5 0v.5"/><path d="M8.5 21v-5.5h7V21M8.5 10.5h7"/></svg>',
  snd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>',
  sndoff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>',
  mus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>'
 };
 const TABS=[['home','Home'],['den','Den'],['trials','Trials'],['shop','Shop'],['guide','Guide']];
 let view='home';
-function refreshHeader(){$('#glints').textContent=S.glints;$('#sndBtn').innerHTML=S.sound?ICON.snd:ICON.sndoff;$('#sndBtn').setAttribute('aria-pressed',S.sound);$('#musBtn').innerHTML=ICON.mus;$('#musBtn').style.opacity=S.music&&S.sound?1:.45;$('#musBtn').setAttribute('aria-pressed',!!S.music)}
+function refreshHeader(){$('#glints').textContent=S.glints;$('#packBtn').innerHTML=ICON.pack+'Pack';$('#sndBtn').innerHTML=S.sound?ICON.snd:ICON.sndoff;$('#sndBtn').setAttribute('aria-pressed',S.sound);$('#musBtn').innerHTML=ICON.mus;$('#musBtn').style.opacity=S.music&&S.sound?1:.45;$('#musBtn').setAttribute('aria-pressed',!!S.music)}
 function buildTabs(){$('#tabs .in').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" ${k===view?'aria-current="page"':''}>${ICON[k==='trials'?'trials':k]}${l}</button>`).join('')}
 /* Toasts stay until tapped (playtest: they vanished before they could be read). A long fallback
    timer clears forgotten ones, and at most three show at once, newest at the bottom. */
@@ -2411,6 +2423,50 @@ function renderShop(m){
    <div class="item"><span class="ic">🛏️</span><span class="grow"><div class="nm">Cosy Bed</div><div class="ds">Rest restores energy half again as fast, and HP faster too. Permanent.</div></span>${S.bed?'<span class="tag" style="background:var(--good)">Owned</span>':`<button class="btn sm" data-buy="bed" ${S.glints<160?'disabled':''}><i class="glint"></i>160</button>`}</div></div>`;
   m.onclick=e=>{const b=e.target.closest('[data-buy]');if(!b)return;const k=b.dataset.buy;const price=k==='bed'?160:k==='charm'?25:ITEMS[k]?ITEMS[k].price:FOOD[k].price;if(S.glints<price)return;S.glints-=price;if(k==='bed')S.bed=true;else S.inv[k]=(S.inv[k]||0)+1;SFX.buy();save();renderShop($('#view'));refreshHeader()}}
 
+/* ============ PACK: everything you own, in one sheet ============ */
+/* Opens over any screen. Pockets fill themselves from ITEMS, FOOD and CHARMS, so a new item needs no change here.
+   Tap an item to see what it does and who could use it; giving it goes through the same rules as Feed and Heal. */
+const CHARMS={charm:{n:'Coax Charm',i:'🧿',d:'Used in a wild encounter. Works best on tired creatures.'},gilded:{n:'Gilded Charm',i:'✦',get d(){return GILDED_D}}};
+const packHas=k=>(S.inv[k]||0)>0;
+const packThing=k=>ITEMS[k]||CHARMS[k]||FOOD[k];
+const POCKETS=[
+ ['Healing',()=>Object.keys(ITEMS)],
+ ['Charms',()=>Object.keys(CHARMS)],
+ ['Healing dishes',()=>Object.keys(FOOD).filter(isDish)],
+ ['Food',()=>Object.keys(FOOD).filter(k=>!isDish(k))]
+];
+/* what item k would do for c right now: {ok, t: the line under its name, warn} */
+function packFit(k,c){const pc=v=>Math.round(v*100)+'%',h=hpNow(c);
+  if(ITEMS[k]){const it=ITEMS[k];if(itemFitsOut(k,c)){let to=c.worn&&it.revive?Math.max(h,it.revive):h;to=Math.min(1,to+(it.heal||0));return {ok:1,t:`HP ${pc(h)} → ${pc(to)}${c.worn&&to<HEAL.ready?', still worn out':''}`}}
+    return {ok:0,t:it.revive&&!it.heal?'Not worn out':'Already at full HP'}}
+  if(c.sleeping)return {ok:0,t:'Asleep'};
+  if(c.belly>=96)return {ok:0,t:'Full'};
+  const no=isDish(k)&&dishBlock(c,k);
+  return {ok:1,t:`Belly ${Math.round(c.belly)} · ${isDish(k)?'HP '+pc(h):'Joy '+Math.round(c.joy)}`,warn:no||''}}
+const packBtn=k=>k==='wick'?'Use':ITEMS[k]?'Heal':'Feed';
+function packSheet(){let at=null,said='';catchUp();const el=openSheet('<div id="pk"></div>',()=>{paintHome();if(view==='den')renderDen($('#view'));if(view==='shop')renderShop($('#view'))});el.classList.add('packs');
+  function paint(){const box=$('#pk',el);
+    if(at&&!packHas(at))at=null;
+    if(!at){const ps=POCKETS.map(([h,f])=>[h,f().filter(packHas)]).filter(x=>x[1].length);
+      box.innerHTML=`<div class="pkh"><h3>Pack</h3><button class="btn sm ghost" data-close aria-label="Close the pack">✕</button></div>${said?`<p class="pksaid" role="status">${esc(said)}</p>`:''}
+       ${ps.length?ps.map(([h,ks])=>`<div class="fgh">${h}</div><div class="pkg">${ks.map(k=>{const t=packThing(k);return `<button class="pkt" data-k="${k}"><span class="pi" aria-hidden="true">${t.i}</span><span class="pc mono">×${S.inv[k]}</span><span class="pn">${t.n}</span></button>`}).join('')}</div>`).join(''):'<p class="muted">Empty. There is a button in the bottom, but it is not one of ours.</p>'}
+       <button class="btn" style="width:100%;margin-top:16px" data-shop>${ICON.shop}Buy more in the Shop</button>`;return}
+    const k=at,t=packThing(k),usable=!CHARMS[k]&&(FOOD[k]||ITEMS[k].out);
+    const row=c=>{const f=packFit(k,c),chip=FOOD[k]&&!isDish(k)?tasteChip(knownTaste(c.sp,k)):'';return `<div class="item"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':moodOf(c).k)}</span><span class="grow"><div class="nm">${esc(c.name)} ${chip}</div><div class="ds">${f.t}</div>${f.warn?`<div class="ds taste-warn">${f.warn}</div>`:''}</span><button class="btn sm${f.ok&&!f.warn?' pri':''}" data-give="${c.id}" ${f.ok?'':'disabled'} aria-label="${packBtn(k)} ${esc(c.name)}">${packBtn(k)}</button></div>`};
+    const party=S.party.map(byId).filter(Boolean),den=usable?S.crea.filter(c=>!S.party.includes(c.id)).filter(c=>{const f=packFit(k,c);return f.ok&&!f.warn}).sort((a,b)=>FOOD[k]?a.belly-b.belly:hpNow(a)-hpNow(b)):[];
+    box.innerHTML=`<div class="pkh"><button class="btn sm ghost" data-back>‹ Pack</button><button class="btn sm ghost" data-close aria-label="Close the pack">✕</button></div>
+     <div class="pkd"><span class="pi" aria-hidden="true">${t.i}</span><div class="grow"><h3>${t.n} <span class="mono muted">×${S.inv[k]}</span></h3><p>${t.d}</p>${isDish(k)?`<p><b>${dishRule(k)}</b> Belly ${DISH.room} or lower.</p>`:FOOD[k]?`<p><b>Belly +${t.belly}, Joy +${t.joy}.</b></p>`:''}</div></div>
+     ${said?`<p class="pksaid" role="status">${esc(said)}</p>`:''}
+     ${usable?`<div class="fgh">Party</div><div class="list">${party.map(row).join('')}</div>${den.length?`<div class="fgh">In the Den</div><div class="list">${den.map(row).join('')}</div>`:''}`
+      :`<p class="muted" style="margin:14px 0 10px">${CHARMS[k]?'You use this from the Coax button in a wild fight.':'You use this from the Item button in a fight.'}</p><button class="btn pri" style="width:100%" data-trials>${ICON.trials}Go to Trials</button>`}`}
+  el.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let b;
+    if(q('data-close')){el.close();return}
+    if(q('data-shop')){el.close();route('shop');return}if(q('data-trials')){el.close();route('trials');return}
+    if(q('data-back')){at=null;said='';SFX.tap();paint();return}
+    if(b=q('data-k')){ac();at=b.dataset.k;said='';SFX.tap();paint();$('.box',el).scrollTop=0;return}
+    if((b=q('data-give'))&&!b.disabled){ac();catchUp();const c=byId(b.dataset.give),k=at;if(!c)return;
+      const r=ITEMS[k]?useItemOut(k,c):feedOne(c,k);if(!r)return;(ITEMS[k]?SFX.buff:SFX.eat)();said=FOOD[k]&&!isDish(k)?`${c.name}: ${r}`:r;save();checkMedals();paint()}});
+  paint();return el}
 /* ============ Guide: How to play pages (2.0, C13) ============ */
 /* Written once, in Silas's voice. Every number is read from the live system at render time (the bodies are
    functions), so a tuning pass changes the Guide with it. Where a rule's number sits inline in code rather than
@@ -4363,6 +4419,7 @@ function start(){route('home');setMusic();dailyBasket();checkMedals()}
 function boot(){
   S=Object.assign(fresh(),loadLocal()||{});if(SAVE_LOCKED)toast("Your saved game could not be read, so it was left untouched. Nothing will be saved this visit. Reload to try again.");
   $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b&&S.onboard){SFX.tap();route(b.dataset.tab)}});
+  $('#packBtn').onclick=()=>{if(!S.onboard)return;ac();SFX.tap();packSheet()};
   $('#sndBtn').onclick=()=>{S.sound=!S.sound;if(S.sound)ac();setMusic();save();refreshHeader()};
   $('#musBtn').onclick=()=>{S.music=!S.music;if(S.music){S.sound=true;ac()}setMusic();save();refreshHeader()};
   $('#view').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a){ac();({feed:feedSheet,play:playGame,rest:toggleRest,evolve,claim:claimErrand})[a.dataset.a]();return}if(e.target.closest('#pet'))petIt();if(e.target.closest('#rename'))renameDlg(S.active)});
