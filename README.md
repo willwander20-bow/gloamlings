@@ -4,10 +4,10 @@ An original virtual-pet and creature-battling game. Single-file HTML, art drawn 
 
 Saves live in your browser's local storage (per device and browser). Use Export save and Import save in the Guide to move one between devices.
 
-Hosted with GitHub Pages from the `main` branch root. After changing files, bump `CACHE` in `sw.js`.
+Hosted with GitHub Pages from the `main` branch root. The build stamps `CACHE` in `sw.js` from the contents of `index.html`, so there is nothing to bump by hand.
 
 ## Source and build
-`index.html` is built from `src/`. Edit the files in `src/`, then run `node tools/build.js` and commit both. `node tools/build.js --check` fails if `index.html` is out of date.
+`index.html` is built from `src/`. Edit the files in `src/`, then run `node tools/build.js` and commit `index.html` and `sw.js`. `node tools/build.js --check` fails if either is out of date. CI (`.github/workflows/checks.yml`) runs it and the tools in `tools/` on every pull request.
 
 - `src/index.template.html`: the page shell; `/*@style*/` and `/*@script*/` mark where the CSS and the scripts go.
 - `src/style.css`: all styles.

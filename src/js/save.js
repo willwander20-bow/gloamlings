@@ -1,5 +1,6 @@
 /* ============ state ============ */
 const KEY='gloamlings.v1';  // storage key stays put; the save's own version is S.v
+const BAK=KEY+'.pre2';  // raw copy of the save as it was before the first migration to a newer version
 const SAVE_V=5;
 /* v1: level cap 30. v2: level cap 155 (levels carry over unchanged). v3: learned moves and an equipped four. v4: play state (per-game high scores, daily glint cap, favourites found). v5: 2.0 regions (Wave B step: cleared flags normalised; the food rework adds its snack conversion here). A save from a newer game is left as it is. */
 function migrate(s){if(!s||typeof s!=='object')return s;const v=s.v||1;if(v>SAVE_V)return s;
@@ -15,8 +16,20 @@ function migrate(s){if(!s||typeof s!=='object')return s;const v=s.v||1;if(v>SAVE
   s.v=SAVE_V;return s}
 let S=null;
 function fresh(){return {v:SAVE_V,glints:30,inv:{berry:4,bun:1,charm:2},crea:[],active:null,party:[],seen:{},owned:{},cleared:{},stats:{wins:0,hatched:0,evolves:0,plays:0,fed:0},day:'',streak:null,errand:null,eggs:[],bed:false,last:Date.now(),sound:true,music:false,onboard:false,medals:{},saved:0,silasNote:'',play:{hi:{},gl:0,glDay:'',loved:{}}}}
-function loadLocal(){try{const j=localStorage.getItem(KEY);return j?migrate(JSON.parse(j)):null}catch(e){return null}}
-function save(){S.saved=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-window.addEventListener('pagehide',()=>{if(S){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}});
+/* A stored save that cannot be read or migrated is left alone: SAVE_LOCKED stops every write until the page is reloaded or a save is imported. */
+let SAVE_LOCKED=false,lastSaveWarn=0;
+function loadLocal(){let j=null;
+  try{j=localStorage.getItem(KEY)}catch(e){return null}
+  if(!j)return null;
+  try{const raw=JSON.parse(j);
+    if(raw&&(raw.v||1)<SAVE_V){try{if(!localStorage.getItem(BAK))localStorage.setItem(BAK,j)}catch(e){}}/* the way back: 1.x code cannot read a v5 save */
+    return migrate(raw)}
+  catch(e){SAVE_LOCKED=true;return null}}
+/* The one place the save is written. Warns (at most once a minute) when storage is full or blocked. */
+function put(){if(SAVE_LOCKED||!S)return;
+  try{localStorage.setItem(KEY,JSON.stringify(S))}
+  catch(e){const t=Date.now();if(t-lastSaveWarn>6e4){lastSaveWarn=t;if(typeof toast==='function')toast('Could not save. Export your save from the Guide so you do not lose progress.')}}}
+function save(){if(!S)return;S.saved=Date.now();put()}
+window.addEventListener('pagehide',put);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S&&S.onboard)save()}else if(S&&S.onboard){catchUp();dailyBasket();paintHome();refreshHeader()}});
 

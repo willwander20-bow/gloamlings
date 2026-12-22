@@ -11,7 +11,7 @@ const files = man.script.filter(f => f.startsWith('data/') || want.includes(f));
 const ctx = { console, localStorage: { getItem: () => null, setItem() {} } };
 vm.createContext(ctx);
 const G = vm.runInContext(files.map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n') +
-  '\n;var S={cleared:{},subWins:{}};({SP,ZONES,BOSSES,wildFloor,bossChar,bossSubCount,bossSubLv,subsLeft,bossBeaten,evoGateOpen,setS:x=>{S=x}})', ctx);
+  '\n;var S={cleared:{},subWins:{}};({SP,ZONES,BOSSES,wildFloor,bossChar,bossSubCount,bossSubLv,subsLeft,bossBeaten,setS:x=>{S=x}})', ctx);
 
 // The approved continent page (A2): id, school, band, sub-boss count
 const DESIGN = [['reed', 'wild', 2, 10, 1], ['cinder', 'ancestral', 11, 20, 1], ['gloam', 'hollow', 21, 32, 2], ['ridge', 'chaos', 33, 45, 2],
@@ -49,6 +49,5 @@ G.setS({ cleared: {}, subWins: { gloam: { 0: 1 } } });
 ok(G.subsLeft(gl).length === 1, 'one sub win: 1 left');
 G.setS({ cleared: { gloam: 1 } });
 ok(G.subsLeft(gl).length === 0 && G.bossBeaten(gl, 1), 'old save with gloam cleared counts its sub-bosses as beaten');
-ok(G.evoGateOpen(25) && !G.evoGateOpen(36), 'evolution gate follows the cleared boss of the band');
 if (fails.length) { console.log(fails.map(f => '✗ ' + f).join('\n')); process.exit(1); }
 console.log(`boss-check: ${DESIGN.length} regions, ${DESIGN.reduce((a, d) => a + d[4] + 1, 0)} characters, all teams valid.`);

@@ -11,13 +11,9 @@ const mapPrev=r=>{const i=REGIONS.indexOf(r);return i>0?REGIONS[i-1]:null};
 const mapRegionOpen=r=>regionOpen(r,S.cleared);
 function mapState(r){return r.locked?'sealed':S.cleared[r.id]?'cleared':mapRegionOpen(r)?'open':'locked'}
 const mapBossOf=r=>r&&r.sc?{n:bossName(r)}:null; /* characters: js/bosses.js */
-/* Who lives here, for "discovered": the spawn engine's pool when it exists, else the old zone pool,
-   else the region's own school plus its hand tweaks. */
-function mapPool(r){
-  if(typeof spawnPool==='function')return spawnPool(r);
-  const z=mapZone(r);if(z&&z.sp)return [...new Set(z.sp.concat(z.day||[],z.night||[]))];
-  if(!r.sc)return [];
-  const ban=new Set(r.ban||[]);return [...new Set(Object.keys(SP).filter(id=>SP[id].sc===r.sc&&!SP[id].legend).concat(r.extra||[]))].filter(id=>!ban.has(id))}
+/* Who can ever turn up here, for "discovered": the spawn engine's odds with every boss counted as beaten, day and night. */
+function mapPool(r){const all={};for(const x of REGIONS)all[x.id]=1;
+  return [...new Set(['day','night'].flatMap(time=>spawnOdds(r,{time,cleared:all}).map(x=>x.id)))]}
 const mapCol=r=>r.sc?SC[r.sc].c:'#8a93a6';
 
 /* ---- view state survives leaving and coming back to the tab ---- */

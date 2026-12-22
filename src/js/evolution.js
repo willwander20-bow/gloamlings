@@ -17,7 +17,7 @@ const atHome=c=>S.party.includes(c.id)||c.id===S.active;
 function awayDays(c){const t=evT(c);return Math.max(t.awayBest,(Date.now()-t.home)/864e5)}
 const isDaylight=()=>dayPhase()==='day';
 /* regions: the region list is REGIONS once the region data model lands, ZONES until then */
-const evRegions=()=>typeof REGIONS!=='undefined'?REGIONS:ZONES;
+const evRegions=()=>REGIONS;
 /* home region of a school: the region whose sc matches it, else the approved page's mapping */
 function homeRegion(sc){const r=evRegions().find(z=>z.sc===sc);return r?r.id:(EVO_HOME[sc]||[])[0]||null}
 function regionName(id){const r=evRegions().find(z=>z.id===id);return r?r.n:(Object.values(EVO_HOME).find(h=>h[0]===id)||[,id])[1]}
