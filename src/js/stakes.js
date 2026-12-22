@@ -55,4 +55,9 @@ function healSheet(c,after){const ks=itemHeld().filter(k=>ITEMS[k].out);
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}const b=e.target.closest('[data-it]');if(!b||b.disabled)return;
     catchUp();const r=useItemOut(b.dataset.it,c);if(r){SFX.buff();toast(r);save()}el.close()})}
 /* ---- Gilded Charm: the boss reward ---- */
+/* One per region, the first time its boss falls. S.gildedFor[region] marks it given, so a save that cleared
+   bosses before the charm existed is paid once on load (gildedCatchUp, from catchUp) and nobody is paid twice. */
+function gildedGive(rid){S.gildedFor=S.gildedFor||{};if(S.gildedFor[rid])return false;S.gildedFor[rid]=Date.now();S.inv.gilded=(S.inv.gilded||0)+1;return true}
+function gildedCatchUp(){if(B||!S.cleared)return;const n=Object.keys(S.cleared).filter(gildedGive).length;if(n)toast(`✦ ${n===1?'A Gilded Charm':n+' Gilded Charms'} for the trials you already cleared.`)}
+function gildedCard(){return `<div class="card pad" style="background:var(--accent-soft)"><div style="font-size:34px;line-height:1">✦</div><b>A Gilded Charm.</b><p class="muted" style="margin:4px 0 0">"${esc(GILDED_D)}"</p></div>`}
 function gildedChance(f,p){return clamp(GILDED.base+(1-f.hp/f.maxHp)*GILDED.hp+(f.lv<=p.lv?.1:0),GILDED.min,GILDED.max)}

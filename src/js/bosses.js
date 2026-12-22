@@ -45,7 +45,7 @@ function bossPay(b){const w=b.who||bossChar(b.zone,-1);return w.glints*(bossBeat
 /* Records the win. Returns the gift creature id on a first boss clear that carries one (the gift stays one-time), else ''. */
 function bossWin(b){const z=b.zone,w=b.who||bossChar(z,-1);
   if(!w.isBoss){S.subWins=S.subWins||{};const m=S.subWins[z.id]=S.subWins[z.id]||{};if(!m[w.k])m[w.k]=Date.now();return ''}
-  if(S.cleared[z.id])return '';S.cleared[z.id]=Date.now();
+  if(S.cleared[z.id])return '';S.cleared[z.id]=Date.now();b.gilded=gildedGive(z.id);
   if(w.gift&&!S.owned[w.gift]){const g=newCreature(w.gift,8);S.crea.push(g);if(S.party.length<3)S.party.push(g.id);return g.id}return ''}
 
 /* ---- screens ---- */
@@ -64,15 +64,15 @@ function bossRowsHtml(z,playable){ptCSS();const n=bossSubCount(z);
 function bossRowClick(e,z,sheet){const b=e.target.closest('[data-bk]');if(!b)return false;if(!b.disabled){sheet.remove();bossChallenge(z.id,+b.dataset.bk)}return true}
 /* Challenge screen: portrait, name, title, rank, their team, the pay, and the party's care warnings */
 function bossChallenge(id,k){const z=bossRegion(id),w=bossChar(z,k),again=bossBeaten(z,k),pay=Math.round(w.glints*(again?BOSS_REMATCH:1));
-  const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(c=>!c.sleeping);
-  const warn=c=>c.sleeping?'Asleep, sits this one out':(careOf(c).filter(id=>STATUS[id].bad).map(id=>STATUS[id].i+' '+STATUS[id].lbl).join(' · ')||'Ready');
-  const bad=ps.filter(c=>c.sleeping||careOf(c).some(id=>STATUS[id].bad)).length;
+  const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(canFight);
+  const warn=c=>c.sleeping?'Asleep, sits this one out':c.worn?'Worn out, sits this one out':(careOf(c).filter(id=>STATUS[id].bad).map(id=>STATUS[id].i+' '+STATUS[id].lbl).join(' · ')||'Ready');
+  const bad=ps.filter(c=>c.sleeping||c.worn||careOf(c).some(id=>STATUS[id].bad)).length;
   const foe=([sp,lv])=>`<span style="display:inline-flex;flex-direction:column;align-items:center;width:64px"><span class="ic pic" style="width:52px;height:52px">${S.seen[sp]?draw(sp,'fierce'):'<span class="muted" style="font-size:24px">?</span>'}</span><span class="mono" style="font-size:11.5px">${S.seen[sp]?esc(SP[sp].n):'???'} · Lv ${lv}</span></span>`;
   const el=openSheet(`<div style="max-width:150px;margin:0 auto 6px">${portraitCard(w)}</div>
     ${w.line?`<p style="margin:4px 0 8px;text-align:center"><i>"${esc(w.line)}"</i></p>`:''}
     <div class="row" style="justify-content:center;gap:6px;margin-bottom:8px">${w.team.map(foe).join('')}</div>
     ${w.edge>1?`<p class="center" style="margin:0 0 6px;font-size:13px">Trained: their creatures have ${Math.round((w.edge-1)*100)} percent more HP, Attack and Defence.</p>`:''}
-    <p class="muted center" style="margin:0 0 10px;font-size:13px">${again?`Rematch pays ${pay} glints (${Math.round(BOSS_REMATCH*100)} percent).`:`Pays ${pay} glints.`}${w.isBoss&&!again?' Opens the next region.':''}</p>
+    <p class="muted center" style="margin:0 0 10px;font-size:13px">${again?`Rematch pays ${pay} glints (${Math.round(BOSS_REMATCH*100)} percent).`:`Pays ${pay} glints.`}${w.isBoss&&!again?' Opens the next region'+(S.gildedFor&&S.gildedFor[z.id]?'.':' and earns a Gilded Charm.'):''}</p>
     <div class="ds" style="font-weight:600;margin-bottom:4px">${bad?'Your party: check before you go':'Your party'}</div>
     <div class="list" style="margin-bottom:12px">${ps.map(c=>`<div class="item"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':moodOf(c).k)}</span><span class="grow"><div class="nm">${esc(c.name)} <span class="mono muted" style="font-size:12px">Lv ${c.lv}</span></div><div class="ds">${warn(c)}</div></span></div>`).join('')||'<div class="muted">Your party is empty.</div>'}</div>
     <div class="row">${awake.length?`<button class="btn pri grow" data-go>${bad?'Challenge anyway':'Challenge'}</button>`:''}<button class="btn grow" data-ed>Edit party</button><button class="btn" data-close>Not now</button></div>`);
