@@ -25,7 +25,8 @@ function faintCost(c){const m=FAINT.sc[SP[c.sp].sc]||{joy:1,energy:1,bond:1},b=F
 function stakesEnd(){if(!B)return;for(const bp of B.party){const c=byId(bp.ref.id);if(!c)continue;
     if(bp.fainted||bp.hp<=0){c.hpf=0;c.worn=true}else{c.hpf=clamp(bp.hp/bp.maxHp,0,1);delete c.worn}}
   delete S.fight}
-function wipeCost(){const g=Math.floor(S.glints*WIPE.share),lost=WIPE.cap?Math.min(WIPE.cap,g):g;S.glints-=lost;return lost}
+/* Until Silas's handoff he lets you keep your glints on a wipe (see SILAS_HEAL). */
+function wipeCost(){if(silasOn())return 0;const g=Math.floor(S.glints*WIPE.share),lost=WIPE.cap?Math.min(WIPE.cap,g):g;S.glints-=lost;return lost}
 /* A fight left open (the app closed mid-fight): a wild one counts as fled, a boss one as a wipe,
    since boss fights can't be run from. Runs from catchUp, only while no fight is on screen. */
 function fightLeftOpen(){const f=S.fight;if(!f||B)return;delete S.fight;
@@ -76,5 +77,5 @@ function silasHeal(){if(!silasOn()||B)return;catchUp();const hurt=partyHurt();
 function silasCheck(){if(S.silasDone||B||!S.onboard)return;if(S.crea.length<SILAS_HEAL.until&&!(S.cleared&&S.cleared[SILAS_HEAL.boss]))return;
   S.silasDone=Date.now();delete S.silasHeals;const g=SILAS_HEAL.gift;for(const k in g)S.inv[k]=(S.inv[k]||0)+g[k];
   S.silasNote='You have a proper team now. Rotate them: rest the hurt ones, send the fresh ones. I am retiring from nursing.';
-  const el=openSheet(`<div class="center"><div style="width:70px;margin:0 auto">${draw('silas','ok')}</div><h3 style="margin-top:6px">Silas hands over the kit</h3><p class="muted">"${S.crea.length>=SILAS_HEAL.until?'Four of them. That is a team, not a pet.':'You beat Old Mudge. You can look after yourself now.'} I am done patching them up. Here: ${Object.entries(g).map(([k,n])=>n+' '+ITEMS[k].n+(n>1?'s':'')).join(' and ')}. From now on, rotate: rest the hurt ones in the Den and send in the fresh ones."</p><button class="btn pri" data-close>Got it</button></div>`);
+  const el=openSheet(`<div class="center"><div style="width:70px;margin:0 auto">${draw('silas','ok')}</div><h3 style="margin-top:6px">Silas hands over the kit</h3><p class="muted">"${S.crea.length>=SILAS_HEAL.until?'Four of them. That is a team, not a pet.':'You beat Old Mudge. You can look after yourself now.'} I am done patching them up. Here: ${Object.entries(g).map(([k,n])=>n+' '+ITEMS[k].n+(n>1?'s':'')).join(' and ')}. From now on, rotate: rest the hurt ones in the Den and send in the fresh ones. And I stop covering for you: lose the whole party and it costs half your glints."</p><button class="btn pri" data-close>Got it</button></div>`);
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()});save()}
