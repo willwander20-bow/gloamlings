@@ -30,7 +30,8 @@ function fighter(G, spec, isA) {
 const alive = side => side.findIndex(b => !b.fainted && b.hp > 0);
 
 // A and B are arrays of specs. Returns {win:'A'|'B'|'draw', rounds, hits:[{mv, alv, dlv, share, room, crit, byA, asp, dsp}]; room is the target's HP share before the hit}.
-async function fight(G, A, B, { policy = 'ai', maxRounds = 80, saves = 0 } = {}) {
+async function fight(G, A, B, { policy = 'ai', maxRounds = 80, item = null, itemCap = 3, saves = 0 } = {}) {
+  let itemsLeft = item ? (G.ITEMS[item].st ? 1 : itemCap) : 0;
   const party = A.map(s => fighter(G, s, true)), foes = B.map(s => fighter(G, s, false));
   const st = { party, foes, pi: 0, fi: 0, busy: true, over: false, kind: 'sim', zone: { boss: { n: 'Sim' } }, xpGain: {}, seenFoes: {} };
   G.setB(st);
@@ -55,6 +56,10 @@ async function fight(G, A, B, { policy = 'ai', maxRounds = 80, saves = 0 } = {})
   while (rounds < maxRounds) {
     rounds++;
     const p = G.cur(), f = G.foe();
+    // Side A uses `item` when it would do something: a battle item at the first chance (one a fight, free), a healing item under half HP (costs the turn)
+    const it = itemsLeft ? G.ITEMS[item] : null, tg = it && it.foe ? f : p;
+    const use = it && (it.st ? G.stWould(tg, it.st) === 'ok' && !G.stHas(tg, it.st) : p.hp < p.maxHp * .5);
+    if (use) { itemsLeft--; if (it.st) await G.stApply(tg, it.st); else p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * (it.heal || 0))); }
     const pm = pickA(G, p, f), fm = G.pickFoeMove(f, p);
     const pPri = G.MV[pm].pri || 0, fPri = G.MV[fm].pri || 0;
     const ps = p.spd * p.mood * G.stMul(p, 'spd'), fs = f.spd * G.stMul(f, 'spd');
@@ -62,6 +67,7 @@ async function fight(G, A, B, { policy = 'ai', maxRounds = 80, saves = 0 } = {})
     const seq = pFirst ? [[p, f, pm], [f, p, fm]] : [[f, p, fm], [p, f, pm]];
     let ended = false;
     for (const [a, d, mk] of seq) {
+      if (use && a === p && !it.st) continue;
       if (a.hp <= 0 || a.fainted) continue;
       if (a !== G.cur() && a !== G.foe()) continue;
       const before = d.hp;

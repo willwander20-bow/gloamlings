@@ -4,20 +4,21 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const SRC = path.join(__dirname, '..', 'src'), man = JSON.parse(fs.readFileSync(path.join(SRC, 'manifest.json'), 'utf8'));
-const want = ['util', 'schools', 'rules', 'spawn', 'creature', 'evolution', 'status', 'stakes', 'traits', 'battle', 'food', 'elders', 'trips', 'road'].map(f => `js/${f}.js`).concat('js/screens/pack.js');
+const want = ['util', 'schools', 'rules', 'spawn', 'creature', 'evolution', 'status', 'stakes', 'traits', 'battle', 'food', 'shops', 'elders', 'trips', 'road'].map(f => `js/${f}.js`).concat('js/screens/pack.js');
 const noop = () => {}, ctx = vm.createContext({ console, setTimeout: f => f(), clearTimeout: noop, window: { addEventListener: noop }, document: { querySelector: () => null, querySelectorAll: () => [], addEventListener: noop, createElement: () => ({ classList: { add: noop } }) }, SFX: new Proxy({}, { get: () => noop }), draw: () => '', TOASTS: [] });
 const G = vm.runInContext(`var S={};const save=()=>{},toast=m=>TOASTS.push(m),dayPhase=()=>'day',isNight=()=>false;
 ${man.script.filter(f => f.startsWith('data/') || want.includes(f)).map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n')}
 checkMedals=()=>{};paintHud=()=>{};say=async()=>{};floatDmg=()=>{};
 ;({REGIONS,REGION,SP,MV,ITEMS,FOOD,CHARMS,TRAITS,ELDER,ELDER_SAY,TRIP,TRIP_TALE,LATE,ROAD,BOONS,MAX_LV,SC_ORDER,lateOpen,traitMul,traitHit,traitRound,grownAt,elderWild,elderSpec,elderWon,
- tripBlock,tripSend,tripEnd,tripBack,tripXp,tripsOut,canEvolve,roadNew,roadFoes,roadTake,roadOffer,roadStep,roadPay,roadSync,roadTraits,roadLeftOpen,roadGuard,newCreature,packThing,foeXp,setS:x=>{S=x}})`, ctx);
+ localItem,tripBlock,tripSend,tripEnd,tripBack,tripXp,tripsOut,canEvolve,roadNew,roadFoes,roadTake,roadOffer,roadStep,roadPay,roadSync,roadTraits,roadLeftOpen,roadGuard,newCreature,packThing,foeXp,setS:x=>{S=x}})`, ctx);
 const fails = [], ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails.push(m); };
 const regs = G.REGIONS.filter(r => r.sc), item = k => !!(G.ITEMS[k] || G.CHARMS[k] || G.FOOD[k]);
 const state = (n, lvs = [80, 80, 80, 80]) => { G.setS({ owned: {}, seen: {} }); const crea = lvs.map(lv => Object.assign(G.newCreature('sprig', lv), { hpf: 1, energy: 80, belly: 80 })); const s = { cleared: Object.fromEntries(regs.slice(0, n).map(r => [r.id, 1])), crea, party: crea.slice(0, 3).map(c => c.id), active: crea[0].id, inv: {}, glints: 100, seen: {}, owned: {}, stats: { wins: 0 }, streak: { n: 1 } }; G.setS(s); return s; };
 (async () => {
   // data
   ok(regs.every(r => (G.TRIP_TALE[r.id] || []).length >= 3 && G.TRIP_TALE[r.id].every(t => t.includes('{n}'))), 'every region has three expedition stories or more, naming the creature');
-  ok([...Object.keys(G.ELDER.loot), ...Object.keys(G.TRIP.loot), ...Object.values(G.ROAD.gifts).flatMap(Object.keys)].every(item), 'every reward is a real item');
+  ok([...Object.keys(G.ELDER.loot), ...Object.keys(G.TRIP.loot).filter(k => k !== 'local'), ...Object.values(G.ROAD.gifts).flatMap(Object.keys)].every(item), 'every reward is a real item');
+  ok(regs.every(r => item(G.localItem(r.id))), 'every region has a battle item for an expedition to find');
   ok(Object.values(G.TRAITS).every(t => t.n && t.d && (t.go || t.slow)), 'every trait says what it does');
   state(5); ok(!G.lateOpen(), 'five Wardens: closed'); state(6); ok(G.lateOpen(), 'six Wardens: open');
   // traits

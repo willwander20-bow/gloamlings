@@ -20,6 +20,7 @@ jobs:
       - run: node tools/fight-check.js
       - run: node tools/dish-check.js
       - run: node tools/pack-check.js
+      - run: node tools/shop-check.js
       - run: node tools/story-check.js
       - run: node tools/evo-check.js
       - run: node tools/late-check.js

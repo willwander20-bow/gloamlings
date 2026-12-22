@@ -444,6 +444,20 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .roadp{background:rgba(5,9,20,.55);border-radius:14px;padding:8px 14px;justify-self:center}
 .roadt{display:flex;justify-content:center;gap:10px}.roadt>div{width:92px;text-align:center;font-size:13px}.roadt svg{width:72px;height:72px;overflow:visible}.roadt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.roadt .out{opacity:.5}
 .roadt i{display:block;height:6px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:3px}.roadt i b{height:100%;background:var(--good)}.roadt i.mid b{background:#f0b43a}.roadt i.low b{background:#f08572}
+/* region shops */
+.shstrip{position:relative;display:flex;gap:8px;overflow-x:auto;margin:0 -16px 10px;padding:4px 16px;scrollbar-width:none}.shstrip::-webkit-scrollbar{display:none}
+.shstrip button{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 13px 0 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:700;font-size:14px}
+.shstrip button[aria-current]{background:var(--accent-soft);border-color:var(--accent)}
+.shlock{flex:none;align-self:center;font-size:13px;color:var(--muted);padding:0 6px}
+.shtop{overflow:hidden}.shband{position:relative;height:112px;overflow:hidden}
+.shkeep{display:flex;align-items:flex-end;gap:12px;padding:0 14px;margin-top:-44px;position:relative}.shkeep h2{font-size:22px;line-height:1.1}.shkeep .grow{padding-top:50px}
+.shface{width:80px;height:96px;flex:none;border-radius:16px;overflow:hidden;border:3px solid var(--panel);background:var(--panel2)}.shface svg{display:block;width:100%;height:100%}
+.shsay{margin:8px 14px 14px;font-size:14.5px}
+.shtabs{display:flex;gap:4px;margin:12px 0 0;padding:4px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);position:sticky;top:calc(58px + env(safe-area-inset-top,0px));z-index:5}
+.shtabs button{flex:1;min-height:44px;border:0;border-radius:10px;background:none;font-weight:700;color:var(--muted)}.shtabs button[aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.shnew{font-size:12.5px;color:var(--muted);text-align:center;margin:8px 0 6px}.shp{font-size:13px;margin:8px 4px}
+.shn{font-size:12.5px;font-weight:700;margin-top:2px}.shi.sold .ic,.shi.sold .nm{opacity:.5}.shi .btn{min-width:68px}.shi.sold .shn{color:var(--muted)}
+.shfrom{font-weight:700;color:var(--ink)}.shfrom::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:5px}
 </style></head><body>
 
 <div id="app">
@@ -2330,7 +2344,21 @@ const ITEMS={
  tonic:{n:'Hearth Tonic',heal:.6,out:true,price:60,wins:1,d:'Restores 60% of max HP. Warm, thick, faintly smug.'},
  drop:{n:'Clearwater Drop',cure:true,price:18,d:'In battle: clears bleeding, sleep, binds, seals and every other affliction. Food and rest still fix hunger and moods.'},
  wick:{n:'Ember Wick',revive:.4,out:true,price:60,d:'Brings a fainted creature back at 40% HP. In battle, only on one waiting on the bench.'},
- draught:{n:'Lantern Draught',heal:1,cure:true,revive:1,out:true,price:90,r:'candlecoast',d:'Full HP, every affliction cleared. Bottled late sunlight.'}
+ draught:{n:'Lantern Draught',heal:1,cure:true,revive:1,out:true,price:90,r:'candlecoast',d:'Full HP, every affliction cleared. Bottled late sunlight.'},
+ /* one battle item per region (local), sold only in its shop: st puts one of the region's school statuses on the creature
+    that is out, or with foe, on the one it faces. One a fight, and it does not cost the turn: at the cost of a turn every
+    one of them lowered the win rate against bosses (tools/sim/items.js). It still counts toward ITEM_CAP. */
+ bulb:{n:'Riverroot Bulb',st:'wi_root',local:true,r:'reed',price:20,d:'Heals a little each turn for 4 turns. No swapping or fleeing while it holds. Plant it under somebody.'},
+ button:{n:'Ancestor\u2019s Button',st:'an_ward',local:true,r:'cinder',price:24,d:'Defence up for 3 turns. Off a very old coat. The coat is still watching.'},
+ fog:{n:'Bottled Marsh Chill',st:'ho_chill',foe:true,local:true,r:'gloam',price:28,d:'Chills the foe: slower, and hits softer. Uncork it facing away from you.'},
+ jar:{n:'Storm in a Jar',st:'ch_scramble',foe:true,local:true,r:'ridge',price:32,d:'The foe misses more and sometimes muddles its orders, for 2 turns. The jar is doing most of the work.'},
+ brace:{n:'Regulation Brace',st:'or_bulwark',local:true,r:'tallyholm',price:36,d:'Defence well up for 3 turns. Posture, enforced.'},
+ stencil:{n:'Rune Stencil',st:'ru_inscribed',local:true,r:'inkfells',price:40,d:'Attack and aim up for 3 turns. Stay inside the lines.'},
+ lens:{n:'Dream Lens',st:'dr_lucid',local:true,r:'lullmere',price:44,d:'Speed and aim up for 3 turns. Everything is slower on the other side. You are not.'},
+ thimble:{n:'Red Thimble',st:'bl_rush',local:true,r:'heartmoor',price:48,d:'Attack far up for 3 turns, paid for in HP. It only asks for a little.'},
+ pocket:{n:'Pocket of Nothing',st:'expose',foe:true,local:true,r:'nullreach',price:52,d:'Strips the foe of everything it has raised, and stops it raising more for 2 turns.'},
+ noon:{n:'Noon in a Tin',st:'li_radiant',local:true,r:'candlecoast',price:56,d:'Attack and aim up for 3 turns. Open away from the eyes.'},
+ shade:{n:'Loose Shadow',st:'sh_shroud',local:true,r:'veilwood',price:60,d:'Faster, and some hits miss, for 2 or 3 turns. The owner has not noticed yet.'}
 };
 const itemPriceAt=(k,lv)=>{const it=ITEMS[k];return it.wins?Math.max(it.price,Math.round(winPay(lv)*it.wins)):it.price};
 const ITEM_CAP=3;     // items per fight, wild and boss alike
@@ -2359,10 +2387,11 @@ const TRAITS={
 const ELDER={from:7,chance:.1,pity:13,edge:1.15,lv:1,xp:5,gl:3,loot:{gilded:7,draught:18,tonic:45,wick:30}};
 const ELDER_SAY=['It looks you over, the way a door looks at weather.','It was old when I was young, and I was never young.','I would take my hat off, but I am using both hands to hold on to it.','Mind your manners. It has outlived better ones.'];
 /* ---- expeditions ---- len: hours away, and how many ordinary wins' XP that is worth. home: bonus in its school's own region.
-   above: it learns from foes at most this many levels over its own. food: how many local foods it brings back. find: chance of a supply. */
+   above: it learns from foes at most this many levels over its own. food: how many local foods it brings back. find: chance of a supply
+   (local: that region's own battle item). */
 const TRIP={max:3,home:1.25,above:10,energy:30,cost:{belly:25,energy:25},gl:.3,
  len:{short:{n:'A short walk',h:2,wins:3,food:1,find:.12},day:{n:'A day out',h:6,wins:8,food:2,find:.3},far:{n:'A long way',h:12,wins:14,food:4,find:.55}},
- loot:{salve:40,charm:30,tonic:22,wick:8}};
+ loot:{local:45,salve:30,charm:20,tonic:22,wick:8}};
 /* What happened out there, one line per trip. {n} is its name. */
 const TRIP_TALE={
  reed:['{n} followed a heron all day. The heron never noticed. {n} considers this a win.','{n} fell in twice and got out three times. Nobody can explain the third.','{n} sat very still in the reeds until something sat on it.'],
@@ -2405,6 +2434,34 @@ const BOONS={
  coin:{n:'Coin in the Road',ic:'dice',w:5,one:1,coin:[.35,.2],d:'Heads, the pot grows by a third. Tails, everyone standing loses a fifth of their HP. It is a fair coin. I checked.'}
 };
 const ROAD_SAY=['It is only here after dark. It is always after dark somewhere.','I will wait at this end. Somebody has to hold the lamp.','People say it goes all the way round. People also come back early.','You can turn back whenever you like. That is the whole trick of it.'];
+/* ============ region shops ============
+   One shop per region, open once the region is. Three shelves: Market (what the region grows, its own battle item, staples
+   and charms), Pharmacy, and Specials (goods shipped from other regions).
+   Stock is counted per shop and per day and comes back at local midnight. What is in, and how many, is drawn from the date
+   and the shop, so it is the same however often the game is reopened. The rules run in js/shops.js.
+   n: the sign · by: who keeps it · say: what they say, one a day · face: a portrait (js/portrait.js); Reedbank's keeper is the old Shop's heron. */
+const SHOPS={
+ reed:{n:'The Rush Stall',by:'A heron',face:null,say:['It sighs, and turns the bread to face you.','It looks at your glints. It looks at you. It sighs.','It has been standing on one leg since you got here.']},
+ cinder:{n:'The Warm Shelf',by:'Grandmother Oska',face:{seed:'oska-kiln',parts:{age:'old',hair:'bun',hairCol:'#d6d2ca',beard:'none',cloth:'wrap',mood:'wry',head:'none',mark1:'none',mark2:'none'}},say:['Everything here is older than you. Mind the shelf.','Sit. Eat. Then buy something.','My mother sold that same pot. It came back.']},
+ gloam:{n:'The Late Lantern',by:'Tobit Mire',face:{seed:'tobit-mire',parts:{age:'prime',hair:'wavy',beard:'stubble',cloth:'cloak',head:'hood',mood:'weary',mark1:'none',mark2:'none'}},say:['Open after dark. It is always a bit after dark.','Mind the step. There is no step. Mind it anyway.','The frog had the last one. I do not argue with the frog.']},
+ ridge:{n:'Whatever Is Left',by:'Fizz Corrigan',face:{seed:'fizz-corrigan',parts:{age:'young',hair:'crest',hairCol:'rust',beard:'none',cloth:'vest',mood:'smirk',mark1:'paint',mark2:'earring',head:'none'}},say:['The wind restocked. Do not ask me with what.','Half off! Half of what is off, I could not tell you.','It was all in order this morning. Then there was a morning.']},
+ tallyholm:{n:'Counter Number One',by:'Amberly Tock',face:{seed:'amberly-tock',parts:{age:'prime',hair:'bob',beard:'none',cloth:'coat',mood:'stern',mark1:'specs',mark2:'none',head:'none'}},say:['Take a ticket. There is nobody else. Take a ticket.','That is four left. It was five. I have written it down.','We close at midnight exactly. I will be counting.']},
+ inkfells:{n:'Footnotes',by:'Lisbet Vellum',face:{seed:'lisbet-vellum',parts:{age:'prime',hair:'braid',hairCol:'ink',beard:'none',cloth:'robe',mood:'calm',mark1:'rune',mark2:'none',head:'none'}},say:['Read the label. Then read what the label is about.','See also: the shelf behind you.','That one is out of print. Out of stock. Same thing.']},
+ lullmere:{n:'The Nodding Shelf',by:'Dorrie Plume',face:{seed:'dorrie-plume',parts:{age:'young',hair:'curly',beard:'none',cloth:'wrap',mood:'weary',mark1:'freckles',mark2:'none',head:'none'}},say:['You have bought this before. Or you will.','Is it Tuesday? It was Tuesday when I dozed off.','Take your time. I am taking mine.']},
+ heartmoor:{n:'The Red Counter',by:'Marrick Sorrel',face:{seed:'marrick-sorrel',parts:{age:'prime',hair:'swept',hairCol:'#1b1512',beard:'goatee',cloth:'mantle',mood:'calm',mark1:'none',mark2:'none',head:'none'}},say:['Exact change, please. It knows.','No, that is beetroot. That one is also beetroot.','Fresh today. You can still hear it.']},
+ nullreach:{n:'A Shop, Probably',by:'Nobody in particular',face:{seed:'nobody-shop',parts:{skin:'ash',age:'prime',hair:'buzz',beard:'none',cloth:'robe',mood:'calm',head:'hood',mark1:'none',mark2:'none'}},say:['The sign is blank. The prices are not.','You are the first today. There have been no days.','Nothing is on sale. It is very popular.']},
+ candlecoast:{n:'The Long Noon',by:'Halvard Bright',face:{seed:'halvard-bright',parts:{age:'old',hair:'sidepart',beard:'full',cloth:'vest',mood:'smirk',mark1:'none',mark2:'none',head:'band'}},say:['We close at sunset. Come back in a month.','Hold it up to the light. Everyone does.','Shade is extra.']},
+ veilwood:{n:'Behind You',by:'Somebody called Hush',face:{seed:'hush-behind',parts:{age:'young',hair:'long',hairCol:'#1b1512',beard:'none',cloth:'cloak',head:'hood',mood:'smirk',mark1:'none',mark2:'none'}},say:['I saw you looking at the truffles.','You did not get this from me. You got it from me yesterday.','The shop was over there a moment ago.']}
+};
+/* STOCK: how many of each a shop has in a day, [least, most]. Anything in `always` never runs out, in any shop, so a player who
+   is stuck can always heal, eat and coax. miss: chance that one of the region's delicacy, dish or battle item is not in today.
+   ship: what a special costs on top of its home price. ahead: how many specials may come from the next region, before it opens
+   (more while only one region is open, when there is nowhere else for them to come from). */
+const STOCK={always:['berry','charm','dab','salve'],
+ kind:{staple:[3,5],hearty:[4,7],treat:[2,4],dish:[2,3],local:[1,2]},
+ pharmacy:{tonic:[3,5],drop:[2,4],wick:[2,3],draught:[1,2]},
+ miss:.5,specials:4,special:[1,2],ship:.25,ahead:{one:2,more:1}};
+const CHARM_PRICE=25,BED_PRICE=160;
 /* ============ state ============ */
 const KEY='gloamlings.v1';  // storage key stays put; the save's own version is S.v
 const BAK=KEY+'.pre2';  // raw copy of the save as it was before the first migration to a newer version
@@ -2734,9 +2791,11 @@ function itemHeld(){return Object.keys(ITEMS).filter(k=>(S.inv[k]||0)>0)}
 /* can item k do anything for battle fighter b right now? (b.fainted: only revives; benched only for revives) */
 function itemFitsB(k,b,active){const it=ITEMS[k];
   if(b.fainted)return !!it.revive&&!active;
+  if(it.st)return !!active&&!B.trick&&stWould(it.foe?foe():b,it.st)==='ok';
   return !!((healsHp(it)&&b.hp<b.maxHp)||(it.cure&&stBad(b).length))}
 async function useItemB(k,i){const it=ITEMS[k],b=B.party[i];S.inv[k]--;B.items=(B.items||0)+1;SFX.buff();
-  await say(`You use a ${it.n} on ${b.name}.`,700);
+  await say(`You use a ${it.n} on ${(it.foe?foe():b).name}.`,700);
+  if(it.st){await stApply(it.foe?foe():b,it.st);return}
   if(b.fainted){b.fainted=false;b.hp=Math.max(1,Math.round(b.maxHp*it.revive));await say(`${b.name} is back on its feet.`,800);return}
   if(healsHp(it)&&b.hp<b.maxHp){const h=Math.min(b.maxHp-b.hp,Math.max(1,Math.round(b.maxHp*itemShare(it,b.maxHp))));b.hp+=h;if(b===cur()){floatDmg('me','+'+h);paintHud()}await say(`${b.name} recovers ${h} HP.`,650)}
   if(it.cure&&stBad(b).length){b.sts=b.sts.filter(s=>!stBad(b).includes(s));if(b===cur())paintHud();await say(`${b.name} shakes everything off.`,650)}}
@@ -2750,7 +2809,7 @@ function useItemOut(k,c){const it=ITEMS[k];if(!(S.inv[k]>0)||!itemFitsOut(k,c))r
 /* item picker sheet for one creature outside battle */
 function healSheet(c,after){const ks=itemHeld().filter(k=>ITEMS[k].out);
   const el=openSheet(`<h3>Heal ${esc(c.name)}</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">${Math.round(hpNow(c)*100)}% HP${c.worn?' · Worn out':''}. Rest heals for free, just slower.</p>
-   ${ks.length?`<div class="list">${ks.map(k=>{const it=ITEMS[k],ok=itemFitsOut(k,c);return `<button class="item" data-it="${k}" ${ok?'':'disabled'}><span class="ic">${it.i}</span><span class="grow"><div class="nm">${it.n}</div><div class="ds">${it.d}</div></span><span class="ct">×${S.inv[k]}</span></button>`}).join('')}</div>`:'<p class="muted">No healing supplies. The Shop sells them, under Supplies.</p>'}`,after);
+   ${ks.length?`<div class="list">${ks.map(k=>{const it=ITEMS[k],ok=itemFitsOut(k,c);return `<button class="item" data-it="${k}" ${ok?'':'disabled'}><span class="ic">${it.i}</span><span class="grow"><div class="nm">${it.n}</div><div class="ds">${it.d}</div></span><span class="ct">×${S.inv[k]}</span></button>`}).join('')}</div>`:'<p class="muted">No healing supplies. Every region\'s shop has a pharmacy.</p>'}`,after);
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}const b=e.target.closest('[data-it]');if(!b||b.disabled)return;
     catchUp();const r=useItemOut(b.dataset.it,c);if(r){SFX.buff();toast(r);save()}el.close()})}
 /* ---- Gilded Charm: the boss reward ---- */
@@ -2796,6 +2855,41 @@ function silasCheck(){if(S.silasDone||B||!S.onboard)return;if(S.crea.length<SILA
   S.silasNote='You have a proper team now. Rotate them: rest the hurt ones, send the fresh ones. My patching costs money these days.';
   const el=openSheet(`<div class="center"><div style="width:70px;margin:0 auto">${draw('silas','ok')}</div><h3 style="margin-top:6px">Silas hands over the kit</h3><p class="muted">"${S.crea.length>=SILAS_HEAL.until?'Four of them. That is a team, not a pet.':'You beat Old Mudge. You can look after yourself now.'} You can protect yourself now, so I will have to start charging you. Here: ${Object.entries(g).map(([k,n])=>n+' '+ITEMS[k].n+(n>1?'s':'')).join(' and ')}, on the house. After that, I still patch the party up ${SILAS_HEAL.paid.perDay} times a day, but it costs, and each one costs more than the last. Dragging you out of a lost fight costs half your glints. So rotate: rest the hurt ones in the Den and send in the fresh ones."</p><button class="btn pri" data-close>Got it</button></div>`);
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()});save()}
+/* ============ region shops: today's stock and prices ============ */
+/* Data: SHOPS and STOCK (data/shops.js). Only what was bought is saved: S.shop={day,sold:{'reed.tonic':2}}. */
+const shopDay=()=>todayKey();
+const shopIds=()=>foodRegionOrder().filter(regionOpenById);
+const shopSold=()=>{if(!S.shop||S.shop.day!==shopDay())S.shop={day:shopDay(),sold:{}};return S.shop.sold};
+const goods=k=>FOOD[k]||ITEMS[k]||CHARMS[k];
+const goodsPrice=k=>k==='charm'?CHARM_PRICE:ITEMS[k]?itemPrice(k):FOOD[k].price;
+const shipPrice=k=>Math.ceil(goodsPrice(k)*(1+STOCK.ship));
+/* a region's own battle item, and everything that can only be had from that region */
+const localItem=id=>Object.keys(ITEMS).find(k=>ITEMS[k].local&&ITEMS[k].r===id);
+const localGoods=id=>[...marketOf(id),localItem(id),...Object.keys(ITEMS).filter(k=>ITEMS[k].r===id&&!ITEMS[k].local)].filter(Boolean);
+/* a number for this shop, item and day in [a,b] */
+const shopRoll=(id,k,[a,b])=>a+Math.floor(ptRng(`${shopDay()} ${id} ${k}`)()*(b-a+1));
+/* today's three shelves: rows of {k, left (null = never runs out), price, from}, plus `out`, what the region has none of today */
+function shopStock(id){const sold=shopSold(),r=ptRng(`${shopDay()} ${id}`);
+  const row=(k,range,x)=>({k,left:STOCK.always.includes(k)?null:Math.max(0,shopRoll(id,k,range)-(sold[id+'.'+k]||0)),price:goodsPrice(k),...x});
+  const own=[...marketOf(id),localItem(id)].filter(Boolean),may=own.filter(k=>!FOOD[k]||FOOD[k].k!=='hearty');
+  const out=r()<STOCK.miss?[may[Math.floor(r()*may.length)]]:[];
+  const market=own.filter(k=>!out.includes(k)).map(k=>row(k,STOCK.kind[FOOD[k]?FOOD[k].k:'local']));
+  const staples=[...Object.keys(FOOD).filter(k=>!FOOD[k].r),'charm'].map(k=>row(k,STOCK.kind.staple));
+  const pharmacy=Object.keys(ITEMS).filter(k=>!ITEMS[k].local&&(!ITEMS[k].r||ITEMS[k].r===id)).map(k=>row(k,STOCK.pharmacy[k]));
+  return {market,staples,pharmacy,out,special:shopSpecials(id).map(({k,from})=>row(k,STOCK.special,{price:shipPrice(k),from}))}}
+/* goods from the other regions, in an order that is fixed for the day; a few may come from the next region, still closed */
+function shopSpecials(id){const open=shopIds(),all=foodRegionOrder(),next=all.find(x=>!open.includes(x));
+  let ahead=open.length>1?STOCK.ahead.more:STOCK.ahead.one;
+  return all.filter(x=>x!==id&&(open.includes(x)||x===next)).flatMap(from=>localGoods(from).filter(k=>from!==next||FOOD[k]).map(k=>({k,from,o:ptRng(`${shopDay()} ${id} > ${k}`)()})))
+    .sort((a,b)=>a.o-b.o).filter(x=>x.from!==next||ahead-->0).slice(0,STOCK.specials)}
+/* buys one; returns true if it went through */
+function shopBuy(id,k,special){
+  if(k==='bed'){if(S.bed||S.glints<BED_PRICE)return false;S.glints-=BED_PRICE;S.bed=true;return true}
+  const st=shopStock(id),x=(special?st.special:[...st.market,...st.staples,...st.pharmacy]).find(y=>y.k===k);
+  if(!x||x.left===0||S.glints<x.price)return false;
+  S.glints-=x.price;S.inv[k]=(S.inv[k]||0)+1;if(x.left!==null){const s=shopSold();s[id+'.'+k]=(s[id+'.'+k]||0)+1}return true}
+/* the heron, drawn to the same 200x240 board as the portraits */
+const heronFace=()=>`<svg viewBox="0 0 200 240" aria-hidden="true"><rect width="200" height="240" fill="#2f6b58"/><path d="M14 240C20 176 60 150 104 152C150 154 180 186 186 240Z" fill="#7f97ab"/><path d="M60 240C62 204 82 180 112 176L128 240Z" fill="#a9bccb"/><path d="M84 178C70 146 118 132 104 98C98 82 104 58 124 56C146 56 152 76 142 92C132 112 142 130 134 150C130 166 122 178 118 186Z" fill="#dfe7ec"/><path d="M108 78C88 66 62 62 34 70C60 72 84 84 102 94Z" fill="#26323e"/><path d="M106 72C112 50 138 46 148 66C136 62 122 66 112 82Z" fill="#26323e"/><path d="M142 74L196 92L140 92Z" fill="#e0a53a"/><path d="M142 84L196 92L140 92Z" fill="#b97f22"/><circle cx="130" cy="77" r="6.500" fill="#ffd25e"/><circle cx="131.500" cy="78" r="3" fill="#16202a"/><path d="M121 72L139 73" stroke="#26323e" stroke-width="4" stroke-linecap="round"/></svg>`;
 /* ============ Silas lines ============ */
 const SIL={
  hungry:["It's hungry. It has not said so, but it's looking at your pockets.","Belly's low. I'd say something clever, but food first.","Feed it. Moral support only goes so far on an empty stomach."],
@@ -2834,7 +2928,7 @@ const ICON={
  sndoff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>',
  mus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>'
 };
-const TABS=[['home','Home'],['den','Den'],['trials','Trials'],['shop','Shop'],['guide','Guide']];
+const TABS=[['home','Home'],['den','Den'],['trials','Trials'],['shop','Shops'],['guide','Guide']];
 let view='home';
 function refreshHeader(){$('#glints').textContent=S.glints;$('#packBtn').innerHTML=ICON.pack+'Pack';$('#setBtn').innerHTML=GEAR}
 /* a dot on Den when something there is waiting for you: an egg to hatch, or a creature ready to evolve */
@@ -3301,7 +3395,7 @@ const onHome=c=>view==='home'&&c===act()&&!!$('#pet');
 function feedSheet(c=act(),after){if(c.sleeping){toast(c.name+' is asleep. Wake it first.');return}
   catchUp();
   const items=Object.keys(FOOD).filter(k=>(S.inv[k]||0)>0);
-  const el=openSheet(`<h3>Feed ${esc(c.name)}</h3>${items.length?`<div class="list">${foodGroupHtml(items,k=>{const f=FOOD[k];return `<button class="item" data-food="${k}"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${f.n} ${tasteChip(knownTaste(c.sp,k))}</div>${f.dish?dishNote(c,k):`<div class="ds">${f.d}</div>`}</span><span class="ct">×${S.inv[k]}</span></button>`})}</div>`:`<p class="muted">The pantry is empty. The Shop sells food. Sorry.</p>`}`);
+  const el=openSheet(`<h3>Feed ${esc(c.name)}</h3>${items.length?`<div class="list">${foodGroupHtml(items,k=>{const f=FOOD[k];return `<button class="item" data-food="${k}"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${f.n} ${tasteChip(knownTaste(c.sp,k))}</div>${f.dish?dishNote(c,k):`<div class="ds">${f.d}</div>`}</span><span class="ct">×${S.inv[k]}</span></button>`})}</div>`:`<p class="muted">The pantry is empty. Any shop sells food. Sorry.</p>`}`);
   el.addEventListener('click',e=>{const b=e.target.closest('[data-food]');if(b){feed(b.dataset.food,c);el.close();after&&after()}if(e.target.closest('[data-close]'))el.close()})}
 /* feedOne (one creature, one food, its taste reaction) lives in js/food.js */
 function feed(k,c=act()){if(isDish(k))catchUp();if(c.belly>=96){if(onHome(c))setSilas(c.name+' is full. Forcing food on it is how rumours start.');toast('Not hungry right now.');return}
@@ -3320,7 +3414,7 @@ function careParty(){const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(
    <button class="btn pri" style="width:100%" data-petall ${awake.length?'':'disabled'}>${ICON.play}Pet everyone awake (${awake.length})</button>
    <button class="btn" style="width:100%;margin-top:8px" data-restall ${restable.length?'':'disabled'}>${ICON.rest}Rest the party (${restable.length} hurt or tired)</button>
    <h3 style="font-size:16px;margin:14px 0 8px">Feed everyone</h3>
-   ${!hungry.length?`<p class="muted">Nobody awake is hungry.</p>`:items.length?`<p class="muted" style="margin:0 0 8px;font-size:13px">One each for the ${hungry.length} hungry, hungriest first.</p><div class="list">${foodGroupHtml(items,k=>{const f=FOOD[k],n=Math.min(S.inv[k],hungry.length),bad=hungry.filter(c=>['dislike','poison'].includes(knownTaste(c.sp,k))).length,dry=f.dish?hungry.slice().sort((a,b)=>a.belly-b.belly).slice(0,n).filter(c=>dishBlock(c,k)).length:0;return `<button class="item" data-feedall="${k}"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${f.n}</div><div class="ds">Feeds ${n} of ${hungry.length}${bad?` · <span class="taste-warn">${bad} won’t like it</span>`:''}${f.dish?` · ${dishRule(k)}`:''}${dry?` <span class="taste-warn">No help to ${dry} right now.</span>`:''}</div></span><span class="ct">×${S.inv[k]}</span></button>`})}</div>`:`<p class="muted">The pantry is empty. The Shop sells food.</p>`}`);
+   ${!hungry.length?`<p class="muted">Nobody awake is hungry.</p>`:items.length?`<p class="muted" style="margin:0 0 8px;font-size:13px">One each for the ${hungry.length} hungry, hungriest first.</p><div class="list">${foodGroupHtml(items,k=>{const f=FOOD[k],n=Math.min(S.inv[k],hungry.length),bad=hungry.filter(c=>['dislike','poison'].includes(knownTaste(c.sp,k))).length,dry=f.dish?hungry.slice().sort((a,b)=>a.belly-b.belly).slice(0,n).filter(c=>dishBlock(c,k)).length:0;return `<button class="item" data-feedall="${k}"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${f.n}</div><div class="ds">Feeds ${n} of ${hungry.length}${bad?` · <span class="taste-warn">${bad} won’t like it</span>`:''}${f.dish?` · ${dishRule(k)}`:''}${dry?` <span class="taste-warn">No help to ${dry} right now.</span>`:''}</div></span><span class="ct">×${S.inv[k]}</span></button>`})}</div>`:`<p class="muted">The pantry is empty. Any shop sells food.</p>`}`);
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}
     const hb=e.target.closest('[data-heal]');if(hb){const c=byId(hb.dataset.heal);el.close();if(c)healSheet(c,()=>{paintHome();careParty()});return}
     if(e.target.closest('[data-restall]')){restable.forEach(c=>{c.sleeping=true;delete c.wokeAt});SFX.pet();toast(restable.length===1?restable[0].name+' curls up.':`All ${restable.length} curl up.`);save();el.close();petKey='';paintHome(true);return}
@@ -3432,20 +3526,33 @@ function movePicker(c,onClose){ensureMoves(c);const fresh=new Set(c.newMv||[]);d
     else{if(c.moves.length>=4){$('#mpn',el).textContent='Four already. Unequip one first.';return}c.moves.push(k)}
     SFX.tap();save();paint()});
   paint();return el}
-/* ============ SHOP ============ */
-function renderShop(m){
-  const row=k=>{const f=FOOD[k];return `<div class="item"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${f.n}</div><div class="ds">${f.d}</div>${f.dish?`<div class="ds"><b>${dishRule(k)}</b> Belly ${DISH.room} or lower.</div>`:''}</span><span class="mono muted">×${S.inv[k]||0}</span><button class="btn sm" data-buy="${k}" ${S.glints<f.price?'disabled':''}><i class="glint"></i>${f.price}</button></div>`};
-  /* staples everywhere, then each open region's market (per region, so a city market can slot in later) */
-  const markets=foodRegionOrder().filter(regionOpenById).map(id=>[foodRegionN(id),marketOf(id)]).filter(x=>x[1].length);
-  const rows=`<div class="fgh">Staples</div>${Object.keys(FOOD).filter(k=>!FOOD[k].r).map(row).join('')}${markets.map(([n,ks])=>`<div class="fgh">${esc(n)} market</div>${ks.map(row).join('')}`).join('')}<div class="fgh">Supplies</div>`;
-  m.innerHTML=`<div class="sectionh"><h2>Shop</h2><span class="muted">The stall keeper is a heron. It sighs a lot.</span></div>
-   <div class="list">${rows}
-   ${Object.keys(ITEMS).filter(k=>!ITEMS[k].r||regionOpenById(ITEMS[k].r)).map(k=>{const it=ITEMS[k];return `<div class="item"><span class="ic">${it.i}</span><span class="grow"><div class="nm">${it.n}</div><div class="ds">${it.d}</div></span><span class="mono muted">×${S.inv[k]||0}</span><button class="btn sm" data-buy="${k}" ${S.glints<itemPrice(k)?'disabled':''}><i class="glint"></i>${itemPrice(k)}</button></div>`}).join('')}
-   <div class="item"><span class="ic">${ico('charm')}</span><span class="grow"><div class="nm">Coax Charm</div><div class="ds">Used in a wild encounter. Works best on tired creatures.</div></span><span class="mono muted">×${S.inv.charm||0}</span><button class="btn sm" data-buy="charm" ${S.glints<25?'disabled':''}><i class="glint"></i>25</button></div>
-   ${S.inv.gilded>0?`<div class="item"><span class="ic">${ico('gilded')}</span><span class="grow"><div class="nm">Gilded Charm</div><div class="ds">${GILDED_D}</div></span><span class="mono muted">×${S.inv.gilded}</span><span class="tag" style="background:var(--muted)">Not for sale</span></div>`:''}
-   <div class="item"><span class="ic">${ico('bed')}</span><span class="grow"><div class="nm">Cosy Bed</div><div class="ds">Rest restores energy half again as fast, and HP faster too. Permanent.</div></span>${S.bed?'<span class="tag" style="background:var(--good)">Owned</span>':`<button class="btn sm" data-buy="bed" ${S.glints<160?'disabled':''}><i class="glint"></i>160</button>`}</div></div>`;
-  m.onclick=e=>{const b=e.target.closest('[data-buy]');if(!b)return;const k=b.dataset.buy;const price=k==='bed'?160:k==='charm'?25:ITEMS[k]?itemPrice(k):FOOD[k].price;if(S.glints<price)return;S.glints-=price;if(k==='bed')S.bed=true;else S.inv[k]=(S.inv[k]||0)+1;SFX.buy();save();renderShop($('#view'));refreshHeader()}}
-
+/* ============ SHOPS: one per region ============ */
+/* A strip of the open regions, then one shop: its keeper and three shelves, one tap apart. Stock and prices: js/shops.js. */
+const SHELVES=[['market','Market'],['pharmacy','Pharmacy'],['special','Specials']];
+let shelf='market';
+const shopAt=()=>{const ids=shopIds();return ids.includes(S.shopAt)?S.shopAt:ids[ids.length-1]};
+/* time until the shelves are filled again: local midnight */
+function restockIn(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n,h=Math.floor(m/36e5);return h?`${h} h`:`${Math.max(1,Math.ceil(m/6e4))} min`}
+function shopRow(x){const t=goods(x.k),f=FOOD[x.k],sold=x.left===0,have=S.inv[x.k]||0;
+  return `<div class="item shi${sold?' sold':''}"><span class="ic">${t.i}</span><span class="grow"><div class="nm">${t.n}</div>${x.from?`<div class="ds"><span class="shfrom" style="--c:${mapCol(REGION[x.from])}">From ${esc(REGION[x.from].n)}</span></div>`:''}<div class="ds">${t.d}</div>${f&&f.dish?`<div class="ds"><b>${dishRule(x.k)}</b> Belly ${DISH.room} or lower.</div>`:''}
+   <div class="shn">${x.left===null?'Always in':sold?'Gone until tomorrow':`${x.left} left today`}${have?` · you have ${have}`:''}</div></span><button class="btn sm" data-buy="${x.k}" ${sold||S.glints<x.price?'disabled':''} aria-label="Buy ${t.n} for ${x.price} glints">${sold?'Sold out':`<i class="glint"></i>${x.price}`}</button></div>`}
+function shelfHtml(id,st){const list=ks=>`<div class="list">${ks.map(shopRow).join('')}</div>`;
+  if(shelf==='pharmacy')return list(st.pharmacy);
+  if(shelf==='special')return `<p class="muted shp">Sent over from other regions. Prices include a quarter extra for shipping.</p>${st.special.length?list(st.special):''}`;
+  return `<div class="fgh">From ${esc(REGION[id].n)}</div>${list(st.market)}${st.out.length?`<p class="muted shp">Not in today: ${st.out.map(k=>goods(k).n).join(', ')}.</p>`:''}<div class="fgh">Everyday</div>${list(st.staples)}
+   ${id===foodRegionOrder()[0]?`<div class="list" style="margin-top:8px"><div class="item"><span class="ic">${ico('bed')}</span><span class="grow"><div class="nm">Cosy Bed</div><div class="ds">Rest restores energy half again as fast, and HP faster too. Permanent.</div></span>${S.bed?'<span class="tag" style="background:var(--good)">Owned</span>':`<button class="btn sm" data-buy="bed" ${S.glints<BED_PRICE?'disabled':''}><i class="glint"></i>${BED_PRICE}</button>`}</div></div>`:''}`}
+function renderShop(m){const ids=shopIds(),id=shopAt(),sh=SHOPS[id],st=shopStock(id),next=foodRegionOrder().find(x=>!ids.includes(x)),x0=($('.shstrip',m)||{}).scrollLeft;
+  m.innerHTML=`<div class="shstrip" role="group" aria-label="Choose a region's shop">${ids.map(i=>`<button data-shopat="${i}" ${i===id?'aria-current="true"':''}><span class="mnum" style="background:${mapCol(REGION[i])}">${REGION[i].ord}</span>${esc(REGION[i].n)}</button>`).join('')}${next?`<span class="shlock">${esc(REGION[next].n)}: not open yet</span>`:''}</div>
+   <div class="card shtop"><div class="shband">${scenery(id,{band:1})}</div><div class="shkeep"><div class="shface">${sh.face?portrait({school:REGION[id].sc,...sh.face}):heronFace()}</div><div class="grow"><h2>${esc(sh.n)}</h2><div class="muted">${esc(sh.by)}</div></div></div>
+   <p class="shsay">${esc(sh.say[dayNum(shopDay())%sh.say.length])}</p></div>
+   <div class="shtabs" role="tablist">${SHELVES.map(([k,n])=>`<button role="tab" data-shelf="${k}" aria-selected="${k===shelf}">${n}</button>`).join('')}</div>
+   <div class="shnew">New stock at midnight, in ${restockIn()}</div>
+   ${shelfHtml(id,st)}`;
+  const strip=$('.shstrip',m),cur=$('[aria-current]',strip);if(x0!=null)strip.scrollLeft=x0;if(cur){const a=cur.offsetLeft,b=a+cur.offsetWidth;if(a<strip.scrollLeft||b>strip.scrollLeft+strip.clientWidth)strip.scrollLeft=a-16}
+  m.onclick=e=>{m.classList.remove('viewin');/* the entrance fade is for arriving, not for every tap */const q=a=>e.target.closest('['+a+']');let b;
+    if(b=q('data-shopat')){S.shopAt=b.dataset.shopat;SFX.tap();save();renderShop(m);return}
+    if(b=q('data-shelf')){shelf=b.dataset.shelf;SFX.tap();renderShop(m);return}
+    if((b=q('data-buy'))&&!b.disabled&&shopBuy(id,b.dataset.buy,shelf==='special')){SFX.buy();save();renderShop(m);refreshHeader()}}}
 /* ============ PACK: everything you own, in one sheet ============ */
 /* Opens over any screen. Pockets fill themselves from ITEMS, FOOD and CHARMS, so a new item needs no change here.
    Tap an item to see what it does and who could use it; giving it goes through the same rules as Feed and Heal. */
@@ -3453,7 +3560,8 @@ const CHARMS={charm:{n:'Coax Charm',d:'Used in a wild encounter. Works best on t
 const packHas=k=>(S.inv[k]||0)>0;
 const packThing=k=>ITEMS[k]||CHARMS[k]||FOOD[k];
 const POCKETS=[
- ['Healing',()=>Object.keys(ITEMS)],
+ ['Healing',()=>Object.keys(ITEMS).filter(k=>!ITEMS[k].st)],
+ ['Battle items',()=>Object.keys(ITEMS).filter(k=>ITEMS[k].st)],
  ['Charms',()=>Object.keys(CHARMS)],
  ['Healing dishes',()=>Object.keys(FOOD).filter(isDish)],
  ['Food',()=>Object.keys(FOOD).filter(k=>!isDish(k))]
@@ -3477,7 +3585,7 @@ function packSheet(){let at=null,said=[];catchUp();const el=openSheet('<div id="
     if(!at){const ps=POCKETS.map(([h,f])=>[h,f().filter(packHas)]).filter(x=>x[1].length);
       box.innerHTML=`<div class="pkh"><h3>Pack</h3></div>${saidHtml()}
        ${ps.length?ps.map(([h,ks])=>`<div class="fgh">${h}</div><div class="pkg">${ks.map(k=>{const t=packThing(k);return `<button class="pkt" data-k="${k}"><span class="pi" aria-hidden="true">${t.i}</span><span class="pc mono">×${S.inv[k]}</span><span class="pn">${t.n}</span></button>`}).join('')}</div>`).join(''):'<p class="muted">Empty. There is a button in the bottom, but it is not one of ours.</p>'}
-       <button class="btn" style="width:100%;margin-top:16px" data-shop>${ICON.shop}Buy more in the Shop</button>`;return}
+       <button class="btn" style="width:100%;margin-top:16px" data-shop>${ICON.shop}Buy more at a shop</button>`;return}
     const k=at,t=packThing(k),usable=!CHARMS[k]&&(FOOD[k]||ITEMS[k].out);
     const row=c=>{const f=packFit(k,c),chip=FOOD[k]&&!isDish(k)?tasteChip(knownTaste(c.sp,k)):'';return `<div class="item"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':moodOf(c).k)}</span><span class="grow"><div class="nm">${esc(c.name)} ${chip}</div><div class="ds">${f.t}</div>${f.warn?`<div class="ds taste-warn">${f.warn}</div>`:''}</span><button class="btn sm${f.ok&&!f.warn?' pri':''}" data-give="${c.id}" ${f.ok?'':'disabled'} aria-label="${packBtn(k)} ${esc(c.name)}">${packBtn(k)}</button></div>`};
     const party=S.party.map(byId).filter(Boolean),den=usable?S.crea.filter(c=>!S.party.includes(c.id)&&!c.trip).filter(c=>{const f=packFit(k,c);return f.ok&&!f.warn}).sort((a,b)=>FOOD[k]?a.belly-b.belly:hpNow(a)-hpNow(b)):[];
@@ -3485,7 +3593,7 @@ function packSheet(){let at=null,said=[];catchUp();const el=openSheet('<div id="
      <div class="pkd"><span class="pi" aria-hidden="true">${t.i}</span><div class="grow"><h3>${t.n} <span class="mono muted">×${S.inv[k]}</span></h3><p>${t.d}</p>${isDish(k)?`<p><b>${dishRule(k)}</b> Belly ${DISH.room} or lower.</p>`:FOOD[k]?`<p><b>Belly +${t.belly}, Joy +${t.joy}.</b></p>`:''}</div></div>
      ${saidHtml()}
      ${usable?`<div class="fgh">Party</div><div class="list">${party.map(row).join('')}</div>${den.length?`<div class="fgh">In the Den</div><div class="list">${den.map(row).join('')}</div>`:''}`
-      :`<p class="muted" style="margin:14px 0 10px">${CHARMS[k]?'You use this from the Coax button in a wild fight.':'You use this from the Item button in a fight.'}</p><button class="btn pri" style="width:100%" data-trials>${ICON.trials}Go to Trials</button>`}`}
+      :`<p class="muted" style="margin:14px 0 10px">${CHARMS[k]?'You use this from the Coax button in a wild fight.':ITEMS[k].st?'You use this from the Items button in a fight. One a fight, and it does not cost your turn.':'You use this from the Items button in a fight.'}</p><button class="btn pri" style="width:100%" data-trials>${ICON.trials}Go to Trials</button>`}`}
   el.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let b;
     if(q('data-close')){el.close();return}
     if(q('data-shop')){el.close();route('shop');return}if(q('data-trials')){el.close();route('trials');return}
@@ -3507,7 +3615,7 @@ const GUIDE_PAGES=[
   <p>Meters drain in real time, even with the game closed. Creatures in your party drain at ${pc(P.rate)}% of the base rate and stop at ${P.floor}. Creatures in the Den drain at ${pc(D.rate)}% and stop at ${D.floor}. Nobody starves while you are at work. They will tell you about it later.</p>
   <h4>Mood</h4><p>Mood is read off the meters:</p>
   <ul><li><b>Radiant</b>: every meter 70 or more.</li><li><b>Content</b>: nothing below the lines below.</li><li><b>Hungry</b>, <b>Bored</b> or <b>Drowsy</b>: belly under 30, joy under 30, or energy under 25.</li><li><b>Sulking</b>: any meter under 15. A sulking creature will not evolve.</li></ul>
-  <h4>Sleep</h4><p>Put it to bed from Home and energy and HP refill until both are full, then it wakes up on its own. A Cosy Bed from the Shop makes that half again as fast. Wake one early and send it into a fight within ${CARE.groggyMin} minutes, and it starts groggy. Sleeping creatures sit fights out.</p>
+  <h4>Sleep</h4><p>Put it to bed from Home and energy and HP refill until both are full, then it wakes up on its own. A Cosy Bed from the Reedbank shop makes that half again as fast. Wake one early and send it into a fight within ${CARE.groggyMin} minutes, and it starts groggy. Sleeping creatures sit fights out.</p>
   <h4>Why it matters in a fight</h4><p>Care shows up in battle as care statuses, set when the fight starts:</p>
   <ul><li>${STATUS.hungry.i} <b>Hungry</b> (belly under ${CARE.hungry.belly}): hits softer.</li><li>${STATUS.tired.i} <b>Tired</b> (energy under ${CARE.tired.energy}): slower, sometimes nods off and loses a turn.</li><li>${STATUS.sulky.i} <b>Sulky</b> (joy under ${CARE.sulky.joy}): sometimes ignores you. Bond makes that rarer.</li><li>${STATUS.radiant.i} <b>Radiant</b> (every meter ${CARE.radiant.all} or more): a little stronger and faster.</li></ul>
   <h4>When one faints</h4><p>Fainting costs a creature ${FAINT.base.joy} joy, ${FAINT.base.energy} energy and ${FAINT.base.bond} bond, win or lose, and each school takes double on one of them and half on another. Low meters then show up as care statuses in the next fight.</p>
@@ -3527,7 +3635,8 @@ const GUIDE_PAGES=[
    <li><b>Guard</b> cuts the next hit to 40% until the round ends. Piercing moves ignore it.</li>
    <li>Attack and Defence can be raised or lowered up to 3 steps each. Each step is worth about a fifth.</li></ul>
   <h4>HP between fights</h4><p>HP carries from one fight to the next. A creature that faints is <b>Worn out</b> and sits fights out until it is back to ${Math.round(HEAL.ready*100)}% HP. HP comes back on its own: ${HEAL.awake}% an hour awake, ${HEAL.sleep}% asleep, ${HEAL.bed}% in the Cosy Bed, a little slower for big creatures. A level-up gives back ${Math.round(HEAL.lvUp*100)}% (not to a Worn out one). Items are faster, and each region cooks a dish that heals.</p><p>Tap me at Home and I patch the whole party up to full. Until you have ${SILAS_HEAL.until} Gloamlings or beat your first boss, that is free, ${SILAS_HEAL.perDay} times a day, and if everyone is Worn out I always get one back on its feet. After that I charge: ${SILAS_HEAL.paid.perDay} a day, each dearer than the last, and the price grows with your strongest Gloamling. My count resets at midnight.</p>
-  <h4>Items</h4><p>Healing supplies are in the Shop under Supplies. In a fight, Items uses one on anyone in the party; it costs your turn, and you get ${ITEM_CAP} a fight. Outside a fight, Heal is on each creature in the Den and in Care for party, or start from the item in your Pack.</p><ul>${Object.values(ITEMS).map(it=>`<li>${it.i} <b>${it.n}</b>: ${it.d}${it.wins?' Its price goes up as your Gloamlings level.':''}</li>`).join('')}</ul>
+  <h4>Items</h4><p>Every shop has a pharmacy. In a fight, Items uses one on anyone in the party; it costs your turn, and you get ${ITEM_CAP} a fight. Outside a fight, Heal is on each creature in the Den and in Care for party, or start from the item in your Pack.</p><ul>${Object.values(ITEMS).filter(it=>!it.st).map(it=>`<li>${it.i} <b>${it.n}</b>: ${it.d}${it.wins?' Its price goes up as your Gloamlings level.':''}</li>`).join('')}</ul>
+  <h4>Battle items</h4><p>Each region's shop sells one of its own. You may use one a fight, and it does not cost your turn, though it counts toward the ${ITEM_CAP}. The region's page in this Guide says what it does.</p>
   <h4>Swapping and running</h4><p>Swapping costs your turn: the foe still acts. Running from a wild fight works 4 times in 5. You can't run from a boss, and some statuses stop both.</p>
   <h4>Winning and losing</h4><ul><li>A win pays glints. Wild fights pay more the higher the foe's level, and bosses pay their own purse.</li><li>Creatures that fought and stayed up get all the XP, ones that fought and fainted get 70%, and the bench gets 40%. Boss fights give half again as much XP.</li><li>A creature that faints pays for it, win or lose: joy, energy and bond, and which one hurts most depends on its school. See Care and meters.</li><li>Lose the whole party and I drag you out and take ${Math.round(WIPE.share*100)}% of your glints for the trouble. Until you have ${SILAS_HEAL.until} Gloamlings or beat your first boss, I let you keep them.</li><li>Wins sometimes leave an egg behind: about 1 in 8 after a wild fight, better after a boss, and the Den holds at most 3.</li></ul>`},
  {id:'statuses',n:'Statuses',body:()=>`
@@ -3536,7 +3645,7 @@ const GUIDE_PAGES=[
   <p>The full list, with what each one does, is in Moves.</p>`},
  {id:'befriend',n:'Befriending and the Den',body:()=>`
   <p>Offer a Coax Charm in a wild fight. It works better the more worn down the creature is, and a little better if it isn't above your creature's level. Fail and the foe gets a free turn.</p>
-  <ul><li>Coax Charms come from the Shop, the daily basket and errands.</li><li>Legendaries ignore them. You'll need something stronger, and I am not telling you what. They also won't hear a word from you until you hold enough of the gate key.</li><li>Your party holds 3. Everyone else waits in the Den, up to 24 creatures in all.</li><li>Eggs from wins hatch in the Den after a few hours. You name what comes out.</li></ul>`},
+  <ul><li>Coax Charms come from any shop, the daily basket and errands.</li><li>Legendaries ignore them. You'll need something stronger, and I am not telling you what. They also won't hear a word from you until you hold enough of the gate key.</li><li>Your party holds 3. Everyone else waits in the Den, up to 24 creatures in all.</li><li>Eggs from wins hatch in the Den after a few hours. You name what comes out.</li></ul>`},
  {id:'evolution',n:'Evolution',body:()=>`
   <p>Most creatures change shape once or twice. Each species needs:</p>
   <ul><li>a <b>level</b>,</li><li>a <b>bond</b>,</li><li>and <b>one thing of its school's own</b>. Some schools care how it sleeps, some where it fights, some what it has eaten. You find out by raising one.</li></ul>
@@ -3549,7 +3658,8 @@ const GUIDE_PAGES=[
   <p class="muted" style="font-size:13px">A bad meal never pushes a meter below ${TASTE_FX.dislike.floor}.</p>
   <p>Whatever you learn goes in the Guide under that species, for good. Finding a favourite counts toward one school's evolution.</p>
   <h4>Your Pack</h4><p>The Pack button at the top holds everything you own: food, dishes, charms and healing supplies. Tap an item to see what it does and who could use it, party first, then the Den.</p>
-  <h4>Where food comes from</h4><ul><li>Three staples are sold everywhere.</li><li>Each region grows two foods, a hearty one for the belly and a treat for joy, and cooks one healing dish. Its market opens in the Shop once the region opens.</li><li>A won wild fight drops local produce about ${Math.round(FOOD_DROP*100)}% of the time, never a dish.</li><li>The daily basket brings Fenberries, a Honey Bun and a Coax Charm.</li></ul>
+  <h4>Shops</h4><ul><li>Each open region has a shop with three shelves: Market, Pharmacy and Specials.</li><li>Fenberries, Coax Charms, Moss Dabs and Fen Salves never run out. Everything else is counted, and comes back at midnight.</li><li>Some days a shop is out of something. Another day it won't be.</li><li>Specials come from other regions, sometimes from one you have not opened yet. They cost ${Math.round(STOCK.ship*100)}% extra for shipping.</li></ul>
+  <h4>Where food comes from</h4><ul><li>Every region has a shop, and every shop sells the three staples.</li><li>Each region grows two foods, a hearty one for the belly and a treat for joy, and cooks one healing dish. Its shop opens with the region.</li><li>A won wild fight drops local produce about ${Math.round(FOOD_DROP*100)}% of the time, never a dish.</li><li>The daily basket brings Fenberries, a Honey Bun and a Coax Charm.</li></ul>
   <h4>Healing dishes</h4><p>They cost more and they heal, each by its own region's rule. A dish only works with Belly ${DISH.room} or lower, and a Worn out creature gets the meal but no HP. Nobody has a taste for or against them, and you can't eat in a fight.</p>
   <ul>${Object.keys(FOOD).filter(k=>FOOD[k].dish).map(k=>`<li>${FOOD[k].i} <b>${FOOD[k].n}</b> (${foodRegionN(FOOD[k].r)}): ${dishRule(k)}</li>`).join('')}</ul>`},
  {id:'play',n:'Play',body:()=>{const R=PLAY_RULES;return `
@@ -3694,7 +3804,8 @@ function gRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;const open=
   openSheetSimple(`<h3>${esc(r.n)}</h3><div class="row" style="gap:8px;margin-bottom:6px">${r.sc?scTag(r.sc):''}<span class="gsub">${gRegionState(r)}${r.locked?'':' · Lv '+r.lv[0]+'–'+r.lv[1]}</span></div><p class="muted" style="margin:4px 0 8px">${esc(r.d)}</p>
    ${r.locked?'':`<div class="gsec"><b>Borders</b><span>${r.nb.map(gRegionN).map(esc).join(', ')}</span></div>`}
    ${boss}
-   ${foods.length?`<div class="gsec"><b>Grown here</b><div class="gfoods">${foods.map(k=>`<span class="chip">${FOOD[k].i} ${esc(FOOD[k].n)}</span>`).join('')}</div>${open?'':'<span class="muted" style="font-size:12.5px">The market opens with the region.</span>'}</div>`:''}
+   ${SHOPS[id]?`<div class="gsec"><b>Shop</b><span>${esc(SHOPS[id].n)} <span class="muted">· ${esc(SHOPS[id].by)}</span></span><span>${ITEMS[localItem(id)].i} ${ITEMS[localItem(id)].n}: ${ITEMS[localItem(id)].d}</span></div>`:''}
+   ${foods.length?`<div class="gsec"><b>Grown here</b><div class="gfoods">${foods.map(k=>`<span class="chip">${FOOD[k].i} ${esc(FOOD[k].n)}</span>`).join('')}</div>${open?'':'<span class="muted" style="font-size:12.5px">The shop opens with the region.</span>'}</div>`:''}
    ${r.locked?'':`<div class="gsec"><b>Met here</b>${here.length?`<div class="gfoods">${here.map(k=>`<span class="chip">${esc(SP[k].n)}</span>`).join('')}</div>`:'<span class="muted">Nobody yet.</span>'}</div>`}`)}
 
 /* ---- foods ---- */
@@ -3705,7 +3816,7 @@ function gFoods(){const ks=Object.keys(FOOD).filter(k=>{const f=FOOD[k];return (
 const gFans=k=>{const b=S.tastes||{};return ORDER.filter(sp=>b[sp]&&b[sp][k]).map(sp=>[sp,b[sp][k]])};
 function gFood(k){const f=FOOD[k],fans=gFans(k),order=['love','like','neutral','dislike','poison'];fans.sort((a,b)=>order.indexOf(a[1])-order.indexOf(b[1]));
   openSheetSimple(`<h3>${f.i} ${esc(f.n)}</h3><p class="muted" style="margin:0 0 8px">${esc(f.d)}</p>
-   <div class="gsec"><span>${f.r?'Grown in '+esc(gRegionN(f.r))+'. Sold at its market once it opens.':'A staple. Sold everywhere.'}</span><span class="mono">Belly +${f.belly} · Joy +${f.joy} · ${f.price} glints</span></div>
+   <div class="gsec"><span>${f.r?'Grown in '+esc(gRegionN(f.r))+'. Sold at '+esc(SHOPS[f.r].n)+' once the region opens, and shipped to other shops now and then.':'A staple. Every shop sells it.'}</span><span class="mono">Belly +${f.belly} · Joy +${f.joy} · ${f.price} glints</span></div>
    ${f.dish?`<div class="gsec"><b>How it heals</b><span>${dishRule(k)}</span><span class="muted">Needs Belly ${DISH.room} or lower. A Worn out creature gets no HP from it. Nobody has a taste for or against it.</span></div>`:`<div class="gsec"><b>What you've learned</b>${fans.length?`<div class="gfoods">${fans.map(([sp,r])=>`<span class="chip taste ${r}">${TASTE_FX[r].i} ${esc(SP[sp].n)}: ${TASTE_FX[r].lbl}</span>`).join('')}</div>`:'<span class="muted">Nobody has tried it yet.</span>'}</div>`}`)}
 
 /* ---- moves and statuses ---- */
@@ -4119,6 +4230,7 @@ function openRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;
     const tw=z&&(isNight()?z.night:z.day);
     body=`<div style="margin:12px 0 4px">${zi>=0?`<button class="btn pri" style="width:100%" data-wander>Wander</button>`:`<button class="btn" style="width:100%" disabled>Wander</button><div class="muted" style="font-size:12.5px;margin-top:4px">Wild creatures arrive here with the region update.</div>`}
       ${tw?`<div class="note">${isNight()?'More common after dark':'More common by day'}: ${andList([...new Set(tw)].sort((x,y)=>(S.seen[y]||0)-(S.seen[x]||0)).map(i=>S.seen[i]?SP[i].n:'').filter(Boolean).concat([...new Set(tw)].some(i=>!S.seen[i])?['something you haven’t met']:[]))}.</div>`:''}${elderHere(r)?'<div class="note">Elders live out here. Now and then one gets up.</div>':''}</div>
+     ${SHOPS[r.id]?`<button class="btn" style="width:100%;margin-top:8px" data-shop>${ICON.shop}${esc(SHOPS[r.id].n)}</button>`:''}
      ${bossRowsHtml(r,zi>=0)}`}
   let disc='';
   if(st==='open'||st==='cleared'){const pool=mapPool(r),seen=pool.filter(i=>S.seen[i]||S.owned[i]);
@@ -4127,6 +4239,7 @@ function openRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;
   const el=openSheet(head+body+disc);
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}
     if(e.target.closest('[data-wander]')){el.remove();startWild(zi);return}
+    if(e.target.closest('[data-shop]')){el.close();S.shopAt=r.id;route('shop');return}
     if(bossRowClick(e,r,el))return})}
 
 /* ---- pan and zoom ---- */
@@ -5163,6 +5276,18 @@ const ART={
  drop:['#1f5688',_p(_drop,'#6fc3ee')+_h('M17 28C17 32 19 35 23 36')+_n(_c(29,22,2,'#d6f1ff'))],
  wick:['#6b4a22',_r(16,22,16,20,3,'#f6ead0')+_p('M16 27C16 24 18 30 20 30S21 27 23 27S25 33 27 33S29 27 32 27V22H16Z','#fff8e8')+_l('M24 22V18')+_p('M24 3C29 9 30 12 30 14A6 6 0 0 1 18 14C18 12 20 9 24 3Z','#ffa832')+_n(_p('M24 10C26 13 27 14 27 15.5A3 3 0 0 1 21 15.5C21 14 22 13 24 10Z','#fff1a8'))+_e(24,42,14,3,'#c98a3a')],
  draught:['#7a5410',_p('M17 6H31V14L36 20V38C36 41 34 43 31 43H17C14 43 12 41 12 38V20L17 14Z','#fff4c8')+_n(_p('M14 24H34V37C34 40 33 41 30 41H18C15 41 14 40 14 37Z','#ffc53a')+_p('M24 25C25 30 27 31 31 32C27 33 25 34 24 39C23 34 21 33 17 32C21 31 23 30 24 25Z','#fffbe2'))+_r(15,3,18,6,2,'#c98a3a')+_h('M16 21L19 17')],
+ /* ---- the regions' battle items ---- */
+ bulb:['#3a4a1c',_l('M24 20C22 12 14 10 10 12C12 18 18 20 24 20M24 20C25 10 32 5 39 6C39 14 32 19 24 20',null,2).replace('fill="none"','fill="#7cbf5a"')+_p('M24 18C36 18 40 28 36 34C33 39 28 39 24 39S15 39 12 34C8 28 12 18 24 18Z','#d9a86a')+_l('M18 39L15 45M24 39V46M30 39L33 45')+_h('M16 26C15 29 16 32 18 34')],
+ button:['#5a3218',_c(24,24,18,'#c9793a')+_c(24,24,12,'#e09a55')+_n(_c(20,20,2.4,'#5a3218')+_c(28,20,2.4,'#5a3218')+_c(20,28,2.4,'#5a3218')+_c(28,28,2.4,'#5a3218'))+_l('M20 20L28 28M28 20L20 28','#f4e3bd',2)],
+ fog:['#25434a',_r(19,4,10,7,2,'#a5673a')+_p('M20 11H28V18C36 21 39 27 39 33C39 41 33 44 24 44S9 41 9 33C9 27 12 21 20 18Z','#bfe3e6')+_p('M11 32C16 28 20 35 25 31S34 29 37 32C37 39 32 42 24 42S11 39 11 32Z','#6fa9b4')+_h('M15 28C16 25 18 23 20 22')],
+ jar:['#3a4a6e',_r(13,5,22,7,2,'#8a93a6')+_r(9,12,30,32,8,'#cfdcf2')+_p('M26 17L16 30H23L20 41L33 26H25L29 17Z','#ffc63d')+_h('M14 20V32')],
+ brace:['#1f3f78',_p('M14 5H34L38 24L34 43H14L10 24Z','#2f6fd0')+_l('M11 18H37M11 30H37','#dfe9fb',4)+_r(19,20,10,8,2,'#ffd25e')+_h('M17 9L15 15')],
+ stencil:['#2a2160',_r(6,8,36,32,4,'#cfc6f2')+_l('M24 13V35M24 17L31 24L24 31L17 24Z','#4b348d',3.400)+_n(_c(11,13,1.800,'#4b348d')+_c(37,13,1.800,'#4b348d')+_c(11,35,1.800,'#4b348d')+_c(37,35,1.800,'#4b348d'))],
+ lens:['#5c2f8a',_l('M30 30L42 43',null,7)+_l('M30 30L42 43','#c9a25e',3)+_c(20,20,15,'#e8cdf6')+_p('M23 11A9 9 0 1 0 29 24A8 8 0 0 1 23 11Z','#a86bd0')+_h('M9 18C10 14 13 11 16 10')],
+ thimble:['#6b0f1c',_p('M14 12C15 5 33 5 34 12L38 38H10Z','#d8404f')+_r(7,36,34,7,3,'#f0a0a0')+_n([[19,15],[25,14],[30,17],[17,22],[23,21],[29,23],[33,28],[16,29],[22,28],[28,30]].map(([x,y])=>_c(x,y,1.700,'#6b0f1c')).join(''))],
+ pocket:['#26232f',_p('M7 9H41V28C41 38 33 44 24 44S7 38 7 28Z','#8d8aa8')+_e(24,14,14,5,'#14121c')+_l('M11 22V28C11 35 17 40 24 40S37 35 37 28V22','#cfcde0',2).replace('/>',' stroke-dasharray="3 4"/>')],
+ noon:['#7a5410',_e(24,36,18,8,'#b8bcc4')+_p('M6 28V36C6 46 42 46 42 36V28Z','#c9ced6')+_e(24,28,18,8,'#fff3b8')+_l('M24 20V5M14 20L8 8M34 20L40 8','#ffc63d',4)+_c(24,27,6,'#ffd23d')],
+ shade:['#1f2233',_p('M10 44C6 30 8 6 25 6C41 6 42 28 38 44L32 38L27 44L21 38L16 44Z','#5a6280')+_n(_e(19,21,3,4,'#f4e9a0')+_e(30,21,3,4,'#f4e9a0')+_c(20,22,1.500,'#1f2233')+_c(31,22,1.500,'#1f2233'))],
  charm:['#173a73',_l('M24 4V11','#8a6a3a',3)+_c(24,27,17,'#2f6fd0')+_c(24,27,11,'#f5f9ff')+_c(24,27,7,'#7cc4ee')+_c(24,27,3.2,'#142a4e')+_h('M12 23C13 19 16 16 19 15')],
  gilded:['#7a4d06',_l('M24 3V9','#8a6a3a',3)+_c(24,27,18,'#f2b632')+_c(24,27,12,'#fff3c4')+_p('M24 17C25.4 24 27 25.600 34 27C27 28.400 25.400 30 24 37C22.600 30 21 28.400 14 27C21 25.600 22.600 24 24 17Z','#e08a12')+_h('M11 23C12 18 16 14 20 13',.8)],
  bed:['#5a3218',_r(4,12,6,28,2,'#b5743c')+_r(38,20,6,20,2,'#b5743c')+_r(8,27,32,9,2,'#e9dcc4')+_p('M18 21H40V30H18Z','#6d8fd6')+_r(10,20,12,8,4,'#fff')+_l('M22 25H40','#93aee6',2)],
@@ -5504,10 +5629,13 @@ function mainMenu(){if(B.over)return;const m=menuEl(),wild=B.kind==='wild',p=cur
     const b=e.target.closest('[data-b]');if(!b||b.disabled)return;SFX.tap();({swap:swapMenu,items:itemMenu,coax:coaxMenu,flee:()=>doFlee()})[b.dataset.b]()}}
 function swapMenu(forced){const m=menuEl();m.innerHTML=`<div class="list">${B.party.map((p,i)=>`<button class="item" data-sw="${i}" ${p.fainted||i===B.pi?'disabled':''}><span class="ic" style="padding:2px">${draw(p.sp,'ok')}</span><span><div class="nm">${esc(p.name)} <span class="mono muted">Lv${p.lv}</span></div><div class="ds">${p.fainted?'Fainted':p.hp+'/'+p.maxHp+' HP'}${i===B.pi?', out now':''}</div></span></button>`).join('')}</div>${forced?'':'<button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>'}`;
   m.onclick=async e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return mainMenu();const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;const i=+b.dataset.sw;if(forced){await doSwap(i);B.busy=false;mainMenu()}else round({type:'swap',i})}}
-/* Items: pick a held item, then a party member it would help. Using one costs the turn (the foe acts), at most ITEM_CAP a fight. */
+/* Items: pick a held item, then a party member it would help. Using one costs the turn (the foe acts), at most ITEM_CAP a fight.
+   Battle items skip both (battleItem below). */
 function itemMenu(){const m=menuEl(),ks=itemHeld(),fits=k=>B.party.some((b,i)=>itemFitsB(k,b,i===B.pi));
-  m.innerHTML=`<div class="list">${ks.map(k=>{const it=ITEMS[k];return `<button class="item" data-it="${k}" ${fits(k)?'':'disabled'}><span class="ic">${it.i}</span><span class="grow"><div class="nm">${it.n}</div><div class="ds">${it.d}</div></span><span class="ct">×${S.inv[k]}</span></button>`}).join('')}</div><div class="muted" style="font-size:12.5px;margin-top:6px">${ITEM_CAP-(B.items||0)} more this fight. Using one costs your turn.</div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
-  m.onclick=e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return mainMenu();const b=e.target.closest('[data-it]');if(b&&!b.disabled)itemTarget(b.dataset.it)}}
+  m.innerHTML=`<div class="list">${ks.map(k=>{const it=ITEMS[k];return `<button class="item" data-it="${k}" ${fits(k)?'':'disabled'}><span class="ic">${it.i}</span><span class="grow"><div class="nm">${it.n}</div><div class="ds">${it.d}</div></span><span class="ct">×${S.inv[k]}</span></button>`}).join('')}</div><div class="muted" style="font-size:12.5px;margin-top:6px">${ITEM_CAP-(B.items||0)} more this ${B.road?'walk':'fight'}. Healing costs your turn. A battle item does not, but only one a fight.</div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
+  m.onclick=e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return mainMenu();const b=e.target.closest('[data-it]');if(!b||b.disabled)return;const k=b.dataset.it;if(ITEMS[k].st)battleItem(k);else itemTarget(k)}}
+/* A region's battle item: free, one a fight, on whoever is out (or on the foe). The turn is still yours afterwards. */
+async function battleItem(k){B.busy=true;idleMenu();B.trick=true;await useItemB(k,B.pi);B.busy=false;mainMenu()}
 function itemTarget(k){const m=menuEl();
   m.innerHTML=`<div class="muted" style="margin-bottom:6px">${ITEMS[k].i} ${ITEMS[k].n} on who?</div><div class="list">${B.party.map((p,i)=>`<button class="item" data-tg="${i}" ${itemFitsB(k,p,i===B.pi)?'':'disabled'}><span class="ic" style="padding:2px">${draw(p.sp,'ok')}</span><span><div class="nm">${esc(p.name)} <span class="mono muted">Lv${p.lv}</span></div><div class="ds">${p.fainted?'Fainted':p.hp+'/'+p.maxHp+' HP'}${stBad(p).length?' · '+stBad(p).map(s=>STATUS[s.id].lbl).join(', '):''}${i===B.pi?' · out now':''}</div></span></button>`).join('')}</div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
   m.onclick=e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return itemMenu();const b=e.target.closest('[data-tg]');if(b&&!b.disabled)round({type:'item',k,i:+b.dataset.tg})}}
@@ -6315,7 +6443,7 @@ function tripSend(c,rid,k,now=Date.now()){const r=REGION[rid];if(!lateOpen()||!r
 function tripEnd(c){const t=tripOf(c),r=REGION[t.r],L=TRIP.len[t.k],xp=tripXp(c,r,t.k),was=c.lv,got={};
   delete c.trip;c.belly=Math.max(0,c.belly-TRIP.cost.belly);c.energy=Math.max(0,c.energy-TRIP.cost.energy);
   const ks=marketOf(t.r).filter(k=>!FOOD[k].dish);for(let i=0;i<L.food&&ks.length;i++){const k=pick(ks);got[k]=(got[k]||0)+1}
-  const find=Math.random()<L.find?pickW(TRIP.loot):'';if(find)got[find]=(got[find]||0)+1;
+  let find=Math.random()<L.find?pickW(TRIP.loot):'';if(find==='local')find=localItem(t.r)||'salve';if(find)got[find]=(got[find]||0)+1;
   for(const k in got)S.inv[k]=(S.inv[k]||0)+got[k];
   const gl=Math.round(winPay(Math.min(r.lv[1],c.lv))*L.wins*TRIP.gl);S.glints+=gl;
   const up=giveXp(c,xp);save();

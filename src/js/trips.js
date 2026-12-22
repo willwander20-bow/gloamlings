@@ -14,7 +14,7 @@ function tripSend(c,rid,k,now=Date.now()){const r=REGION[rid];if(!lateOpen()||!r
 function tripEnd(c){const t=tripOf(c),r=REGION[t.r],L=TRIP.len[t.k],xp=tripXp(c,r,t.k),was=c.lv,got={};
   delete c.trip;c.belly=Math.max(0,c.belly-TRIP.cost.belly);c.energy=Math.max(0,c.energy-TRIP.cost.energy);
   const ks=marketOf(t.r).filter(k=>!FOOD[k].dish);for(let i=0;i<L.food&&ks.length;i++){const k=pick(ks);got[k]=(got[k]||0)+1}
-  const find=Math.random()<L.find?pickW(TRIP.loot):'';if(find)got[find]=(got[find]||0)+1;
+  let find=Math.random()<L.find?pickW(TRIP.loot):'';if(find==='local')find=localItem(t.r)||'salve';if(find)got[find]=(got[find]||0)+1;
   for(const k in got)S.inv[k]=(S.inv[k]||0)+got[k];
   const gl=Math.round(winPay(Math.min(r.lv[1],c.lv))*L.wins*TRIP.gl);S.glints+=gl;
   const up=giveXp(c,xp);save();
