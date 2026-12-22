@@ -42,12 +42,12 @@ const silasPriceAt=(n,lv)=>SILAS_HEAL.paid.wins[n]*winPay(lv);
    r: sold only once that region is open. price: glints; with wins, the price is never below that many wild wins
    at the player's level (itemPriceAt). */
 const ITEMS={
- dab:{n:'Moss Dab',i:'🍃',flat:10,out:true,price:15,d:'Restores 10 HP. A pinch of damp moss pressed on the sore bit. Plenty for a small one; a big one barely notices.'},
- salve:{n:'Fen Salve',i:'🌿',heal:.3,out:true,price:30,wins:.5,d:'Restores 30% of max HP. Smells of mint and wet moss.'},
- tonic:{n:'Hearth Tonic',i:'🧪',heal:.6,out:true,price:60,wins:1,d:'Restores 60% of max HP. Warm, thick, faintly smug.'},
- drop:{n:'Clearwater Drop',i:'💧',cure:true,price:18,d:'In battle: clears bleeding, sleep, binds, seals and every other affliction. Food and rest still fix hunger and moods.'},
- wick:{n:'Ember Wick',i:'🕯️',revive:.4,out:true,price:60,d:'Brings a fainted creature back at 40% HP. In battle, only on one waiting on the bench.'},
- draught:{n:'Lantern Draught',i:'✨',heal:1,cure:true,revive:1,out:true,price:90,r:'candlecoast',d:'Full HP, every affliction cleared. Bottled late sunlight.'}
+ dab:{n:'Moss Dab',flat:10,out:true,price:15,d:'Restores 10 HP. A pinch of damp moss pressed on the sore bit. Plenty for a small one; a big one barely notices.'},
+ salve:{n:'Fen Salve',heal:.3,out:true,price:30,wins:.5,d:'Restores 30% of max HP. Smells of mint and wet moss.'},
+ tonic:{n:'Hearth Tonic',heal:.6,out:true,price:60,wins:1,d:'Restores 60% of max HP. Warm, thick, faintly smug.'},
+ drop:{n:'Clearwater Drop',cure:true,price:18,d:'In battle: clears bleeding, sleep, binds, seals and every other affliction. Food and rest still fix hunger and moods.'},
+ wick:{n:'Ember Wick',revive:.4,out:true,price:60,d:'Brings a fainted creature back at 40% HP. In battle, only on one waiting on the bench.'},
+ draught:{n:'Lantern Draught',heal:1,cure:true,revive:1,out:true,price:90,r:'candlecoast',d:'Full HP, every affliction cleared. Bottled late sunlight.'}
 };
 const itemPriceAt=(k,lv)=>{const it=ITEMS[k];return it.wins?Math.max(it.price,Math.round(winPay(lv)*it.wins)):it.price};
 const ITEM_CAP=3;     // items per fight, wild and boss alike

@@ -18,7 +18,7 @@ Object.assign(MV,{
  sh_dark:{n:'Total Dark',t:'dusk',p:89,a:80,st:{id:'sh_dread',ch:40},d:'May cause dread',sc:'shadow',tier:6}
 });
 Object.assign(STATUS,{
- sh_shroud:{n:'Shroud',i:'🌫️',lbl:'Shrouded',bad:false,dur:[2,3],stack:'refresh',evade:.3,mod:{spd:1.25},txt:{on:'{n} melts into the dark.',off:'{n} steps out of hiding.'}},
- sh_dread:{n:'Dread',i:'😨',lbl:'Dreading',bad:true,dur:[2,3],stack:'refresh',mod:{atk:.8,spd:.9},txt:{on:'Something in the dark unnerves {n}.',off:'{n} shakes off the dread.'}}
+ sh_shroud:{n:'Shroud',lbl:'Shrouded',bad:false,dur:[2,3],stack:'refresh',evade:.3,mod:{spd:1.25},txt:{on:'{n} melts into the dark.',off:'{n} steps out of hiding.'}},
+ sh_dread:{n:'Dread',lbl:'Dreading',bad:true,dur:[2,3],stack:'refresh',mod:{atk:.8,spd:.9},txt:{on:'Something in the dark unnerves {n}.',off:'{n} shakes off the dread.'}}
 });
 SC_LEARN.shadow=[[1,'sh_flicker'],[5,'sh_murk'],[9,'headbutt'],[12,'sh_cut'],[18,'sh_fade'],[24,'sh_stalk'],[30,'sh_fang'],[40,'sh_whisper'],[55,'sh_knife'],[70,'sh_nightfall'],[85,'sh_meld'],[100,'sh_eclipse'],[125,'sh_dark']];

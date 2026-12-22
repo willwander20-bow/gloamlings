@@ -1,7 +1,7 @@
 /* ============ PACK: everything you own, in one sheet ============ */
 /* Opens over any screen. Pockets fill themselves from ITEMS, FOOD and CHARMS, so a new item needs no change here.
    Tap an item to see what it does and who could use it; giving it goes through the same rules as Feed and Heal. */
-const CHARMS={charm:{n:'Coax Charm',i:'🧿',d:'Used in a wild encounter. Works best on tired creatures.'},gilded:{n:'Gilded Charm',i:'✦',get d(){return GILDED_D}}};
+const CHARMS={charm:{n:'Coax Charm',d:'Used in a wild encounter. Works best on tired creatures.'},gilded:{n:'Gilded Charm',get d(){return GILDED_D}}};
 const packHas=k=>(S.inv[k]||0)>0;
 const packThing=k=>ITEMS[k]||CHARMS[k]||FOOD[k];
 const POCKETS=[

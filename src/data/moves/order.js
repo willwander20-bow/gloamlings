@@ -13,7 +13,7 @@ Object.assign(MV,{
  or_judgement:{n:'Final Judgement',t:'dusk',p:95,a:85,st:{id:'or_shackle',ch:30},sc:'order',tier:6,d:'30% to shackle'}
 });
 Object.assign(STATUS,{
- or_bulwark:{n:'Bulwark',i:'🛡️',lbl:'Bulwark',bad:false,dur:[3,3],stack:'refresh',mod:{def:1.35},txt:{on:'{n} plants its feet.',off:'{n} eases its stance.'}},
- or_shackle:{n:'Shackle',i:'⚖️',lbl:'Shackled',bad:true,dur:[3,3],stack:'extend',max:5,trap:true,mod:{spd:.55},txt:{on:'{n} is shackled by the rules.',off:'{n} is released on appeal.'}}
+ or_bulwark:{n:'Bulwark',lbl:'Bulwark',bad:false,dur:[3,3],stack:'refresh',mod:{def:1.35},txt:{on:'{n} plants its feet.',off:'{n} eases its stance.'}},
+ or_shackle:{n:'Shackle',lbl:'Shackled',bad:true,dur:[3,3],stack:'extend',max:5,trap:true,mod:{spd:.55},txt:{on:'{n} is shackled by the rules.',off:'{n} is released on appeal.'}}
 });
 SC_LEARN.order=[[1,'or_tap'],[1,'or_firm'],[7,'headbutt'],[12,'or_clause'],[12,'or_rule'],[30,'or_edict'],[30,'or_writ'],[55,'or_decree'],[55,'or_ledger'],[85,'or_tidewall'],[85,'or_court'],[125,'or_law'],[125,'or_judgement']];

@@ -14,7 +14,7 @@ function hpRegen(c,dt){const h=hpOf(c);if(h<1)c.hpf=Math.min(1,h+hpRate(c)/100*d
 function hpNow(c){const h=hpOf(c);return h>=1?1:Math.min(1,h+hpRate(c)/100*Math.max(0,Date.now()-S.last)/3.6e6)}
 /* one line under the HP bar: how long until fit to fight or fully healed */
 function hpNote(c){const h=hpNow(c),r=hpRate(c)/100/3.6e6;if(h>=1)return '';
-  if(c.worn&&h<HEAL.ready)return `🩹 Worn out: fit to fight in ${timeLeft((HEAL.ready-h)/r)}${c.sleeping?'':' (faster asleep)'}`;
+  if(c.worn&&h<HEAL.ready)return `${ico('bandage')} Worn out: fit to fight in ${timeLeft((HEAL.ready-h)/r)}${c.sleeping?'':' (faster asleep)'}`;
   return `Fully healed in ${timeLeft((1-h)/r)}${c.sleeping?' while it sleeps':''}`}
 function hpBar(c){const h=hpNow(c),n=hpNote(c);return bar('HP',h*100,c.worn?'low':'')+(n?`<div class="muted" style="font-size:12.5px;padding-left:2px">${n}</div>`:'')}
 /* ---- faint costs ---- */
@@ -70,8 +70,8 @@ function healSheet(c,after){const ks=itemHeld().filter(k=>ITEMS[k].out);
 /* One per region, the first time its boss falls. S.gildedFor[region] marks it given, so a save that cleared
    bosses before the charm existed is paid once on load (gildedCatchUp, from catchUp) and nobody is paid twice. */
 function gildedGive(rid){S.gildedFor=S.gildedFor||{};if(S.gildedFor[rid])return false;S.gildedFor[rid]=Date.now();S.inv.gilded=(S.inv.gilded||0)+1;return true}
-function gildedCatchUp(){if(B||!S.cleared)return;const n=Object.keys(S.cleared).filter(gildedGive).length;if(n)toast(`✦ ${n===1?'A Gilded Charm':n+' Gilded Charms'} for the trials you already cleared.`,1)}
-function gildedCard(){return `<div class="card pad" style="background:var(--accent-soft)"><div style="font-size:34px;line-height:1">✦</div><b>A Gilded Charm.</b><p class="muted" style="margin:4px 0 0">"${esc(GILDED_D)}"</p></div>`}
+function gildedCatchUp(){if(B||!S.cleared)return;const n=Object.keys(S.cleared).filter(gildedGive).length;if(n)toast(`${n===1?'A Gilded Charm':n+' Gilded Charms'} for the trials you already cleared.`,1)}
+function gildedCard(){return `<div class="card pad" style="background:var(--accent-soft)"><div style="font-size:40px;line-height:1">${ico('gilded')}</div><b>A Gilded Charm.</b><p class="muted" style="margin:4px 0 0">"${esc(GILDED_D)}"</p></div>`}
 function gildedChance(f,p){return clamp(GILDED.base+(1-f.hp/f.maxHp)*GILDED.hp+(f.lv<=p.lv?.1:0),GILDED.min,GILDED.max)}
 /* ---- Silas patches them up ---- */
 /* Heals count per local day (todayKey, so they come back at midnight). Before the handoff they are free and

@@ -12,4 +12,4 @@ function updateStreak(){const t=dayNum(todayKey());let s=S.streak;
   s.last=t;s.best=Math.max(s.best||0,s.n);return {kind}}
 function streakLine(k){const n=S.streak?S.streak.n:0;
   const t={up:'Day '+n+' of your streak.',forgiven:'You missed a day, but Silas covered for you. Day '+n+' of your streak. He can only do that once a week.',lost:'The streak broke. Back to day 1.',start:'Day 1. A streak starts here.'}[k];
-  return t?`<p class="muted" style="margin-top:-4px">🔥 ${t}</p>`:''}
+  return t?`<p class="muted" style="margin-top:-4px">${ico('flame')} ${t}</p>`:''}

@@ -203,6 +203,44 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .hitfx{position:absolute;left:50%;top:52%;width:0;height:0;z-index:2;pointer-events:none;--d:46px}.hitfx.big{--d:74px}
 .hitfx b{position:absolute;left:calc(var(--d)*-1);top:calc(var(--d)*-1);width:calc(var(--d)*2);height:calc(var(--d)*2);border-radius:50%;border:5px solid var(--hc);animation:hring .45s ease-out forwards}
 .hitfx i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--hc);box-shadow:0 0 0 2px rgba(255,255,255,.75);transform:rotate(var(--a)) translateX(0);animation:hbit .6s cubic-bezier(.2,.7,.4,1) forwards}
+/* school attacks: shapes in js/school-fx.js */
+.sfx{position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:2;pointer-events:none}.sfx.big{width:190%}
+.sfx svg{width:100%;height:100%;overflow:visible;display:block}.sfx svg *{transform-box:fill-box;transform-origin:center}.sfx svg [transform]{transform-box:view-box;transform-origin:0 0}
+.sfx .a,.sfx .b,.sfx .c,.sfx .s,.sfx .g{opacity:0;--t:.5s;--d:calc(var(--i,0)*60ms);animation:var(--n,x) var(--t) var(--d) ease-out both}
+.s-order .a{--n:oa;--t:.8s;--d:calc(var(--i)*80ms)}.s-order .b{--n:ob;--d:.3s}
+.s-chaos .a{--n:ca;--t:.55s;--d:calc(var(--i)*110ms)}.s-chaos .b{--n:cb;--t:.6s;--d:.15s}
+.s-rune .a{--n:ra;--t:.95s;stroke-dasharray:100}.s-rune .c{--n:rc;--t:.55s;--d:.36s}
+.s-dream .a{--n:da;--t:1s}.s-dream .b{--n:db;--t:1s;--d:0s;transform-box:view-box!important}.s-dream .s{opacity:1;animation:none}
+.s-blood .a{--n:ba;--t:.6s;--d:calc(var(--i)*90ms)}.s-blood .b{--n:bb;--t:.55s;--d:calc(.25s + var(--i)*30ms)}
+.s-void .c{--n:vc;--t:.95s}.s-void .a{--n:va;--t:.5s;--d:calc(var(--i)*160ms)}.s-void .b{--n:vb;--t:.42s;--d:calc(var(--i)*50ms)}
+.s-light .a{--n:la;--t:.85s;transform-origin:top!important}.s-light .b{--n:lb;--d:.18s;--t:.6s}.s-light .c{--n:lc;--d:.12s;--t:.7s}
+.s-shadow .a{--n:sa;--t:1s}.s-shadow .b{--n:sb;--t:.6s;--d:.32s}
+.s-hollow .a{opacity:1;animation:none}.s-hollow .g{--n:ha;--t:.85s;--d:calc(var(--i)*70ms)}
+.s-ancestral .a{--n:aa;--t:.85s;transform-origin:bottom!important}.s-ancestral .b{--n:ab;--t:.7s;--d:calc(.15s + var(--i)*50ms)}
+.s-wild .a{--n:wa;--t:.8s;stroke-dasharray:100}.s-wild .b{--n:wb;--t:.75s;--d:calc(.12s + var(--i)*50ms);transform-box:view-box!important;transform-origin:center!important}
+@keyframes oa{0%{opacity:0;transform:scale(1.9) rotate(45deg)}35%,70%{opacity:1;transform:none}100%{opacity:0;transform:scale(.92)}}
+@keyframes ob{0%{opacity:0;transform:scale(1.4)}40%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes ca{0%,30%,60%{opacity:1}15%,45%{opacity:.15}100%{opacity:0}}
+@keyframes cb{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1.6)}100%{opacity:0;transform:rotate(var(--a)) translateY(-86px) scale(.8)}}
+@keyframes ra{0%{opacity:1;stroke-dashoffset:100}40%,75%{opacity:1;stroke-dashoffset:0}100%{opacity:0;stroke-dashoffset:0}}
+@keyframes rc{0%{opacity:.75;transform:scale(.3)}100%{opacity:0;transform:scale(1.7)}}
+@keyframes da{0%{opacity:0;transform:translateY(-40px) rotate(-40deg)}40%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(12px)}}
+@keyframes db{0%{opacity:0;transform:rotate(-120deg) scale(1.5)}30%{opacity:1}75%{opacity:1;transform:rotate(60deg) scale(.95)}100%{opacity:0;transform:rotate(110deg) scale(.4)}}
+@keyframes ba{0%{opacity:1;clip-path:inset(0 0 100% 0)}35%{opacity:1;clip-path:inset(0)}65%{opacity:1;clip-path:inset(0)}100%{opacity:0;clip-path:inset(0)}}
+@keyframes bb{0%{opacity:1}100%{opacity:0}}
+@keyframes vc{0%{opacity:0;transform:scale(0)}35%{opacity:1;transform:scale(1.1)}60%{opacity:1;transform:scale(1)}85%{opacity:1;transform:scale(0)}100%{opacity:0;transform:scale(0)}}
+@keyframes va{0%{opacity:0;transform:scale(1.4)}30%{opacity:1}100%{opacity:.4;transform:scale(.1)}}
+@keyframes vb{0%{opacity:0;transform:translateY(-14px)}40%{opacity:1}100%{opacity:0;transform:translateY(74px) scale(.4)}}
+@keyframes la{0%{opacity:0;transform:scaleX(.1)}25%,60%{opacity:.82;transform:none}100%{opacity:0;transform:scaleX(.2)}}
+@keyframes lb{0%{opacity:1;transform:translateY(40px) scaleY(.4)}100%{opacity:0;transform:translateY(-34px)}}
+@keyframes lc{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.5)}}
+@keyframes sa{0%{opacity:0;transform:scale(.5)}35%,70%{opacity:.93;transform:translate(var(--x),var(--y)) scale(1.05)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.5)}}
+@keyframes sb{0%{opacity:0;transform:scaleY(.05)}25%,70%{opacity:1;transform:none}100%{opacity:0;transform:scaleY(.05)}}
+@keyframes ha{0%{opacity:0;transform:translateY(34px) scale(.7)}35%,60%{opacity:.95}100%{opacity:0;transform:translateY(-92px) scale(1.1)}}
+@keyframes aa{0%{opacity:0;transform:scaleY(.05)}35%{opacity:1;transform:scaleY(1.12)}55%{opacity:1;transform:scaleY(.94) scaleX(1.05)}70%{opacity:1;transform:none}100%{opacity:0;transform:scaleY(.3)}}
+@keyframes ab{0%{opacity:1}100%{opacity:0;transform:translateY(-90px)}}
+@keyframes wa{0%{opacity:1;stroke-dashoffset:100}40%,65%{opacity:1;stroke-dashoffset:0}100%{opacity:0;stroke-dashoffset:-100}}
+@keyframes wb{0%{opacity:0;transform:rotate(var(--a)) translateY(0)}25%{opacity:1}100%{opacity:0;transform:rotate(calc(var(--a) + 110deg)) translateY(-96px)}}
 @keyframes hring{from{transform:scale(.2);opacity:1}to{transform:scale(1);opacity:0}}
 @keyframes hbit{to{transform:rotate(var(--a)) translateX(calc(var(--d)*1.25)) scale(.2);opacity:0}}
 /* pop in (~0.2s), hold still and readable (~1.3s), then drift up and fade (~0.7s). Duration matches DMG_MS in battle.js. */
@@ -244,6 +282,9 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .stat4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
 .stat4 div{background:var(--panel2);border-radius:12px;padding:8px 4px}
 .stat4 b{display:block;font-size:18px;font-variant-numeric:tabular-nums;font-weight:700}
+.log:has(+#bmenu.idle)::after{content:"Tap to hurry";margin-left:auto;padding-left:12px;flex:none;font-size:12.5px;font-weight:600;color:var(--muted)}
+/* drawn icons: js/icons.js. They scale with the text around them. */
+.gi{width:1.3em;height:1.3em;vertical-align:-.3em;flex:none;overflow:visible}.ic>.gi{width:30px;height:30px}.pi>.gi{width:1.2em;height:1.2em}.stc .gi{width:13px;height:13px;vertical-align:-3px}.medal .m .gi{width:24px;height:24px}
 .stat4 span{font-size:12px;color:var(--muted);}
 .big-sprite{width:min(70%,260px);margin:0 auto}
 .big-sprite svg{width:100%;height:auto;display:block;overflow:visible}
@@ -304,8 +345,8 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 #msvg.anim #mw,#msvg.anim .ms{transition:transform .25s ease}
 .mapctl{position:absolute;right:8px;top:8px;display:flex;gap:6px}
 .mapctl .btn{width:38px;min-height:38px;padding:0;font-size:20px;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.18)}
-.mrow .ic{font-size:15px}.mtag{background:#7a8790}.mtag.open{background:var(--accent);color:var(--accent-ink)}.mtag.cleared{background:var(--good)}.mtag.sealed{background:#5b6170}
-.mrow.locked .nm,.mrow.sealed .nm{color:var(--muted)}
+.mapcount{position:absolute;left:8px;bottom:8px;padding:4px 10px;border-radius:999px;background:var(--panel);font-size:12.5px;font-weight:700;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.mlb:focus{outline:none}.mlb:focus-visible circle{stroke:#ffcf5e;stroke-width:4}
 .mhead{margin:-18px -16px 0;padding:18px 16px 12px;border-radius:22px 22px 0 0}
 .mnum{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font-weight:800;font-size:14px;flex:none}
 .mh{font-weight:700;font-size:14px;margin:16px 0 8px}
@@ -1616,42 +1657,42 @@ const xpNeed=L=>Math.round(winsPerLv(L)*foeXp(L));
    k: 'staple', 'hearty', 'treat' or 'dish'. Prices and meter values are placeholders for the final number pass.
    Who likes what lives in data/tastes.js. */
 const FOOD={
- berry:{n:'Fenberry',i:'🫐',k:'staple',belly:22,joy:2,price:6,d:'Plain, reliable, slightly tart.'},
- stew:{n:'Hearty Stew',i:'🍲',k:'staple',belly:44,joy:4,price:18,d:'Fills the belly and the silence.'},
- bun:{n:'Honey Bun',i:'🥮',k:'staple',belly:10,joy:18,price:12,d:'Mostly a mood.'},
- reedLoaf:{n:'Cattail Loaf',i:'🍞',r:'reed',k:'hearty',belly:36,joy:5,price:12,d:'Baked from reeds. Tastes like a riverbank, in a good way.'},
- reedComb:{n:'Wild Honeycomb',i:'🍯',r:'reed',k:'treat',belly:14,joy:18,price:16,d:'Wild bees, wild prices, wilder looks from the bees.'},
- reedDish:{n:'Mint and Minnow Salad',i:'🥗',r:'reed',k:'dish',dish:'flat',belly:30,joy:12,price:24,d:'Mostly leaves. The minnow is a garnish and knows it.'},
- cinderBake:{n:'Hearthstone Bake',i:'🥧',r:'cinder',k:'hearty',belly:38,joy:5,price:14,d:'Cooked on a stone that has been warm for nine hundred years.'},
- cinderPepper:{n:'Ember Pepper',i:'🌶️',r:'cinder',k:'treat',belly:14,joy:19,price:18,d:'An old family recipe. The family were mostly volcanoes.'},
- cinderDish:{n:'Hearthside Pot',i:'🥘',r:'cinder',k:'dish',dish:'share',belly:30,joy:12,price:28,d:'One pot, the whole family, no arguing at the table.'},
- gloamBroth:{n:'Marsh Broth',i:'🥣',r:'gloam',k:'hearty',belly:40,joy:5,price:16,d:'Thick, grey, and better than it looks. It would have to be.'},
- gloamPlum:{n:'Gloam Plum',i:'🍇',r:'gloam',k:'treat',belly:15,joy:20,price:20,d:'Ripens by lantern light. Best eaten after dark.'},
- gloamDish:{n:'Lantern Curry',i:'🍛',r:'gloam',k:'dish',dish:'hungry',belly:30,joy:12,price:32,d:'Finds the hollow place and sits in it.'},
- ridgeJerky:{n:'Stormcrown Jerky',i:'🥓',r:'ridge',k:'hearty',belly:40,joy:6,price:18,d:'Dried by lightning. Chewy in an exciting way.'},
- ridgeZing:{n:'Zing Drop',i:'🍬',r:'ridge',k:'treat',belly:15,joy:21,price:22,d:'Fizzes, then changes flavour halfway through. Nobody is sure to what.'},
- ridgeDish:{n:'Forked Noodles',i:'🍜',r:'ridge',k:'dish',dish:'dice',belly:30,joy:12,price:36,d:'You get what you get, and you get it all at once.'},
- tallyBread:{n:'Tally Flatbread',i:'🫓',r:'tallyholm',k:'hearty',belly:42,joy:6,price:20,d:'Scored into exact squares. Breaking it unevenly is frowned upon.'},
- tallyBiscuit:{n:'Ledger Biscuit',i:'🍪',r:'tallyholm',k:'treat',belly:15,joy:22,price:25,d:'Twelve crumbs exactly. Somebody counted.'},
- tallyDish:{n:'Audited Lunch',i:'🍱',r:'tallyholm',k:'dish',dish:'third',belly:30,joy:12,price:40,d:'Eleven compartments, all accounted for. It rounds you up.'},
- inkMash:{n:'Inkroot Mash',i:'🍠',r:'inkfells',k:'hearty',belly:42,joy:6,price:22,d:'Stains the tongue a scholarly blue.'},
- inkCandy:{n:'Glyph Candy',i:'🍭',r:'inkfells',k:'treat',belly:15,joy:22,price:28,d:'Each one spells a word. Most of the words are rude.'},
- inkDish:{n:'Annotated Pancakes',i:'🥞',r:'inkfells',k:'dish',dish:'later',belly:30,joy:12,price:44,d:'The syrup says "continued overleaf".'},
- lullDumpling:{n:'Drowsy Dumplings',i:'🥟',r:'lullmere',k:'hearty',belly:44,joy:6,price:24,d:'Eat three and wake up somewhere comfortable.'},
- lullPudding:{n:'Moonmilk Pudding',i:'🍮',r:'lullmere',k:'treat',belly:16,joy:23,price:30,d:'Tastes of whatever you dreamt last night. Results vary.'},
- lullDish:{n:'Featherbed Cake',i:'🍰',r:'lullmere',k:'dish',dish:'drowsy',belly:30,joy:12,price:48,d:'Soft enough to sleep on. Several have.'},
- heartRoast:{n:'Moorbeet Roast',i:'🥩',r:'heartmoor',k:'hearty',belly:44,joy:7,price:26,d:'Red all the way through. The moor approves.'},
- heartCherry:{n:'Pulse Cherry',i:'🍒',r:'heartmoor',k:'treat',belly:16,joy:23,price:32,d:'Beats faintly. Eat it before it gets attached.'},
- heartDish:{n:'Last Pulse Ragu',i:'🍝',r:'heartmoor',k:'dish',dish:'last',belly:30,joy:12,price:52,d:'Tastes of iron and stubbornness.'},
- nullBowl:{n:'Nullgrain Bowl',i:'🍚',r:'nullreach',k:'hearty',belly:46,joy:7,price:28,d:'Tastes of nothing at all and fills you right up.'},
- nullCream:{n:'Quiet Cream',i:'🍦',r:'nullreach',k:'treat',belly:16,joy:24,price:34,d:'A cone of nothing in particular. Somehow the best thing all week.'},
- nullDish:{n:'Waffle of Holes',i:'🧇',r:'nullreach',k:'dish',dish:'joyless',belly:30,joy:0,price:56,d:'All of the holes, none of the waffle.'},
- candleFish:{n:'Sun-Crisp Fish',i:'🐟',r:'candlecoast',k:'hearty',belly:46,joy:7,price:30,d:'Cooked by the late sun, which took its time.'},
- candleMelon:{n:'Glowmelon Slice',i:'🍉',r:'candlecoast',k:'treat',belly:16,joy:24,price:36,d:'Glows faintly. So will you, briefly.'},
- candleDish:{n:'Clearlight Fondue',i:'🫕',r:'candlecoast',k:'dish',dish:'clear',belly:30,joy:12,price:60,d:'Everything looks better from this side of the cheese.'},
- veilMush:{n:'Veilcap Mushrooms',i:'🍄',r:'veilwood',k:'hearty',belly:48,joy:7,price:32,d:'Picked in the dark by someone you never saw.'},
- veilTruffle:{n:'Nightshade Truffle',i:'🍫',r:'veilwood',k:'treat',belly:16,joy:25,price:38,d:'Nobody admits to selling it. Everyone admits to buying it.'},
- veilDish:{n:'Midnight Skewers',i:'🍢',r:'veilwood',k:'dish',dish:'night',belly:30,joy:12,price:64,d:'By day it is just a stick with secrets.'}
+ berry:{n:'Fenberry',k:'staple',belly:22,joy:2,price:6,d:'Plain, reliable, slightly tart.'},
+ stew:{n:'Hearty Stew',k:'staple',belly:44,joy:4,price:18,d:'Fills the belly and the silence.'},
+ bun:{n:'Honey Bun',k:'staple',belly:10,joy:18,price:12,d:'Mostly a mood.'},
+ reedLoaf:{n:'Cattail Loaf',r:'reed',k:'hearty',belly:36,joy:5,price:12,d:'Baked from reeds. Tastes like a riverbank, in a good way.'},
+ reedComb:{n:'Wild Honeycomb',r:'reed',k:'treat',belly:14,joy:18,price:16,d:'Wild bees, wild prices, wilder looks from the bees.'},
+ reedDish:{n:'Mint and Minnow Salad',r:'reed',k:'dish',dish:'flat',belly:30,joy:12,price:24,d:'Mostly leaves. The minnow is a garnish and knows it.'},
+ cinderBake:{n:'Hearthstone Bake',r:'cinder',k:'hearty',belly:38,joy:5,price:14,d:'Cooked on a stone that has been warm for nine hundred years.'},
+ cinderPepper:{n:'Ember Pepper',r:'cinder',k:'treat',belly:14,joy:19,price:18,d:'An old family recipe. The family were mostly volcanoes.'},
+ cinderDish:{n:'Hearthside Pot',r:'cinder',k:'dish',dish:'share',belly:30,joy:12,price:28,d:'One pot, the whole family, no arguing at the table.'},
+ gloamBroth:{n:'Marsh Broth',r:'gloam',k:'hearty',belly:40,joy:5,price:16,d:'Thick, grey, and better than it looks. It would have to be.'},
+ gloamPlum:{n:'Gloam Plum',r:'gloam',k:'treat',belly:15,joy:20,price:20,d:'Ripens by lantern light. Best eaten after dark.'},
+ gloamDish:{n:'Lantern Curry',r:'gloam',k:'dish',dish:'hungry',belly:30,joy:12,price:32,d:'Finds the hollow place and sits in it.'},
+ ridgeJerky:{n:'Stormcrown Jerky',r:'ridge',k:'hearty',belly:40,joy:6,price:18,d:'Dried by lightning. Chewy in an exciting way.'},
+ ridgeZing:{n:'Zing Drop',r:'ridge',k:'treat',belly:15,joy:21,price:22,d:'Fizzes, then changes flavour halfway through. Nobody is sure to what.'},
+ ridgeDish:{n:'Forked Noodles',r:'ridge',k:'dish',dish:'dice',belly:30,joy:12,price:36,d:'You get what you get, and you get it all at once.'},
+ tallyBread:{n:'Tally Flatbread',r:'tallyholm',k:'hearty',belly:42,joy:6,price:20,d:'Scored into exact squares. Breaking it unevenly is frowned upon.'},
+ tallyBiscuit:{n:'Ledger Biscuit',r:'tallyholm',k:'treat',belly:15,joy:22,price:25,d:'Twelve crumbs exactly. Somebody counted.'},
+ tallyDish:{n:'Audited Lunch',r:'tallyholm',k:'dish',dish:'third',belly:30,joy:12,price:40,d:'Eleven compartments, all accounted for. It rounds you up.'},
+ inkMash:{n:'Inkroot Mash',r:'inkfells',k:'hearty',belly:42,joy:6,price:22,d:'Stains the tongue a scholarly blue.'},
+ inkCandy:{n:'Glyph Candy',r:'inkfells',k:'treat',belly:15,joy:22,price:28,d:'Each one spells a word. Most of the words are rude.'},
+ inkDish:{n:'Annotated Pancakes',r:'inkfells',k:'dish',dish:'later',belly:30,joy:12,price:44,d:'The syrup says "continued overleaf".'},
+ lullDumpling:{n:'Drowsy Dumplings',r:'lullmere',k:'hearty',belly:44,joy:6,price:24,d:'Eat three and wake up somewhere comfortable.'},
+ lullPudding:{n:'Moonmilk Pudding',r:'lullmere',k:'treat',belly:16,joy:23,price:30,d:'Tastes of whatever you dreamt last night. Results vary.'},
+ lullDish:{n:'Featherbed Cake',r:'lullmere',k:'dish',dish:'drowsy',belly:30,joy:12,price:48,d:'Soft enough to sleep on. Several have.'},
+ heartRoast:{n:'Moorbeet Roast',r:'heartmoor',k:'hearty',belly:44,joy:7,price:26,d:'Red all the way through. The moor approves.'},
+ heartCherry:{n:'Pulse Cherry',r:'heartmoor',k:'treat',belly:16,joy:23,price:32,d:'Beats faintly. Eat it before it gets attached.'},
+ heartDish:{n:'Last Pulse Ragu',r:'heartmoor',k:'dish',dish:'last',belly:30,joy:12,price:52,d:'Tastes of iron and stubbornness.'},
+ nullBowl:{n:'Nullgrain Bowl',r:'nullreach',k:'hearty',belly:46,joy:7,price:28,d:'Tastes of nothing at all and fills you right up.'},
+ nullCream:{n:'Quiet Cream',r:'nullreach',k:'treat',belly:16,joy:24,price:34,d:'A cone of nothing in particular. Somehow the best thing all week.'},
+ nullDish:{n:'Waffle of Holes',r:'nullreach',k:'dish',dish:'joyless',belly:30,joy:0,price:56,d:'All of the holes, none of the waffle.'},
+ candleFish:{n:'Sun-Crisp Fish',r:'candlecoast',k:'hearty',belly:46,joy:7,price:30,d:'Cooked by the late sun, which took its time.'},
+ candleMelon:{n:'Glowmelon Slice',r:'candlecoast',k:'treat',belly:16,joy:24,price:36,d:'Glows faintly. So will you, briefly.'},
+ candleDish:{n:'Clearlight Fondue',r:'candlecoast',k:'dish',dish:'clear',belly:30,joy:12,price:60,d:'Everything looks better from this side of the cheese.'},
+ veilMush:{n:'Veilcap Mushrooms',r:'veilwood',k:'hearty',belly:48,joy:7,price:32,d:'Picked in the dark by someone you never saw.'},
+ veilTruffle:{n:'Nightshade Truffle',r:'veilwood',k:'treat',belly:16,joy:25,price:38,d:'Nobody admits to selling it. Everyone admits to buying it.'},
+ veilDish:{n:'Midnight Skewers',r:'veilwood',k:'dish',dish:'night',belly:30,joy:12,price:64,d:'By day it is just a stick with secrets.'}
 };
 /* The healing dishes. FOOD[k].dish names the rule, one per region, taken from its school. Shares are of max HP.
    A dish heals only if there is room for all of it (Belly at `room` or lower), and never heals a Worn out creature.
@@ -1677,11 +1718,11 @@ const OLD_SNACK={snEmber:'cinderPepper',snMoss:'reedComb',snTide:'gloamBroth',sn
 /* What each reaction does on top of the food's own belly and joy (dislike and poison give none of the food's joy). Floors stop a bad meal from pushing a meter below a
    recoverable level (it never lifts a value already below the floor). Poison fills only `belly`, not the food's own value. */
 const TASTE_FX={
- love:{joy:14,bond:3,lbl:'Loves',i:'💗'},
- like:{joy:6,bond:1,lbl:'Likes',i:'🙂'},
+ love:{joy:14,bond:3,lbl:'Loves'},
+ like:{joy:6,bond:1,lbl:'Likes'},
  neutral:{joy:0,bond:.6,lbl:'Neutral',i:'·'},
- dislike:{joy:-10,bond:-1,floor:20,lbl:'Dislikes',i:'😖'},
- poison:{belly:5,joy:-15,energy:-15,bond:-4,floor:20,lbl:'Poison',i:'☠️'}
+ dislike:{joy:-10,bond:-1,floor:20,lbl:'Dislikes'},
+ poison:{belly:5,joy:-15,energy:-15,bond:-4,floor:20,lbl:'Poison'}
 };
 const FOOD_DROP=.25;/* chance a won wild fight drops one of the region's foods */
 /* ============ tastes (2.0) ============ */
@@ -1775,16 +1816,16 @@ const TASTE={
  mirajack:{love:'ridgeJerky',dislike:['nullCream','candleFish'],poison:'nullBowl'}
 };
 const MEDALS=[
- {id:'hatch',i:'🥚',n:'First hatch',d:'Something is alive because of you.',f:s=>s.stats.hatched>=1},
- {id:'five',i:'📖',n:'Five kinds',d:'Own five different species.',f:s=>Object.keys(s.owned).length>=5},
- {id:'wins',i:'⚔️',n:'Ten wins',d:'Win ten battles.',f:s=>s.stats.wins>=10},
- {id:'evo',i:'✨',n:'Grown up',d:'Evolve a Gloamling.',f:s=>s.stats.evolves>=1},
- {id:'bond',i:'💗',n:'Best friends',d:'Max out a bond.',f:s=>s.crea.some(c=>c.bond>=100)},
- {id:'silas',i:'🗿',n:'Silas approves',d:'Receive Silas’s gift.',f:s=>!!s.owned.backlink},
- {id:'guide',i:'🔭',n:'Field complete',d:'Record every species.',f:s=>ORDER.every(id=>SP[id].legend||s.seen[id])},
- {id:'clear',i:'🏔️',n:'Stormcrown',d:'Beat Thane Orrin.',f:s=>!!s.cleared.ridge},
- {id:'metash',i:'🌊',n:'The Blue One',d:'Meet the legendary Ashmere.',f:s=>!!s.seen.ashmere},
- {id:'metjax',i:'⚡',n:'The Dark One',d:'Meet the legendary Jaxen.',f:s=>!!s.seen.jaxen}
+ {id:'hatch',n:'First hatch',d:'Something is alive because of you.',f:s=>s.stats.hatched>=1},
+ {id:'five',n:'Five kinds',d:'Own five different species.',f:s=>Object.keys(s.owned).length>=5},
+ {id:'wins',n:'Ten wins',d:'Win ten battles.',f:s=>s.stats.wins>=10},
+ {id:'evo',n:'Grown up',d:'Evolve a Gloamling.',f:s=>s.stats.evolves>=1},
+ {id:'bond',n:'Best friends',d:'Max out a bond.',f:s=>s.crea.some(c=>c.bond>=100)},
+ {id:'silas',n:'Silas approves',d:'Receive Silas’s gift.',f:s=>!!s.owned.backlink},
+ {id:'guide',n:'Field complete',d:'Record every species.',f:s=>ORDER.every(id=>SP[id].legend||s.seen[id])},
+ {id:'clear',n:'Stormcrown',d:'Beat Thane Orrin.',f:s=>!!s.cleared.ridge},
+ {id:'metash',n:'The Blue One',d:'Meet the legendary Ashmere.',f:s=>!!s.seen.ashmere},
+ {id:'metjax',n:'The Dark One',d:'Meet the legendary Jaxen.',f:s=>!!s.seen.jaxen}
 ];
 
 /* ============ evolution requirements ============ */
@@ -1896,12 +1937,12 @@ const silasPriceAt=(n,lv)=>SILAS_HEAL.paid.wins[n]*winPay(lv);
    r: sold only once that region is open. price: glints; with wins, the price is never below that many wild wins
    at the player's level (itemPriceAt). */
 const ITEMS={
- dab:{n:'Moss Dab',i:'🍃',flat:10,out:true,price:15,d:'Restores 10 HP. A pinch of damp moss pressed on the sore bit. Plenty for a small one; a big one barely notices.'},
- salve:{n:'Fen Salve',i:'🌿',heal:.3,out:true,price:30,wins:.5,d:'Restores 30% of max HP. Smells of mint and wet moss.'},
- tonic:{n:'Hearth Tonic',i:'🧪',heal:.6,out:true,price:60,wins:1,d:'Restores 60% of max HP. Warm, thick, faintly smug.'},
- drop:{n:'Clearwater Drop',i:'💧',cure:true,price:18,d:'In battle: clears bleeding, sleep, binds, seals and every other affliction. Food and rest still fix hunger and moods.'},
- wick:{n:'Ember Wick',i:'🕯️',revive:.4,out:true,price:60,d:'Brings a fainted creature back at 40% HP. In battle, only on one waiting on the bench.'},
- draught:{n:'Lantern Draught',i:'✨',heal:1,cure:true,revive:1,out:true,price:90,r:'candlecoast',d:'Full HP, every affliction cleared. Bottled late sunlight.'}
+ dab:{n:'Moss Dab',flat:10,out:true,price:15,d:'Restores 10 HP. A pinch of damp moss pressed on the sore bit. Plenty for a small one; a big one barely notices.'},
+ salve:{n:'Fen Salve',heal:.3,out:true,price:30,wins:.5,d:'Restores 30% of max HP. Smells of mint and wet moss.'},
+ tonic:{n:'Hearth Tonic',heal:.6,out:true,price:60,wins:1,d:'Restores 60% of max HP. Warm, thick, faintly smug.'},
+ drop:{n:'Clearwater Drop',cure:true,price:18,d:'In battle: clears bleeding, sleep, binds, seals and every other affliction. Food and rest still fix hunger and moods.'},
+ wick:{n:'Ember Wick',revive:.4,out:true,price:60,d:'Brings a fainted creature back at 40% HP. In battle, only on one waiting on the bench.'},
+ draught:{n:'Lantern Draught',heal:1,cure:true,revive:1,out:true,price:90,r:'candlecoast',d:'Full HP, every affliction cleared. Bottled late sunlight.'}
 };
 const itemPriceAt=(k,lv)=>{const it=ITEMS[k];return it.wins?Math.max(it.price,Math.round(winPay(lv)*it.wins)):it.price};
 const ITEM_CAP=3;     // items per fight, wild and boss alike
@@ -1974,7 +2015,7 @@ function moodOf(c){const m=Math.min(c.belly,c.joy,c.energy);
   if(m>=70)return {k:'happy',label:'Radiant',mult:1.1};
   return {k:'ok',label:'Content',mult:1}}
 function giveXp(c,amt){const out=[];ensureMoves(c);if(c.lv>=MAX_LV)return out;c.xp+=amt;while(c.lv<MAX_LV&&c.xp>=xpNeed(c.lv)){c.xp-=xpNeed(c.lv);c.lv++;out.push('lv');lvHeal(c);evoLevelled(c);const ml=learnset(c.sp).filter(x=>x[0]===c.lv&&learnMove(c,x[1])).map(x=>mvName(x[1],c.sp));if(ml.length)out.push('learn:'+ml.join(', '))}if(c.lv>=MAX_LV)c.xp=0;return out}
-function checkMedals(){silasCheck();let n=0;for(const m of MEDALS){if(!S.medals[m.id]&&m.f(S)){S.medals[m.id]=Date.now();toast(m.i+' Medal: '+m.n,1);n++}}if(n)save()}
+function checkMedals(){silasCheck();let n=0;for(const m of MEDALS){if(!S.medals[m.id]&&m.f(S)){S.medals[m.id]=Date.now();toast('Medal: '+m.n,1);n++}}if(n)save()}
 
 /* ============ food: tastes, feeding, markets, drops (2.0) ============ */
 /* Data: FOOD, TASTE_FX, OLD_SNACK (data/foods.js) and TASTE (data/tastes.js).
@@ -2188,7 +2229,7 @@ function hpRegen(c,dt){const h=hpOf(c);if(h<1)c.hpf=Math.min(1,h+hpRate(c)/100*d
 function hpNow(c){const h=hpOf(c);return h>=1?1:Math.min(1,h+hpRate(c)/100*Math.max(0,Date.now()-S.last)/3.6e6)}
 /* one line under the HP bar: how long until fit to fight or fully healed */
 function hpNote(c){const h=hpNow(c),r=hpRate(c)/100/3.6e6;if(h>=1)return '';
-  if(c.worn&&h<HEAL.ready)return `🩹 Worn out: fit to fight in ${timeLeft((HEAL.ready-h)/r)}${c.sleeping?'':' (faster asleep)'}`;
+  if(c.worn&&h<HEAL.ready)return `${ico('bandage')} Worn out: fit to fight in ${timeLeft((HEAL.ready-h)/r)}${c.sleeping?'':' (faster asleep)'}`;
   return `Fully healed in ${timeLeft((1-h)/r)}${c.sleeping?' while it sleeps':''}`}
 function hpBar(c){const h=hpNow(c),n=hpNote(c);return bar('HP',h*100,c.worn?'low':'')+(n?`<div class="muted" style="font-size:12.5px;padding-left:2px">${n}</div>`:'')}
 /* ---- faint costs ---- */
@@ -2244,8 +2285,8 @@ function healSheet(c,after){const ks=itemHeld().filter(k=>ITEMS[k].out);
 /* One per region, the first time its boss falls. S.gildedFor[region] marks it given, so a save that cleared
    bosses before the charm existed is paid once on load (gildedCatchUp, from catchUp) and nobody is paid twice. */
 function gildedGive(rid){S.gildedFor=S.gildedFor||{};if(S.gildedFor[rid])return false;S.gildedFor[rid]=Date.now();S.inv.gilded=(S.inv.gilded||0)+1;return true}
-function gildedCatchUp(){if(B||!S.cleared)return;const n=Object.keys(S.cleared).filter(gildedGive).length;if(n)toast(`✦ ${n===1?'A Gilded Charm':n+' Gilded Charms'} for the trials you already cleared.`,1)}
-function gildedCard(){return `<div class="card pad" style="background:var(--accent-soft)"><div style="font-size:34px;line-height:1">✦</div><b>A Gilded Charm.</b><p class="muted" style="margin:4px 0 0">"${esc(GILDED_D)}"</p></div>`}
+function gildedCatchUp(){if(B||!S.cleared)return;const n=Object.keys(S.cleared).filter(gildedGive).length;if(n)toast(`${n===1?'A Gilded Charm':n+' Gilded Charms'} for the trials you already cleared.`,1)}
+function gildedCard(){return `<div class="card pad" style="background:var(--accent-soft)"><div style="font-size:40px;line-height:1">${ico('gilded')}</div><b>A Gilded Charm.</b><p class="muted" style="margin:4px 0 0">"${esc(GILDED_D)}"</p></div>`}
 function gildedChance(f,p){return clamp(GILDED.base+(1-f.hp/f.maxHp)*GILDED.hp+(f.lv<=p.lv?.1:0),GILDED.min,GILDED.max)}
 /* ---- Silas patches them up ---- */
 /* Heals count per local day (todayKey, so they come back at midnight). Before the handoff they are free and
@@ -2497,8 +2538,8 @@ function renderHome(m){
   paintHome(true);
 }
 /* ---- party strip: everyone in the party at a glance; tap one to care for it ---- */
-function careState(c){if(c.worn&&!c.sleeping)return {i:'🩹',l:'Worn out',k:'bad'};if(c.sleeping)return {i:'💤',l:c.worn?'Asleep, worn out':'Asleep',k:'rest'};if(canEvolve(c))return {i:'✨',l:'Can evolve',k:'good'};const md=moodOf(c);
-  return md.k==='sad'?{i:'⚠',l:md.label,k:'bad'}:{i:'',l:md.label,k:md.k==='happy'?'good':''}}
+function careState(c){if(c.worn&&!c.sleeping)return {i:ico('bandage'),l:'Worn out',k:'bad'};if(c.sleeping)return {i:ico('sleep'),l:c.worn?'Asleep, worn out':'Asleep',k:'rest'};if(canEvolve(c))return {i:ico('evo'),l:'Can evolve',k:'good'};const md=moodOf(c);
+  return md.k==='sad'?{i:ico('warn'),l:md.label,k:'bad'}:{i:'',l:md.label,k:md.k==='happy'?'good':''}}
 function miniBar(v){return `<i class="${v<25?'low':v<50?'mid':''}"><b style="width:${Math.round(v)}%"></b></i>`}
 const miniNeeds=c=>`<div class="mneeds">${[['HP',hpNow(c)*100],['Belly',c.belly],['Joy',c.joy],['Energy',c.energy]].map(([l,v])=>`<span>${l}${miniBar(v)}</span>`).join('')}</div>`;
 function stripMembers(){const ids=S.party.slice();if(S.active&&!ids.includes(S.active))ids.push(S.active);return ids.map(byId).filter(Boolean)}
@@ -2507,14 +2548,14 @@ function paintStrip(){const el=$('#pstrip');if(!el)return;
    ${(ms=>`<div class="pst${ms.length>3?' four':''}">${ms.map(c=>{const w=careState(c),i=S.party.indexOf(c.id),slot=i<0?'Visiting':i===0?'Lead':'Slot '+(i+1);
      return `<button class="pm${c.id===S.active?' on':''}" data-sel="${c.id}" aria-pressed="${c.id===S.active}" aria-label="${esc(c.name)}, ${slot}, ${w.l}. HP ${Math.round(hpNow(c)*100)} percent${c.worn?', worn out':''}. Belly ${Math.round(c.belly)}, joy ${Math.round(c.joy)}, energy ${Math.round(c.energy)}">
        <span class="slot mono">${slot}</span><span class="ps">${draw(c.sp,c.sleeping?'sleep':moodOf(c).k)}</span><span class="pn">${esc(c.name)}</span>
-       <span class="pw ${w.k}">${w.i?w.i+' ':''}${w.l}</span><span class="php mono${c.worn?' worn':''}" aria-hidden="true"><span>HP</span>${miniBar(hpNow(c)*100)}<span>${c.worn?'🩹':Math.round(hpNow(c)*100)+'%'}</span></span><span class="pb" aria-hidden="true">${miniBar(c.belly)}${miniBar(c.joy)}${miniBar(c.energy)}</span></button>`}).join('')}</div>`)(stripMembers())}`}
+       <span class="pw ${w.k}">${w.i?w.i+' ':''}${w.l}</span><span class="php mono${c.worn?' worn':''}" aria-hidden="true"><span>HP</span>${miniBar(hpNow(c)*100)}<span>${c.worn?ico('bandage'):Math.round(hpNow(c)*100)+'%'}</span></span><span class="pb" aria-hidden="true">${miniBar(c.belly)}${miniBar(c.joy)}${miniBar(c.energy)}</span></button>`}).join('')}</div>`)(stripMembers())}`}
 function bar(label,v,cls=''){const lv=v<25?'low':v<50?'mid':'';return `<div class="meter"><span>${label}</span><div class="bar ${cls||lv}"><i style="width:${Math.round(v)}%"></i></div><span class="mono muted">${Math.round(v)}</span></div>`}
 /* The four needs side by side, for Home and the Den sheet: one glance, no scrolling. */
 const NEEDS=[['hp','HP','heal'],['belly','Belly','feed'],['joy','Joy','joy'],['energy','Energy','zap']];
 function needsHtml(c,en=c.energy){const v={hp:hpNow(c)*100,belly:c.belly,joy:c.joy,energy:en};
   return `<div class="needs">${NEEDS.map(([k,l,ic])=>{const n=Math.round(v[k]),lv=k==='energy'&&c.sleeping?'rest':k==='hp'&&c.worn||n<25?'low':n<50?'mid':'';return `<div class="need ${lv}" role="img" aria-label="${l} ${n} of 100"><span>${ICON[ic]}${l}</span><b>${n}</b><div class="bar ${lv}"><i style="width:${n}%"></i></div></div>`}).join('')}</div>`}
 function paintMeters(c){const el=$('#needs');if(!el)return;let en=c.energy;const notes=[];
-  if(c.sleeping){const rate=S.bed?36:24;en=Math.min(100,c.energy+rate*Math.max(0,Date.now()-S.last)/3.6e6);notes.push(`💤 Resting${S.bed?' in the Cosy Bed':''}: fully rested in ${en>=99.5?'a moment':timeLeft((100-en)/rate*3.6e6)}`)}
+  if(c.sleeping){const rate=S.bed?36:24;en=Math.min(100,c.energy+rate*Math.max(0,Date.now()-S.last)/3.6e6);notes.push(`${ico('sleep')} Resting${S.bed?' in the Cosy Bed':''}: fully rested in ${en>=99.5?'a moment':timeLeft((100-en)/rate*3.6e6)}`)}
   const hn=hpNote(c);if(hn)notes.push(hn);
   el.innerHTML=needsHtml(c,en)+(notes.length?`<div class="note">${notes.join('<br>')}</div>`:'');
   $('#meters').innerHTML=`<h3>Growing up${guideQ('care','care and meters')}</h3>`+bar('XP',c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100,'xp')+bar('Bond'+guideQ('bond','bond'),c.bond,'bond')+(canEvolve(c)?'':(h=>h?`<div class="note">${h}.</div>`:'')(evoHint(c)))}
@@ -2545,7 +2586,7 @@ function paintHome(force){paintDaily();
   refreshHeader()}
 let silasKey='';
 function setSilas(t){const e=$('#sil span');if(e)e.textContent=t}
-function hearts(n=3){const h=$('#hearts');if(!h)return;for(let i=0;i<n;i++){const s=document.createElement('span');s.className='heart';s.textContent=pick(['💗','✨','💛']);s.style.left=(42+Math.random()*16)+'%';s.style.top=(38+Math.random()*14)+'%';s.style.animationDelay=(i*.12)+'s';h.appendChild(s);setTimeout(()=>s.remove(),1500)}}
+function hearts(n=3){const h=$('#hearts');if(!h)return;for(let i=0;i<n;i++){const s=document.createElement('span');s.className='heart';s.innerHTML=ico(pick(['love','evo','love']));s.style.left=(42+Math.random()*16)+'%';s.style.top=(38+Math.random()*14)+'%';s.style.animationDelay=(i*.12)+'s';h.appendChild(s);setTimeout(()=>s.remove(),1500)}}
 function hop(){const p=$('#pet');if(!p)return;p.classList.remove('hop');void p.offsetWidth;p.classList.add('hop')}
 function petIt(){const c=act();petCool=Date.now();ac();if(c.sleeping){setSilas('Let it sleep. Tapping a sleeping creature is how you get a sulking one.');SFX.tap();return}SFX.pet();hearts(2);hop();petOne(c);save();paintHome();setTemp('excited',1300)}
 const onHome=c=>view==='home'&&c===act()&&!!$('#pet');
@@ -2688,15 +2729,15 @@ function renderShop(m){
   m.innerHTML=`<div class="sectionh"><h2>Shop</h2><span class="muted">The stall keeper is a heron. It sighs a lot.</span></div>
    <div class="list">${rows}
    ${Object.keys(ITEMS).filter(k=>!ITEMS[k].r||regionOpenById(ITEMS[k].r)).map(k=>{const it=ITEMS[k];return `<div class="item"><span class="ic">${it.i}</span><span class="grow"><div class="nm">${it.n}</div><div class="ds">${it.d}</div></span><span class="mono muted">×${S.inv[k]||0}</span><button class="btn sm" data-buy="${k}" ${S.glints<itemPrice(k)?'disabled':''}><i class="glint"></i>${itemPrice(k)}</button></div>`}).join('')}
-   <div class="item"><span class="ic">🧿</span><span class="grow"><div class="nm">Coax Charm</div><div class="ds">Used in a wild encounter. Works best on tired creatures.</div></span><span class="mono muted">×${S.inv.charm||0}</span><button class="btn sm" data-buy="charm" ${S.glints<25?'disabled':''}><i class="glint"></i>25</button></div>
-   ${S.inv.gilded>0?`<div class="item"><span class="ic">✦</span><span class="grow"><div class="nm">Gilded Charm</div><div class="ds">${GILDED_D}</div></span><span class="mono muted">×${S.inv.gilded}</span><span class="tag" style="background:var(--muted)">Not for sale</span></div>`:''}
-   <div class="item"><span class="ic">🛏️</span><span class="grow"><div class="nm">Cosy Bed</div><div class="ds">Rest restores energy half again as fast, and HP faster too. Permanent.</div></span>${S.bed?'<span class="tag" style="background:var(--good)">Owned</span>':`<button class="btn sm" data-buy="bed" ${S.glints<160?'disabled':''}><i class="glint"></i>160</button>`}</div></div>`;
+   <div class="item"><span class="ic">${ico('charm')}</span><span class="grow"><div class="nm">Coax Charm</div><div class="ds">Used in a wild encounter. Works best on tired creatures.</div></span><span class="mono muted">×${S.inv.charm||0}</span><button class="btn sm" data-buy="charm" ${S.glints<25?'disabled':''}><i class="glint"></i>25</button></div>
+   ${S.inv.gilded>0?`<div class="item"><span class="ic">${ico('gilded')}</span><span class="grow"><div class="nm">Gilded Charm</div><div class="ds">${GILDED_D}</div></span><span class="mono muted">×${S.inv.gilded}</span><span class="tag" style="background:var(--muted)">Not for sale</span></div>`:''}
+   <div class="item"><span class="ic">${ico('bed')}</span><span class="grow"><div class="nm">Cosy Bed</div><div class="ds">Rest restores energy half again as fast, and HP faster too. Permanent.</div></span>${S.bed?'<span class="tag" style="background:var(--good)">Owned</span>':`<button class="btn sm" data-buy="bed" ${S.glints<160?'disabled':''}><i class="glint"></i>160</button>`}</div></div>`;
   m.onclick=e=>{const b=e.target.closest('[data-buy]');if(!b)return;const k=b.dataset.buy;const price=k==='bed'?160:k==='charm'?25:ITEMS[k]?itemPrice(k):FOOD[k].price;if(S.glints<price)return;S.glints-=price;if(k==='bed')S.bed=true;else S.inv[k]=(S.inv[k]||0)+1;SFX.buy();save();renderShop($('#view'));refreshHeader()}}
 
 /* ============ PACK: everything you own, in one sheet ============ */
 /* Opens over any screen. Pockets fill themselves from ITEMS, FOOD and CHARMS, so a new item needs no change here.
    Tap an item to see what it does and who could use it; giving it goes through the same rules as Feed and Heal. */
-const CHARMS={charm:{n:'Coax Charm',i:'🧿',d:'Used in a wild encounter. Works best on tired creatures.'},gilded:{n:'Gilded Charm',i:'✦',get d(){return GILDED_D}}};
+const CHARMS={charm:{n:'Coax Charm',d:'Used in a wild encounter. Works best on tired creatures.'},gilded:{n:'Gilded Charm',get d(){return GILDED_D}}};
 const packHas=k=>(S.inv[k]||0)>0;
 const packThing=k=>ITEMS[k]||CHARMS[k]||FOOD[k];
 const POCKETS=[
@@ -2748,7 +2789,7 @@ function packSheet(){let at=null,said=[];catchUp();const el=openSheet('<div id="
    in a table, the comment names the function it mirrors: change both together.
    Fields: id (the "?" markers open pages by id), n title, i icon, body() html. */
 const GUIDE_PAGES=[
- {id:'care',n:'Care and meters',i:'🍽️',body:()=>{const P=DRAIN.party,D=DRAIN.den,pc=x=>Math.round(x*100);return `
+ {id:'care',n:'Care and meters',body:()=>{const P=DRAIN.party,D=DRAIN.den,pc=x=>Math.round(x*100);return `
   <p>Three meters, all out of 100. I check them so you don't have to. You should check them anyway.</p>
   <ul><li><b>Belly</b> goes down fastest. Food fills it.</li><li><b>Joy</b> goes down a bit slower. Petting, play, favourite foods and winning fill it.</li><li><b>Energy</b> goes down slowest. Sleep is the only real fix, and games and fights cost some.</li></ul>
   <p>Meters drain in real time, even with the game closed. Creatures in your party drain at ${pc(P.rate)}% of the base rate and stop at ${P.floor}. Creatures in the Den drain at ${pc(D.rate)}% and stop at ${D.floor}. Nobody starves while you are at work. They will tell you about it later.</p>
@@ -2759,12 +2800,12 @@ const GUIDE_PAGES=[
   <ul><li>${STATUS.hungry.i} <b>Hungry</b> (belly under ${CARE.hungry.belly}): hits softer.</li><li>${STATUS.tired.i} <b>Tired</b> (energy under ${CARE.tired.energy}): slower, sometimes nods off and loses a turn.</li><li>${STATUS.sulky.i} <b>Sulky</b> (joy under ${CARE.sulky.joy}): sometimes ignores you. Bond makes that rarer.</li><li>${STATUS.radiant.i} <b>Radiant</b> (every meter ${CARE.radiant.all} or more): a little stronger and faster.</li></ul>
   <h4>When one faints</h4><p>Fainting costs a creature ${FAINT.base.joy} joy, ${FAINT.base.energy} energy and ${FAINT.base.bond} bond, win or lose, and each school takes double on one of them and half on another. Low meters then show up as care statuses in the next fight.</p>
   <ul>${['joy','energy','bond'].map(k=>`<li>Hit hardest on <b>${k}</b>: ${Object.keys(FAINT.sc).filter(s=>FAINT.sc[s][k]===2).map(s=>SC[s].n).join(', ')}.</li>`).join('')}</ul>`}},
- {id:'bond',n:'Bond',i:'💗',body:()=>`
+ {id:'bond',n:'Bond',body:()=>`
   <p>Bond is how much it trusts you, out of 100. It moves slowly. That is the point of it.</p>
   <h4>What raises it</h4><ul><li>Petting it, a little at a time.</li><li>Feeding it: ${TASTE_FX.love.lbl.toLowerCase()} food raises it most, liked food a bit, anything else barely.</li><li>Playing with it, more for a better round and more again for its favourite game.</li><li>Fighting with it. Creatures that went out in a battle you won gain more than ones that sat on the bench.</li></ul>
   <h4>What lowers it</h4><ul><li>Food it dislikes, and much more for food that disagrees with it.</li><li>Letting belly or joy fall under 12. Bond slips every hour it stays that way.</li></ul>
   <h4>What it does</h4><ul><li>Every evolution needs a bond level. Each species has its own.</li><li>A sulky creature ignores orders less often the higher its bond.</li></ul>`},
- {id:'battle',n:'Battles',i:'⚔️',body:()=>`
+ {id:'battle',n:'Battles',body:()=>`
   <p>Up to three creatures fight, one at a time. Each round you pick a move, a swap, a Coax Charm or running away, and the foe picks a move.</p>
   <h4>Who goes first</h4><p>A move with priority goes first. Otherwise the faster creature goes first, almost always. Speed drops from statuses count.</p>
   <h4>Damage</h4><ul><li>Attack against Defence, times the move's power, times a level factor, so a fight at Lv 5 takes about as many hits as one at Lv 150.</li>
@@ -2777,20 +2818,20 @@ const GUIDE_PAGES=[
   <h4>Items</h4><p>Healing supplies are in the Shop under Supplies. In a fight, Items uses one on anyone in the party; it costs your turn, and you get ${ITEM_CAP} a fight. Outside a fight, Heal is on each creature in the Den and in Care for party, or start from the item in your Pack.</p><ul>${Object.values(ITEMS).map(it=>`<li>${it.i} <b>${it.n}</b>: ${it.d}${it.wins?' Its price goes up as your Gloamlings level.':''}</li>`).join('')}</ul>
   <h4>Swapping and running</h4><p>Swapping costs your turn: the foe still acts. Running from a wild fight works 4 times in 5. You can't run from a boss, and some statuses stop both.</p>
   <h4>Winning and losing</h4><ul><li>A win pays glints. Wild fights pay more the higher the foe's level, and bosses pay their own purse.</li><li>Creatures that fought and stayed up get all the XP, ones that fought and fainted get 70%, and the bench gets 40%. Boss fights give half again as much XP.</li><li>A creature that faints pays for it, win or lose: joy, energy and bond, and which one hurts most depends on its school. See Care and meters.</li><li>Lose the whole party and I drag you out and take ${Math.round(WIPE.share*100)}% of your glints for the trouble. Until you have ${SILAS_HEAL.until} Gloamlings or beat your first boss, I let you keep them.</li><li>Wins sometimes leave an egg behind: about 1 in 8 after a wild fight, better after a boss, and the Den holds at most 3.</li></ul>`},
- {id:'statuses',n:'Statuses',i:'🌀',body:()=>`
+ {id:'statuses',n:'Statuses',body:()=>`
   <p>Statuses live only in battle and wear off when it ends. Most last a few turns, counted down at the end of each round.</p>
   <ul><li><b>Afflictions</b> are bad for whoever has them. A cleanse move clears them.</li><li><b>Boons</b> help. Strip and similar moves remove them, and while a creature is stripped no new boon can land on it.</li><li>A creature on the bench keeps counting its turns down but takes no damage and gets no healing until it is back out. A few holds, like Bind and Entangle, drop off the moment it is swapped out.</li><li>Some schools shrug off certain statuses or hold them for half as long.</li><li>Care statuses come from the meters, last the whole fight and can't be cleansed. See Care and meters.</li></ul>
   <p>The full list, with what each one does, is in Moves.</p>`},
- {id:'befriend',n:'Befriending and the Den',i:'🧿',body:()=>`
+ {id:'befriend',n:'Befriending and the Den',body:()=>`
   <p>Offer a Coax Charm in a wild fight. It works better the more worn down the creature is, and a little better if it isn't above your creature's level. Fail and the foe gets a free turn.</p>
   <ul><li>Coax Charms come from the Shop, the daily basket and errands.</li><li>Legendaries ignore them. You'll need something stronger, and I am not telling you what.</li><li>Your party holds 3. Everyone else waits in the Den, up to 24 creatures in all.</li><li>Eggs from wins hatch in the Den after a few hours. You name what comes out.</li></ul>`},
- {id:'evolution',n:'Evolution',i:'✨',body:()=>`
+ {id:'evolution',n:'Evolution',body:()=>`
   <p>Most creatures change shape once or twice. Each species needs:</p>
   <ul><li>a <b>level</b>,</li><li>a <b>bond</b>,</li><li>and, for most schools, <b>one thing of the school's own</b>. Some schools care how it sleeps, some where it fights, some what it has eaten. You find out by raising one.</li></ul>
   <p>I write down a requirement once it is close enough to notice: three quarters of the level, or ${Math.round(EVO_SEE.bond*100)}% of the bond. The school's condition shows up once there is progress on it. Everything I have noticed goes in the Den and in the Guide.</p>
   <p>Ready to evolve? It has to be in a decent mood, not sulking, and you do it from Home. Progress starts again from zero for the next stage. Legendaries do not evolve.</p>
   <p>In the wild, an evolved form only turns up once you've beaten the boss of the region whose levels hold its evolution, and never below that level.</p>`},
- {id:'food',n:'Food and tastes',i:'🍯',body:()=>`
+ {id:'food',n:'Food and tastes',body:()=>`
   <p>Every species has one favourite, a couple of foods it dislikes, and one that disagrees with it badly. Everything grown in its school's home region it likes. The rest it is neutral about.</p>
   <div class="gtbl">${['love','like','neutral','dislike','poison'].map(k=>{const x=TASTE_FX[k];return `<div><span class="chip taste ${k}">${x.i} ${x.lbl}</span><span>${k==='love'?`Big joy (+${x.joy} on top), bond +${x.bond}`:k==='like'?`Extra joy (+${x.joy}), bond +${x.bond}`:k==='neutral'?'Just the food':k==='dislike'?`Fills the belly but no joy from the food, joy ${x.joy}, bond ${x.bond}`:`Barely fills (belly +${x.belly}), joy ${x.joy}, energy ${x.energy}, bond ${x.bond}`}</span></div>`}).join('')}</div>
   <p class="muted" style="font-size:13px">A bad meal never pushes a meter below ${TASTE_FX.dislike.floor}.</p>
@@ -2799,14 +2840,14 @@ const GUIDE_PAGES=[
   <h4>Where food comes from</h4><ul><li>Three staples are sold everywhere.</li><li>Each region grows two foods, a hearty one for the belly and a treat for joy, and cooks one healing dish. Its market opens in the Shop once the region opens.</li><li>A won wild fight drops local produce about ${Math.round(FOOD_DROP*100)}% of the time, never a dish.</li><li>The daily basket brings Fenberries, a Honey Bun and a Coax Charm.</li></ul>
   <h4>Healing dishes</h4><p>They cost more and they heal, each by its own region's rule. A dish only works with Belly ${DISH.room} or lower, and a Worn out creature gets the meal but no HP. Nobody has a taste for or against them, and you can't eat in a fight.</p>
   <ul>${Object.keys(FOOD).filter(k=>FOOD[k].dish).map(k=>`<li>${FOOD[k].i} <b>${FOOD[k].n}</b> (${foodRegionN(FOOD[k].r)}): ${dishRule(k)}</li>`).join('')}</ul>`},
- {id:'play',n:'Play',i:'🎲',body:()=>{const R=PLAY_RULES;return `
+ {id:'play',n:'Play',body:()=>{const R=PLAY_RULES;return `
   <p>Play opens the creature's favourite game. Each species has one. You find out which the first time it really enjoys a round, and the Guide remembers.</p>
   <ul><li>It needs at least ${R.minEnergy} energy, and a round costs ${R.energy} energy and a little belly.</li><li>Rewards scale with your score against the game's par: joy, bond, XP and glints. Beating par pays up to ${Math.round(R.tierMax*100)}%.</li><li>Its favourite gives more joy and XP. "Try something else" is allowed, with less joy.</li><li>Games pay at most ${R.glintDay} glints a day in total. One round gives at most ${R.joyCap} joy. Bond and XP have no cap.</li><li>Playing counts as care for the school that keeps a care streak.</li></ul>
   <p>If its favourite isn't built yet, it plays Wisp chase instead and gets the plain rewards.</p>`}},
- {id:'regions',n:'Regions and bosses',i:'🗺️',body:()=>`
+ {id:'regions',n:'Regions and bosses',body:()=>`
   <p>The continent is a chain of regions, each with its own school, level band, foods and boss. Open them from the map in Trials.</p>
   <ul><li>The first region is always open. Each one after it opens when you beat the boss of the region before it.</li><li>Wild creatures there are mostly the region's own school, some from the regions it borders, and a few from anywhere. Night favours Shadow, Hollow and Dream. Day favours Light and Wild.</li><li>Every boss has sub-bosses. Beat all of them first, then the boss will see you.</li><li>Beaten bosses and sub-bosses take rematches, for ${Math.round(BOSS_REMATCH*100)}% of their purse.</li><li>Bosses only field their region's school. Sub-bosses bring anything that lives there.</li><li>Legendaries turn up in the wild very rarely, a little less rarely the longer your daily streak.</li><li>One region is sealed. Nobody has a map of it. That is the point.</li></ul>`},
- {id:'daily',n:'Days, streaks and errands',i:'🔥',body:()=>`
+ {id:'daily',n:'Days, streaks and errands',body:()=>`
   <ul><li>The first visit each day brings a basket: Fenberries, a Honey Bun, a Coax Charm and 25 glints.</li><li>Visit on consecutive days to build a streak. Miss a single day and I cover for you, once a week.</li><li>Each day has one errand, like serving meals or winning fights. Finish it and claim the reward on Home.</li><li>The day and night cycle follows your clock. It changes who turns up in the wild, and some creatures care what time it is.</li></ul>`}
 ];
 /* ============ GUIDE (2.0 rebuild, C13) ============ */
@@ -2891,7 +2932,7 @@ function gCreatures(){const met=guideBook().met,seen=ORDER.filter(id=>S.seen[id]
   const ids=ORDER.filter(id=>{const sp=SP[id];if(!filt)return true;if(!S.seen[id])return false;
     return gHit(sp.n)&&(!GD.sc||sp.sc===GD.sc)&&(!GD.rg||(met[id]&&met[id][GD.rg]))});
   const card=id=>{const sp=SP[id],s=S.seen[id],o=S.owned[id],pv=prevoOf(id),hint=!s&&pv&&S.seen[pv];
-    return `<button class="cc sm ${s?'':'unk'} ${s&&sp.legend?'legend':''}" ${s?`data-gx="sp:${id}"`:hint?`data-gx="hint:${id}"`:'disabled'}><div class="sp">${draw(id,'ok')}</div><div class="nm">${s?esc(sp.n):'???'}${s&&sp.legend?' ★':''}</div><div class="mt">${s?scBadge(sp.sc,true)+' ':''}<span>${o?'Befriended':s?'Seen':hint?'Grows from '+esc(SP[pv].n):'Unknown'}</span></div></button>`};
+    return `<button class="cc sm ${s?'':'unk'} ${s&&sp.legend?'legend':''}" ${s?`data-gx="sp:${id}"`:hint?`data-gx="hint:${id}"`:'disabled'}><div class="sp">${draw(id,'ok')}</div><div class="nm">${s?esc(sp.n):'???'}${s&&sp.legend?' '+ico('radiant'):''}</div><div class="mt">${s?scBadge(sp.sc,true)+' ':''}<span>${o?'Befriended':s?'Seen':hint?'Grows from '+esc(SP[pv].n):'Unknown'}</span></div></button>`};
   return `<p class="muted mono gcount">${seen} of ${ORDER.length} recorded, ${owned} befriended</p>`
    +(ids.length?`<div class="grid sm">${ids.map(card).join('')}</div>`:gEmpty(GD.rg?'Nothing recorded there yet. Creatures go in the book by region once you meet them in the wild.':'Nothing recorded matches that.'))}
 function gHint(id){const pv=prevoOf(id);openSheetSimple(`<div class="big-sprite gsil" style="width:min(50%,200px)">${draw(id,'ok')}</div><h3 class="center">???</h3><p class="center muted">A later form of ${esc(SP[pv].n)}. I have a theory about what it looks like. I'm keeping it to myself.</p>`)}
@@ -3234,8 +3275,8 @@ const MAP_SVG={w:960,h:640,
 /* ============ CONTINENT MAP (Trials) ============ */
 /* The Trials tab is a map of the continent: tap a region for its sheet (Wander, sub-bosses, boss,
    discoveries). Pinch, wheel, the +/- buttons or a double tap zoom; drag pans. Fine detail (forests,
-   peaks, marsh tufts) only draws when zoomed in. The plain region list under the map is the
-   accessibility fallback and opens the same sheets. Geometry lives in data/map-svg.js. */
+   peaks, marsh tufts) only draws when zoomed in. Each region's marker is a real button, so the
+   map also works from a keyboard or a screen reader. Geometry lives in data/map-svg.js. */
 
 /* ---- region helpers (read REGIONS from data/regions.js; ZONES still carries the pools and bosses of the playable regions) ---- */
 const mapZone=r=>ZONES.find(z=>z.id===r.id)||null;
@@ -3244,9 +3285,10 @@ const mapPrev=r=>{const i=REGIONS.indexOf(r);return i>0?REGIONS[i-1]:null};
 const mapRegionOpen=r=>regionOpen(r,S.cleared);
 function mapState(r){return r.locked?'sealed':S.cleared[r.id]?'cleared':mapRegionOpen(r)?'open':'locked'}
 const mapBossOf=r=>r&&r.sc?{n:bossName(r)}:null; /* characters: js/bosses.js */
-/* Who can ever turn up here, for "discovered": the spawn engine's odds with every boss counted as beaten, day and night. */
+/* The region's own creatures, for "Lives here": its school's, plus any it lists itself. Counted with every boss beaten, day and night.
+   Anything can still wander in from elsewhere (js/spawn.js); those are not listed. */
 function mapPool(r){const all={};for(const x of REGIONS)all[x.id]=1;
-  return [...new Set(['day','night'].flatMap(time=>spawnOdds(r,{time,cleared:all}).map(x=>x.id)))]}
+  return [...new Set(['day','night'].flatMap(time=>spawnOdds(r,{time,cleared:all}).filter(x=>x.grp==='dom'||x.grp==='extra').map(x=>x.id)))]}
 const mapCol=r=>r.sc?SC[r.sc].c:'#8a93a6';
 
 /* ---- view state survives leaving and coming back to the tab ---- */
@@ -3283,7 +3325,7 @@ function mapSvg(){
     return `<path class="mrg ${st}" data-r="${r.id}" d="${g.d}" fill="${mapCol(r)}"/>`}).join('');
   const fog=rs.filter(r=>!G.regions[r.map||r.id].cloud&&mapState(r)==='locked').map(r=>`<path class="mfog" d="${G.regions[r.map||r.id].d}" data-r="${r.id}"/>`).join('');
   const gl=G.glyphs.map(([k,x,y])=>`<use href="#mg-${k}" x="${x}" y="${y}"/>`).join('');
-  return `<svg id="msvg" width="100%" height="100%" role="img" aria-label="Map of the continent. The region list below opens the same region sheets.">${defs}
+  return `<svg id="msvg" width="100%" height="100%" role="group" aria-label="Map of the continent">${defs}
    <rect class="msea" x="-5000" y="-5000" width="10960" height="10640"/>
    <g id="mw">
     <g class="misl">${G.islands.map(d=>`<path d="${d}"/>`).join('')}</g>
@@ -3302,7 +3344,7 @@ function mapLabel(r){const [x,y]=MAP_SVG.regions[r.map||r.id].label,st=mapState(
   const next=st==='open'?'<circle class="mnext" r="15"/>':'';
   const lock=st==='locked'||st==='sealed'?'<g transform="translate(9,-9)"><rect x="-4.5" y="-1.5" width="9" height="7" rx="1.5" fill="#3a4152"/><path d="M-2.6-1.5V-3.6a2.6 2.6 0 0 1 5.2 0V-1.5" stroke="#3a4152" stroke-width="1.6" fill="none"/></g>':'';
   const done=st==='cleared'?'<g transform="translate(9,-9)"><circle r="5.5" fill="#2f8a55" stroke="#fff" stroke-width="1.2"/><path d="M-2.5 0L-.6 2L2.6-1.8" stroke="#fff" stroke-width="1.5" fill="none"/></g>':'';
-  return `<g class="mlb ${st}${up?" cloud":""}" data-r="${r.id}" data-x="${x}" data-y="${y}" transform="translate(${x},${y})"><g class="ms">${next}
+  return `<g class="mlb ${st}${up?" cloud":""}" data-r="${r.id}" data-x="${x}" data-y="${y}" role="button" tabindex="0" aria-label="${esc(r.n)}, level ${r.lv[0]} to ${r.lv[1]}, ${st}" transform="translate(${x},${y})"><g class="ms">${next}
     <circle r="11" fill="${mapCol(r)}" stroke="#fff" stroke-width="2"/><text class="mn" y="4">${r.sc?num:'?'}</text>${lock}${done}
     <text class="mt1" y="${ty[0]}">${esc(r.n)}</text><text class="mt2" y="${ty[1]}">Lv ${r.lv[0]}–${r.lv[1]}</text></g></g>`}
 
@@ -3310,23 +3352,20 @@ function renderMap(m){
   const lead=S.crea.find(c=>c.id===S.party[0])||act();
   m.innerHTML=`<div class="sectionh"><h2>Trials${guideQ('regions','regions and bosses')}</h2><span class="muted">${esc(lead.name)} leads, Lv ${lead.lv}</span></div>
    <div class="mapbox" id="mapbox">${mapSvg()}
-    <div class="mapctl"><button class="btn sm" data-z="in" aria-label="Zoom in">+</button><button class="btn sm" data-z="out" aria-label="Zoom out">−</button><button class="btn sm" data-z="fit" aria-label="Show the whole map">⤢</button></div></div>
+    <div class="mapctl"><button class="btn sm" data-z="in" aria-label="Zoom in">+</button><button class="btn sm" data-z="out" aria-label="Zoom out">−</button><button class="btn sm" data-z="fit" aria-label="Show the whole map">⤢</button></div><div class="mapcount">${REGIONS.filter(r=>S.cleared[r.id]).length} of ${REGIONS.filter(r=>!r.locked).length} cleared</div></div>
    ${mapNext()}
-   <div class="sectionh" style="margin-top:16px"><h3 style="font-size:17px">Regions</h3><span class="muted mono" style="font-size:12px">${REGIONS.filter(r=>S.cleared[r.id]).length}/${REGIONS.filter(r=>!r.locked).length} cleared</span></div>
-   <div class="list" id="rlist">${REGIONS.map(r=>mapRow(r)).join('')}</div>
    <p class="muted" style="font-size:13px;margin-top:14px">Every school is strong against two schools and weak to two: see the <button class="btn sm ghost" data-web style="padding:2px 8px">School web</button>.</p>`;
   m.onclick=e=>{const nx=e.target.closest('[data-nw]');if(nx){startWild(+nx.dataset.nw);return}const nb=e.target.closest('[data-nb]');if(nb){bossChallenge(nb.dataset.nr,+nb.dataset.nb);return}
     if(e.target.closest('[data-web]')){showSchools(act()&&SP[act().sp].sc);return}
     const o=e.target.closest('[data-open]');if(o)openRegion(o.dataset.open);
     const z=e.target.closest('[data-z]');if(z){const b=$('#mapbox').getBoundingClientRect();z.dataset.z==='fit'?mapFit(true):mapZoomAt(z.dataset.z==='in'?1.6:1/1.6,b.width/2,b.height/2,true)}};
+  m.onkeydown=e=>{const g=e.target.closest('.mlb');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openRegion(g.dataset.r)}};
   mapInit()}
 /* The card under the map: the furthest region you can fight in, its next opponent, and a button for each. */
 function mapNext(){const r=[...REGIONS].reverse().find(x=>mapRegionOpen(x)&&mapZone(x));if(!r)return '';
   const left=subsLeft(r),k=S.cleared[r.id]?null:left.length?left[0]:-1,w=k===null?null:bossChar(r,k);
   return `<div class="card nextc"><button class="nband" data-open="${r.id}" aria-label="Open ${esc(r.n)}">${scenery(r.id,{band:1})}<span><b>${esc(r.n)}</b>Lv ${r.lv[0]} to ${r.lv[1]}</span></button>
    <div class="pad"><p>${w?`Next up: <b>${esc(w.n)}</b>, ${k<0?'the boss':'sub-boss'}, Lv ${w.lead}.`:'Everyone here is beaten. Rematches are open.'}</p><div class="row"><button class="btn pri grow" data-nw="${mapZi(r)}">Wander</button>${w?`<button class="btn grow" data-nb="${k}" data-nr="${r.id}">Challenge</button>`:`<button class="btn grow" data-open="${r.id}">See the region</button>`}</div></div></div>`}
-function mapRow(r){const st=mapState(r),lbl={open:'Open',cleared:'Cleared',locked:'Locked',sealed:'Sealed'}[st];
-  return `<button class="item mrow ${st}" data-open="${r.id}"><span class="ic mono" style="background:${mapCol(r)};color:#fff;font-weight:700">${r.ord||'?'}</span><span class="grow"><div class="nm">${esc(r.n)}</div><div class="ds">${r.sc?scBadge(r.sc)+' '+SC[r.sc].n+', ':''}Lv ${r.lv[0]} to ${r.lv[1]}</div></span><span class="tag mtag ${st}">${lbl}</span></button>`}
 
 /* ---- region sheet ---- */
 function openRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;
@@ -3344,8 +3383,8 @@ function openRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;
       ${tw?`<div class="note">${isNight()?'More common after dark':'More common by day'}: ${andList([...new Set(tw)].sort((x,y)=>(S.seen[y]||0)-(S.seen[x]||0)).map(i=>S.seen[i]?SP[i].n:'').filter(Boolean).concat([...new Set(tw)].some(i=>!S.seen[i])?['something you haven’t met']:[]))}.</div>`:''}</div>
      ${bossRowsHtml(r,zi>=0)}`}
   let disc='';
-  if(st==='open'||st==='cleared'){const pool=mapPool(r),seen=pool.filter(i=>S.seen[i]);
-    disc=`<div class="mh">Discovered here <span class="mono muted" style="font-weight:400">${seen.length} of ${pool.length}</span></div>
+  if(st==='open'||st==='cleared'){const pool=mapPool(r),seen=pool.filter(i=>S.seen[i]||S.owned[i]);
+    disc=`<div class="mh">Lives here <span class="mono muted" style="font-weight:400">${seen.length} of ${pool.length}</span></div>
      <div class="mdisc">${seen.map(i=>`<div class="md" title="${esc(SP[i].n)}"><div class="pic">${draw(i,'ok')}</div><span>${esc(SP[i].n)}</span></div>`).join('')}${pool.length>seen.length?`<div class="md unk"><div class="pic">+${pool.length-seen.length}</div><span>not met yet</span></div>`:''}</div>`}
   const el=openSheet(head+body+disc);
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}
@@ -4080,26 +4119,26 @@ playRegister({id:'toss-aim',n:'Gloamstone toss',unit:'points',par:30,sec:30,
    txt: battle log lines, {n} is the creature's name, {mv} the sealed move. on: applied, tick: each round, off: wears off, skip: lost turn, ignore: ignored orders, confuse: hit itself
    Tuning is provisional: the school move tickets and the simulator pass set the real numbers. */
 const STATUS={
- bleed:{n:'Bleed',i:'🩸',lbl:'Bleed',bad:true,dur:[3,3],stack:'stack',max:3,tick:.05,txt:{on:'{n} is bleeding.',tick:'{n} bleeds.',off:'{n} stops bleeding.'}},
- sleep:{n:'Sleep',i:'💤',lbl:'Asleep',bad:true,dur:[1,2],stack:'ignore',skip:1,txt:{on:'{n} drifts off.',skip:'{n} is fast asleep.',off:'{n} wakes up.'}},
- bind:{n:'Bind',i:'⛓️',lbl:'Bound',bad:true,dur:[3,3],stack:'refresh',trap:true,swapClear:true,mod:{spd:.75},txt:{on:'{n} is bound. No running.',off:'{n} slips free.'}},
- seal:{n:'Seal',i:'🔒',lbl:'Sealed',bad:true,dur:[3,3],stack:'refresh',seal:true,txt:{on:'{n} can\'t use {mv}.',off:'{mv} is unsealed.'}},
- expose:{n:'Strip',i:'🕳️',lbl:'Exposed',bad:true,dur:[2,2],stack:'refresh',onApply:'strip',noBuff:true,txt:{on:'{n} is stripped bare.',off:'{n} can steady itself again.'}},
- blind:{n:'Blind',i:'🌑',lbl:'Blinded',bad:true,dur:[3,3],stack:'refresh',mod:{acc:.7},txt:{on:'{n} can\'t see a thing.',off:'{n} can see again.'}},
- wither:{n:'Wither',i:'🥀',lbl:'Withered',bad:true,dur:[4,4],stack:'refresh',tick:.03,mod:{atk:.85,def:.85},txt:{on:'{n} begins to wither.',tick:'{n} withers.',off:'{n} perks up.'}},
- entangle:{n:'Entangle',i:'🌿',lbl:'Tangled',bad:true,dur:[3,3],stack:'extend',max:5,resist:['wild'],swapClear:true,mod:{spd:.5},txt:{on:'{n} is tangled up.',off:'{n} tears loose.'}},
- frenzy:{n:'Frenzy',i:'🌀',lbl:'Frenzied',bad:true,dur:[2,3],stack:'refresh',ignore:.5,mod:{atk:1.2},txt:{on:'{n} goes wild.',ignore:'{n} ignores you completely.',off:'{n} calms down.'}}
+ bleed:{n:'Bleed',lbl:'Bleed',bad:true,dur:[3,3],stack:'stack',max:3,tick:.05,txt:{on:'{n} is bleeding.',tick:'{n} bleeds.',off:'{n} stops bleeding.'}},
+ sleep:{n:'Sleep',lbl:'Asleep',bad:true,dur:[1,2],stack:'ignore',skip:1,txt:{on:'{n} drifts off.',skip:'{n} is fast asleep.',off:'{n} wakes up.'}},
+ bind:{n:'Bind',lbl:'Bound',bad:true,dur:[3,3],stack:'refresh',trap:true,swapClear:true,mod:{spd:.75},txt:{on:'{n} is bound. No running.',off:'{n} slips free.'}},
+ seal:{n:'Seal',lbl:'Sealed',bad:true,dur:[3,3],stack:'refresh',seal:true,txt:{on:'{n} can\'t use {mv}.',off:'{mv} is unsealed.'}},
+ expose:{n:'Strip',lbl:'Exposed',bad:true,dur:[2,2],stack:'refresh',onApply:'strip',noBuff:true,txt:{on:'{n} is stripped bare.',off:'{n} can steady itself again.'}},
+ blind:{n:'Blind',lbl:'Blinded',bad:true,dur:[3,3],stack:'refresh',mod:{acc:.7},txt:{on:'{n} can\'t see a thing.',off:'{n} can see again.'}},
+ wither:{n:'Wither',lbl:'Withered',bad:true,dur:[4,4],stack:'refresh',tick:.03,mod:{atk:.85,def:.85},txt:{on:'{n} begins to wither.',tick:'{n} withers.',off:'{n} perks up.'}},
+ entangle:{n:'Entangle',lbl:'Tangled',bad:true,dur:[3,3],stack:'extend',max:5,resist:['wild'],swapClear:true,mod:{spd:.5},txt:{on:'{n} is tangled up.',off:'{n} tears loose.'}},
+ frenzy:{n:'Frenzy',lbl:'Frenzied',bad:true,dur:[2,3],stack:'refresh',ignore:.5,mod:{atk:1.2},txt:{on:'{n} goes wild.',ignore:'{n} ignores you completely.',off:'{n} calms down.'}}
 };
 /* ============ care statuses ============
    Set on party fighters when a fight starts (careApply in js/status.js), from belly, energy and joy at that moment.
    Groggy is the one with turns: a creature woken within CARE.groggyMin minutes of a fight starts groggy, and it wears off.
    Thresholds and numbers are provisional; the simulator pass sets the real ones. */
 Object.assign(STATUS,{
- hungry:{n:'Hungry',i:'🍽️',lbl:'Hungry',bad:true,care:true,mod:{atk:.85},txt:{on:'{n} is running on empty.'}},
- tired:{n:'Tired',i:'🥱',lbl:'Tired',bad:true,care:true,skip:.12,mod:{spd:.8},txt:{on:'{n} can barely keep its eyes open.',skip:'{n} nods off for a moment.'}},
- sulky:{n:'Sulky',i:'😤',lbl:'Sulky',bad:true,care:true,ignore:.3,txt:{on:'{n} is in a mood.',ignore:'{n} ignores you. Pointedly.'}},
- groggy:{n:'Groggy',i:'😪',lbl:'Groggy',bad:true,dur:[2,2],stack:'refresh',skip:.3,mod:{spd:.85},txt:{on:'{n} was asleep a minute ago and wants you to know it.',skip:'{n} is still waking up.',off:'{n} is properly awake now.'}},
- radiant:{n:'Radiant',i:'✨',lbl:'Radiant',bad:false,care:true,mod:{atk:1.08,spd:1.05},txt:{on:'{n} is fed, rested and smug about it.'}}
+ hungry:{n:'Hungry',lbl:'Hungry',bad:true,care:true,mod:{atk:.85},txt:{on:'{n} is running on empty.'}},
+ tired:{n:'Tired',lbl:'Tired',bad:true,care:true,skip:.12,mod:{spd:.8},txt:{on:'{n} can barely keep its eyes open.',skip:'{n} nods off for a moment.'}},
+ sulky:{n:'Sulky',lbl:'Sulky',bad:true,care:true,ignore:.3,txt:{on:'{n} is in a mood.',ignore:'{n} ignores you. Pointedly.'}},
+ groggy:{n:'Groggy',lbl:'Groggy',bad:true,dur:[2,2],stack:'refresh',skip:.3,mod:{spd:.85},txt:{on:'{n} was asleep a minute ago and wants you to know it.',skip:'{n} is still waking up.',off:'{n} is properly awake now.'}},
+ radiant:{n:'Radiant',lbl:'Radiant',bad:false,care:true,mod:{atk:1.08,spd:1.05},txt:{on:'{n} is fed, rested and smug about it.'}}
 });
 /* When each care status applies. Sulky's ignore chance is cap × (1 − bond/100 × bondCut): about 30% at bond 0, about 9% at bond 100. */
 const CARE={hungry:{belly:30},tired:{energy:25},sulky:{joy:30,cap:.3,bondCut:.7},radiant:{all:70},groggyMin:60};
@@ -4118,8 +4157,8 @@ Object.assign(MV,{
  or_judgement:{n:'Final Judgement',t:'dusk',p:95,a:85,st:{id:'or_shackle',ch:30},sc:'order',tier:6,d:'30% to shackle'}
 });
 Object.assign(STATUS,{
- or_bulwark:{n:'Bulwark',i:'🛡️',lbl:'Bulwark',bad:false,dur:[3,3],stack:'refresh',mod:{def:1.35},txt:{on:'{n} plants its feet.',off:'{n} eases its stance.'}},
- or_shackle:{n:'Shackle',i:'⚖️',lbl:'Shackled',bad:true,dur:[3,3],stack:'extend',max:5,trap:true,mod:{spd:.55},txt:{on:'{n} is shackled by the rules.',off:'{n} is released on appeal.'}}
+ or_bulwark:{n:'Bulwark',lbl:'Bulwark',bad:false,dur:[3,3],stack:'refresh',mod:{def:1.35},txt:{on:'{n} plants its feet.',off:'{n} eases its stance.'}},
+ or_shackle:{n:'Shackle',lbl:'Shackled',bad:true,dur:[3,3],stack:'extend',max:5,trap:true,mod:{spd:.55},txt:{on:'{n} is shackled by the rules.',off:'{n} is released on appeal.'}}
 });
 SC_LEARN.order=[[1,'or_tap'],[1,'or_firm'],[7,'headbutt'],[12,'or_clause'],[12,'or_rule'],[30,'or_edict'],[30,'or_writ'],[55,'or_decree'],[55,'or_ledger'],[85,'or_tidewall'],[85,'or_court'],[125,'or_law'],[125,'or_judgement']];
 /* sw:[lo,hi] is Chaos's swingy power: each hit multiplies p by a random value in that range.
@@ -4139,8 +4178,8 @@ Object.assign(MV,{
  ch_unravel:{n:'Unravel',t:'spark',p:85,a:90,st:{id:'frenzy',ch:50},sc:'chaos',tier:6,d:'50% to frenzy the foe'}
 });
 Object.assign(STATUS,{
- ch_scramble:{n:'Scramble',i:'🎲',lbl:'Scrambled',bad:true,dur:[2,2],stack:'refresh',ignore:.3,mod:{acc:.85},txt:{on:'{n} gets its wires crossed.',ignore:'{n} mixes up its orders.',off:'{n} unscrambles.'}},
- ch_surge:{n:'Surge',i:'⚡',lbl:'Surging',bad:false,dur:[2,3],stack:'refresh',mod:{atk:1.3,def:.8,acc:.9},txt:{on:'{n} crackles with too much power.',off:'{n} powers down.'}}
+ ch_scramble:{n:'Scramble',lbl:'Scrambled',bad:true,dur:[2,2],stack:'refresh',ignore:.3,mod:{acc:.85},txt:{on:'{n} gets its wires crossed.',ignore:'{n} mixes up its orders.',off:'{n} unscrambles.'}},
+ ch_surge:{n:'Surge',lbl:'Surging',bad:false,dur:[2,3],stack:'refresh',mod:{atk:1.3,def:.8,acc:.9},txt:{on:'{n} crackles with too much power.',off:'{n} powers down.'}}
 });
 SC_LEARN.chaos=[[1,'ch_spark'],[1,'ch_jitter'],[7,'headbutt'],[12,'ch_coin'],[12,'ch_rile'],[30,'ch_overload'],[30,'ch_scatter'],[55,'ch_roulette'],[55,'ch_madcap'],[85,'ch_maybe'],[85,'ch_static'],[125,'ch_entropy'],[125,'ch_unravel']];
 Object.assign(MV,{
@@ -4158,8 +4197,8 @@ Object.assign(MV,{
  ru_grandseal:{n:'Grand Seal',t:'dusk',p:88,a:90,st:{id:'ru_lock',ch:50},sc:'rune',tier:6,d:'50% to lock a move'}
 });
 Object.assign(STATUS,{
- ru_inscribed:{n:'Inscribed',i:'✒️',lbl:'Inscribed',bad:false,dur:[3,3],stack:'refresh',mod:{atk:1.15,acc:1.2},txt:{on:'{n} draws a rune on itself.',off:"{n}'s rune fades."}},
- ru_lock:{n:'Lockrune',i:'🔏',lbl:'Locked',bad:true,dur:[2,2],stack:'refresh',seal:true,noBuff:true,txt:{on:"{n} can't use {mv} or steady itself.",off:'The lockrune on {mv} breaks.'}}
+ ru_inscribed:{n:'Inscribed',lbl:'Inscribed',bad:false,dur:[3,3],stack:'refresh',mod:{atk:1.15,acc:1.2},txt:{on:'{n} draws a rune on itself.',off:"{n}'s rune fades."}},
+ ru_lock:{n:'Lockrune',lbl:'Locked',bad:true,dur:[2,2],stack:'refresh',seal:true,noBuff:true,txt:{on:"{n} can't use {mv} or steady itself.",off:'The lockrune on {mv} breaks.'}}
 });
 SC_LEARN.rune=[[1,'ru_scratch'],[1,'ru_inscribe'],[7,'headbutt'],[12,'ru_seal'],[12,'ru_etch'],[30,'ru_brand'],[30,'ru_redraw'],[55,'ru_lock'],[55,'ru_quake'],[85,'ru_script'],[85,'ru_sigil'],[125,'ru_truename'],[125,'ru_grandseal']];
 /* Dream school moves (batch 2). Signature: sleep and confusion.
@@ -4181,9 +4220,9 @@ Object.assign(MV,{
  dr_dreamfall:{n:'Dreamfall',t:'tide',p:97,a:80,sc:'dream',tier:6,st:{id:'dr_daze',ch:30},d:'May daze',var:{noodlefin:'Long Dream'}}
 });
 Object.assign(STATUS,{
- dr_daze:{n:'Daze',i:'💫',lbl:'Dazed',bad:true,dur:[2,3],stack:'refresh',confuse:.33,txt:{on:'{n} looks lost.',confuse:'{n} lashes out at itself.',off:'{n} snaps out of it.'}},
- dr_drowse:{n:'Drowse',i:'🥱',lbl:'Drowsy',bad:true,dur:[2,3],stack:'refresh',skip:.25,mod:{spd:.8},txt:{on:'{n} gets drowsy.',skip:'{n} nods off for a moment.',off:'{n} shakes off the drowsiness.'}},
- dr_lucid:{n:'Lucid',i:'👁️',lbl:'Lucid',bad:false,dur:[3,3],stack:'refresh',mod:{acc:1.2,spd:1.2},txt:{on:'{n} sees the shape of the dream.',off:'{n}\'s lucid spell fades.'}}
+ dr_daze:{n:'Daze',lbl:'Dazed',bad:true,dur:[2,3],stack:'refresh',confuse:.33,txt:{on:'{n} looks lost.',confuse:'{n} lashes out at itself.',off:'{n} snaps out of it.'}},
+ dr_drowse:{n:'Drowse',lbl:'Drowsy',bad:true,dur:[2,3],stack:'refresh',skip:.25,mod:{spd:.8},txt:{on:'{n} gets drowsy.',skip:'{n} nods off for a moment.',off:'{n} shakes off the drowsiness.'}},
+ dr_lucid:{n:'Lucid',lbl:'Lucid',bad:false,dur:[3,3],stack:'refresh',mod:{acc:1.2,spd:1.2},txt:{on:'{n} sees the shape of the dream.',off:'{n}\'s lucid spell fades.'}}
 });
 SC_LEARN.dream=[[1,'dr_wisp'],[6,'dr_lull'],[10,'headbutt'],[12,'dr_haze'],[18,'dr_lucid'],[30,'dr_drift'],[38,'dr_mirage'],[55,'dr_reverie'],[65,'dr_lids'],[85,'dr_phantasm'],[100,'dr_cradle'],[125,'dr_nightmare'],[140,'dr_dreamfall']];
 /* Blood school moves (batch 2). Signature: bleed and drain, with a price paid in the caster's own HP.
@@ -4205,7 +4244,7 @@ Object.assign(MV,{
  bl_price:{n:'Lifeprice',t:'tide',p:88,a:80,sc:'blood',tier:6,st:{id:'bl_rush',self:true},d:'Then Bloodrush'}
 });
 Object.assign(STATUS,{
- bl_rush:{n:'Bloodrush',i:'❤️‍🔥',lbl:'Bloodrush',bad:false,dur:[3,3],stack:'refresh',tick:.05,mod:{atk:1.35},txt:{on:'{n}\'s blood runs hot.',tick:'{n} pays in blood.',off:'{n}\'s pulse slows.'}}
+ bl_rush:{n:'Bloodrush',lbl:'Bloodrush',bad:false,dur:[3,3],stack:'refresh',tick:.05,mod:{atk:1.35},txt:{on:'{n}\'s blood runs hot.',tick:'{n} pays in blood.',off:'{n}\'s pulse slows.'}}
 });
 SC_LEARN.blood=[[1,'bl_nick'],[6,'bl_sip'],[10,'headbutt'],[12,'bl_letting'],[18,'bl_rush'],[30,'bl_leech'],[38,'bl_rake'],[55,'bl_pulse'],[65,'bl_hemo'],[85,'bl_feast'],[100,'bl_vein'],[125,'bl_exsang'],[140,'bl_price']];
 /* Void school moves (batch 2). Signature: strip buffs (Strip status) and ignore guard.
@@ -4227,8 +4266,8 @@ Object.assign(MV,{
  vo_horizon:{n:'Event Horizon',t:'dusk',p:98,a:80,sc:'void',tier:6,st:{id:'vo_fade',ch:50},d:'May make the foe fade'}
 });
 Object.assign(STATUS,{
- vo_unmade:{n:'Unmade',i:'🫥',lbl:'Unmade',bad:true,dur:[3,3],stack:'refresh',mod:{def:.75,atk:.9},txt:{on:'Parts of {n} are missing.',off:'{n} fills back in.'}},
- vo_fade:{n:'Fade',i:'🌫️',lbl:'Fading',bad:true,dur:[3,3],stack:'refresh',tick:.05,immune:['blood'],txt:{on:'{n} starts to fade.',tick:'{n} fades a little more.',off:'{n} comes back into focus.'}}
+ vo_unmade:{n:'Unmade',lbl:'Unmade',bad:true,dur:[3,3],stack:'refresh',mod:{def:.75,atk:.9},txt:{on:'Parts of {n} are missing.',off:'{n} fills back in.'}},
+ vo_fade:{n:'Fade',lbl:'Fading',bad:true,dur:[3,3],stack:'refresh',tick:.05,immune:['blood'],txt:{on:'{n} starts to fade.',tick:'{n} fades a little more.',off:'{n} comes back into focus.'}}
 });
 SC_LEARN.void=[[1,'vo_erase'],[6,'vo_unravel'],[10,'headbutt'],[12,'vo_gnaw'],[18,'vo_undo'],[30,'vo_through'],[38,'vo_fadeout'],[55,'vo_maw'],[65,'vo_absence'],[85,'vo_swallow'],[100,'vo_nothing'],[125,'vo_unmake'],[140,'vo_horizon']];
 /* Light school moves (batch 3). Signature: cleanse and blind, with Sear burning off what is false.
@@ -4250,9 +4289,9 @@ Object.assign(MV,{
  li_sunfall:{n:'Sunfall',t:'ember',p:95,a:80,st:{id:'li_sear',ch:50},d:'Often sears',sc:'light',tier:6}
 });
 Object.assign(STATUS,{
- li_sear:{n:'Sear',i:'☀️',lbl:'Seared',bad:true,dur:[3,3],stack:'refresh',tick:.04,mod:{def:.9},txt:{on:'{n} is seared by the light.',tick:'{n} smoulders.',off:'{n} cools off.'}},
- li_halo:{n:'Halo',i:'😇',lbl:'Haloed',bad:false,dur:[3,3],stack:'refresh',mod:{def:1.3},txt:{on:'A halo settles over {n}.',off:'{n}\'s halo fades.'}},
- li_radiant:{n:'Radiance',i:'✨',lbl:'Shining',bad:false,dur:[3,3],stack:'refresh',mod:{atk:1.15,acc:1.15},txt:{on:'{n} shines with purpose.',off:'{n}\'s glow dims.'}}
+ li_sear:{n:'Sear',lbl:'Seared',bad:true,dur:[3,3],stack:'refresh',tick:.04,mod:{def:.9},txt:{on:'{n} is seared by the light.',tick:'{n} smoulders.',off:'{n} cools off.'}},
+ li_halo:{n:'Halo',lbl:'Haloed',bad:false,dur:[3,3],stack:'refresh',mod:{def:1.3},txt:{on:'A halo settles over {n}.',off:'{n}\'s halo fades.'}},
+ li_radiant:{n:'Radiance',lbl:'Shining',bad:false,dur:[3,3],stack:'refresh',mod:{atk:1.15,acc:1.15},txt:{on:'{n} shines with purpose.',off:'{n}\'s glow dims.'}}
 });
 SC_LEARN.light=[[1,'li_glint'],[5,'li_flash'],[9,'headbutt'],[12,'li_ray'],[18,'li_dawnwash'],[24,'li_glare'],[30,'li_lantern'],[40,'li_warmth'],[55,'li_truth'],[70,'li_dawn'],[85,'li_noon'],[100,'li_sanctify'],[125,'li_sunfall']];
 /* Shadow school moves (batch 3). Signature: priority strikes, blind, Dread, and Shroud (evasion).
@@ -4275,8 +4314,8 @@ Object.assign(MV,{
  sh_dark:{n:'Total Dark',t:'dusk',p:89,a:80,st:{id:'sh_dread',ch:40},d:'May cause dread',sc:'shadow',tier:6}
 });
 Object.assign(STATUS,{
- sh_shroud:{n:'Shroud',i:'🌫️',lbl:'Shrouded',bad:false,dur:[2,3],stack:'refresh',evade:.3,mod:{spd:1.25},txt:{on:'{n} melts into the dark.',off:'{n} steps out of hiding.'}},
- sh_dread:{n:'Dread',i:'😨',lbl:'Dreading',bad:true,dur:[2,3],stack:'refresh',mod:{atk:.8,spd:.9},txt:{on:'Something in the dark unnerves {n}.',off:'{n} shakes off the dread.'}}
+ sh_shroud:{n:'Shroud',lbl:'Shrouded',bad:false,dur:[2,3],stack:'refresh',evade:.3,mod:{spd:1.25},txt:{on:'{n} melts into the dark.',off:'{n} steps out of hiding.'}},
+ sh_dread:{n:'Dread',lbl:'Dreading',bad:true,dur:[2,3],stack:'refresh',mod:{atk:.8,spd:.9},txt:{on:'Something in the dark unnerves {n}.',off:'{n} shakes off the dread.'}}
 });
 SC_LEARN.shadow=[[1,'sh_flicker'],[5,'sh_murk'],[9,'headbutt'],[12,'sh_cut'],[18,'sh_fade'],[24,'sh_stalk'],[30,'sh_fang'],[40,'sh_whisper'],[55,'sh_knife'],[70,'sh_nightfall'],[85,'sh_meld'],[100,'sh_eclipse'],[125,'sh_dark']];
 /* Hollow school moves (batch 3). Signature: wither and drain, plus Chill (saps energy) and Blight (stacking rot).
@@ -4299,8 +4338,8 @@ Object.assign(MV,{
  ho_hunger:{n:'Endless Hunger',t:'tide',p:93,a:80,st:{id:'wither',ch:60},d:'Often withers',sc:'hollow',tier:6}
 });
 Object.assign(STATUS,{
- ho_chill:{n:'Chill',i:'🥶',lbl:'Chilled',bad:true,dur:[2,3],stack:'extend',max:5,immune:['hollow'],mod:{spd:.7,atk:.9},txt:{on:'A grave chill seeps into {n}.',off:'{n} warms up.'}},
- ho_blight:{n:'Blight',i:'🍂',lbl:'Blighted',bad:true,dur:[3,3],stack:'stack',max:3,immune:['hollow'],tick:.025,mod:{def:.85},txt:{on:'Blight creeps over {n}.',tick:'{n} rots a little.',off:'The blight on {n} dries up.'}}
+ ho_chill:{n:'Chill',lbl:'Chilled',bad:true,dur:[2,3],stack:'extend',max:5,immune:['hollow'],mod:{spd:.7,atk:.9},txt:{on:'A grave chill seeps into {n}.',off:'{n} warms up.'}},
+ ho_blight:{n:'Blight',lbl:'Blighted',bad:true,dur:[3,3],stack:'stack',max:3,immune:['hollow'],tick:.025,mod:{def:.85},txt:{on:'Blight creeps over {n}.',tick:'{n} rots a little.',off:'The blight on {n} dries up.'}}
 });
 SC_LEARN.hollow=[[1,'ho_touch'],[5,'ho_wilt'],[9,'headbutt'],[12,'ho_gnaw'],[18,'ho_gravechill'],[24,'ho_siphon'],[30,'ho_blight'],[40,'ho_rot'],[55,'ho_devour'],[70,'ho_frost'],[85,'ho_harrow'],[100,'ho_feast'],[125,'ho_hunger']];
 /* Ancestral school moves (ticket "School moves, batch 4").
@@ -4325,9 +4364,9 @@ Object.assign(MV,{
  an_pyre:{n:'Ancestor Pyre',t:'ember',p:88,a:85,sc:'ancestral',tier:6,var:{smolt:'Little Pyre'}}
 });
 Object.assign(STATUS,{
- an_ward:{n:'Ward',i:'🛡️',lbl:'Warded',bad:false,dur:[3,3],stack:'refresh',mod:{def:1.25},txt:{on:'The old names stand behind {n}.',off:'{n}\'s ward fades.'}},
- an_hearth:{n:'Hearthwarm',i:'🔥',lbl:'Hearth',bad:false,dur:[5,5],stack:'refresh',tick:-.03,txt:{on:'{n} is warmed by the hearth.',tick:'{n} mends by the fire.',off:'{n}\'s hearth burns low.'}},
- an_honor:{n:'Honored',i:'🏺',lbl:'Honored',bad:false,dur:[3,3],stack:'refresh',mod:{atk:1.25,def:1.25},txt:{on:'Every ancestor of {n} answers at once.',off:'{n}\'s ancestors fall quiet.'}}
+ an_ward:{n:'Ward',lbl:'Warded',bad:false,dur:[3,3],stack:'refresh',mod:{def:1.25},txt:{on:'The old names stand behind {n}.',off:'{n}\'s ward fades.'}},
+ an_hearth:{n:'Hearthwarm',lbl:'Hearth',bad:false,dur:[5,5],stack:'refresh',tick:-.03,txt:{on:'{n} is warmed by the hearth.',tick:'{n} mends by the fire.',off:'{n}\'s hearth burns low.'}},
+ an_honor:{n:'Honored',lbl:'Honored',bad:false,dur:[3,3],stack:'refresh',mod:{atk:1.25,def:1.25},txt:{on:'Every ancestor of {n} answers at once.',off:'{n}\'s ancestors fall quiet.'}}
 });
 SC_LEARN.ancestral=[[1,'an_spark'],[1,'an_call'],[8,'headbutt'],[12,'an_heirloom'],[14,'an_tend'],[30,'an_kinblow'],[34,'an_vigil'],[55,'an_ashes'],[58,'an_rest'],[85,'an_lineage'],[88,'an_kiln'],[125,'an_rite'],[128,'an_pyre']];
 /* Wild school moves (ticket "School moves, batch 4").
@@ -4353,10 +4392,185 @@ Object.assign(MV,{
  wi_greentide:{n:'Green Tide',t:'moss',p:88,a:85,st:{id:'entangle',ch:50},sc:'wild',tier:6,var:{ashmere:'Grey Tide'},d:'50%: Entangles'}
 });
 Object.assign(STATUS,{
- wi_bloom:{n:'Bloom',i:'🌸',lbl:'Bloom',bad:false,dur:[3,3],stack:'stack',max:3,tick:-.02,txt:{on:'{n} starts to bloom.',tick:'{n} grows back a little.',off:'{n}\'s bloom wilts.'}},
- wi_root:{n:'Rooted',i:'🌳',lbl:'Rooted',bad:false,dur:[4,4],stack:'refresh',tick:-.04,trap:true,mod:{spd:.85},txt:{on:'{n} puts down roots.',tick:'{n} drinks from the ground.',off:'{n} pulls up its roots.'}}
+ wi_bloom:{n:'Bloom',lbl:'Bloom',bad:false,dur:[3,3],stack:'stack',max:3,tick:-.02,txt:{on:'{n} starts to bloom.',tick:'{n} grows back a little.',off:'{n}\'s bloom wilts.'}},
+ wi_root:{n:'Rooted',lbl:'Rooted',bad:false,dur:[4,4],stack:'refresh',tick:-.04,trap:true,mod:{spd:.85},txt:{on:'{n} puts down roots.',tick:'{n} drinks from the ground.',off:'{n} pulls up its roots.'}}
 });
 SC_LEARN.wild=[[1,'wi_seed'],[1,'wi_creep'],[8,'headbutt'],[12,'wi_pounce'],[14,'wi_bud'],[30,'wi_thicket'],[34,'wi_root'],[55,'wi_sap'],[58,'wi_stampede'],[85,'wi_howl'],[88,'wi_strangle'],[125,'wi_heartwood'],[128,'wi_greentide']];
+/* ============ drawn icons ============
+   Every item, food, charm, reaction, status, medal and Guide page has its own picture here, in place of emoji (which look
+   different on every phone). 48x48, one dark outline per picture, a flat fill and one highlight, to sit next to the Gloamlings.
+   ART[key]=[outline colour, shapes]. ico(key) gives the <svg>. The tables at the bottom hand them to FOOD, ITEMS and the rest as .i,
+   so a new food or item needs one drawing here under its own key. */
+const _p=(d,f)=>`<path d="${d}" fill="${f}"/>`,_c=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,_e=(x,y,a,b,f,t)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"${t?` transform="rotate(${t} ${x} ${y})"`:''}/>`,
+ _r=(x,y,w,h,r,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`,
+ _l=(d,s,w=2)=>`<path d="${d}" fill="none"${s?` stroke="${s}"`:''} stroke-width="${w}"/>`,
+ _h=(d,o=.55)=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="2.4" opacity="${o}"/>`,
+ _n=s=>`<g stroke="none">${s}</g>`,
+ _bowl=(f,g)=>_p('M6 24H42C42 34 35 41 24 41S6 34 6 24Z',f)+_l('M12 30C13 34 16 37 20 38','#fff',2.4).replace('/>',' opacity=".45"/>')+(g||''),
+ _plate=(f='#f3efe6')=>_e(24,37,20,6,f),
+ _steam=c=>`<g opacity=".75">${_l('M17 13C15 10 19 8 17 5M25 11C23 8 27 6 25 3M33 13C31 10 35 8 33 5',c||'#b9c6c2',2)}</g>`;
+const _drop='M24 5C31 15 37 21 37 29A13 13 0 0 1 11 29C11 21 17 15 24 5Z',_heart='M24 41C8 30 5 23 5 17A10 10 0 0 1 24 13A10 10 0 0 1 43 17C43 23 40 30 24 41Z',
+ _star='M24 4L29.6 17 43.5 18.3 33 27.6 36.2 41.3 24 34 11.8 41.3 15 27.6 4.5 18.3 18.4 17Z',_spark='M24 4C26 17 31 22 44 24C31 26 26 31 24 44C22 31 17 26 4 24C17 22 22 17 24 4Z',
+ _face='<circle cx="24" cy="24" r="19" fill="#ffd25e"/>',_egg='M24 5C33 5 39 19 39 28A15 15 0 0 1 9 28C9 19 15 5 24 5Z',
+ _z='M10 27H22L10 41H22M26 8H40L26 24H40';
+const ART={
+ /* ---- supplies ---- */
+ dab:['#2c5a2c',_p('M6 32C4 24 10 20 14 21C15 13 24 11 28 16C35 13 42 19 40 26C46 30 43 38 36 38H13C9 38 7 36 6 32Z','#7dbb4c')+_n(_c(16,28,2.4,'#a7d873')+_c(26,22,2.6,'#a7d873')+_c(34,30,2.2,'#a7d873')+_c(24,32,1.8,'#5a9636')+_c(12,33,1.5,'#5a9636'))+_l('M28 16C28 11 31 9 33 7')+_c(33,7,2,'#f0c04a')],
+ salve:['#24503a',_p('M9 20H39V36C39 40 36 42 33 42H15C12 42 9 40 9 36Z','#8fd0a5')+_r(6,12,36,9,3,'#e2b45c')+_p('M24 24C31 27 31 34 24 38C17 34 17 27 24 24Z','#2f8a55')+_l('M24 28V38')+_h('M13 25V34')],
+ tonic:['#6b2a1a',_p('M19 8H29V17C36 20 39 26 39 31A15 12 0 0 1 9 31C9 26 12 20 19 17Z','#dff1f0')+_n(_p('M11 28H37C39 37 32 42 24 42S9 37 11 28Z','#f0713a')+_c(20,34,2,'#ffc38a')+_c(28,31,1.6,'#ffc38a')+_c(27,37,1.4,'#ffc38a'))+_l('M19 8V17C12 20 9 26 9 31A15 12 0 0 0 39 31C39 26 36 20 29 17V8')+_r(17,4,14,6,2,'#b5793f')+_h('M14 27C15 24 17 22 19 21')],
+ drop:['#1f5688',_p(_drop,'#6fc3ee')+_h('M17 28C17 32 19 35 23 36')+_n(_c(29,22,2,'#d6f1ff'))],
+ wick:['#6b4a22',_r(16,22,16,20,3,'#f6ead0')+_p('M16 27C16 24 18 30 20 30S21 27 23 27S25 33 27 33S29 27 32 27V22H16Z','#fff8e8')+_l('M24 22V18')+_p('M24 3C29 9 30 12 30 14A6 6 0 0 1 18 14C18 12 20 9 24 3Z','#ffa832')+_n(_p('M24 10C26 13 27 14 27 15.5A3 3 0 0 1 21 15.5C21 14 22 13 24 10Z','#fff1a8'))+_e(24,42,14,3,'#c98a3a')],
+ draught:['#7a5410',_p('M17 6H31V14L36 20V38C36 41 34 43 31 43H17C14 43 12 41 12 38V20L17 14Z','#fff4c8')+_n(_p('M14 24H34V37C34 40 33 41 30 41H18C15 41 14 40 14 37Z','#ffc53a')+_p('M24 25C25 30 27 31 31 32C27 33 25 34 24 39C23 34 21 33 17 32C21 31 23 30 24 25Z','#fffbe2'))+_r(15,3,18,6,2,'#c98a3a')+_h('M16 21L19 17')],
+ charm:['#173a73',_l('M24 4V11','#8a6a3a',3)+_c(24,27,17,'#2f6fd0')+_c(24,27,11,'#f5f9ff')+_c(24,27,7,'#7cc4ee')+_c(24,27,3.2,'#142a4e')+_h('M12 23C13 19 16 16 19 15')],
+ gilded:['#7a4d06',_l('M24 3V9','#8a6a3a',3)+_c(24,27,18,'#f2b632')+_c(24,27,12,'#fff3c4')+_p('M24 17C25.4 24 27 25.600 34 27C27 28.400 25.400 30 24 37C22.600 30 21 28.400 14 27C21 25.600 22.600 24 24 17Z','#e08a12')+_h('M11 23C12 18 16 14 20 13',.8)],
+ bed:['#5a3218',_r(4,12,6,28,2,'#b5743c')+_r(38,20,6,20,2,'#b5743c')+_r(8,27,32,9,2,'#e9dcc4')+_p('M18 21H40V30H18Z','#6d8fd6')+_r(10,20,12,8,4,'#fff')+_l('M22 25H40','#93aee6',2)],
+ /* ---- staples ---- */
+ berry:['#2b2f66',_c(16,28,10,'#5d6fcf')+_c(32,28,10,'#5d6fcf')+_c(24,18,10,'#7285e0')+_n(_p('M24 14L25.500 17 28.500 17.500 26 19.500 27 22.500 24 21 21 22.500 22 19.500 19.500 17.500 22.500 17Z','#2b2f66'))+_p('M24 9C26 4 32 4 35 6C33 10 28 11 24 9Z','#6fb45a')+_h('M10 27C10 24 12 22 14 21')],
+ stew:['#5a2f1a',_steam()+_bowl('#c96f3b')+_e(24,24,18,5,'#8a4a24')+_n(_c(17,24,3,'#f0a040')+_c(25,22.500,2.600,'#d8d08a')+_c(32,24.500,2.800,'#f0a040')+_c(24,26.500,1.800,'#6fae4d'))],
+ bun:['#7a4310',_p('M5 30C5 18 14 12 24 12S43 18 43 30C43 37 37 39 24 39S5 37 5 30Z','#f0a94a')+_l('M24 26C24 23 28 23 28 26C28 31 19 31 19 25C19 18 33 18 33 27',null,2.400)+_h('M10 25C12 20 15 18 18 17')],
+ /* ---- Reedbank ---- */
+ reedLoaf:['#6b3f16',_p('M6 24C6 15 14 13 24 13S42 15 42 24C42 28 40 29 40 29V37C40 39 39 40 37 40H11C9 40 8 39 8 37V29S6 28 6 24Z','#d99548')+_l('M17 18L14 25M26 17L23 25M35 18L32 25','#f8d9a0',3)+_h('M12 34H18',.4)],
+ reedComb:['#7a4d06',_p('M16 9L25 14V24L16 29 7 24V14Z','#ffc63d')+_p('M33 9L42 14V24L33 29 25 24V14Z','#f5ab22')+_p('M24.500 24L33 29V38L24.500 43 16 38V29Z','#ffc63d')+_n(_p('M33 29C36 29 37 31 36 35C36 38 33 38 33 35Z','#ffdf85'))+_h('M11 16L16 13')],
+ reedDish:['#2c5a2c',_p('M9 24C5 17 11 12 16 15C17 7 27 6 29 13C36 9 43 15 39 24Z','#86c65a')+_l('M16 15C17 18 18 20 20 22M29 13C28 16 28 19 28 22','#4f8f35',2)+_p('M20 20C26 14 33 16 36 19L41 15V24L36 21C32 25 25 25 20 20Z','#8ec5dd')+_n(_c(26,19,1.200,'#1d3a4a'))+_bowl('#e9dcc4')],
+ /* ---- Cinder Flats ---- */
+ cinderBake:['#6b2f14',_p('M5 30H43L39 39C38 41 37 41 35 41H13C11 41 10 41 9 39Z','#8a8f98')+_p('M5 30C5 20 13 14 24 14S43 20 43 30Z','#e39a4a')+_p('M18 22L22 25 18 28M30 22L26 25 30 28','none')+_l('M12 30C14 27 17 33 20 30S25 33 28 30S33 33 36 30','#f8d9a0',2.400)+_steam('#d9b9a4')],
+ cinderPepper:['#7a1a10',_p('M30 13C38 15 40 24 34 32C28 39 17 43 7 40C16 38 21 32 22 25C23 17 25 12 30 13Z','#e8432c')+_p('M23 15C25 10 31 9 36 13C34 18 27 19 23 15Z','#6fae4d')+_l('M31 11C31 7 34 5 37 5','#4c7f33',3.500)+_h('M27 23C26 28 23 32 20 35')],
+ cinderDish:['#4a2414',_steam()+_l('M7 22C3 22 3 29 8 29M41 22C45 22 45 29 40 29',null,3)+_p('M7 20H41V32C41 38 37 41 32 41H16C11 41 7 38 7 32Z','#b54a2c')+_e(24,20,17,5.500,'#f0b04a')+_n(_c(17,20,2.600,'#e8432c')+_c(26,18.500,2.200,'#6fae4d')+_c(32,21,2.400,'#fff1c4')+_c(23,22.500,1.700,'#e8432c'))+_h('M12 28V33',.4)],
+ /* ---- Gloam Marsh ---- */
+ gloamBroth:['#25434a',_steam()+_bowl('#5a8f8c')+_e(24,24,18,5,'#a9c4b4')+_n(_c(17,24,2.200,'#dfeee2')+_c(28,23,2.800,'#dfeee2'))+_l('M20 25C22 23 24 27 26 25','#54806c',2)],
+ gloamPlum:['#33194f',_p('M24 14C36 8 43 18 41 28C39 37 31 43 24 41C17 43 9 37 7 28C5 18 12 8 24 14Z','#8a4fc0')+_l('M24 14C22 22 22 32 24 40','#5f2f92',2)+_l('M24 14C24 9 26 6 29 4','#6b4a2a',3)+_p('M27 9C32 5 38 7 40 11C35 14 30 13 27 9Z','#58a889')+_h('M12 25C12 21 14 18 17 17')],
+ gloamDish:['#4a2f5c',_bowl('#7a5fb8')+_p('M7 24C8 16 15 15 22 24Z','#fffaf0')+_p('M18 24C22 17 38 17 41 24Z','#e8a030')+_n(_c(28,21.500,1.800,'#fff1a8')+_c(34,22,1.500,'#c25a1c'))+_l('M34 14V9','#6b4a2a',2)+_c(34,15,3.500,'#ffe27a')],
+ /* ---- Stormcrown Ridge ---- */
+ ridgeJerky:['#5a1f14',_p('M7 12C12 8 16 15 21 11S32 9 41 12L40 21C34 18 30 24 25 21S13 22 8 20Z','#b5503a')+_p('M8 28C13 24 17 31 22 27S33 25 42 28L41 37C35 34 31 40 26 37S14 38 9 36Z','#a34430')+_l('M12 16C17 13 20 18 25 16S33 15 37 17M13 32C18 29 21 34 26 32S34 31 38 33','#f0b09a',2.200)],
+ ridgeZing:['#5c4300',_p('M13 24L4 15V33ZM35 24L44 15V33Z','#7fd0e8')+_c(24,24,13,'#ffd23d')+_n(_p('M26 13L18 26H23L21 35L31 22H25.500Z','#7a4fd0'))+_h('M15 20C16 17 18 15 20 14',.8)],
+ ridgeDish:['#4a2a3c',_l('M34 3L28 20M40 5L32 20','#a5673a',3)+_bowl('#d0503c')+_p('M7 24C9 16 39 16 41 24Z','#f7dc94')+_l('M12 23C14 18 18 18 20 23M20 23C22 18 26 18 28 23M28 23C30 18 34 18 36 23','#c98a2c',2)],
+ /* ---- Tallyholm ---- */
+ tallyBread:['#6b4312',_r(6,8,36,33,6,'#edc587')+_l('M18 9V40M30 9V40M7 19H41M7 30H41','#c18a40',2.400)+_n(_c(12,14,1.500,'#a8702c')+_c(24,24.500,1.500,'#a8702c')+_c(36,35,1.500,'#a8702c')+_c(35,14,1.200,'#a8702c')+_c(12,35,1.200,'#a8702c'))],
+ tallyBiscuit:['#5f3510',_c(24,24,18,'#dda257')+_n([0,1,2,3,4,5,6,7].map(i=>_c((24+13.200*Math.cos(i*Math.PI/4)).toFixed(1),(24+13.200*Math.sin(i*Math.PI/4)).toFixed(1),1.500,'#8a5420')).join(''))+_r(17,17,14,14,2,'#f2c98a')+_l('M20.500 24L23 27L28 21','#8a5420',2.600)],
+ tallyDish:['#1f3f78',_r(4,9,40,31,5,'#2f6fd0')+_n(_r(8,13,15,10,2,'#fffaf0')+_r(26,13,14,10,2,'#f0a040')+_r(8,26,9,10,2,'#6fae4d')+_r(20,26,9,10,2,'#e8604c')+_r(32,26,8,10,2,'#ffd86a')+_c(15.500,18,2,'#d8402c')+_c(30,18,1.600,'#fff1c4')+_c(35,18,1.600,'#fff1c4'))],
+ /* ---- The Inkfells ---- */
+ inkMash:['#2a2160',_bowl('#cfc6f2')+_p('M8 24C7 17 14 17 15 14C18 8 26 10 27 13C33 11 34 17 36 18C41 19 41 22 40 24Z','#5a4bc4')+_l('M17 20C19 17 23 17 24 20','#9a8df0',2.400)+_p('M27 13C26 9 29 6 32 6C33 9 31 12 27 13Z','#6fae4d')],
+ inkCandy:['#3a2878',_l('M24 29V44',null,7)+_l('M24 29V44','#e9dcc4',3)+_c(24,18,14,'#b9a6f5')+_l('M24 18C24 15 28 15 28 18.500C28 23 19 23 19 17.500C19 11 32 10 33 18.500C33 24 29 27 24 27.500','#5a3fc0',2.800)+_h('M14 15C15 12 17 10 19 9')],
+ inkDish:['#5f3510',_plate()+_e(24,33,16,5,'#d99548')+_e(24,28,16,5,'#e8ad62')+_e(24,23,16,5,'#f2c27c')+_n(_p('M12 22C16 18 32 18 36 22C38 26 35 27 34 25C33 31 29 31 29 26C27 24 23 27 21 26C20 33 15 32 16 26C13 27 11 25 12 22Z','#4a3aa8'))+_r(20,16,8,6,1.500,'#fff1a8')],
+ /* ---- Lullmere ---- */
+ lullDumpling:['#6a4a6a',_p('M4 34C4 23 10 18 17 17C24 18 30 24 30 34C30 39 4 39 4 34Z','#fdf3ea')+_p('M20 36C20 26 26 21 32 20C39 21 44 27 44 36C44 41 20 41 20 36Z','#f4dff0')+_l('M12 21L14 26M17 19V25M22 21L20 26M27 24L29 29M32 22V28M37 24L35 29','#b58ab8',2)+_l('M27 34C28 35 30 35 31 34M34 34C35 35 37 35 38 34',null,1.800)],
+ lullPudding:['#5c3468',_plate('#efe6f7')+_p('M13 15H35L39 34C39 38 9 38 9 34Z','#f3dcf7')+_p('M13 15C13 11 35 11 35 15C36 19 34 22 32 19C30 24 27 22 26 19C24 25 20 23 20 19C17 22 13 20 13 15Z','#a35be0')+_n(_p('M25 5A5 5 0 1 0 30 11A4 4 0 0 1 25 5Z','#ffe9a0'))+_h('M14 27L13 32',.8)],
+ lullDish:['#6b3a58',_plate('#efe6f7')+_p('M6 24L36 14C41 17 42 21 42 24V35H6Z','#ffe3f0')+_p('M6 24L36 14C41 17 42 21 42 24Z','#fff')+_l('M6 30H42','#d678b0',3)+_c(33,14,4,'#e0507c')+_n(_c(16,24,1.300,'#d678b0')+_c(26,22,1.300,'#a35be0'))],
+ /* ---- Heartmoor ---- */
+ heartRoast:['#5a1420',_plate()+_p('M8 29C5 17 15 9 26 11C38 13 43 21 40 30C38 37 11 39 8 29Z','#a82440')+_p('M15 27C13 19 20 15 27 16C34 17 37 22 35 27C33 32 17 33 15 27Z','#e0566c')+_e(26,23,4.500,3,'#ffd9d4')+_l('M10 18C12 14 15 12 18 11','#e88a98',2.200)],
+ heartCherry:['#6b0f1c',_l('M15 28C16 18 22 10 32 6M33 28C34 18 33 11 32 6','#4c7f33',2.800)+_p('M32 6C38 3 43 6 45 10C39 13 34 11 32 6Z','#6fae4d')+_p('M15 41C6 36 5 31 8 28C11 25 14 27 15 29C16 27 19 25 22 28C25 31 24 36 15 41Z','#e02a44')+_p('M33 41C24 36 23 31 26 28C29 25 32 27 33 29C34 27 37 25 40 28C43 31 42 36 33 41Z','#c81e3a')+_h('M10 31C10 33 11 35 12 36')],
+ heartDish:['#5a1a14',_plate('#e4e7ea')+_p('M8 33C8 20 16 14 24 14S40 20 40 33C36 37 12 37 8 33Z','#f7d98c')+_l('M12 31C14 23 22 20 26 24S35 27 36 32M16 34C18 28 25 27 30 34M14 24C20 18 30 18 35 24','#cf9a3c',2)+_p('M13 21C15 12 33 12 35 21C36 26 31 23 29 27C27 30 25 24 22 26C18 29 12 27 13 21Z','#c8202e')+_c(24,14,4,'#8a3a24')],
+ /* ---- The Nullreach ---- */
+ nullBowl:['#26232f',_bowl('#4a4658')+_p('M7 24C9 13 39 13 41 24Z','#e8e8ee')+_n(_e(16,21,2,1.100,'#b8b6c4',20)+_e(23,18.500,2,1.100,'#b8b6c4',-20)+_e(30,20,2,1.100,'#b8b6c4',10)+_e(25,22.500,2,1.100,'#b8b6c4')+_e(35,22.500,2,1.100,'#b8b6c4',-15))],
+ nullCream:['#2b2836',_p('M15 25H33L24 45Z','#c9b08a')+_l('M18 30L28 36M30 29L21 37','#8a7350',2)+_p('M11 25C8 20 13 16 16 17C15 11 20 10 22 11C21 7 25 4 27 3C27 6 31 7 30 11C35 11 35 16 33 17C38 17 39 22 37 25C34 28 14 28 11 25Z','#dcdbe6')+_l('M17 18C21 20 27 20 32 17M20 12C23 13 27 13 30 11','#a3a1b5',2)],
+ nullDish:['#4a3314',_c(24,24,19,'#e2ab58')+_n([[15,15],[24,15],[33,15],[15,24],[24,24],[33,24],[15,33],[24,33],[33,33]].map(([x,y])=>_r(x-3.300,y-3.300,6.600,6.600,1.600,'#231f30')).join(''))+_h('M8 18C9 14 11 12 14 10',.5)],
+ /* ---- Candlecoast ---- */
+ candleFish:['#6b4306',_p('M6 24C11 13 26 11 34 21L43 14C42 20 42 28 43 34L34 27C26 37 11 35 6 24Z','#f5b53c')+_l('M18 16C20 21 20 27 18 32M24 17L28 21M24 24H30M24 31L28 27','#b5741a',2.200)+_n(_c(12.500,22.500,1.900,'#3a2408'))+_h('M10 19C12 17 14 16 16 15',.7)],
+ candleMelon:['#24592f',_p('M4 16C8 36 40 36 44 16Z','#58ad5c')+_n(_p('M7.500 16C12 31 36 31 40.500 16Z','#fff0b0')+_p('M10 16C14 28 34 28 38 16Z','#ffb03a')+_e(18,19.500,1.200,2,'#5c2f08',10)+_e(24,21.500,1.200,2,'#5c2f08')+_e(30,19.500,1.200,2,'#5c2f08',-10))+_l('M4 16H44')],
+ candleDish:['#6b3a10',_l('M36 4L27 20','#a8a8a8',2.600)+_r(31,3,8,8,2,'#e8b56a')+_l('M39 25H46',null,4)+_p('M6 20H40V28C40 34 35 37 30 37H16C11 37 6 34 6 28Z','#d0603a')+_e(23,20,17,5,'#ffe07a')+_n(_p('M11 22C13 22 14 30 16 30S18 24 20 24Z','#ffe07a'))+_p('M23 38C26 41 26 45 23 45S20 41 23 38Z','#ffa832')],
+ /* ---- Veilwood ---- */
+ veilMush:['#33284a',_p('M18 26H30C29 32 31 36 32 39C32 43 16 43 16 39C17 36 19 32 18 26Z','#efe6dc')+_p('M4 26C4 14 13 6 24 6S44 14 44 26C44 29 4 29 4 26Z','#6a5a9c')+_n(_c(16,17,3,'#cfc3f0')+_c(27,12.500,2.400,'#cfc3f0')+_c(34,20,3,'#cfc3f0')+_c(24,22,1.800,'#cfc3f0'))+_h('M10 19C11 16 12 14 14 12',.4)],
+ veilTruffle:['#24141c',_p('M9 28H39L36 40C35 42 34 42 33 42H15C14 42 13 42 12 40Z','#7a6ab0')+_l('M16 29L18 41M24 29V41M32 29L30 41','#4c3f7a',2)+_p('M8 27C6 15 14 8 24 8S42 15 40 27C36 31 12 31 8 27Z','#5c3426')+_l('M14 18C19 13 22 21 27 16S34 16 36 20','#c79bd8',2.600)],
+ veilDish:['#2e1f2c',_l('M7 43L43 5','#d8b078',3)+_c(15,34.500,6.500,'#6a5a9c')+_r(18,18,12,12,3,'#8fae4d').replace('/>',' transform="rotate(-45 24 24)"/>')+_c(33.500,15,6.500,'#a8573a')+_n(_c(13,32.500,1.600,'#cfc3f0')+_c(31.500,13,1.600,'#e8a888'))],
+ /* ---- reactions to food ---- */
+ love:['#8a1440',_p(_heart,'#f0558a')+_h('M11 20C10 16 12 13 15 12',.8)],
+ like:['#6b4a00',_face+_l('M15 28C18 34 30 34 33 28',null,3)+_n(_c(17,20,2.600,'#4a3300')+_c(31,20,2.600,'#4a3300'))],
+ dislike:['#5a4a10','<circle cx="24" cy="24" r="19" fill="#cfd06a"/>'+_l('M14 33C17 29 20 35 24 31S31 35 34 31',null,3)+_l('M13 17L20 20 13 23M35 17L28 20 35 23',null,2.600)],
+ poison:['#2f2440',_p('M24 5C13 5 6 12 6 21C6 27 9 31 14 33V41H34V33C39 31 42 27 42 21C42 12 35 5 24 5Z','#e9e2f5')+_n(_c(16.500,21.500,4.600,'#6a3fa0')+_c(31.500,21.500,4.600,'#6a3fa0')+_p('M24 26L26.500 31H21.500Z','#6a3fa0'))+_l('M20 35V41M24 35V41M28 35V41')],
+ /* ---- statuses ---- */
+ bleed:['#6b0f1c',_p(_drop,'#e02a44')+_h('M17 28C17 32 19 35 23 36')],
+ sleep:['#2b2f66',_l(_z,'#2b2f66',9)+_l(_z,'#a9b8ff',4.500)],
+ bind:['#2f3a4a','<g transform="translate(3.6 3.6) scale(.85)">'+_l('M18 30L13 35A7 7 0 0 1 3 25L11 17A7 7 0 0 1 21 17','#2f3a4a',9)+_l('M30 18L35 13A7 7 0 0 1 45 23L37 31A7 7 0 0 1 27 31','#2f3a4a',9)+_l('M18 30L13 35A7 7 0 0 1 3 25L11 17A7 7 0 0 1 21 17','#c3ceda',4.500)+_l('M30 18L35 13A7 7 0 0 1 45 23L37 31A7 7 0 0 1 27 31','#93a3b5',4.500)+'</g>'],
+ seal:['#5c4300',_l('M15 22V15A9 9 0 0 1 33 15V22','#5c4300',7)+_l('M15 22V15A9 9 0 0 1 33 15V22','#c3ceda',3)+_r(8,21,32,22,5,'#ffc63d')+_n(_c(24,30,3.200,'#5c4300')+_r(22.500,31,3,7,1.500,'#5c4300'))],
+ expose:['#3a2a4a',_p('M24 5L40 11V23C40 33 33 39 24 43C15 39 8 33 8 23V11Z','#a9b2c4')+_p('M24 5L20 16 27 22 20 30 24 43C33 39 40 33 40 23V11Z','#6d7890')],
+ blind:['#22232f',_p('M4 24C12 11 36 11 44 24C36 37 12 37 4 24Z','#c9cede')+_c(24,24,7,'#4a4f66')+_l('M8 40L40 8','#22232f',7)+_l('M8 40L40 8','#e8604c',3)],
+ wither:['#4a3018',_l('M20 44C22 34 22 26 27 18','#7a8a3a',3.500)+_p('M22 33C16 28 10 30 7 34C12 38 18 38 22 33Z','#a39a4a')+_p('M24 18C20 10 27 4 33 6C40 4 45 11 41 17C43 24 35 28 31 24C27 26 23 23 24 18Z','#b56a6a')+_l('M29 11C34 11 36 16 32 19','#6b3434',2)],
+ entangle:['#24502a',_l('M8 44C2 30 24 32 22 20S36 6 42 6','#24502a',7)+_l('M8 44C2 30 24 32 22 20S36 6 42 6','#6fae4d',3.500)+_p('M22 20C14 20 9 14 9 8C17 8 22 13 22 20Z','#8fd05c')+_p('M19 29C27 25 35 28 38 34C30 38 22 36 19 29Z','#8fd05c')],
+ frenzy:['#7a2a08',_l('M24 24C24 20 30 20 30 25C30 32 17 32 17 23C17 12 37 12 37 26C37 39 10 41 10 23C10 13 17 6 26 5','#7a2a08',7)+_l('M24 24C24 20 30 20 30 25C30 32 17 32 17 23C17 12 37 12 37 26C37 39 10 41 10 23C10 13 17 6 26 5','#ff8a3a',3.500)],
+ hungry:['#3a4650',_e(24,26,18,17,'#f3efe6')+_l('M24 15A11 11 0 1 0 24 37A11 11 0 1 0 24 15','#c2c9cc',2)+_l('M5 6V15A3 3 0 0 0 11 15V6M8 18V43','#5b6a76',3)+_l('M42 43V6C37 9 37 22 40 26','#5b6a76',3)],
+ tired:['#6b4a00',_face+_l('M12 20H20M28 20H36',null,3)+_e(24,31,5,6,'#7a3a2a')],
+ sulky:['#7a2a08','<circle cx="24" cy="24" r="19" fill="#ff9a5a"/>'+_l('M12 16L20 20M36 16L28 20M16 34C19 29 29 29 32 34',null,3)+_n(_c(17,23,2.500,'#5a1f08')+_c(31,23,2.500,'#5a1f08'))],
+ groggy:['#2f3f7a','<circle cx="24" cy="24" r="19" fill="#a9b8f0"/>'+_l('M12 21C14 24 18 24 20 21M28 21C30 24 34 24 36 21',null,3)+_l('M19 33C22 31 26 35 29 33',null,3)+_p('M35 25C38 29 40 31 40 34A5 5 0 0 1 30 34C30 31 32 29 35 25Z','#e2f3ff')],
+ bandage:['#7a4a2a','<g transform="rotate(-45 24 24)">'+_r(3,15,42,18,9,'#f2c9a0')+_r(16,15,16,18,1,'#ffe6cc')+_n(_c(21,21,1.300,'#b5845a')+_c(27,21,1.300,'#b5845a')+_c(21,27,1.300,'#b5845a')+_c(27,27,1.300,'#b5845a'))+'</g>'],
+ warn:['#6b4a00',_p('M24 6L44 41H4Z','#ffc63d')+_l('M24 18V28',null,3.600)+_n(_c(24,34.500,2.300,'#6b4a00'))],
+ radiant:['#7a5410',_p(_star,'#ffd23d')+_h('M20 20L16 21',.9)],
+ ward:['#4a2f1a',_p('M24 5L40 11V23C40 33 33 39 24 43C15 39 8 33 8 23V11Z','#e2b45c')+_p('M24 15C29 21 31 24 31 27.500A7 7 0 0 1 17 27.500C17 24 19 21 24 15Z','#c8502a')],
+ bulwark:['#173a73',_p('M24 5L40 11V23C40 33 33 39 24 43C15 39 8 33 8 23V11Z','#4d8be8')+_r(17,16,14,14,1,'#fff')+_h('M13 15V23')],
+ urn:['#4a2414',_l('M14 16C5 15 6 27 14 26M34 16C43 15 42 27 34 26',null,3)+_p('M17 6H31V12C38 16 38 28 30 35V41H18V35C10 28 10 16 17 12Z','#d0703a')+_l('M13 21L18 25 24 20 30 25 35 21','#ffe0a8',2.400)],
+ rush:['#6b0f1c',_p('M24 43C10 34 6 28 6 22A9 9 0 0 1 19 15C20 11 24 9 23 3C30 7 31 11 30 14C36 11 42 16 42 22C42 28 38 34 24 43Z','#e02a44')+_n(_p('M25 21C27 26 31 27 31 32A7 6.500 0 0 1 17 32C17 28 22 27 25 21Z','#ffb52e'))],
+ daze:['#5c2f8a',_l('M6 27C6 16 42 14 42 25S12 38 11 28S34 22 34 27','#5c2f8a',6.500)+_l('M6 27C6 16 42 14 42 25S12 38 11 28S34 22 34 27','#d9b3ff',3)+_p('M35 4L37.500 10 44 10.500 39 14.500 40.500 21 35 17.500 29.500 21 31 14.500 26 10.500 32.500 10Z','#ffd23d')],
+ eye:['#4a2a7a',_p('M4 24C12 11 36 11 44 24C36 37 12 37 4 24Z','#fff')+_c(24,24,8,'#a35be0')+_n(_c(24,24,3.600,'#2a1648')+_c(27,21,1.700,'#fff'))],
+ chill:['#1f5688',_l('M24 5V43M7.500 14.500L40.500 33.500M40.500 14.500L7.500 33.500M18 8L24 13 30 8M18 40L24 35 30 40','#1f5688',7)+_l('M24 5V43M7.500 14.500L40.500 33.500M40.500 14.500L7.500 33.500M18 8L24 13 30 8M18 40L24 35 30 40','#bfeaff',3)],
+ blight:['#4a2a10',_p('M9 39C4 20 18 7 41 7C42 28 30 43 14 38Z','#b5742c')+_l('M6 43C14 30 22 22 33 15M18 28L17 20M25 21L33 23','#6b3f16',2.600)+_n(_c(27,31,2.600,'#5a3a18')+_c(20,14.500,2,'#5a3a18'))],
+ sun:['#7a4d06',_l('M24 3V9M24 39V45M3 24H9M39 24H45M9 9L13 13M35 35L39 39M9 39L13 35M35 13L39 9','#7a4d06',6.500)+_l('M24 3V9M24 39V45M3 24H9M39 24H45M9 9L13 13M35 35L39 39M9 39L13 35M35 13L39 9','#ffb52e',3)+_c(24,24,10.500,'#ffd23d')],
+ halo:['#7a5410','<ellipse cx="24" cy="10" rx="14" ry="5" fill="none" stroke-width="7"/><ellipse cx="24" cy="10" rx="14" ry="5" fill="none" stroke="#ffd23d" stroke-width="3"/>'+_c(24,31,13,'#fff1c4')+_l('M17 29C18 27 21 27 22 29M26 29C27 27 30 27 31 29M20 35C22 37 26 37 28 35',null,2.200)],
+ scales:['#173a73',_l('M24 6V40M14 41H34M8 13H40',null,3.400)+_p('M2 28L9 13 16 28C15 34 3 34 2 28Z','#7fb0ff')+_p('M32 28L39 13 46 28C45 34 33 34 32 28Z','#7fb0ff')],
+ inscribed:['#2a1d70',_c(24,24,19,'#6a55d6')+_l('M24 10V38M24 15L33 24 24 33 15 24Z','#fff',3)],
+ runelock:['#2a1d70',_l('M15 22V15A9 9 0 0 1 33 15V22',null,7)+_l('M15 22V15A9 9 0 0 1 33 15V22','#c3ceda',3)+_r(8,21,32,22,5,'#6a55d6')+_l('M24 25V39M24 28L29 32 24 36 19 32Z','#fff',2)],
+ mist:['#2f3444',_p('M12 32C4 32 3 22 11 21C11 12 23 9 27 16C35 12 42 19 39 25C46 27 44 34 38 34Z','#8d95aa')+_l('M9 40H27M32 40H41',null,3)],
+ dread:['#2f3444',_p('M24 4C36 4 41 15 40 27C39 37 32 44 24 44S9 37 8 27C7 15 12 4 24 4Z','#b9c0dc')+_n(_c(17,21,4,'#2f3444')+_c(31,21,4,'#2f3444')+_e(24,34,4,6,'#2f3444'))],
+ unmade:['#5a5470','<circle cx="24" cy="24" r="18" fill="#dcdbe6" stroke-dasharray="7 6"/>'+_n(_c(17,21,2.600,'#5a5470')+_c(31,21,2.600,'#5a5470'))+_l('M19 32H29')],
+ fade:['#2b2836',_p('M24 5A19 19 0 0 0 24 43Z','#6b5fa0')+_n(_c(30,12,2.600,'#6b5fa0')+_c(30,22,2.600,'#6b5fa0')+_c(30,32,2.600,'#6b5fa0')+_c(37,17,1.900,'#8f86b8')+_c(37,28,1.900,'#8f86b8')+_c(42,23,1.300,'#a9a2c8'))],
+ bloom:['#7a2a55',[0,72,144,216,288].map(a=>`<ellipse cx="24" cy="13" rx="7.500" ry="9.500" fill="#ff9cc4" transform="rotate(${a} 24 25)"/>`).join('')+_c(24,25,5.500,'#ffd23d')],
+ tree:['#24502a',_p('M20 28H28C28 35 30 38 36 43H12C18 38 20 35 20 28Z','#a5673a')+_p('M12 30C3 29 3 18 11 17C11 6 26 2 31 10C41 9 45 22 38 27C35 32 16 33 12 30Z','#6fae4d')+_h('M14 19C15 14 18 11 22 10',.5)],
+ /* ---- medals and Guide pages ---- */
+ egg:['#5a4a2a',_p(_egg,'#fbf0d2')+_n(_c(19,18,2.600,'#8fce9a')+_c(30,24,3.200,'#8fce9a')+_c(19,32,3.400,'#8fce9a')+_c(29,36,2,'#8fce9a'))+_h('M15 25C15 20 17 14 20 11',.9)],
+ book:['#4a2a5c',_p('M24 12C18 7 10 7 5 9V38C10 36 18 36 24 41C30 36 38 36 43 38V9C38 7 30 7 24 12Z','#fffaf0')+_l('M24 12V41M10 16C14 15 17 16 20 18M10 23C14 22 17 23 20 25M28 18C31 16 34 15 38 16M28 25C31 23 34 22 38 23','#8a6ab0',2.200)],
+ swords:['#2f3a4a',['','M'].map((_,i)=>`<g${i?' transform="matrix(-1 0 0 1 48 0)"':''}>${_p('M38 5L43 5 43 10 20 33 15 28Z','#d8e2ea')+_l('M10 27L21 38','#c98a3a',5)+_l('M14 34L7 41','#7a4a22',5)}</g>`).join('')],
+ evo:['#7a5410',_p(_spark,'#ffd23d')+_p('M39 4C40 8 41 9 45 10C41 11 40 12 39 16C38 12 37 11 33 10C37 9 38 8 39 4Z','#fff1a8')],
+ stone:['#3a3530',_p('M12 42L9 17C10 8 17 5 24 5S38 8 39 17L36 42Z','#a39a90')+_n(_r(13,17,22,5,2,'#6f675f')+_r(22,20,5,11,2,'#85796e')+_r(18,34,12,3,1.500,'#5a534c')+_c(17.500,23,1.600,'#2a2622')+_c(30.500,23,1.600,'#2a2622'))],
+ scope:['#2f3a4a',_l('M24 26L14 43M24 26L34 43M24 26V43','#7a4a22',3.500)+_p('M6 22L32 7L38 17L12 32Z','#5b8fc8')+_p('M30 6L37 3L44 15L38 19Z','#ffcf5e')+_p('M4 23L8 21L14 31L10 33Z','#ffcf5e')],
+ peak:['#2f3a4a',_p('M3 41L19 11L28 26L33 19L45 41Z','#7f8fa8')+_p('M19 11L12.500 23L17 21L20 25L24 20Z','#fff')+_p('M33 19L29 25L33 26L37 26Z','#fff')],
+ wave:['#1f4a88',_p('M4 40C4 20 14 7 28 7C37 7 42 13 41 20C38 15 32 15 30 20C28 27 36 32 44 32V40Z','#58a8e8')+_l('M11 34C12 24 17 16 24 13','#d6f1ff',2.600)+_n(_c(37,27,1.800,'#d6f1ff'))],
+ bolt:['#5c2f00',_p('M28 3L9 27H21L17 45L39 19H26Z','#ffb52e')+_h('M24 11L17 21',.7)],
+ dice:['#3a2878',_r(7,7,34,34,8,'#fff')+_n(_c(16,16,3.200,'#7a4fd0')+_c(32,16,3.200,'#7a4fd0')+_c(24,24,3.200,'#7a4fd0')+_c(16,32,3.200,'#7a4fd0')+_c(32,32,3.200,'#7a4fd0'))],
+ mapi:['#5a4a2a',_p('M4 11L17 6L31 11L44 6V37L31 42L17 37L4 42Z','#f2e2b8')+_l('M17 6V37M31 11V42','#c9ae74',2)+_l('M9 31C13 24 20 30 24 23S32 22 34 17','#d8402c',2.600)+_n(_c(36,15,3,'#d8402c'))],
+ flame:['#7a2408',_p('M25 3C27 12 39 17 39 30A15 14 0 0 1 9 30C9 23 13 20 15 15C17 18 18 19 19 21C23 17 25 11 25 3Z','#ff7a2e')+_n(_p('M25 21C27 26 32 28 32 34A8 7.500 0 0 1 16 34C16 30 19 29 20 26C22 28 24 26 25 21Z','#ffd25e'))]
+};
+const ico=(k,cls='')=>{const a=ART[k];return a?`<svg class="gi${cls?' '+cls:''}" viewBox="0 0 48 48" aria-hidden="true"><g stroke="${a[0]}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${a[1]}</g></svg>`:''};
+const GUIDE_ICO={care:'hungry',bond:'love',battle:'swords',statuses:'frenzy',befriend:'charm',evolution:'evo',food:'reedComb',play:'dice',regions:'mapi',daily:'flame'},
+ STATUS_ICO={an_ward:'ward',an_hearth:'flame',an_honor:'urn',bl_rush:'rush',ch_scramble:'dice',ch_surge:'bolt',dr_daze:'daze',dr_drowse:'tired',dr_lucid:'eye',ho_chill:'chill',ho_blight:'blight',li_sear:'sun',li_halo:'halo',li_radiant:'evo',
+  or_bulwark:'bulwark',or_shackle:'scales',ru_lock:'runelock',ru_inscribed:'inscribed',sh_shroud:'mist',sh_dread:'dread',vo_unmade:'unmade',vo_fade:'fade',wi_bloom:'bloom',wi_root:'tree'},
+ MEDAL_ICO={hatch:'egg',five:'book',wins:'swords',evo:'evo',bond:'love',silas:'stone',guide:'scope',clear:'peak',metash:'wave',metjax:'bolt'};
+for(const t of [FOOD,ITEMS,CHARMS])for(const k in t)t[k].i=ico(k);
+for(const k in STATUS)STATUS[k].i=ico(STATUS_ICO[k]||k);
+for(const k in TASTE_FX)if(ART[k])TASTE_FX[k].i=ico(k);
+GUIDE_PAGES.forEach(p=>p.i=ico(GUIDE_ICO[p.id]));
+MEDALS.forEach(m=>m.i=ico(MEDAL_ICO[m.id]));
+/* ============ school attacks ============
+   Each school's magic lands in its own way. SCHOOL_FX[school] draws one hit over whoever is struck, in a 200x200 box centred on them;
+   the movement is CSS (.sfx in style.css). schoolFx() shows it and hands back how long to wait before the blow lands (ms).
+   Neutral moves keep the plain burst (hitFx in battle.js). --i staggers the pieces. */
+const _x=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),_i=i=>`style="--i:${i}"`,
+ _star5='M0-11L3-3 11-2 5 4 7 12 0 8-7 12-5 4-11-2-3-3Z',_leaf='M0-13C9-8 9 6 0 13C-9 6-9-8 0-13Z';
+const SCHOOL_FX={
+ /* Order: frames snap shut around the target */
+ order:()=>_x(3,i=>`<rect class="a" ${_i(i)} x="${28+i*17}" y="${28+i*17}" width="${144-i*34}" height="${144-i*34}" rx="3" fill="none" stroke="${['#1f5fc9','#7fb0ff','#fff'][i]}" stroke-width="${8-i*2}"/>`)+`<path class="b" d="M28 64V28H64M136 28H172V64M172 136V172H136M64 172H28V136" fill="none" stroke="#fff" stroke-width="7"/>`,
+ /* Chaos: crooked bolts, never quite the same twice */
+ chaos:()=>_x(3,i=>{let x=40+i*55+Math.random()*20,d=`M${x|0} -10`;for(let y=22;y<=150;y+=26)d+=`L${(x+=(Math.random()-.5)*56,Math.max(24,Math.min(176,x)))|0} ${y+Math.random()*12|0}`;return `<g class="a" ${_i(i)}><path d="${d}" fill="none" stroke="#c75000" stroke-width="13"/><path d="${d}" fill="none" stroke="#ffe27a" stroke-width="5"/></g>`})+_x(7,i=>`<path class="b" ${_i(i)} style="--i:${i};--a:${i*51+Math.random()*30|0}deg" d="M96 100L104 88 108 104Z" fill="#ff8a2a"/>`),
+ /* Rune: a mark writes itself, then burns in */
+ rune:()=>`<circle class="c" cx="100" cy="100" r="66" fill="#3b2a9e"/><g fill="none" stroke-linejoin="miter">${[['#3b2a9e',14],['#cfc6ff',6]].map(([c,w])=>`<path class="a" pathLength="100" d="M100 26V174M100 52L148 100 100 148 52 100Z" stroke="${c}" stroke-width="${w}"/><circle class="a" pathLength="100" cx="100" cy="100" r="82" stroke="${c}" stroke-width="${w-1}"/>`).join('')}</g>`,
+ /* Dream: a moon and stars drift in, circling */
+ dream:()=>`<g class="r"><path class="a" d="M108 40A34 34 0 1 0 142 82 28 28 0 0 1 108 40Z" transform="translate(-6 24)" fill="#f3dcff" stroke="#a35be0" stroke-width="5"/></g><g class="b">${_x(6,i=>`<g transform="rotate(${i*60} 100 100) translate(100 24)"><path class="s" ${_i(i)} d="${_star5}" fill="${i%2?'#ffe9a0':'#e3b8ff'}" stroke="#7a3fb8" stroke-width="2"/></g>`)}</g>`,
+ /* Blood: three slashes and what follows them */
+ blood:()=>_x(3,i=>`<g transform="translate(${i*32-8} ${i*13-4})"><g class="a" ${_i(i)}><path d="M132 4Q66 66 10 146Q98 90 132 4Z" fill="#e01c38" stroke="#5a0312" stroke-width="5"/><path d="M122 24Q78 74 34 122" fill="none" stroke="#ffd0d6" stroke-width="4"/></g></g>`)+_x(6,i=>`<path class="b" ${_i(i)} transform="translate(${46+i*22} ${70+(i%3)*22})" d="M0-10C5-3 8 1 8 5A8 8 0 0 1-8 5C-8 1-5-3 0-10Z" fill="#c8102e"/>`),
+ /* Void: everything nearby is pulled into a hole that shuts */
+ void:()=>`<circle class="c" cx="100" cy="100" r="56" fill="#0d0a14" stroke="#b9a6ff" stroke-width="5"/>${_x(2,i=>`<circle class="a" ${_i(i)} cx="100" cy="100" r="92" fill="none" stroke="${i?'#fff':'#6b5fa0'}" stroke-width="5"/>`)}${_x(10,i=>`<g transform="rotate(${i*36} 100 100)"><rect class="b" ${_i(i%4)} x="97" y="2" width="6" height="22" rx="3" fill="#cfc3f0"/></g>`)}`,
+ /* Light: a beam from above */
+ light:()=>`<path class="a" d="M66 -160H134L158 176H42Z" fill="#ffe27a"/><path class="a" d="M84 -160H116L128 176H72Z" fill="#fff"/><ellipse class="c" cx="100" cy="174" rx="72" ry="16" fill="#fff6cf" stroke="#ffc53a" stroke-width="4"/>${_x(8,i=>`<g transform="rotate(${i*45+22} 100 100)"><rect class="b" x="95" y="18" width="10" height="34" rx="5" fill="#ffd23d" stroke="#fff" stroke-width="2"/></g>`)}`,
+ /* Shadow: smoke closes in, and something in it blinks */
+ shadow:()=>[[34,70],[166,70],[40,134],[160,134],[100,46],[100,150]].map(([x,y],i)=>`<g class="a" style="--i:${i%3};--x:${(100-x)*.55}px;--y:${(100-y)*.5}px"><circle cx="${x}" cy="${y}" r="42" fill="#2a2d3a"/><circle cx="${x-10}" cy="${y-12}" r="22" fill="#4b5164"/></g>`).join('')+`<g class="b" fill="#fff4b0"><path d="M58 92Q76 82 90 104Q68 112 58 92Z"/><path d="M142 92Q124 82 110 104Q132 112 142 92Z"/></g>`,
+ /* Hollow: pale wisps go through and carry something off */
+ hollow:()=>_x(4,i=>`<g class="a" ${_i(i)} transform="translate(${24+i*50} ${i%2?120:146})"><g class="g"><path d="M-20 20C-24-10-14-30 0-30S24-10 20 20C14 12 10 26 4 16C0 28-6 26-8 16C-12 26-18 12-20 20Z" fill="#d6fff6" stroke="#0b9a8a" stroke-width="4"/><circle cx="-7" cy="-8" r="4.500" fill="#0a5a52"/><circle cx="8" cy="-8" r="4.500" fill="#0a5a52"/><ellipse cx="0" cy="4" rx="3.500" ry="5" fill="#0a5a52"/></g></g>`),
+ /* Ancestral: the hearth comes up through the ground */
+ ancestral:()=>_x(5,i=>{const x=[24,176,58,142,100][i],s=[.7,.7,1,1,1.35][i];return `<g transform="translate(${x} 182) scale(${s})"><g class="a" ${_i(i%3)}><path d="M0-104C6-78 34-62 34-30A34 32 0 0 1-34-30C-34-52-22-58-16-74C-10-66-8-62-6-56C0-68 4-84 0-104Z" fill="#e8622a" stroke="#4a2f1a" stroke-width="5"/><path d="M2-56C6-44 18-38 18-20A18 18 0 0 1-18-20C-18-32-8-36-6-44C-2-38 2-44 2-56Z" fill="#ffd25e"/></g></g>`})+_x(6,i=>`<circle class="b" ${_i(i)} cx="${30+i*28}" cy="120" r="5" fill="#ffd25e"/>`),
+ /* Wild: a vine cracks across, leaves everywhere */
+ wild:()=>`<g fill="none"><path class="a" pathLength="100" d="M-6 150C40 60 70 160 110 90S170 60 206 40" stroke="#1f5c14" stroke-width="16"/><path class="a" pathLength="100" d="M-6 150C40 60 70 160 110 90S170 60 206 40" stroke="#8fd05c" stroke-width="7"/></g>${_x(9,i=>`<g class="b" style="--i:${i%3};--a:${i*40}deg"><path transform="translate(100 100)" d="${_leaf}" fill="${i%2?'#6fae4d':'#a7d873'}" stroke="#1f5c14" stroke-width="2.500"/></g>`)}`
+};
+const SFX_LAND={order:300,chaos:180,rune:380,dream:360,blood:200,void:420,light:200,shadow:340,hollow:320,ancestral:260,wild:240};
+function schoolFx(side,sc,big){const t=$(side==='foe'?'#ffoe':'#fme');if(!t||!SCHOOL_FX[sc])return 0;
+  const d=document.createElement('div');d.className='sfx s-'+sc+(big?' big':'');d.innerHTML=`<svg viewBox="0 0 200 200" stroke-linecap="round" stroke-linejoin="round">${SCHOOL_FX[sc]()}</svg>`;
+  t.appendChild(d);setTimeout(()=>d.remove(),1100);return SFX_LAND[sc]}
 /* ============ status engine ============
    Statuses live on battle fighters (mkB objects) as b.sts=[{id,left,stacks,fresh,mv}], never on saved creatures.
    Moves apply them with st:{id,ch,self} (ch = percent chance, default 100; self targets the user);
@@ -4492,7 +4706,7 @@ function beginBattle(cfg){
     <div class="fighter foe" id="ffoe"></div><div class="fighter me" id="fme"></div>
     <div class="hud foe" id="hfoe"></div><div class="hud me" id="hme"></div></div>
     <div class="log" id="blog" aria-live="polite"></div><div id="bmenu"></div></div>`;
-  $('#layer').appendChild(el);paintB();
+  $('#layer').appendChild(el);hurryAt=0;el.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))hurry()});paintB();
   (async()=>{ac();const LG=SP[B.foes[0].sp].legend;await say(cfg.kind==='boss'?`${bossIntro(cfg)}`:LG?`A legendary ${B.foes[0].name} steps out of the mist.`:`A wild ${B.foes[0].name} appears.`,LG?1500:850);if(B.first)await say(LEGEND_SILAS[B.first],3000);const cl=careLine(cur());if(cl)await say(cl,1000);B.busy=false;mainMenu()})()}
 const cur=()=>B.party[B.pi],foe=()=>B.foes[B.fi];
 function hudHtml(b,showHp){const pct=Math.max(0,b.hp/b.maxHp*100);const stg=[];if(b.st.atk)stg.push('Atk '+(b.st.atk>0?'+':'')+b.st.atk);if(b.st.def)stg.push('Def '+(b.st.def>0?'+':'')+b.st.def);if(b.guard)stg.push('Guarding');return `<div class="n"><span class="nb">${scBadge(b.sc,true)}<span>${esc(b.name)}</span></span><span class="mono">Lv${b.lv}</span></div><div class="bar ${pct<25?'low':pct<50?'mid':''}"><i style="width:${pct}%"></i></div>${showHp?`<div class="hp mono">${Math.max(0,b.hp)}/${b.maxHp}</div>`:''}${stg.length?`<div class="stg">${stg.join(', ')}</div>`:''}${stChips(b)}`}
@@ -4501,10 +4715,16 @@ function paintB(){const p=cur(),f=foe();B.pm='ok';B.fm='fierce';clearFx($('#ffoe
 const foePips=()=>B.kind==='boss'?`<div class="pips" role="img" aria-label="Foe ${B.fi+1} of ${B.foes.length}">${B.foes.map((x,i)=>`<i class="${i<B.fi?'gone':i===B.fi?'now':''}"></i>`).join('')}</div>`:`<div class="stg">Wild</div>`;
 function paintHuds(){$('#hfoe').innerHTML=hudHtml(foe(),false)+foePips();$('#hme').innerHTML=hudHtml(cur(),true)}
 function paintHud(){const p=cur(),f=foe();const pm=p.hp/p.maxHp<.25?'scared':'ok',fm=f.hp/f.maxHp<.2?'scared':'fierce';if(B.pm!==pm){B.pm=pm;$('#fme').innerHTML=draw(p.sp,pm)}if(B.fm!==fm){B.fm=fm;$('#ffoe').innerHTML=draw(f.sp,fm)}paintHuds()}
-async function say(t,ms=850){const l=$('#blog');if(!l)return;l.textContent=t;await sleep(ms)}
+/* Every pause in a fight goes through beat(), and a tap anywhere on the fight ends the current one early (hurry, wired up in beginBattle).
+   The menu stays shut until the tapping stops, so hurrying never picks a move by accident. */
+let beatEnd=null,hurryAt=0;
+function beat(ms){return new Promise(r=>{let t;function done(){clearTimeout(t);if(beatEnd===done)beatEnd=null;r()}beatEnd=done;t=setTimeout(done,ms)})}
+function hurry(){if(!B||B.over&&!beatEnd)return;hurryAt=Date.now();if(beatEnd)beatEnd()}
+async function say(t,ms=850){const l=$('#blog');if(!l)return;l.textContent=t;await beat(ms)}
 /* The menu keeps its place for the whole fight: it dims while a round plays instead of vanishing. */
 function idleMenu(){const m=$('#bmenu');if(m){m.classList.add('idle');m.inert=true}}
-function menuEl(){const m=$('#bmenu');m.classList.remove('idle');m.inert=false;m.scrollTop=0;return m}
+function menuEl(){const m=$('#bmenu');m.classList.remove('idle');m.inert=false;m.scrollTop=0;
+  const wait=()=>{const left=hurryAt+350-Date.now();m.inert=left>0;if(left>0)setTimeout(()=>{if(!m.classList.contains('idle'))wait()},left)};wait();return m}
 /* One tap attacks: the four moves are always on show, with Swap, Items, Coax and Flee under them.
    The buttons do not say strong or weak against the foe: 1.7 took that hint out on purpose. */
 function moveBtn(k,p){const v=MV[k],sl=stSealed(p,k),neu=v.t==='neutral';
@@ -4513,7 +4733,7 @@ function moveBtn(k,p){const v=MV[k],sl=stSealed(p,k),neu=v.t==='neutral';
 function mainMenu(){if(B.over)return;const m=menuEl(),wild=B.kind==='wild',p=cur(),left=ITEM_CAP-(B.items||0);
   const act=(k,ic,l,sub,on)=>`<button class="btn" data-b="${k}" ${on?'':'disabled'}>${ICON[ic]}<span>${l}</span>${sub?`<small>${sub}</small>`:''}</button>`;
   m.innerHTML=`<div class="menu">${p.moves.map(k=>moveBtn(k,p)).join('')}</div>
-   <div class="bacts">${act('swap','swap','Swap','',B.party.filter(x=>!x.fainted).length>1&&!stTrapped(p))}${act('items','pack','Items',left+' left',itemHeld().length&&left>0)}${act('coax','coax','Coax',`×${S.inv.charm||0}${S.inv.gilded?` ✦${S.inv.gilded}`:''}`,wild&&((S.inv.charm||0)>0||(S.inv.gilded||0)>0))}${act('flee','flee','Flee','',wild&&!stTrapped(p))}</div>`;
+   <div class="bacts">${act('swap','swap','Swap','',B.party.filter(x=>!x.fainted).length>1&&!stTrapped(p))}${act('items','pack','Items',left+' left',itemHeld().length&&left>0)}${act('coax','coax','Coax',`×${S.inv.charm||0}${S.inv.gilded?` ${ico('gilded')}${S.inv.gilded}`:''}`,wild&&((S.inv.charm||0)>0||(S.inv.gilded||0)>0))}${act('flee','flee','Flee','',wild&&!stTrapped(p))}</div>`;
   $('#blog').textContent=`What will ${p.name} do?`;
   m.onclick=e=>{if(B.busy)return;const mv=e.target.closest('[data-mv]');if(mv){if(!mv.disabled)round({type:'move',mv:mv.dataset.mv});return}
     const b=e.target.closest('[data-b]');if(!b||b.disabled)return;SFX.tap();({swap:swapMenu,items:itemMenu,coax:coaxMenu,flee:()=>doFlee()})[b.dataset.b]()}}
@@ -4555,7 +4775,7 @@ const FX_CLS=['faint','lunge-me','lunge-foe','shake','flash'];function clearFx(e
    DMG_MS must match the .dmg animation in style.css. A new number on the same side stacks above the ones
    still showing instead of on top of them; at most DMG_MAX per side. */
 const DMG_MS=2200,DMG_MAX=3;
-/* A hit bursts in the colour of the move's school; a strong one is bigger. Neutral moves burst white. */
+/* The plain burst, for neutral moves; a strong one is bigger. School moves: js/school-fx.js. */
 function hitFx(side,col,big){const t=$(side==='foe'?'#ffoe':'#fme');if(!t)return;const d=document.createElement('div');d.className='hitfx'+(big?' big':'');d.style.setProperty('--hc',col);
   d.innerHTML='<b></b>'+Array.from({length:big?12:8},(_,i,n=big?12:8)=>`<i style="--a:${Math.round(360/n*i+Math.random()*24)}deg"></i>`).join('');t.appendChild(d);setTimeout(()=>d.remove(),650)}
 function floatDmg(side,txt,cls=''){const a=$('.arena');if(!a)return;const t=$(side==='foe'?'#ffoe':'#fme');const r=t.getBoundingClientRect(),ar=a.getBoundingClientRect();
@@ -4583,7 +4803,8 @@ async function doMove(a,d,mk){const m=MV[mk],aSide=a.isP?'me':'foe',dSide=a.isP?
   const r=hitRoll(m,a,d);if(r!=='hit')return missed(r);
   const {dmg,crit,e,pierced}=dmgCalc(m,a,d);if(d.guard&&!pierced)d.guard=false;
   d.hp=Math.max(0,d.hp-dmg);
-  await sleep(120);fx($(a.isP?'#ffoe':'#fme'),'shake');(e>1?SFX.big:e<1?SFX.weak:SFX.hit)();hitFx(dSide,m.t==='neutral'?'#fff':SC[a.sc].c,e>1||crit);floatDmg(dSide,'-'+dmg,e>1||crit?'big':e<1?'weak':'');paintHud();
+  const strong=e>1||crit;await beat(120);if(m.t!=='neutral')await beat(schoolFx(dSide,a.sc,strong));
+  fx($(a.isP?'#ffoe':'#fme'),'shake');(e>1?SFX.big:e<1?SFX.weak:SFX.hit)();if(m.t==='neutral')hitFx(dSide,'#fff',strong);floatDmg(dSide,'-'+dmg,strong?'big':e<1?'weak':'');paintHud();
   if(m.fx==='drain'){const h=Math.round(dmg*.5);a.hp=Math.min(a.maxHp,a.hp+h);floatDmg(aSide,'+'+h)}
   if(m.fx==='rattle'&&d.hp>0)d.st.def=Math.max(-3,d.st.def-1);
   if(m.fx==='jinx'&&d.hp>0)d.st.atk=Math.max(-3,d.st.atk-1);
@@ -4636,7 +4857,7 @@ function endBattle(){const el=$('#bt');if(el)el.remove();B=null;if(view==='trial
 async function doFlee(){B.busy=true;idleMenu();if(Math.random()<.8){await say('You back away. Sensibly.',800);B.over=true;stakesEnd();save();endBattle()}else{await say('It blocks the way.',700);if(!await foeTurn())await endRound()}}
 /* Coax menu: straight to the Coax Charm unless a Gilded Charm is held, then a choice between the two. */
 function coaxMenu(){if(!(S.inv.gilded>0))return doCoax('charm');const m=menuEl();
-  m.innerHTML=`<div class="list"><button class="item" data-cx="charm" ${S.inv.charm>0?'':'disabled'}><span class="ic">🧿</span><span class="grow"><div class="nm">Coax Charm</div><div class="ds">Works best on tired creatures.</div></span><span class="ct">×${S.inv.charm||0}</span></button><button class="item" data-cx="gilded"><span class="ic">✦</span><span class="grow"><div class="nm">Gilded Charm</div><div class="ds">${GILDED_D}</div></span><span class="ct">×${S.inv.gilded}</span></button></div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
+  m.innerHTML=`<div class="list"><button class="item" data-cx="charm" ${S.inv.charm>0?'':'disabled'}><span class="ic">${ico('charm')}</span><span class="grow"><div class="nm">Coax Charm</div><div class="ds">Works best on tired creatures.</div></span><span class="ct">×${S.inv.charm||0}</span></button><button class="item" data-cx="gilded"><span class="ic">${ico('gilded')}</span><span class="grow"><div class="nm">Gilded Charm</div><div class="ds">${GILDED_D}</div></span><span class="ct">×${S.inv.gilded}</span></button></div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
   m.onclick=e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return mainMenu();const b=e.target.closest('[data-cx]');if(b&&!b.disabled)doCoax(b.dataset.cx)}}
 const GILDED_D='A boss\'s reward. Extremely rare and far more persuasive than a Coax Charm: save it for a special occasion.';
 async function doCoax(kind='charm'){const f=foe(),gold=kind==='gilded';if((S.inv[kind]||0)<1)return;if(!gold&&SP[f.sp].legend){B.busy=true;idleMenu();await say(`Doesn't work on ${f.name}, you'll need to use something stronger.`,1600);B.busy=false;return mainMenu()}B.busy=true;idleMenu();S.inv[kind]--;
@@ -4674,7 +4895,7 @@ function updateStreak(){const t=dayNum(todayKey());let s=S.streak;
   s.last=t;s.best=Math.max(s.best||0,s.n);return {kind}}
 function streakLine(k){const n=S.streak?S.streak.n:0;
   const t={up:'Day '+n+' of your streak.',forgiven:'You missed a day, but Silas covered for you. Day '+n+' of your streak. He can only do that once a week.',lost:'The streak broke. Back to day 1.',start:'Day 1. A streak starts here.'}[k];
-  return t?`<p class="muted" style="margin-top:-4px">🔥 ${t}</p>`:''}
+  return t?`<p class="muted" style="margin-top:-4px">${ico('flame')} ${t}</p>`:''}
 const ERRANDS=[
   {id:'feed',k:'fed',n:3,t:'Serve 3 meals',gl:35},
   {id:'play',k:'plays',n:1,t:'Play a game once',charm:1},
@@ -4683,7 +4904,7 @@ function ensureErrand(){if(S.errand&&S.errand.day===todayKey())return false;cons
 function errandNow(){if(!S.errand)return null;const e=ERRANDS.find(x=>x.id===S.errand.id);if(!e)return null;const prog=Math.max(0,Math.min(e.n,(S.stats[e.k]||0)-S.errand.base));return {e,prog,done:prog>=e.n,claimed:!!S.errand.claimed}}
 function paintDaily(){const el=$('#daily');if(!el)return;const en=errandNow();if(!en&&!S.streak){el.innerHTML='';return}
   const reward=en?(en.e.gl?en.e.gl+' glints':'a Coax Charm'):'';
-  el.innerHTML=`<div class="card pad" style="display:grid;gap:8px"><div class="row" style="justify-content:space-between"><b>Today</b>${S.streak?`<span class="mono muted">🔥 ${S.streak.n}-day streak</span>`:''}</div>${en?`<div class="row" style="justify-content:space-between;gap:10px"><div class="grow"><div>${en.e.t}</div><div class="muted" style="font-size:12.5px">${en.prog}/${en.e.n} · Reward: ${reward}</div></div>${en.claimed?'<span class="tag" style="background:var(--good)">Done</span>':`<button class="btn sm ${en.done?'pri':''}" data-a="claim" ${en.done?'':'disabled'}>Claim</button>`}</div>`:''}</div>`}
+  el.innerHTML=`<div class="card pad" style="display:grid;gap:8px"><div class="row" style="justify-content:space-between"><b>Today</b>${S.streak?`<span class="mono muted">${ico('flame')} ${S.streak.n}-day streak</span>`:''}</div>${en?`<div class="row" style="justify-content:space-between;gap:10px"><div class="grow"><div>${en.e.t}</div><div class="muted" style="font-size:12.5px">${en.prog}/${en.e.n} · Reward: ${reward}</div></div>${en.claimed?'<span class="tag" style="background:var(--good)">Done</span>':`<button class="btn sm ${en.done?'pri':''}" data-a="claim" ${en.done?'':'disabled'}>Claim</button>`}</div>`:''}</div>`}
 function claimErrand(){const en=errandNow();if(!en||!en.done||en.claimed)return;S.errand.claimed=true;if(en.e.gl)S.glints+=en.e.gl;if(en.e.charm)S.inv.charm=(S.inv.charm||0)+en.e.charm;SFX.win();toast('Errand done: '+(en.e.gl?'+'+en.e.gl+' glints':'+1 Coax Charm'));setSilas('Errand done. I would say well done, but I would hate to ruin the surprise.');save();paintDaily();refreshHeader()}
 function dailyBasket(){const sk=updateStreak(),newErr=ensureErrand();if(sk.kind!=='same'||newErr)save();if(S.day===todayKey())return;S.day=todayKey();S.inv.berry=(S.inv.berry||0)+3;S.inv.bun=(S.inv.bun||0)+1;S.inv.charm=(S.inv.charm||0)+1;S.inv.salve=(S.inv.salve||0)+1;S.glints+=25;save();
   const el=openSheet(`<div class="center"><div style="width:70px;margin:0 auto">${draw('silas','ok')}</div><h3 style="margin-top:6px">Daily basket</h3><p class="muted">"Left on the step again. 3 Fenberries, a Honey Bun, a Coax Charm, a Fen Salve and 25 glints. I didn't put it there. I'm just saying where it is."</p>${streakLine(sk.kind)}<button class="btn pri" data-close>Take it</button></div>`);el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()})}

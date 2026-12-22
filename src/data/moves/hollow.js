@@ -18,7 +18,7 @@ Object.assign(MV,{
  ho_hunger:{n:'Endless Hunger',t:'tide',p:93,a:80,st:{id:'wither',ch:60},d:'Often withers',sc:'hollow',tier:6}
 });
 Object.assign(STATUS,{
- ho_chill:{n:'Chill',i:'🥶',lbl:'Chilled',bad:true,dur:[2,3],stack:'extend',max:5,immune:['hollow'],mod:{spd:.7,atk:.9},txt:{on:'A grave chill seeps into {n}.',off:'{n} warms up.'}},
- ho_blight:{n:'Blight',i:'🍂',lbl:'Blighted',bad:true,dur:[3,3],stack:'stack',max:3,immune:['hollow'],tick:.025,mod:{def:.85},txt:{on:'Blight creeps over {n}.',tick:'{n} rots a little.',off:'The blight on {n} dries up.'}}
+ ho_chill:{n:'Chill',lbl:'Chilled',bad:true,dur:[2,3],stack:'extend',max:5,immune:['hollow'],mod:{spd:.7,atk:.9},txt:{on:'A grave chill seeps into {n}.',off:'{n} warms up.'}},
+ ho_blight:{n:'Blight',lbl:'Blighted',bad:true,dur:[3,3],stack:'stack',max:3,immune:['hollow'],tick:.025,mod:{def:.85},txt:{on:'Blight creeps over {n}.',tick:'{n} rots a little.',off:'The blight on {n} dries up.'}}
 });
 SC_LEARN.hollow=[[1,'ho_touch'],[5,'ho_wilt'],[9,'headbutt'],[12,'ho_gnaw'],[18,'ho_gravechill'],[24,'ho_siphon'],[30,'ho_blight'],[40,'ho_rot'],[55,'ho_devour'],[70,'ho_frost'],[85,'ho_harrow'],[100,'ho_feast'],[125,'ho_hunger']];
