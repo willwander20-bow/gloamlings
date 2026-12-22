@@ -87,6 +87,8 @@ nav.tabs button .dot{position:absolute;margin:-2px 0 0 18px;width:9px;height:9px
 .bubble{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:10px;align-items:flex-start;pointer-events:none}
 .bubble .av{width:44px;height:44px;flex:none;background:rgba(255,255,255,.88);border-radius:50%;overflow:hidden;border:2px solid rgba(0,0,0,.08)}
 .bubble .av svg{width:100%;height:100%}
+.bubble .av{pointer-events:auto;padding:0;cursor:pointer;position:relative}
+.bubble .av.heal{border-color:var(--good);box-shadow:0 0 0 3px rgba(80,170,110,.35)}
 .bubble .txt{background:rgba(255,255,255,.92);color:#1c2a27;border-radius:14px 14px 14px 4px;padding:8px 12px;font-size:13.5px;line-height:1.35;box-shadow:0 4px 14px -6px rgba(0,0,0,.35);max-width:78%}
 .bubble .txt b{font-family:var(--f-display);font-size:11px;letter-spacing:.07em;text-transform:uppercase;display:block;color:#6a56a8;margin-bottom:1px}
 .panel{display:grid;gap:12px}
