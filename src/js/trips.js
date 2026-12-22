@@ -57,7 +57,7 @@ function tripSheet(id){let who=id||null,k='day',rid=null;const el=openSheet('<di
      <div class="fgh">How long</div><div class="seg3">${Object.entries(TRIP.len).map(([x,L])=>`<button class="btn ${x===k?'pri':''}" data-len="${x}" aria-pressed="${x===k}"><span>${L.n}</span><small>${L.h} hours</small></button>`).join('')}</div>
      <div class="fgh">Region</div><div class="chipsw">${rs.map(x=>`<button class="chip btn ${x.id===rid?'on':''}" data-r="${x.id}" aria-pressed="${x.id===rid}">${scBadge(x.sc)}${esc(x.n)}</button>`).join('')}</div>
      <p style="margin:12px 0 2px"><b>About ${tripXp(c,r,k)} XP</b>, ${TRIP.len[k].food} local food${TRIP.len[k].food>1?'s':''}, and a chance of something useful.</p>
-     <p class="muted" style="margin:0;font-size:13px">${r.sc===SP[c.sp].sc&&!tripOver(c,r)?'This is its home ground: a quarter more XP.':tripOver(c,r)?'It is over the top level here, so it earns a third of the XP and glints.':home?`It learns a quarter more in ${esc(home.n)}, its home ground.`:'It can’t fight beside you until it is back.'}</p>
+     <p class="muted" style="margin:0;font-size:13px">${r.sc===SP[c.sp].sc&&!tripOver(c,r)?'This is its home ground: a quarter more XP.':tripOver(c,r)?'It is over the top level here, so it earns a quarter of the XP and glints.':home?`It learns a quarter more in ${esc(home.n)}, its home ground.`:'It can’t fight beside you until it is back.'}</p>
      <div class="foot">${id?'':'<button class="btn grow" data-back>Someone else</button>'}<button class="btn pri grow" data-go>Send it out</button></div>`};
   el.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let b;
     if(b=q('data-who')){if(!b.disabled){who=b.dataset.who;SFX.tap();paint();$('.box',el).scrollTop=0}return}
