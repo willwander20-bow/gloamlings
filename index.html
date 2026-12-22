@@ -226,6 +226,9 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .pw{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}.pw.bad{color:var(--bad)}.pw.good{color:var(--good)}.pw.rest{color:var(--plum)}
 .pm .pb{display:grid;gap:3px;width:100%;margin-top:2px}
 .pm .pb i{display:block;height:5px;border-radius:9px;background:var(--line);overflow:hidden}
+.pm .php{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px;width:100%;font-size:10.5px;color:var(--muted);margin-top:2px}
+.pm .php i{display:block;height:7px;border-radius:9px;background:var(--line);overflow:hidden}
+.pm .php b{display:block;height:100%;background:var(--good)}.pm .php i.mid b{background:var(--accent)}.pm .php i.low b{background:var(--bad)}.pm .php.worn span:last-child{font-size:11px}
 .pm .pb b{display:block;height:100%;background:var(--good)}.pm .pb i.mid b{background:var(--accent)}.pm .pb i.low b{background:var(--bad)}
 .ic.pic{overflow:hidden;padding:2px}
 .pslot .ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);flex:none}
@@ -2128,9 +2131,9 @@ function stripMembers(){const ids=S.party.slice();if(S.active&&!ids.includes(S.a
 function paintStrip(){const el=$('#pstrip');if(!el)return;
   el.innerHTML=`<div class="row" style="justify-content:space-between;gap:8px"><b>Party</b><span class="row" style="gap:6px"><button class="btn sm" data-care>Care for party</button><button class="btn sm ghost" data-edit>Edit party</button></span></div>
    ${(ms=>`<div class="pst${ms.length>3?' four':''}">${ms.map(c=>{const w=careState(c),i=S.party.indexOf(c.id),slot=i<0?'Visiting':i===0?'Lead':'Slot '+(i+1);
-     return `<button class="pm${c.id===S.active?' on':''}" data-sel="${c.id}" aria-pressed="${c.id===S.active}" aria-label="${esc(c.name)}, ${slot}, ${w.l}. Belly ${Math.round(c.belly)}, joy ${Math.round(c.joy)}, energy ${Math.round(c.energy)}">
+     return `<button class="pm${c.id===S.active?' on':''}" data-sel="${c.id}" aria-pressed="${c.id===S.active}" aria-label="${esc(c.name)}, ${slot}, ${w.l}. HP ${Math.round(hpNow(c)*100)} percent${c.worn?', worn out':''}. Belly ${Math.round(c.belly)}, joy ${Math.round(c.joy)}, energy ${Math.round(c.energy)}">
        <span class="slot mono">${slot}</span><span class="ps">${draw(c.sp,c.sleeping?'sleep':moodOf(c).k)}</span><span class="pn">${esc(c.name)}</span>
-       <span class="pw ${w.k}">${w.i?w.i+' ':''}${w.l}</span><span class="pb" aria-hidden="true">${miniBar(c.belly)}${miniBar(c.joy)}${miniBar(c.energy)}</span></button>`}).join('')}</div>`)(stripMembers())}`}
+       <span class="pw ${w.k}">${w.i?w.i+' ':''}${w.l}</span><span class="php mono${c.worn?' worn':''}" aria-hidden="true"><span>HP</span>${miniBar(hpNow(c)*100)}<span>${c.worn?'🩹':Math.round(hpNow(c)*100)+'%'}</span></span><span class="pb" aria-hidden="true">${miniBar(c.belly)}${miniBar(c.joy)}${miniBar(c.energy)}</span></button>`}).join('')}</div>`)(stripMembers())}`}
 function bar(label,v,cls=''){const lv=v<25?'low':v<50?'mid':'';return `<div class="meter"><span>${label}</span><div class="bar ${cls||lv}"><i style="width:${Math.round(v)}%"></i></div><span class="mono muted">${Math.round(v)}</span></div>`}
 function paintMeters(c){const el=$('#meters');if(!el)return;let en=c.energy,note='';
   if(c.sleeping){const rate=S.bed?36:24;en=Math.min(100,c.energy+rate*Math.max(0,Date.now()-S.last)/3.6e6);note=`<div class="muted" style="font-size:12.5px;padding-left:2px">💤 Resting${S.bed?' in the Cosy Bed':''}: fully rested in ${en>=99.5?'a moment':timeLeft((100-en)/rate*3.6e6)}</div>`}
