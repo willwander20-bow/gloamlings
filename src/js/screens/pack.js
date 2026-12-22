@@ -20,7 +20,7 @@ function packFit(k,c){const pc=v=>Math.round(v*100)+'%',h=hpNow(c);
   return {ok:1,t:`Belly ${Math.round(c.belly)} · ${isDish(k)?'HP '+pc(h):'Joy '+Math.round(c.joy)}`,warn:no||''}}
 const packBtn=k=>!ITEMS[k]?'Feed':ITEMS[k].heal?'Heal':'Use';
 /* a favourite, disliked or poisonous food gets a line with a ✕ that stays; other results give way to the next one */
-const packMatters=(k,c)=>!!FOOD[k]&&['love','dislike','poison'].includes(reactionOf(c.sp,k));
+const packMatters=(k,c)=>!!FOOD[k]&&TASTE_KEEP.includes(reactionOf(c.sp,k));
 function packSheet(){let at=null,said=[];catchUp();const el=openSheet('<div id="pk"></div>',()=>{paintHome();if(view==='den')renderDen($('#view'));if(view==='shop')renderShop($('#view'))});el.classList.add('packs');
   const say1=(t,keep)=>{said=said.filter(x=>x.keep);said.push({t,keep});if(said.length>3)said.shift()},hush=()=>{said=said.filter(x=>x.keep)};
   const saidHtml=()=>`<div role="status">${said.map((x,i)=>x.keep?`<button class="pksaid" data-hush="${i}" aria-label="${esc(x.t)} Tap to dismiss."><span class="grow">${esc(x.t)}</span><span aria-hidden="true">✕</span></button>`:`<p class="pksaid">${esc(x.t)}</p>`).join('')}</div>`;
