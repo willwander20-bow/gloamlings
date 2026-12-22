@@ -21,7 +21,7 @@ Object.assign(MV,{
  wi_greentide:{n:'Green Tide',t:'moss',p:88,a:85,st:{id:'entangle',ch:50},sc:'wild',tier:6,var:{ashmere:'Grey Tide'},d:'50%: Entangles'}
 });
 Object.assign(STATUS,{
- wi_bloom:{n:'Bloom',i:'🌸',lbl:'Bloom',bad:false,dur:[3,3],stack:'stack',max:3,tick:-.02,txt:{on:'{n} starts to bloom.',tick:'{n} grows back a little.',off:'{n}\'s bloom wilts.'}},
- wi_root:{n:'Rooted',i:'🌳',lbl:'Rooted',bad:false,dur:[4,4],stack:'refresh',tick:-.04,trap:true,mod:{spd:.85},txt:{on:'{n} puts down roots.',tick:'{n} drinks from the ground.',off:'{n} pulls up its roots.'}}
+ wi_bloom:{n:'Bloom',lbl:'Bloom',bad:false,dur:[3,3],stack:'stack',max:3,tick:-.02,txt:{on:'{n} starts to bloom.',tick:'{n} grows back a little.',off:'{n}\'s bloom wilts.'}},
+ wi_root:{n:'Rooted',lbl:'Rooted',bad:false,dur:[4,4],stack:'refresh',tick:-.04,trap:true,mod:{spd:.85},txt:{on:'{n} puts down roots.',tick:'{n} drinks from the ground.',off:'{n} pulls up its roots.'}}
 });
 SC_LEARN.wild=[[1,'wi_seed'],[1,'wi_creep'],[8,'headbutt'],[12,'wi_pounce'],[14,'wi_bud'],[30,'wi_thicket'],[34,'wi_root'],[55,'wi_sap'],[58,'wi_stampede'],[85,'wi_howl'],[88,'wi_strangle'],[125,'wi_heartwood'],[128,'wi_greentide']];

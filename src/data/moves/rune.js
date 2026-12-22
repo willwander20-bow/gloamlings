@@ -13,7 +13,7 @@ Object.assign(MV,{
  ru_grandseal:{n:'Grand Seal',t:'dusk',p:88,a:90,st:{id:'ru_lock',ch:50},sc:'rune',tier:6,d:'50% to lock a move'}
 });
 Object.assign(STATUS,{
- ru_inscribed:{n:'Inscribed',i:'✒️',lbl:'Inscribed',bad:false,dur:[3,3],stack:'refresh',mod:{atk:1.15,acc:1.2},txt:{on:'{n} draws a rune on itself.',off:"{n}'s rune fades."}},
- ru_lock:{n:'Lockrune',i:'🔏',lbl:'Locked',bad:true,dur:[2,2],stack:'refresh',seal:true,noBuff:true,txt:{on:"{n} can't use {mv} or steady itself.",off:'The lockrune on {mv} breaks.'}}
+ ru_inscribed:{n:'Inscribed',lbl:'Inscribed',bad:false,dur:[3,3],stack:'refresh',mod:{atk:1.15,acc:1.2},txt:{on:'{n} draws a rune on itself.',off:"{n}'s rune fades."}},
+ ru_lock:{n:'Lockrune',lbl:'Locked',bad:true,dur:[2,2],stack:'refresh',seal:true,noBuff:true,txt:{on:"{n} can't use {mv} or steady itself.",off:'The lockrune on {mv} breaks.'}}
 });
 SC_LEARN.rune=[[1,'ru_scratch'],[1,'ru_inscribe'],[7,'headbutt'],[12,'ru_seal'],[12,'ru_etch'],[30,'ru_brand'],[30,'ru_redraw'],[55,'ru_lock'],[55,'ru_quake'],[85,'ru_script'],[85,'ru_sigil'],[125,'ru_truename'],[125,'ru_grandseal']];
