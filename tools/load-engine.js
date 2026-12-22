@@ -1,5 +1,5 @@
 // Loads the game's data files plus the pure battle math in plain Node, for the simulator and engine checks.
-// Same idea as load-data.js, with js/util.js, js/schools.js, js/rules.js, js/status.js, js/battle.js and js/school-fx.js added.
+// Same idea as load-data.js, with js/util.js, js/schools.js, js/rules.js, js/status.js, js/traits.js, js/battle.js and js/school-fx.js added.
 // Only the DOM-free parts are safe to call: dmgCalc, selfHit, hitRoll, mvPow, vsMul, stWould, stEvade,
 // stTurns, stWeigh, stValue, stMul, stHas, stBenchTick, stSwapOut, moveEff, lvDmg, stat, bestFour.
 //   const E = require('./tools/load-engine'); E.dmgCalc(E.MV.ch_spark, a, d, rng)
@@ -9,7 +9,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const SRC = path.join(__dirname, '..', 'src');
 const man = JSON.parse(fs.readFileSync(path.join(SRC, 'manifest.json'), 'utf8'));
-const ENGINE = ['js/util.js', 'js/schools.js', 'js/rules.js', 'js/status.js', 'js/battle.js', 'js/school-fx.js'];
+const ENGINE = ['js/util.js', 'js/schools.js', 'js/rules.js', 'js/status.js', 'js/traits.js', 'js/battle.js', 'js/school-fx.js'];
 const files = man.script.filter(f => f.startsWith('data/') || ENGINE.includes(f));
 const code = files.map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n');
 const names = [...new Set([...code.matchAll(/^(?:const|let|var|function|async function) ([A-Za-z_$][\w$]*)/gm)].map(m => m[1]))];

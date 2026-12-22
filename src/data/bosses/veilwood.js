@@ -9,7 +9,7 @@ BOSSES.veilwood={
   line:'The master of Veilwood could not make it. I will be standing in. I always am.',
   lore:'Nobody has met the true master of Veilwood. Corin has stood in for them for thirty years, and is starting to suspect there is no one to stand in for.'},
  subs:[
-  {n:'Wren Ashby',title:'The Second Footstep',rank:'Veilwood sub-boss',
+  {n:'Rook Ashby',title:'The Second Footstep',rank:'Veilwood sub-boss',
    portrait:{seed:'veilwood-wren',parts:{age:'young',head:'hood',cloth:'cloak',mood:'smirk',beard:'none',mark1:'freckles',mark2:'none'}},
    team:[['fauxlith',139],['nadirax',138],['wickle',137]],glints:570,
    line:'You heard me an hour ago. You decided it was your own echo.',
@@ -24,7 +24,7 @@ BOSSES.veilwood={
    team:[['umbralisk',144],['gulfmaw',143],['glimpsel',142]],glints:590,
    line:'This way. No, the other way. No, I was right the first time.',
    lore:'Repaints the Veilwood signposts every night. No two of them have ever pointed the same way twice.'},
-  {n:'Dame Ysolde Marr',title:'Of the Unlit Hall',rank:'Veilwood sub-boss',
+  {n:'Dame Averil Marr',title:'Of the Unlit Hall',rank:'Veilwood sub-boss',
    portrait:{seed:'veilwood-ysolde',parts:{age:'prime',hair:'ponytail',cloth:'armour',head:'band',mood:'stern',beard:'none',mark1:'scar',mark2:'none'}},
    team:[['nadirax',147],['umbralisk',146],['meridawn',145]],glints:600,
    line:'Few reach the Hall. Fewer leave it remembering the way.',

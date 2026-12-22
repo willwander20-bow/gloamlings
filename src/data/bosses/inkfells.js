@@ -8,7 +8,7 @@ BOSSES.inkfells={
   line:'Every stone here was carved by someone who lost to me. There is a blank one with your name pencilled in.',
   lore:'Reads the hills in order, one a day, and is on her third time through. The endings have started to change.'},
  subs:[
-  {n:'Wren Ashlock',title:'Taker of Rubbings',rank:'Sub-boss',portrait:{seed:'wren-ashlock',parts:{age:'young',hair:'curly',hairCol:'#5c3b22',beard:'none',cloth:'coat',head:'hat',mark1:'freckles',mark2:'none',mood:'smirk'}},
+  {n:'Tamsin Ashlock',title:'Taker of Rubbings',rank:'Sub-boss',portrait:{seed:'wren-ashlock',parts:{age:'young',hair:'curly',hairCol:'#5c3b22',beard:'none',cloth:'coat',head:'hat',mark1:'freckles',mark2:'none',mood:'smirk'}},
    team:[['marginalia',62],['voltmoth',61],['murkowl',60]],glints:258,
    line:'Hold still. I\'m copying the rude bits first, then you.',
    lore:'Collects rubbings of every rude stone in the fells for a book that no printer has agreed to print.'},

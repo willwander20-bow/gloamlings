@@ -31,6 +31,7 @@ function wipeCost(){if(silasOn())return 0;const g=Math.floor(S.glints*WIPE.share
 /* A fight left open (the app closed mid-fight): a wild one counts as fled, a boss one as a wipe,
    since boss fights can't be run from. Runs from catchUp, only while no fight is on screen. */
 function fightLeftOpen(){const f=S.fight;if(!f||B)return;delete S.fight;
+  if(f.kind==='road')return roadLeftOpen();
   if(f.kind!=='boss'){toast('You slipped away from that fight while nobody was looking.',1);return}
   for(const id of f.party||[]){const c=byId(id);if(c){c.hpf=0;c.worn=true}}
   const lost=wipeCost();S.stats.losses=(S.stats.losses||0)+1;S.silasNote='You walked out of a trial. The trial counted it as a loss. So did I: '+lost+' glints.';

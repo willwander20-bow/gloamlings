@@ -29,8 +29,8 @@ const unknown = good(); unknown.crea[0].sp = 'nosuchcreature';
 ok(G.parseSaveCode(code(unknown)).err, 'a creature with an unknown species should be refused');
 const noLv = good(); noLv.crea[0].lv = 'x';
 ok(G.parseSaveCode(code(noLv)).err, 'a creature with a non-numeric level should be refused');
-const crowded = good(); crowded.crea = Array.from({ length: 25 }, (_, i) => ({ id: 'c' + i, sp, lv: 1 }));
-ok(G.parseSaveCode(code(crowded)).err, 'more than 24 creatures should be refused');
+const crowded = good(); crowded.crea = Array.from({ length: 121 }, (_, i) => ({ id: 'c' + i, sp, lv: 1 }));
+ok(G.parseSaveCode(code(crowded)).err, 'more than 120 creatures should be refused');
 
 const script = good(); script.inv.berry = '<img src=x onerror=alert(1)>';
 ok(G.parseSaveCode(code(script)).err, 'an item count that is not a number should be refused');

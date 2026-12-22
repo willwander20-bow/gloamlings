@@ -4,11 +4,11 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const SRC = path.join(__dirname, '..', 'src');
 const man = JSON.parse(fs.readFileSync(path.join(SRC, 'manifest.json'), 'utf8'));
-const want = ['js/util.js', 'js/schools.js', 'js/rules.js', 'js/spawn.js', 'js/screens/trials.js', 'js/art.js', 'js/intro.js', 'js/story.js', 'js/closing.js'];
+const want = ['js/util.js', 'js/schools.js', 'js/rules.js', 'js/spawn.js', 'js/screens/trials.js', 'js/art.js', 'js/intro.js', 'js/story.js', 'js/closing.js', 'js/elders.js'];
 const files = man.script.filter(f => f.startsWith('data/') || want.includes(f));
 const ctx = vm.createContext({ console, window: { addEventListener() {} }, document: { querySelector: () => null, addEventListener() {} } });
 const G = vm.runInContext("var S={};let DAY='mon';const todayKey=()=>DAY;let FOUGHT=null;const beginBattle=c=>{FOUGHT=c};const dayPhase=()=>'day',byId=id=>S.crea.find(c=>c.id===id);\n" + files.map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n') +
-  '\nwildSpec=()=>({sp:"sprig",lv:2});// ordinary spawns have their own check, and are slow to roll\n;({REGIONS,ZONES,SP,SC_ORDER,BOSSES,MEET_SCENE,KEY_SCENE,HOUND,HOUND_LINE,LEGEND_SILAS,keyCount,keyPieces,keyChart,houndCoax,houndWon,endingDue,CLOSING,legendChance,wander:i=>{startWildNow(i);return FOUGHT},setS:x=>{S=x},day:d=>{DAY=d}})', ctx);
+  '\nwildSpec=()=>({sp:"sprig",lv:2});elderWild=()=>null;// ordinary spawns and Elders have their own checks, and are slow to roll\n;({REGIONS,ZONES,SP,SC_ORDER,BOSSES,MEET_SCENE,KEY_SCENE,HOUND,HOUND_LINE,LEGEND_SILAS,keyCount,keyPieces,keyChart,houndCoax,houndWon,endingDue,CLOSING,legendChance,wander:i=>{startWildNow(i);return FOUGHT},setS:x=>{S=x},day:d=>{DAY=d}})', ctx);
 const fails = [], ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails.push(m); };
 const regs = G.REGIONS.filter(r => r.sc), zi = id => G.ZONES.findIndex(z => z.id === id);
 const state = (n, hounds = {}, crea = []) => { const s = { cleared: Object.fromEntries(regs.slice(0, n).map(r => [r.id, 1])), crea, hounds, inv: {}, streak: { n: 1 } }; G.setS(s); return s; };

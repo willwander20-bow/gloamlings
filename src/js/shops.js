@@ -29,7 +29,24 @@ function shopSpecials(id){const open=shopIds(),all=foodRegionOrder(),next=all.fi
 function shopBuy(id,k,special){
   if(k==='bed'){if(S.bed||S.glints<BED_PRICE)return false;S.glints-=BED_PRICE;S.bed=true;return true}
   const st=shopStock(id),x=(special?st.special:[...st.market,...st.staples,...st.pharmacy]).find(y=>y.k===k);
-  if(!x||x.left===0||S.glints<x.price)return false;
+  if(!x||x.left===0||S.glints<x.price||packFull())return false;
   S.glints-=x.price;S.inv[k]=(S.inv[k]||0)+1;if(x.left!==null){const s=shopSold();s[id+'.'+k]=(s[id+'.'+k]||0)+1}return true}
 /* the heron, drawn to the same 200x240 board as the portraits */
 const heronFace=()=>`<svg viewBox="0 0 200 240" aria-hidden="true"><rect width="200" height="240" fill="#2f6b58"/><path d="M14 240C20 176 60 150 104 152C150 154 180 186 186 240Z" fill="#7f97ab"/><path d="M60 240C62 204 82 180 112 176L128 240Z" fill="#a9bccb"/><path d="M84 178C70 146 118 132 104 98C98 82 104 58 124 56C146 56 152 76 142 92C132 112 142 130 134 150C130 166 122 178 118 186Z" fill="#dfe7ec"/><path d="M108 78C88 66 62 62 34 70C60 72 84 84 102 94Z" fill="#26323e"/><path d="M106 72C112 50 138 46 148 66C136 62 122 66 112 82Z" fill="#26323e"/><path d="M142 74L196 92L140 92Z" fill="#e0a53a"/><path d="M142 84L196 92L140 92Z" fill="#b97f22"/><circle cx="130" cy="77" r="6.500" fill="#ffd25e"/><circle cx="131.500" cy="78" r="3" fill="#16202a"/><path d="M121 72L139 73" stroke="#26323e" stroke-width="4" stroke-linecap="round"/></svg>`;
+
+/* ---- room in the Den and the Pack ---- */
+/* S.room={den:{reed:1},pack:{}}: the shops whose expansion has been bought. Filled in lazily, so it needs no save step. */
+const roomHas=(what,id)=>!!(S.room&&S.room[what]&&S.room[what][id]);
+const roomCap=what=>foodRegionOrder().reduce((a,id,i)=>a+(roomHas(what,id)?ROOM[what].add[i]:0),ROOM[what].start);
+const denFull=()=>S.crea.length>=roomCap('den');
+const packCount=()=>Object.keys(S.inv).reduce((a,k)=>a+(k==='gilded'?0:Math.max(0,S.inv[k]||0)),0);
+const packFull=()=>packCount()>=roomCap('pack');
+/* the cheapest expansion still for sale: the first open shop that has one, else the next shop to open */
+const roomNext=what=>{const all=foodRegionOrder(),left=all.filter(id=>!roomHas(what,id));return left.find(regionOpenById)||left[0]||''};
+const roomWhere=what=>{const id=roomNext(what);return !id?'':regionOpenById(id)?`${SHOPS[id].n} in ${REGION[id].n} sells more room.`:`The shop in ${REGION[id].n} will sell more room.`};
+const denFullMsg=()=>['Your Den is full.',roomWhere('den'),'Releasing someone makes room too.'].filter(Boolean).join(' ');
+const packFullMsg=()=>['Your Pack is full.',roomWhere('pack'),'Using things up makes room too.'].filter(Boolean).join(' ');
+/* something found after a fight: goes in the Pack, or is left behind. Returns the line for the result screen. */
+function packFind(k,got){if(packFull())return `${got} No room in your Pack, so it stayed there.`;S.inv[k]=(S.inv[k]||0)+1;return got}
+function roomBuy(what,id){const i=foodRegionOrder().indexOf(id);if(!ROOM[what]||i<0||!regionOpenById(id)||roomHas(what,id)||S.glints<ROOM[what].price[i])return false;
+  S.glints-=ROOM[what].price[i];S.room=S.room||{};(S.room[what]=S.room[what]||{})[id]=1;return true}

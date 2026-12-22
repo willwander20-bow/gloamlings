@@ -20,6 +20,7 @@ const POLICY = {
 function fighter(G, spec, isA) {
   const b = G.mkB({ sp: spec.sp, lv: spec.lv, edge: isA ? undefined : spec.edge }, false);
   b.isP = isA;
+  if (spec.tr) { b.tr = spec.tr; if (spec.tr.spd) b.spd = Math.round(b.spd * spec.tr.spd); if (spec.tr.slow) b.spd = Math.max(1, Math.round(b.spd * spec.tr.slow)); }
   if (spec.moves) b.moves = spec.moves.slice();
   // Battle stakes: a party member can start hurt (hpf = share of max HP carried from the last fight)
   if (isA && spec.hpf != null) b.hp = Math.max(1, Math.round(b.maxHp * spec.hpf));
@@ -29,7 +30,7 @@ function fighter(G, spec, isA) {
 const alive = side => side.findIndex(b => !b.fainted && b.hp > 0);
 
 // A and B are arrays of specs. Returns {win:'A'|'B'|'draw', rounds, hits:[{mv, alv, dlv, share, room, crit, byA, asp, dsp}]; room is the target's HP share before the hit}.
-async function fight(G, A, B, { policy = 'ai', maxRounds = 80, item = null, itemCap = 3 } = {}) {
+async function fight(G, A, B, { policy = 'ai', maxRounds = 80, item = null, itemCap = 3, saves = 0 } = {}) {
   let itemsLeft = item ? (G.ITEMS[item].st ? 1 : itemCap) : 0;
   const party = A.map(s => fighter(G, s, true)), foes = B.map(s => fighter(G, s, false));
   const st = { party, foes, pi: 0, fi: 0, busy: true, over: false, kind: 'sim', zone: { boss: { n: 'Sim' } }, xpGain: {}, seenFoes: {} };
@@ -44,6 +45,7 @@ async function fight(G, A, B, { policy = 'ai', maxRounds = 80, item = null, item
     for (const [side, key, winner] of [[party, 'pi', 'B'], [foes, 'fi', 'A']]) {
       const b = side[st[key]];
       if (b.hp > 0) continue;
+      if (saves > 0 && side === party) { saves--; b.hp = Math.max(1, Math.round(b.maxHp * .25)); b.sts = []; continue; }
       b.fainted = true; b.sts = [];
       const nx = alive(side);
       if (nx < 0) return winner;
@@ -74,17 +76,18 @@ async function fight(G, A, B, { policy = 'ai', maxRounds = 80, item = null, item
       const ld = G.lastDmg();
       const dmg = before - d.hp;
       if (dmg > 0) hits.push({ mv: a.last, alv: a.lv, dlv: d.lv, share: dmg / d.maxHp, room: before / d.maxHp, crit: !!(ld && ld.crit), byA: a.isP, asp: a.sp, dsp: d.sp });
-      if (G.foe().hp <= 0 || G.cur().hp <= 0) { const w = down(); if (w) return { win: w, rounds, hits, left: hpLeft() }; ended = true; break; }
+      if (G.foe().hp <= 0 || G.cur().hp <= 0) { const w = down(); if (w) return { win: w, rounds, hits, left: hpLeft(), saves }; ended = true; break; }
     }
     if (ended) continue;
     G.cur().guard = false; G.foe().guard = false;
     for (const b of party) if (b !== G.cur()) G.stBenchTick(b);
     await G.stTick(G.cur());
-    if (G.cur().hp <= 0) { const w = down(); if (w) return { win: w, rounds, hits, left: hpLeft() }; continue; }
+    if (G.cur().hp <= 0) { const w = down(); if (w) return { win: w, rounds, hits, left: hpLeft(), saves }; continue; }
     await G.stTick(G.foe());
-    if (G.foe().hp <= 0) { const w = down(); if (w) return { win: w, rounds, hits, left: hpLeft() }; }
+    if (G.foe().hp <= 0) { const w = down(); if (w) return { win: w, rounds, hits, left: hpLeft(), saves }; continue; }
+    await G.traitRound(G.foe());
   }
-  return { win: 'draw', rounds, hits, left: hpLeft() };
+  return { win: 'draw', rounds, hits, left: hpLeft(), saves };
 }
 
 module.exports = { fight, fighter, POLICY };

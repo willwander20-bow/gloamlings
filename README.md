@@ -20,6 +20,7 @@ What changed in each version is in [CHANGELOG.md](CHANGELOG.md). The number play
 - The opening story: words and scenes in `src/js/intro.js`. It plays before the egg choice in a new game and replays from the Guide's How to play section.
 - The Pack: `src/js/screens/pack.js`. Its pockets fill from `ITEMS`, `FOOD` and `CHARMS`; `node tools/pack-check.js` fails if an item has no pocket.
 - The gate key and the two hounds: `src/js/story.js` (which piece count opens each hound is in `HOUND`), checked by `node tools/story-check.js`.
+- The late game (Elders, expeditions, the Night Road): numbers in `src/data/late.js`, rules in `src/js/traits.js`, `elders.js`, `trips.js` and `road.js`. Checked by `node tools/late-check.js`, measured by `node tools/sim/late.js`.
 - The ending, after the last piece of the key: `src/js/closing.js`. It sets `S.ending`, which changes how the night sky is drawn (`starsGone` in `src/js/scenery.js`). The star chart replays it.
 - Sound: `src/js/audio.js` (instruments and effects) and `src/js/music.js` (the score, written as notes). Nothing is recorded. `node tools/music-check.js` reads the scores for bars that don't add up and notes that fight their chord.
 - Moving scenes: `src/js/stage.js` draws the sky, smoke and sparks behind story scenes (`src/js/intro.js`, `src/js/story.js`). `src/js/air.js` floats something suitable over each region; a new region needs an entry in `AIR`.

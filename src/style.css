@@ -156,8 +156,8 @@ html:has(.sheet),html:has(.ov){overflow:hidden}
 .ov .in{width:100%;max-width:640px;margin:auto;display:grid;gap:14px}
 /* a sheet opened from an overlay (Choose moves, on a fight's result screen) goes in front of it */
 .ov~.sheet{z-index:61}
-/* pop-ups wait until the fight is left: they would cover its buttons. The ones with an x are still there afterwards. */
-html:has(.ov.fight) #toasts{display:none}
+/* pop-ups wait until the fight, the Night Road or the mini-game is left: they would cover its buttons. The ones with an x are still there afterwards. */
+html:has(.ov.fight,.ov.road,.ov.playing) #toasts{display:none}
 .center{text-align:center}
 .egg{width:130px;cursor:pointer;background:none;border:0;padding:6px;border-radius:20px}
 .egg:hover{transform:translateY(-4px)}
@@ -423,6 +423,20 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 #view.viewin>*{animation:viewin .26s ease-out}@keyframes viewin{from{opacity:0;transform:translateY(10px)}}
 .cryr{position:absolute;left:50%;top:46%;width:58%;aspect-ratio:1;margin:-29% 0 0 -29%;border-radius:50%;border:3px solid #fff;opacity:0;pointer-events:none;animation:cryr .8s ease-out both}
 @keyframes cryr{0%{transform:scale(.55);opacity:.55}100%{transform:scale(1.55);opacity:0;border-width:1px}}
+/* the late game: Elders, expeditions, the Night Road */
+.fighter.elder>svg{transform:scale(1.32);transform-origin:50% 94%;filter:sepia(.28) saturate(.85) drop-shadow(0 0 10px rgba(255,226,160,.55))}
+.egc .tripaway svg{width:100%;height:100%}
+.tripaway{width:100%;min-width:100%;aspect-ratio:1;position:relative;overflow:hidden;border-radius:12px}
+.tripadd{align-items:center;justify-content:center;border-style:dashed;font-weight:700;font-size:13px;color:var(--muted);min-height:120px;text-align:center}.tripadd span{font-size:28px;line-height:1}
+.seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.seg3 .btn{flex-direction:column;gap:0;padding:8px 4px;font-size:13.5px}.seg3 small{font-weight:600;font-size:12px;opacity:.8}
+.chipsw{display:flex;flex-wrap:wrap;gap:6px}.chipsw.center{justify-content:center}.chipsw .chip{font-size:13px;padding:6px 10px}.chipsw .chip svg{width:16px;height:16px}.chipsw .chip.btn{min-height:38px}.chipsw .on{border-color:var(--accent);background:var(--accent-soft)}
+.roadi{position:relative;width:52px;height:52px;border-radius:12px;overflow:hidden;flex:none}
+.roadr{margin:0;padding-left:20px;display:grid;gap:5px;font-size:14px}
+.ov.road{background:#0b0f1f;color:#e8ecf8}.ov.road .card,.ov.road .chip{color:var(--ink)}.roadh .muted,.ov.road .in>.muted{color:#b4bdd6}
+.roadsky{position:fixed;inset:0;opacity:.75}.ov.road .in{position:relative;gap:12px}.roadh{text-align:center}.roadh h2{margin:0;font-size:30px;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.roadp{background:rgba(5,9,20,.55);border-radius:14px;padding:8px 14px;justify-self:center}
+.roadt{display:flex;justify-content:center;gap:10px}.roadt>div{width:92px;text-align:center;font-size:13px}.roadt svg{width:72px;height:72px;overflow:visible}.roadt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.roadt .out{opacity:.5}
+.roadt i{display:block;height:6px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:3px}.roadt i b{height:100%;background:var(--good)}.roadt i.mid b{background:#f0b43a}.roadt i.low b{background:#f08572}
 /* region shops */
 .shstrip{position:relative;display:flex;gap:8px;overflow-x:auto;margin:0 -16px 10px;padding:4px 16px;scrollbar-width:none}.shstrip::-webkit-scrollbar{display:none}
 .shstrip button{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 13px 0 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:700;font-size:14px}
@@ -437,3 +451,8 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .shnew{font-size:12.5px;color:var(--muted);text-align:center;margin:8px 0 6px}.shp{font-size:13px;margin:8px 4px}
 .shn{font-size:12.5px;font-weight:700;margin-top:2px}.shi.sold .ic,.shi.sold .nm{opacity:.5}.shi .btn{min-width:68px}.shi.sold .shn{color:var(--muted)}
 .shfrom{font-weight:700;color:var(--ink)}.shfrom::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:5px}
+.tripwho{position:absolute;left:0;right:0;bottom:3%;display:grid;place-items:center;pointer-events:none}.egc .tripwho svg{width:74%;height:auto;overflow:visible}.mband .tripwho svg{width:104px;height:104px;overflow:visible}
+.tripadd.lock{font-weight:600;font-size:12px;opacity:.75;padding:8px}
+.tripd{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 5px 0 0;background:var(--good);flex:none}.tripd.might{background:#e0a020}.tripd.wont{background:var(--bad)}.chipsw .tripd{margin:0 0 0 6px}.tripv{display:flex;align-items:center;font-weight:700}
+.tripr{margin:12px 0;padding:10px 12px;border-radius:14px;border:2px solid var(--good);background:var(--panel2);display:grid;gap:6px}.tripr.might{border-color:#e0a020}.tripr.wont{border-color:var(--bad)}.tripr>b{font-size:17px}.tripr>span{font-size:13px;color:var(--muted)}
+.tripb{display:grid;gap:6px;margin:4px 0}.tripb>div{display:grid;grid-template-columns:52px minmax(0,1fr) 82px;align-items:center;gap:8px;font-size:13px}.tripb .mono{text-align:right}.tripb i{position:relative;height:9px;border-radius:9px;background:var(--line);overflow:hidden}.tripb u,.tripb i b{position:absolute;left:0;top:0;bottom:0;border-radius:9px}.tripb u{background:var(--accent);opacity:.35}.tripb i b{background:var(--good)}.tripb i b.low{background:var(--bad)}
