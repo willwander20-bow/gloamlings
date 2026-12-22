@@ -17,7 +17,7 @@ function tick(c,dt){evoAway(c);const d=S.party.includes(c.id)||c.id===S.active?D
   else{c.belly=dn(c.belly,6);c.joy=dn(c.joy,4);c.energy=dn(c.energy,3)}
   hpRegen(c,dt);
   if(Math.min(c.belly,c.joy)<12)c.bond=Math.max(0,c.bond-.4*dt)}
-function catchUp(){const now=Date.now();const dt=clamp((now-S.last)/3.6e6,0,72);if(dt>0.001){for(const c of S.crea){const was=c.sleeping;tick(c,dt,c.id===S.active)}}S.last=now;fightLeftOpen()}
+function catchUp(){const now=Date.now();const dt=clamp((now-S.last)/3.6e6,0,72);if(dt>0.001){for(const c of S.crea){const was=c.sleeping;tick(c,dt,c.id===S.active)}}S.last=now;fightLeftOpen();gildedCatchUp()}
 function moodOf(c){const m=Math.min(c.belly,c.joy,c.energy);
   if(c.sleeping)return {k:'sleep',label:'Asleep',mult:1};
   if(m<15)return {k:'sad',label:'Sulking',mult:.8};
