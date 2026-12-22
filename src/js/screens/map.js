@@ -75,24 +75,30 @@ function mapLabel(r){const [x,y]=MAP_SVG.regions[r.map||r.id].label,st=mapState(
 
 function renderMap(m){
   const lead=S.crea.find(c=>c.id===S.party[0])||act();
-  m.innerHTML=`<div class="sectionh"><h2>Trials${guideQ('regions','regions and bosses')}</h2><span class="muted">Lead: ${esc(lead.name)} · Lv ${lead.lv}</span></div>
+  m.innerHTML=`<div class="sectionh"><h2>Trials${guideQ('regions','regions and bosses')}</h2><span class="muted">${esc(lead.name)} leads, Lv ${lead.lv}</span></div>
    <div class="mapbox" id="mapbox">${mapSvg()}
     <div class="mapctl"><button class="btn sm" data-z="in" aria-label="Zoom in">+</button><button class="btn sm" data-z="out" aria-label="Zoom out">−</button><button class="btn sm" data-z="fit" aria-label="Show the whole map">⤢</button></div></div>
-   <p class="muted" style="font-size:12.5px;margin:6px 2px 0">Tap a region to wander or challenge. Pinch, double tap or use + and − to zoom.</p>
+   ${mapNext()}
    <div class="sectionh" style="margin-top:16px"><h3 style="font-size:17px">Regions</h3><span class="muted mono" style="font-size:12px">${REGIONS.filter(r=>S.cleared[r.id]).length}/${REGIONS.filter(r=>!r.locked).length} cleared</span></div>
    <div class="list" id="rlist">${REGIONS.map(r=>mapRow(r)).join('')}</div>
-   <p class="muted" style="font-size:13px;margin-top:14px">Every school is strong against two schools and weak to two: see the <button class="btn sm ghost" data-web style="padding:2px 8px">School web</button>. Your party is chosen in the Den. Health restores after every fight, so nothing is lost but dignity.</p>`;
-  m.onclick=e=>{if(e.target.closest('[data-web]')){showSchools(act()&&SP[act().sp].sc);return}
+   <p class="muted" style="font-size:13px;margin-top:14px">Every school is strong against two schools and weak to two: see the <button class="btn sm ghost" data-web style="padding:2px 8px">School web</button>.</p>`;
+  m.onclick=e=>{const nx=e.target.closest('[data-nw]');if(nx){startWild(+nx.dataset.nw);return}const nb=e.target.closest('[data-nb]');if(nb){bossChallenge(nb.dataset.nr,+nb.dataset.nb);return}
+    if(e.target.closest('[data-web]')){showSchools(act()&&SP[act().sp].sc);return}
     const o=e.target.closest('[data-open]');if(o)openRegion(o.dataset.open);
     const z=e.target.closest('[data-z]');if(z){const b=$('#mapbox').getBoundingClientRect();z.dataset.z==='fit'?mapFit(true):mapZoomAt(z.dataset.z==='in'?1.6:1/1.6,b.width/2,b.height/2,true)}};
   mapInit()}
+/* The card under the map: the furthest region you can fight in, its next opponent, and a button for each. */
+function mapNext(){const r=[...REGIONS].reverse().find(x=>mapRegionOpen(x)&&mapZone(x));if(!r)return '';
+  const left=subsLeft(r),k=S.cleared[r.id]?null:left.length?left[0]:-1,w=k===null?null:bossChar(r,k);
+  return `<div class="card nextc"><button class="nband" data-open="${r.id}" aria-label="Open ${esc(r.n)}">${scenery(r.id,{band:1})}<span><b>${esc(r.n)}</b>Lv ${r.lv[0]} to ${r.lv[1]}</span></button>
+   <div class="pad"><p>${w?`Next up: <b>${esc(w.n)}</b>, ${k<0?'the boss':'sub-boss'}, Lv ${w.lead}.`:'Everyone here is beaten. Rematches are open.'}</p><div class="row"><button class="btn pri grow" data-nw="${mapZi(r)}">Wander</button>${w?`<button class="btn grow" data-nb="${k}" data-nr="${r.id}">Challenge</button>`:`<button class="btn grow" data-open="${r.id}">See the region</button>`}</div></div></div>`}
 function mapRow(r){const st=mapState(r),lbl={open:'Open',cleared:'Cleared',locked:'Locked',sealed:'Sealed'}[st];
-  return `<button class="item mrow ${st}" data-open="${r.id}"><span class="ic mono" style="background:${mapCol(r)};color:#fff;font-weight:700">${r.ord||'?'}</span><span class="grow"><div class="nm">${esc(r.n)}</div><div class="ds">${r.sc?scBadge(r.sc)+' '+SC[r.sc].n+' · ':''}Lv ${r.lv[0]}–${r.lv[1]}</div></span><span class="tag mtag ${st}">${lbl}</span></button>`}
+  return `<button class="item mrow ${st}" data-open="${r.id}"><span class="ic mono" style="background:${mapCol(r)};color:#fff;font-weight:700">${r.ord||'?'}</span><span class="grow"><div class="nm">${esc(r.n)}</div><div class="ds">${r.sc?scBadge(r.sc)+' '+SC[r.sc].n+', ':''}Lv ${r.lv[0]} to ${r.lv[1]}</div></span><span class="tag mtag ${st}">${lbl}</span></button>`}
 
 /* ---- region sheet ---- */
 function openRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;
   const st=mapState(r),z=mapZone(r),zi=mapZi(r),p=mapPrev(r);
-  const head=`<div class="mhead" style="background:linear-gradient(135deg,${mapCol(r)}55,transparent 70%)"><div class="row" style="gap:8px;align-items:center"><span class="mnum" style="background:${mapCol(r)}">${r.ord||'?'}</span><h3 style="margin:0">${esc(r.n)}</h3></div>
+  const head=`<div class="mband${st==='locked'?' fog':''}">${scenery(r.id,{band:1})}</div><div class="mhead"><div class="row" style="gap:8px;align-items:center"><span class="mnum" style="background:${mapCol(r)}">${r.ord||'?'}</span><h3 style="margin:0">${esc(r.n)}</h3></div>
     <div class="row" style="gap:6px;margin-top:6px">${r.sc?scTag(r.sc):'<span class="tag" style="background:#6b7280">No school</span>'}<span class="mono muted" style="font-size:12.5px">Lv ${r.lv[0]}–${r.lv[1]}</span>${st==='cleared'?'<span class="tag" style="background:var(--good)">Cleared</span>':''}</div>
     <p class="muted" style="margin:8px 0 0">${esc(r.d||'')}</p></div>`;
   let body='';
@@ -102,13 +108,13 @@ function openRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;
   else{
     const tw=z&&(isNight()?z.night:z.day);
     body=`<div style="margin:12px 0 4px">${zi>=0?`<button class="btn pri" style="width:100%" data-wander>Wander</button>`:`<button class="btn" style="width:100%" disabled>Wander</button><div class="muted" style="font-size:12.5px;margin-top:4px">Wild creatures arrive here with the region update.</div>`}
-      ${tw?`<div class="muted" style="font-size:12.5px;margin-top:6px">${isNight()?'After dark':'By day'}: more ${[...new Set(tw)].map(i=>S.seen[i]?SP[i].n:'???').join(', ')}</div>`:''}</div>
+      ${tw?`<div class="note">${isNight()?'More common after dark':'More common by day'}: ${andList([...new Set(tw)].sort((x,y)=>(S.seen[y]||0)-(S.seen[x]||0)).map(i=>S.seen[i]?SP[i].n:'').filter(Boolean).concat([...new Set(tw)].some(i=>!S.seen[i])?['something you haven’t met']:[]))}.</div>`:''}</div>
      ${bossRowsHtml(r,zi>=0)}`}
   let disc='';
   if(st==='open'||st==='cleared'){const pool=mapPool(r),seen=pool.filter(i=>S.seen[i]);
-    disc=`<div class="mh">Discovered here <span class="mono muted" style="font-weight:400">${seen.length}/${pool.length}</span></div>
-     <div class="mdisc">${pool.map(i=>S.seen[i]?`<div class="md" title="${esc(SP[i].n)}"><div class="pic">${draw(i,'ok')}</div><span>${esc(SP[i].n)}</span></div>`:'<div class="md unk"><div class="pic">?</div><span>???</span></div>').join('')}</div>`}
-  const el=openSheet(head+body+disc+'<div class="row" style="justify-content:center;margin-top:14px"><button class="btn" data-close>Close</button></div>');
+    disc=`<div class="mh">Discovered here <span class="mono muted" style="font-weight:400">${seen.length} of ${pool.length}</span></div>
+     <div class="mdisc">${seen.map(i=>`<div class="md" title="${esc(SP[i].n)}"><div class="pic">${draw(i,'ok')}</div><span>${esc(SP[i].n)}</span></div>`).join('')}${pool.length>seen.length?`<div class="md unk"><div class="pic">+${pool.length-seen.length}</div><span>not met yet</span></div>`:''}</div>`}
+  const el=openSheet(head+body+disc);
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}
     if(e.target.closest('[data-wander]')){el.remove();startWild(zi);return}
     if(bossRowClick(e,r,el))return})}

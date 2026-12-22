@@ -53,11 +53,11 @@ const bossRegion=id=>bossRegions().find(r=>r.id===id);
 function bossFight(id,k){const z=bossRegion(id),w=bossChar(z,k);
   if(w.gift&&!S.cleared[z.id]&&!S.owned[w.gift]&&S.crea.length>=24){toast('Your Den is full. Make room first: '+w.n+' has a gift for you.',1);return}
   beginBattle({kind:'boss',zone:z,who:w,foes:w.team.map(([sp,lv])=>({sp,lv,edge:w.edge}))})}
-function bossStatus(z,k){if(bossBeaten(z,k))return {t:'Beaten · rematch',ok:true};if(k<0&&subsLeft(z).length)return {t:`Beat ${subsLeft(z).length===1?'the sub-boss':'all sub-bosses'} first`,ok:false};return {t:'Ready',ok:true}}
+function bossStatus(z,k){if(bossBeaten(z,k))return {t:'Beaten, rematch open',ok:true};if(k<0&&subsLeft(z).length)return {t:`Beat ${subsLeft(z).length===1?'the sub-boss':'all sub-bosses'} first`,ok:false};return {t:'Ready',ok:true}}
 /* Sub-boss and boss rows for the region sheet on the map (screens/map.js). playable: the region can be fought in today
    (it has wild creatures); otherwise the rows show without buttons. Tapping a row opens the challenge screen. */
 function bossRowsHtml(z,playable){ptCSS();const n=bossSubCount(z);
-  const row=k=>{const w=bossChar(z,k),st=bossStatus(z,k),can=playable&&st.ok;return `<button class="item mfoe" data-bk="${k}" ${can?'':'disabled'} style="text-align:left;width:100%"><span class="ic" style="width:46px;height:55px;padding:0;overflow:hidden;border-radius:8px;flex:none">${portrait(w)}</span><span class="grow"><div class="ds" style="text-transform:uppercase;letter-spacing:.06em;font-size:11px">${esc(w.rank)}</div><div class="nm">${esc(w.n)} <span class="mono muted" style="font-size:12px">Lv ${w.lead}</span></div><div class="ds">${bossBeaten(z,k)?'✓ ':''}${playable?st.t:'Opens with the region'}</div></span></button>`};
+  const row=k=>{const w=bossChar(z,k),st=bossStatus(z,k),can=playable&&st.ok;return `<button class="item mfoe" data-bk="${k}" ${can?'':'disabled'} style="text-align:left;width:100%"><span class="ic" style="width:46px;height:55px;padding:0;overflow:hidden;border-radius:8px;flex:none">${portrait(w)}</span><span class="grow"><div class="nm">${esc(w.n)} <span class="mono muted" style="font-size:12px">Lv ${w.lead}</span></div>${w.title?`<div class="ds">${esc(w.title)}</div>`:''}<div class="ds pw ${bossBeaten(z,k)||playable&&st.ok?'good':''}">${bossBeaten(z,k)?'✓ ':''}${playable?st.t:'Opens with the region'}</div></span></button>`};
   return `<div class="mh">Sub-boss${n>1?'es':''} <span class="mono muted" style="font-weight:400">${n-subsLeft(z).length}/${n}</span></div><div class="list">${Array.from({length:n},(_,k)=>row(k)).join('')}</div>
     <div class="mh">Boss</div><div class="list">${row(-1)}</div><p class="muted" style="font-size:12.5px;margin:6px 0 0">Beat every sub-boss to reach the boss. Rematches pay ${Math.round(BOSS_REMATCH*100)} percent.</p>`}
 /* Click handler for those rows; returns true when it handled the click */
@@ -67,15 +67,15 @@ function bossChallenge(id,k){const z=bossRegion(id),w=bossChar(z,k),again=bossBe
   const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(canFight);
   const warn=c=>c.sleeping?'Asleep, sits this one out':c.worn?'Worn out, sits this one out':(careOf(c).filter(id=>STATUS[id].bad).map(id=>STATUS[id].i+' '+STATUS[id].lbl).join(' · ')||'Ready');
   const bad=ps.filter(c=>c.sleeping||c.worn||careOf(c).some(id=>STATUS[id].bad)).length;
-  const foe=([sp,lv])=>`<span style="display:inline-flex;flex-direction:column;align-items:center;width:64px"><span class="ic pic" style="width:52px;height:52px">${S.seen[sp]?draw(sp,'fierce'):'<span class="muted" style="font-size:24px">?</span>'}</span><span class="mono" style="font-size:11.5px">${S.seen[sp]?esc(SP[sp].n):'???'} · Lv ${lv}</span></span>`;
+  const foe=([sp,lv])=>`<span class="bfoe"><span class="ic pic">${S.seen[sp]?draw(sp,'fierce'):'<span class="muted" style="font-size:24px">?</span>'}</span><b>${S.seen[sp]?esc(SP[sp].n):'???'}</b><small>Lv ${lv}</small></span>`;
   const el=openSheet(`<div style="max-width:150px;margin:0 auto 6px">${portraitCard(w)}</div>
     ${w.line?`<p style="margin:4px 0 8px;text-align:center"><i>"${esc(w.line)}"</i></p>`:''}
-    <div class="row" style="justify-content:center;gap:6px;margin-bottom:8px">${w.team.map(foe).join('')}</div>
+    <div class="row" style="justify-content:center;gap:10px;margin-bottom:8px">${w.team.map(foe).join('')}</div>
     ${w.edge>1?`<p class="center" style="margin:0 0 6px;font-size:13px">Trained: their creatures have ${Math.round((w.edge-1)*100)} percent more HP, Attack and Defence.</p>`:''}
     <p class="muted center" style="margin:0 0 10px;font-size:13px">${again?`Rematch pays ${pay} glints (${Math.round(BOSS_REMATCH*100)} percent).`:`Pays ${pay} glints.`}${w.isBoss&&!again?' Opens the next region'+(S.gildedFor&&S.gildedFor[z.id]?'.':' and earns a Gilded Charm.'):''}</p>
     <div class="ds" style="font-weight:600;margin-bottom:4px">${bad?'Your party: check before you go':'Your party'}</div>
     <div class="list" style="margin-bottom:12px">${ps.map(c=>`<div class="item"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':moodOf(c).k)}</span><span class="grow"><div class="nm">${esc(c.name)} <span class="mono muted" style="font-size:12px">Lv ${c.lv}</span></div><div class="ds">${warn(c)}</div></span></div>`).join('')||'<div class="muted">Your party is empty.</div>'}</div>
-    <div class="row">${awake.length?`<button class="btn pri grow" data-go>${bad?'Challenge anyway':'Challenge'}</button>`:''}<button class="btn grow" data-ed>Edit party</button><button class="btn" data-close>Not now</button></div>`);
+    <div class="foot">${awake.length?`<button class="btn pri grow" data-go>${bad?'Challenge anyway':'Challenge'}</button>`:''}<button class="btn grow" data-ed>Edit party</button></div>`);
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}
     if(e.target.closest('[data-ed]')){el.close();partyEditor();return}
     if(e.target.closest('[data-go]')){el.remove();bossFight(id,k)}})}

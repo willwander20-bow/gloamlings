@@ -31,35 +31,48 @@ function beginBattle(cfg){
   const party=awake.map(c=>{const b=mkB(c,true);b.mood=1;careApply(b);delete c.wokeAt;return b});
   B=Object.assign({},cfg,{party,foes:cfg.foes.map(f=>mkB(f,false)),pi:0,fi:0,busy:true,over:false,xpGain:{},seenFoes:{},items:0});S.fight={kind:cfg.kind,party:party.map(b=>b.ref.id)};
   if(cfg.kind==='wild')evoEncounter(all,cfg.zone&&cfg.zone.id);B.party[0].used=true;B.first=B.foes.map(f=>f.sp).find(id=>SP[id].legend&&!S.seen[id]);B.foes.forEach(f=>{S.seen[f.sp]=1});guideMet(B.foes,cfg.zone);save();checkMedals();
-  const z=cfg.zone,el=document.createElement('div');el.className='ov';el.id='bt';
-  el.innerHTML=`<div class="bt"><div class="arena"><div class="bg" style="background:linear-gradient(180deg,${z.bg[0]},${z.bg[1]})"></div><div class="gr" style="background:${shade(z.bg[1],-.15)}"></div>
+  const z=cfg.zone,el=document.createElement('div');el.className='ov fight';el.id='bt';
+  el.innerHTML=`<div class="bt"><div class="arena">${scenery(z.id)}
     <div class="fighter foe" id="ffoe"></div><div class="fighter me" id="fme"></div>
     <div class="hud foe" id="hfoe"></div><div class="hud me" id="hme"></div></div>
     <div class="log" id="blog" aria-live="polite"></div><div id="bmenu"></div></div>`;
   $('#layer').appendChild(el);paintB();
   (async()=>{ac();const LG=SP[B.foes[0].sp].legend;await say(cfg.kind==='boss'?`${bossIntro(cfg)}`:LG?`A legendary ${B.foes[0].name} steps out of the mist.`:`A wild ${B.foes[0].name} appears.`,LG?1500:850);if(B.first)await say(LEGEND_SILAS[B.first],3000);const cl=careLine(cur());if(cl)await say(cl,1000);B.busy=false;mainMenu()})()}
 const cur=()=>B.party[B.pi],foe=()=>B.foes[B.fi];
-function hudHtml(b,showHp){const pct=Math.max(0,b.hp/b.maxHp*100);const stg=[];if(b.st.atk)stg.push('Atk '+(b.st.atk>0?'+':'')+b.st.atk);if(b.st.def)stg.push('Def '+(b.st.def>0?'+':'')+b.st.def);if(b.guard)stg.push('Guarding');return `<div class="n"><span class="nb">${scBadge(b.sc,true)}<span>${esc(b.name)}</span></span><span class="mono">Lv${b.lv}</span></div><div class="bar ${pct<25?'low':pct<50?'mid':''}"><i style="width:${pct}%"></i></div><div class="hp mono">${showHp?`${Math.max(0,b.hp)}/${b.maxHp}`:''}</div><div class="stg">${stg.join(' · ')}</div>${stChips(b)}`}
-function paintB(){const p=cur(),f=foe();B.pm='ok';B.fm='fierce';clearFx($('#ffoe'));clearFx($('#fme'));$('#ffoe').innerHTML=draw(f.sp,'fierce');$('#fme').innerHTML=draw(p.sp,'ok');$('#hfoe').innerHTML=hudHtml(f,false)+`<div class="stg">${B.kind==='boss'?`Foe ${B.fi+1}/${B.foes.length}`:'Wild'}</div>`;$('#hme').innerHTML=hudHtml(p,true)}
-function paintHud(){const p=cur(),f=foe();const pm=p.hp/p.maxHp<.25?'scared':'ok',fm=f.hp/f.maxHp<.2?'scared':'fierce';if(B.pm!==pm){B.pm=pm;$('#fme').innerHTML=draw(p.sp,pm)}if(B.fm!==fm){B.fm=fm;$('#ffoe').innerHTML=draw(f.sp,fm)}$('#hfoe').innerHTML=hudHtml(f,false)+`<div class="stg">${B.kind==='boss'?`Foe ${B.fi+1}/${B.foes.length}`:'Wild'}</div>`;$('#hme').innerHTML=hudHtml(p,true)}
+function hudHtml(b,showHp){const pct=Math.max(0,b.hp/b.maxHp*100);const stg=[];if(b.st.atk)stg.push('Atk '+(b.st.atk>0?'+':'')+b.st.atk);if(b.st.def)stg.push('Def '+(b.st.def>0?'+':'')+b.st.def);if(b.guard)stg.push('Guarding');return `<div class="n"><span class="nb">${scBadge(b.sc,true)}<span>${esc(b.name)}</span></span><span class="mono">Lv${b.lv}</span></div><div class="bar ${pct<25?'low':pct<50?'mid':''}"><i style="width:${pct}%"></i></div>${showHp?`<div class="hp mono">${Math.max(0,b.hp)}/${b.maxHp}</div>`:''}${stg.length?`<div class="stg">${stg.join(', ')}</div>`:''}${stChips(b)}`}
+function paintB(){const p=cur(),f=foe();B.pm='ok';B.fm='fierce';clearFx($('#ffoe'));clearFx($('#fme'));$('#ffoe').innerHTML=draw(f.sp,'fierce');$('#fme').innerHTML=draw(p.sp,'ok');paintHuds()}
+/* boss teams show as a row of pips: beaten, out now, still to come */
+const foePips=()=>B.kind==='boss'?`<div class="pips" role="img" aria-label="Foe ${B.fi+1} of ${B.foes.length}">${B.foes.map((x,i)=>`<i class="${i<B.fi?'gone':i===B.fi?'now':''}"></i>`).join('')}</div>`:`<div class="stg">Wild</div>`;
+function paintHuds(){$('#hfoe').innerHTML=hudHtml(foe(),false)+foePips();$('#hme').innerHTML=hudHtml(cur(),true)}
+function paintHud(){const p=cur(),f=foe();const pm=p.hp/p.maxHp<.25?'scared':'ok',fm=f.hp/f.maxHp<.2?'scared':'fierce';if(B.pm!==pm){B.pm=pm;$('#fme').innerHTML=draw(p.sp,pm)}if(B.fm!==fm){B.fm=fm;$('#ffoe').innerHTML=draw(f.sp,fm)}paintHuds()}
 async function say(t,ms=850){const l=$('#blog');if(!l)return;l.textContent=t;await sleep(ms)}
-function mainMenu(){if(B.over)return;const m=$('#bmenu');const wild=B.kind==='wild';
-  m.innerHTML=`<div class="menu"><button class="btn pri" data-b="fight">Fight</button><button class="btn" data-b="swap" ${B.party.filter(x=>!x.fainted).length<2||stTrapped(cur())?'disabled':''}>Swap</button><button class="btn" data-b="items" ${itemHeld().length&&(B.items||0)<ITEM_CAP?'':'disabled'}>Items ${B.items||0}/${ITEM_CAP}</button><button class="btn" data-b="coax" ${wild&&((S.inv.charm||0)>0||(S.inv.gilded||0)>0)?'':'disabled'}>Coax ×${S.inv.charm||0}${S.inv.gilded?` · ✦${S.inv.gilded}`:''}</button><button class="btn" data-b="flee" ${wild&&!stTrapped(cur())?'':'disabled'}>${wild?'Flee':'No fleeing'}</button></div>`;$('#blog').textContent='What now?';
-  m.onclick=e=>{const b=e.target.closest('[data-b]');if(!b||B.busy)return;SFX.tap();({fight:moveMenu,swap:swapMenu,items:itemMenu,coax:coaxMenu,flee:()=>doFlee()})[b.dataset.b]()}}
-function moveMenu(){const p=cur(),m=$('#bmenu');m.innerHTML=`<div class="menu">${p.moves.map(k=>{const v=MV[k],sl=stSealed(p,k);return `<button class="mv" style="border-color:${v.t==='neutral'?'var(--muted)':`color-mix(in srgb,${SC[p.sc].c} 78%,var(--ink))`}" data-mv="${k}" ${sl?'disabled':''}><b>${mvName(k,p.sp)}</b><small>${sl?'Sealed':v.sw?`Power ${Math.round(v.p*v.sw[0])}-${Math.round(v.p*v.sw[1])}`:v.p?'Power '+v.p:v.d}</small></button>`}).join('')}</div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
-  m.onclick=e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return mainMenu();const b=e.target.closest('[data-mv]');if(b&&!b.disabled)round({type:'move',mv:b.dataset.mv})}}
-function swapMenu(forced){const m=$('#bmenu');m.innerHTML=`<div class="list">${B.party.map((p,i)=>`<button class="item" data-sw="${i}" ${p.fainted||i===B.pi?'disabled':''}><span class="ic" style="padding:2px">${draw(p.sp,'ok')}</span><span><div class="nm">${esc(p.name)} <span class="mono muted">Lv${p.lv}</span></div><div class="ds">${p.fainted?'Fainted':p.hp+'/'+p.maxHp+' HP'}</div></span></button>`).join('')}</div>${forced?'':'<button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>'}`;
+/* The menu keeps its place for the whole fight: it dims while a round plays instead of vanishing. */
+function idleMenu(){const m=$('#bmenu');if(m){m.classList.add('idle');m.inert=true}}
+function menuEl(){const m=$('#bmenu');m.classList.remove('idle');m.inert=false;m.scrollTop=0;return m}
+/* One tap attacks: the four moves are always on show, with Swap, Items, Coax and Flee under them.
+   The buttons do not say strong or weak against the foe: 1.7 took that hint out on purpose. */
+function moveBtn(k,p){const v=MV[k],sl=stSealed(p,k),neu=v.t==='neutral';
+  const pow=v.sw?`${Math.round(v.p*v.sw[0])} to ${Math.round(v.p*v.sw[1])}`:v.p;
+  return `<button class="mv" style="--mc:${neu?'var(--muted)':SC[p.sc].c}" data-mv="${k}" ${sl?'disabled':''}><span class="mvt">${neu?'<i class="scb neu"></i>':scBadge(p.sc)}<b>${mvName(k,p.sp)}</b></span><small>${sl?'Sealed':v.p?`Power ${pow}${v.a<100?`, hits ${v.a}%`:''}`:v.d}</small></button>`}
+function mainMenu(){if(B.over)return;const m=menuEl(),wild=B.kind==='wild',p=cur(),left=ITEM_CAP-(B.items||0);
+  const act=(k,ic,l,sub,on)=>`<button class="btn" data-b="${k}" ${on?'':'disabled'}>${ICON[ic]}<span>${l}</span>${sub?`<small>${sub}</small>`:''}</button>`;
+  m.innerHTML=`<div class="menu">${p.moves.map(k=>moveBtn(k,p)).join('')}</div>
+   <div class="bacts">${act('swap','swap','Swap','',B.party.filter(x=>!x.fainted).length>1&&!stTrapped(p))}${act('items','pack','Items',left+' left',itemHeld().length&&left>0)}${act('coax','coax','Coax',`×${S.inv.charm||0}${S.inv.gilded?` ✦${S.inv.gilded}`:''}`,wild&&((S.inv.charm||0)>0||(S.inv.gilded||0)>0))}${act('flee','flee','Flee','',wild&&!stTrapped(p))}</div>`;
+  $('#blog').textContent=`What will ${p.name} do?`;
+  m.onclick=e=>{if(B.busy)return;const mv=e.target.closest('[data-mv]');if(mv){if(!mv.disabled)round({type:'move',mv:mv.dataset.mv});return}
+    const b=e.target.closest('[data-b]');if(!b||b.disabled)return;SFX.tap();({swap:swapMenu,items:itemMenu,coax:coaxMenu,flee:()=>doFlee()})[b.dataset.b]()}}
+function swapMenu(forced){const m=menuEl();m.innerHTML=`<div class="list">${B.party.map((p,i)=>`<button class="item" data-sw="${i}" ${p.fainted||i===B.pi?'disabled':''}><span class="ic" style="padding:2px">${draw(p.sp,'ok')}</span><span><div class="nm">${esc(p.name)} <span class="mono muted">Lv${p.lv}</span></div><div class="ds">${p.fainted?'Fainted':p.hp+'/'+p.maxHp+' HP'}${i===B.pi?', out now':''}</div></span></button>`).join('')}</div>${forced?'':'<button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>'}`;
   m.onclick=async e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return mainMenu();const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;const i=+b.dataset.sw;if(forced){await doSwap(i);B.busy=false;mainMenu()}else round({type:'swap',i})}}
 /* Items: pick a held item, then a party member it would help. Using one costs the turn (the foe acts), at most ITEM_CAP a fight. */
-function itemMenu(){const m=$('#bmenu'),ks=itemHeld(),fits=k=>B.party.some((b,i)=>itemFitsB(k,b,i===B.pi));
+function itemMenu(){const m=menuEl(),ks=itemHeld(),fits=k=>B.party.some((b,i)=>itemFitsB(k,b,i===B.pi));
   m.innerHTML=`<div class="list">${ks.map(k=>{const it=ITEMS[k];return `<button class="item" data-it="${k}" ${fits(k)?'':'disabled'}><span class="ic">${it.i}</span><span class="grow"><div class="nm">${it.n}</div><div class="ds">${it.d}</div></span><span class="ct">×${S.inv[k]}</span></button>`}).join('')}</div><div class="muted" style="font-size:12.5px;margin-top:6px">${ITEM_CAP-(B.items||0)} more this fight. Using one costs your turn.</div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
   m.onclick=e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return mainMenu();const b=e.target.closest('[data-it]');if(b&&!b.disabled)itemTarget(b.dataset.it)}}
-function itemTarget(k){const m=$('#bmenu');
+function itemTarget(k){const m=menuEl();
   m.innerHTML=`<div class="muted" style="margin-bottom:6px">${ITEMS[k].i} ${ITEMS[k].n} on who?</div><div class="list">${B.party.map((p,i)=>`<button class="item" data-tg="${i}" ${itemFitsB(k,p,i===B.pi)?'':'disabled'}><span class="ic" style="padding:2px">${draw(p.sp,'ok')}</span><span><div class="nm">${esc(p.name)} <span class="mono muted">Lv${p.lv}</span></div><div class="ds">${p.fainted?'Fainted':p.hp+'/'+p.maxHp+' HP'}${stBad(p).length?' · '+stBad(p).map(s=>STATUS[s.id].lbl).join(', '):''}${i===B.pi?' · out now':''}</div></span></button>`).join('')}</div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
   m.onclick=e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return itemMenu();const b=e.target.closest('[data-tg]');if(b&&!b.disabled)round({type:'item',k,i:+b.dataset.tg})}}
-async function doSwap(i){B.busy=true;$('#bmenu').innerHTML='';const old=cur();await say(`${old.name} steps back.`,500);if(stSwapOut(old))await say(`${old.name} leaves the tangle behind.`,600);B.pi=i;cur().used=true;paintB();SFX.pet();await say(`${cur().name}, you're up.`,700)}
+async function doSwap(i){B.busy=true;idleMenu();const old=cur();await say(`${old.name} steps back.`,500);if(stSwapOut(old))await say(`${old.name} leaves the tangle behind.`,600);B.pi=i;cur().used=true;paintB();SFX.pet();await say(`${cur().name}, you're up.`,700)}
 function pickFoeMove(f,p){const ok=f.moves.filter(k=>!stSealed(f,k)),ks=ok.length?ok:f.moves;const w=ks.map(k=>{const v=MV[k];let x;if(!v.p){if(v.fx==='mend')x=f.hp<f.maxHp*.5?3:.1;else if(v.fx==='guard')x=.5;else if(v.fx==='focus')x=f.st.atk<1?1.1:.1;else x=.6}else x=mvPow(v)/40*moveEff(v,f,p)*vsMul(v,p)*(v.a/100);return stWeigh(f,p,v,x)});let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<ks.length;i++){r-=w[i];if(r<=0)return ks[i]}return ks[0]}
-async function round(choice){B.busy=true;$('#bmenu').innerHTML='';
+async function round(choice){B.busy=true;idleMenu();
   const p=cur(),f=foe();
   if(choice.type==='swap'){await doSwap(choice.i);if(B.over||await foeTurn())return;return endRound()}
   if(choice.type==='item'){await useItemB(choice.k,choice.i);if(B.over||await foeTurn())return;return endRound()}
@@ -86,10 +99,13 @@ const FX_CLS=['faint','lunge-me','lunge-foe','shake','flash'];function clearFx(e
    DMG_MS must match the .dmg animation in style.css. A new number on the same side stacks above the ones
    still showing instead of on top of them; at most DMG_MAX per side. */
 const DMG_MS=2200,DMG_MAX=3;
-function floatDmg(side,txt){const a=$('.arena');if(!a)return;const t=$(side==='foe'?'#ffoe':'#fme');const r=t.getBoundingClientRect(),ar=a.getBoundingClientRect();
+/* A hit bursts in the colour of the move's school; a strong one is bigger. Neutral moves burst white. */
+function hitFx(side,col,big){const t=$(side==='foe'?'#ffoe':'#fme');if(!t)return;const d=document.createElement('div');d.className='hitfx'+(big?' big':'');d.style.setProperty('--hc',col);
+  d.innerHTML='<b></b>'+Array.from({length:big?12:8},(_,i,n=big?12:8)=>`<i style="--a:${Math.round(360/n*i+Math.random()*24)}deg"></i>`).join('');t.appendChild(d);setTimeout(()=>d.remove(),650)}
+function floatDmg(side,txt,cls=''){const a=$('.arena');if(!a)return;const t=$(side==='foe'?'#ffoe':'#fme');const r=t.getBoundingClientRect(),ar=a.getBoundingClientRect();
   const live=[...a.querySelectorAll('.dmg')].filter(x=>x.dataset.side===side);while(live.length>=DMG_MAX)live.shift().remove();
   const used=live.map(x=>+x.dataset.slot);let slot=0;while(used.includes(slot))slot++;
-  const d=document.createElement('div');d.className='dmg';d.dataset.side=side;d.dataset.slot=slot;d.textContent=txt;d.style.left=(r.left-ar.left+r.width*.4)+'px';d.style.top=(r.top-ar.top+r.height*.25-slot*30)+'px';a.appendChild(d);setTimeout(()=>d.remove(),DMG_MS)}
+  const d=document.createElement('div');d.className='dmg '+(txt[0]==='+'?'heal':cls);d.dataset.side=side;d.dataset.slot=slot;d.textContent=txt;d.style.left=(r.left-ar.left+r.width*.4)+'px';d.style.top=(r.top-ar.top+r.height*.25-slot*30)+'px';a.appendChild(d);setTimeout(()=>d.remove(),DMG_MS)}
 /* One move. Order: name it, then
    - utility moves (p 0): self effects (Guard, focus, mend, cleanse, a self status) always happen; a status aimed at the foe
      then needs its own accuracy and chance roll, so Unbending Law keeps its Guard when the shackle misses;
@@ -111,7 +127,7 @@ async function doMove(a,d,mk){const m=MV[mk],aSide=a.isP?'me':'foe',dSide=a.isP?
   const r=hitRoll(m,a,d);if(r!=='hit')return missed(r);
   const {dmg,crit,e,pierced}=dmgCalc(m,a,d);if(d.guard&&!pierced)d.guard=false;
   d.hp=Math.max(0,d.hp-dmg);
-  await sleep(120);fx($(a.isP?'#ffoe':'#fme'),'shake');(e>1?SFX.big:e<1?SFX.weak:SFX.hit)();floatDmg(dSide,'-'+dmg);paintHud();
+  await sleep(120);fx($(a.isP?'#ffoe':'#fme'),'shake');(e>1?SFX.big:e<1?SFX.weak:SFX.hit)();hitFx(dSide,m.t==='neutral'?'#fff':SC[a.sc].c,e>1||crit);floatDmg(dSide,'-'+dmg,e>1||crit?'big':e<1?'weak':'');paintHud();
   if(m.fx==='drain'){const h=Math.round(dmg*.5);a.hp=Math.min(a.maxHp,a.hp+h);floatDmg(aSide,'+'+h)}
   if(m.fx==='rattle'&&d.hp>0)d.st.def=Math.max(-3,d.st.def-1);
   if(m.fx==='jinx'&&d.hp>0)d.st.atk=Math.max(-3,d.st.atk-1);
@@ -126,42 +142,53 @@ async function foeDown(){const f=foe();f.sts=[];SFX.faint();fx($('#ffoe'),'faint
 async function playerDown(){const p=cur();p.fainted=true;p.sts=[];SFX.faint();fx($('#fme'),'faint');await say(`${p.name} can't go on.`,900);
   const pc=byId(p.ref.id);if(pc)await say(faintCost(pc),1100);
   if(B.party.some(x=>!x.fainted)){await say('Choose who goes in.',500);$('#fme').innerHTML='';swapMenu(true);B.busy=false;
-    const m=$('#bmenu');const h=m.onclick;m.onclick=async e=>{if(B.busy)return;const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;B.busy=true;m.innerHTML='';B.pi=+b.dataset.sw;cur().used=true;paintB();await say(`${cur().name}, you're up.`,700);B.busy=false;mainMenu()}}
+    const m=$('#bmenu');const h=m.onclick;m.onclick=async e=>{if(B.busy)return;const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;B.busy=true;idleMenu();B.pi=+b.dataset.sw;cur().used=true;paintB();await say(`${cur().name}, you're up.`,700);B.busy=false;mainMenu()}}
   else return defeat()}
 /* The card for a boss gift: its own art and name; Backlink keeps Silas's line. */
 function giftCard(sp){const n=SP[sp].n,say=sp==='backlink'?"This is Backlink. Don't ask. It's been in the vault a while, quietly connecting things. It's yours now, level 8.":"This is "+n+". It's yours now, level 8.";
   return `<div class="card pad" style="background:var(--accent-soft)"><div class="big-sprite" style="width:min(44%,170px)">${draw(sp,'happy')}</div><b>Silas hands over a Gloamling.</b><p class="muted" style="margin:4px 0 0">"${esc(say)}"</p></div>`}
-async function victory(){B.over=true;stakesEnd();evoBattled(B.party.map(bp=>byId(bp.ref.id)),B.zone&&B.zone.id);$('#bmenu').innerHTML='';SFX.win();await say('Victory.',900);
+/* The end of a fight, whatever the outcome: the place it happened with whoever is left standing in it, what changed, and the
+   buttons at the bottom of the screen. */
+function resultScreen(o){const el=$('#bt');el.className='ov fight done'+(o.lost?' lost':'');
+  el.querySelector('.bt').innerHTML=`<div class="arena">${scenery(o.z.id,{bare:1})}<h2>${o.title}</h2><div class="cast${o.hop?' joy':''}">${o.cast.map(x=>`<div>${x}</div>`).join('')}</div></div><div class="rbody">${o.body}</div><div class="rfoot">${o.foot}</div>`;el.scrollTop=0}
+async function victory(){B.over=true;stakesEnd();evoBattled(B.party.map(bp=>byId(bp.ref.id)),B.zone&&B.zone.id);idleMenu();SFX.win();await say('Victory.',900);
   const gl=B.kind==='boss'?bossPay(B):winPay(B.foes[0].lv);S.glints+=Math.round(gl);S.stats.wins++;
-  const msgs=[];let evo=false;
-  for(const bp of B.party){const c=byId(bp.ref.id);if(!c)continue;const amt=bp.used&&!bp.fainted?B.xp:bp.used?Math.round(B.xp*.7):Math.round(B.xp*.4);if(bp.used)evoWon(c);const r=giveXp(c,amt);if(!bp.fainted){c.bond=Math.min(100,c.bond+(bp.used?1.2:.4));c.joy=Math.min(100,c.joy+6)}c.energy=Math.max(0,c.energy-6);c.belly=Math.max(0,c.belly-5);const dw=bp.used?dishWon(c):'';if(dw)msgs.push(dw);if(bp.fainted)msgs.push(`${c.name} is worn out and sits out fights until it has rested.`);if(r.includes('lv'))msgs.push(`${c.name} grew to level ${c.lv}.`);r.filter(x=>x.startsWith('learn:')).forEach(x=>msgs.push(`${c.name} learned ${x.slice(6)}.`));if(canEvolve(c))evo=true}
+  const msgs=[];let evo=false;const was={};for(const bp of B.party){const c=byId(bp.ref.id);if(c)was[c.id]={lv:c.lv,pc:c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100}}
+  for(const bp of B.party){const c=byId(bp.ref.id);if(!c)continue;const amt=bp.used&&!bp.fainted?B.xp:bp.used?Math.round(B.xp*.7):Math.round(B.xp*.4);if(bp.used)evoWon(c);const r=giveXp(c,amt);if(!bp.fainted){c.bond=Math.min(100,c.bond+(bp.used?1.2:.4));c.joy=Math.min(100,c.joy+6)}c.energy=Math.max(0,c.energy-6);c.belly=Math.max(0,c.belly-5);const dw=bp.used?dishWon(c):'';if(dw)msgs.push(dw);if(bp.fainted)msgs.push(`${c.name} is worn out and sits out fights until it has rested.`);r.filter(x=>x.startsWith('learn:')).forEach(x=>msgs.push(`${c.name} learned ${x.slice(6)}.`));if(canEvolve(c))evo=true}
   if(B.kind==='wild'){const dp=foodDrop(B.zone);if(dp)msgs.push(dp);if(Math.random()<ITEM_DROP){S.inv.salve=(S.inv.salve||0)+1;msgs.push(`Found a ${ITEMS.salve.i} ${ITEMS.salve.n} in the grass.`)}}/* food rework: local produce (js/food.js) */
   let gift=B.kind==='boss'?bossWin(B):'';
   S.last=Date.now();save();checkMedals();
   const egg=maybeEgg(B.kind,B.zone);if(egg)save();
-  $('#bt').querySelector('.bt').innerHTML=`<div class="card pad center" style="display:grid;gap:10px"><h2>${B.kind==='boss'?'Trial cleared':'Victory'}</h2><p style="margin:0">+${Math.round(gl)} glints · +${B.xp} XP</p>${msgs.length?`<div class="muted">${msgs.map(esc).join('<br>')}</div>`:''}${evo?'<div><b>Someone at home is ready to evolve.</b></div>':''}${B.party.map(bp=>byId(bp.ref.id)).filter(c=>c&&c.newMv&&c.newMv.length).map(c=>`<button class="btn sm" data-mvpick="${c.id}">${esc(c.name)} learned something new: choose moves</button>`).join('')}${egg?`<div class="card pad" style="background:var(--accent-soft)"><b>You found an egg.</b><div class="muted" style="font-size:13px">It will hatch in ${EGG_H[B.kind]} hours. Check the Den.</div></div>`:''}
-    ${gift?giftCard(byId(gift).sp):''}${B.gilded?gildedCard():''}
-    <div class="row" style="justify-content:center"><button class="btn pri" id="bdone">Back to the fen</button>${B.kind==='wild'?'<button class="btn" id="bagain">Wander on</button>':''}</div></div>`;
+  const team=B.party.map(bp=>byId(bp.ref.id)).filter(Boolean),tired=team.some(c=>c.worn),wild=B.kind==='wild';
+  const row=c=>{const w=was[c.id],up=c.lv>w.lv,pc=c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100;return `<div class="xrow"><span class="nm">${esc(c.name)}</span><span class="${up?'lvup':'muted'}">Lv ${c.lv}${up?' ▲':''}</span><div class="bar xp"><i data-to="${pc}" style="width:${up?0:w.pc}%"></i></div></div>`};
+  resultScreen({z:B.zone,title:wild?'Victory':'Trial cleared',cast:team.map(c=>draw(c.sp,c.worn?'dizzy':'happy')),hop:true,
+    body:`<div class="loot"><span><i class="glint"></i>+${Math.round(gl)}</span><span>+${B.xp} XP</span></div><div class="xrows">${team.map(row).join('')}</div>
+    ${evo?'<p><b>Someone at home is ready to evolve.</b></p>':''}${msgs.length?`<div class="muted">${msgs.map(esc).join('<br>')}</div>`:''}
+    ${team.filter(c=>c.newMv&&c.newMv.length).map(c=>`<button class="btn" data-mvpick="${c.id}">${esc(c.name)} learned a move: choose moves</button>`).join('')}
+    ${egg?`<div class="egrow">${eggArt(SP[egg.sp].t)}<div><b>You found an egg.</b><div class="muted">It hatches in the Den in ${EGG_H[B.kind]} hours.</div></div></div>`:''}${gift?giftCard(byId(gift).sp):''}${B.gilded?gildedCard():''}`,
+    foot:`<button class="btn ${wild&&!tired?'':'pri'}" id="bdone">Back to the fen</button>${wild?`<button class="btn ${tired?'':'pri'}" id="bagain">Wander on</button>`:''}`});
+  setTimeout(()=>document.querySelectorAll('#bt .xrow i').forEach(i=>{i.style.width=i.dataset.to+'%'}),350);
   S.silasNote=silasLine('win');
   $('#bt').querySelectorAll('[data-mvpick]').forEach(b=>b.onclick=()=>{const c=byId(b.dataset.mvpick);if(c)movePicker(c,()=>{b.remove()})});$('#bdone').onclick=()=>{endBattle()};const ag=$('#bagain');if(ag)ag.onclick=()=>{const z=B.zone;endBattle();startWild(ZONES.indexOf(z))}}
 /* A wipe: every faint has already paid its cost (playerDown); the wipe adds the glints. Lost fights don't count
    toward Ancestral evolution (evoBattled runs from victory only). */
-async function defeat(){B.over=true;stakesEnd();$('#bmenu').innerHTML='';await say('Everyone is down.',900);
+async function defeat(){B.over=true;stakesEnd();idleMenu();await say('Everyone is down.',900);
   const lost=wipeCost();S.stats.losses=(S.stats.losses||0)+1;S.last=Date.now();S.silasNote=silasLine('lose');save();
-  $('#bt').querySelector('.bt').innerHTML=`<div class="card pad center" style="display:grid;gap:10px"><h2>Not today</h2><p class="muted" style="margin:0">Silas drags you out by the collar${lost?` and takes his fee: <b>${lost} glints</b>. You can protect yourself now, so he charges`:silasOn()?`. No charge while your team is this small. Once you have a full team and can protect yourself, he starts charging`:''}. Your party is worn out: let them rest or heal them before the next fight.</p><div class="row" style="justify-content:center"><button class="btn pri" id="bden">To the Den</button><button class="btn" id="bdone">Back to the fen</button></div></div>`;$('#bdone').onclick=endBattle;$('#bden').onclick=()=>{endBattle();route('den')}}
+  resultScreen({z:B.zone,title:'Not today',lost:true,cast:[draw('silas','ok')],body:`<p>Silas drags you out by the collar${lost?` and takes his fee: <b>${lost} glints</b>. You can protect yourself now, so he charges`:silasOn()?`. No charge while your team is this small. Once you have a full team and can protect yourself, he starts charging`:''}. Your party is worn out: let them rest or heal them before the next fight.</p>`,
+    foot:`<button class="btn" id="bdone">Back to the fen</button><button class="btn pri" id="bden">To the Den</button>`});$('#bdone').onclick=endBattle;$('#bden').onclick=()=>{endBattle();route('den')}}
 function endBattle(){const el=$('#bt');if(el)el.remove();B=null;if(view==='trials')renderTrials($('#view'));else route(view);checkMedals()}
-async function doFlee(){B.busy=true;$('#bmenu').innerHTML='';if(Math.random()<.8){await say('You back away. Sensibly.',800);B.over=true;stakesEnd();save();endBattle()}else{await say('It blocks the way.',700);if(!await foeTurn())await endRound()}}
+async function doFlee(){B.busy=true;idleMenu();if(Math.random()<.8){await say('You back away. Sensibly.',800);B.over=true;stakesEnd();save();endBattle()}else{await say('It blocks the way.',700);if(!await foeTurn())await endRound()}}
 /* Coax menu: straight to the Coax Charm unless a Gilded Charm is held, then a choice between the two. */
-function coaxMenu(){if(!(S.inv.gilded>0))return doCoax('charm');const m=$('#bmenu');
+function coaxMenu(){if(!(S.inv.gilded>0))return doCoax('charm');const m=menuEl();
   m.innerHTML=`<div class="list"><button class="item" data-cx="charm" ${S.inv.charm>0?'':'disabled'}><span class="ic">🧿</span><span class="grow"><div class="nm">Coax Charm</div><div class="ds">Works best on tired creatures.</div></span><span class="ct">×${S.inv.charm||0}</span></button><button class="item" data-cx="gilded"><span class="ic">✦</span><span class="grow"><div class="nm">Gilded Charm</div><div class="ds">${GILDED_D}</div></span><span class="ct">×${S.inv.gilded}</span></button></div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
   m.onclick=e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return mainMenu();const b=e.target.closest('[data-cx]');if(b&&!b.disabled)doCoax(b.dataset.cx)}}
 const GILDED_D='A boss\'s reward. Extremely rare and far more persuasive than a Coax Charm: save it for a special occasion.';
-async function doCoax(kind='charm'){const f=foe(),gold=kind==='gilded';if((S.inv[kind]||0)<1)return;if(!gold&&SP[f.sp].legend){B.busy=true;$('#bmenu').innerHTML='';await say(`Doesn't work on ${f.name}, you'll need to use something stronger.`,1600);B.busy=false;return mainMenu()}B.busy=true;$('#bmenu').innerHTML='';S.inv[kind]--;
+async function doCoax(kind='charm'){const f=foe(),gold=kind==='gilded';if((S.inv[kind]||0)<1)return;if(!gold&&SP[f.sp].legend){B.busy=true;idleMenu();await say(`Doesn't work on ${f.name}, you'll need to use something stronger.`,1600);B.busy=false;return mainMenu()}B.busy=true;idleMenu();S.inv[kind]--;
   await say(`You offer a ${gold?'Gilded':'Coax'} Charm to ${f.name}.`,800);SFX.coax();
   const hpMiss=1-f.hp/f.maxHp,p=gold?gildedChance(f,cur()):clamp(.2+hpMiss*.6+(f.lv<=cur().lv?.1:0),.1,.95);
   if(S.crea.length>=24){await say('Your den is full. Release someone first.',900);S.inv[kind]++;B.busy=false;return mainMenu()}
   if(Math.random()<p){B.over=true;stakesEnd();const c=newCreature(f.sp,f.lv);S.crea.push(c);if(S.party.length<3)S.party.push(c.id);save();checkMedals();
     $('#ffoe').classList.add('flash');await say(`${f.name} trusts you. Welcome aboard.`,1000);
-    $('#bt').querySelector('.bt').innerHTML=`<div class="card pad center" style="display:grid;gap:10px"><h2>New friend</h2><div class="big-sprite" style="width:min(46%,180px)">${draw(c.sp,'excited')}</div><p style="margin:0"><b>${SP[c.sp].n}</b> · Lv ${c.lv}</p><p class="muted" style="margin:0">${SP[c.sp].lore}</p><button class="btn pri" id="bdone">Take it home</button></div>`;$('#bdone').onclick=endBattle}
+    resultScreen({z:B.zone,title:'New friend',cast:[draw(c.sp,'excited')],hop:true,body:`<p><b>${esc(SP[c.sp].n)}</b>, level ${c.lv}. ${scTag(SP[c.sp].sc)}</p><p class="muted">${SP[c.sp].lore}</p>`,foot:'<button class="btn pri" id="bdone">Take it home</button>'});$('#bdone').onclick=endBattle}
   else{SFX.fail();await say(`${f.name} isn't convinced.`,800);if(!await foeTurn())await endRound()}}
 

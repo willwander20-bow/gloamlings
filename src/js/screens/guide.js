@@ -27,7 +27,6 @@ function guideCSS(){if(typeof document==='undefined'||document.getElementById('g
 .gq{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;min-height:0;padding:0;margin-left:4px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font:700 11px/1 var(--f-body);vertical-align:middle;cursor:pointer}
 .gq:hover{color:var(--ink);border-color:var(--accent)}
 .ghead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px}.ghead h2{font-size:22px}
-.gear{width:40px;min-height:40px;padding:0}
 .gchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:2px 16px 4px;scroll-snap-type:x proximity}.gchips::-webkit-scrollbar{display:none}
 .gchips .chip{flex:none;cursor:pointer;scroll-snap-align:start;font-size:13.5px;color:var(--muted)}
 .gchips .chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
@@ -37,7 +36,7 @@ function guideCSS(){if(typeof document==='undefined'||document.getElementById('g
 .gcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:6px;text-align:left;width:100%;font:inherit;color:inherit}
 button.gcard{cursor:pointer}button.gcard:hover{border-color:var(--accent)}
 .glist{display:grid;gap:8px}.gsub{font-size:13px;color:var(--muted)}
-.gh{font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 2px 8px}
+.gh{font-weight:700;font-size:14px;color:var(--muted);margin:16px 2px 8px}
 .gmv{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:13.5px}.gmv:last-child{border-bottom:0}
 .gmv .s{grid-column:1/-1;font-size:12.5px;color:var(--muted)}
 .gpage{font-size:14px;line-height:1.5}.gpage h4{margin:14px 0 4px;font-size:15px}.gpage ul{margin:4px 0 8px;padding-left:20px}.gpage li{margin:3px 0}.gpage p{margin:6px 0}
@@ -54,7 +53,7 @@ if(typeof document!=='undefined')guideCSS();
 /* ---- hub ---- */
 function renderGuide(m){guideCSS();guideSync();const fl=GUIDE_FILTERS[GD.sec]||[];
   const opt=(v,l,cur)=>`<option value="${v}" ${v===cur?'selected':''}>${esc(l)}</option>`;
-  m.innerHTML=`<div class="ghead"><h2>Guide</h2><button class="btn sm gear" id="gSet" aria-label="Settings" title="Settings">${GEAR}</button></div>
+  m.innerHTML=`<div class="ghead"><h2>Guide</h2></div>
    <div class="gchips" id="gtabs" role="tablist" aria-label="Guide sections">${GUIDE_SECS.map(([k,n])=>`<button class="chip ${GD.sec===k?'on':''}" role="tab" aria-selected="${GD.sec===k}" data-gs="${k}">${n}</button>`).join('')}</div>
    <div class="gbar"><input class="txt" id="gq" type="search" placeholder="Search ${esc((GUIDE_SECS.find(x=>x[0]===GD.sec)||[,''])[1].toLowerCase())}" aria-label="Search" value="${esc(GD.q)}" autocomplete="off">
     ${fl.includes('sc')?`<select id="gsc" aria-label="School">${opt('','All schools',GD.sc)}${SC_ORDER.map(k=>opt(k,SC[k].n,GD.sc)).join('')}</select>`:''}
@@ -62,7 +61,6 @@ function renderGuide(m){guideCSS();guideSync();const fl=GUIDE_FILTERS[GD.sec]||[
    <div id="gbody"></div>`;
   const on=$('#gtabs .on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'nearest'});
   guidePaint();
-  $('#gSet').onclick=guideSettings;
   $('#gtabs').onclick=e=>{const b=e.target.closest('[data-gs]');if(!b||b.dataset.gs===GD.sec)return;GD.sec=b.dataset.gs;GD.q='';renderGuide(m)};
   $('#gq').oninput=e=>{GD.q=e.target.value;guidePaint()};
   if($('#gsc'))$('#gsc').onchange=e=>{GD.sc=e.target.value;guidePaint()};
@@ -82,9 +80,9 @@ function gCreatures(){const met=guideBook().met,seen=ORDER.filter(id=>S.seen[id]
   const ids=ORDER.filter(id=>{const sp=SP[id];if(!filt)return true;if(!S.seen[id])return false;
     return gHit(sp.n)&&(!GD.sc||sp.sc===GD.sc)&&(!GD.rg||(met[id]&&met[id][GD.rg]))});
   const card=id=>{const sp=SP[id],s=S.seen[id],o=S.owned[id],pv=prevoOf(id),hint=!s&&pv&&S.seen[pv];
-    return `<button class="cc ${s?'':'unk'} ${s&&sp.legend?'legend':''}" ${s?`data-gx="sp:${id}"`:hint?`data-gx="hint:${id}"`:'disabled'}><div class="sp">${draw(id,'ok')}</div><div class="nm">${s?esc(sp.n):'???'}${s&&sp.legend?' ★':''}</div><div class="row" style="gap:6px">${s?scTag(sp.sc):''}<span class="mt">${o?'Befriended':s?'Seen':hint?'Grows from '+esc(SP[pv].n):'Unknown'}</span></div></button>`};
-  return `<p class="muted mono gcount">${seen}/${ORDER.length} recorded · ${owned} befriended</p>`
-   +(ids.length?`<div class="grid">${ids.map(card).join('')}</div>`:gEmpty(GD.rg?'Nothing recorded there yet. Creatures go in the book by region once you meet them in the wild.':'Nothing recorded matches that.'))}
+    return `<button class="cc sm ${s?'':'unk'} ${s&&sp.legend?'legend':''}" ${s?`data-gx="sp:${id}"`:hint?`data-gx="hint:${id}"`:'disabled'}><div class="sp">${draw(id,'ok')}</div><div class="nm">${s?esc(sp.n):'???'}${s&&sp.legend?' ★':''}</div><div class="mt">${s?scBadge(sp.sc,true)+' ':''}<span>${o?'Befriended':s?'Seen':hint?'Grows from '+esc(SP[pv].n):'Unknown'}</span></div></button>`};
+  return `<p class="muted mono gcount">${seen} of ${ORDER.length} recorded, ${owned} befriended</p>`
+   +(ids.length?`<div class="grid sm">${ids.map(card).join('')}</div>`:gEmpty(GD.rg?'Nothing recorded there yet. Creatures go in the book by region once you meet them in the wild.':'Nothing recorded matches that.'))}
 function gHint(id){const pv=prevoOf(id);openSheetSimple(`<div class="big-sprite gsil" style="width:min(50%,200px)">${draw(id,'ok')}</div><h3 class="center">???</h3><p class="center muted">A later form of ${esc(SP[pv].n)}. I have a theory about what it looks like. I'm keeping it to myself.</p>`)}
 /* evolution as far as Silas has worked it out: rows noticed on any creature of this species */
 function gEvo(id){const sp=SP[id];
@@ -183,8 +181,7 @@ function gMedals(){const ms=MEDALS.filter(x=>gHit(x.n,x.d));
 function guideSettings(){const el=openSheet(`<h3>Settings</h3><div class="list" id="gsl"></div>
    <h4 style="margin:16px 0 4px">Move your save</h4><p class="muted" style="margin:0 0 8px;font-size:13px">Copy your save as a code, then paste it on another device to carry on there.</p>
    <div class="row" style="gap:8px"><button class="btn sm" data-s="exp">Export save</button><button class="btn sm" data-s="imp">Import save</button></div>
-   <div style="margin-top:18px"><button class="btn sm ghost" data-s="reset">Start over</button></div>
-   <div class="row" style="justify-content:center;margin-top:14px"><button class="btn" data-close>Close</button></div>`);
+   <div style="margin-top:18px"><button class="btn sm ghost" data-s="reset">Start over</button></div>`);
   const paint=()=>{$('#gsl',el).innerHTML=[['snd','Sound',S.sound,ICON.snd],['mus','Music',S.music&&S.sound,ICON.mus]].map(([k,n,v,ic])=>`<button class="item" data-s="${k}" role="switch" aria-checked="${!!v}" style="width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"><span class="ic">${ic}</span><span class="grow"><div class="nm">${n}</div></span><span class="mono ${v?'':'muted'}">${v?'On':'Off'}</span></button>`).join('')};
   paint();
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;

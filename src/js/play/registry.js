@@ -32,7 +32,7 @@ function playGame(c=act()){if(!c)return;if(c.sleeping){toast(c.name+' is asleep.
   const fav=playFav(c.sp);if(PLAY[fav]&&PLAY[fav].ready)playIntro(c,fav,'fav');else playIntro(c,'wisp-chase','stand')}
 
 function playIntro(c,id,kind){const g=PLAY[id],fav=playFav(c.sp),p=playState();
-  const el=document.createElement('div');el.className='ov';$('#layer').appendChild(el);
+  const el=document.createElement('div');el.className='ov rays';$('#layer').appendChild(el);
   const note=kind==='fav'?(p.loved[c.sp]?`<span class="chip" style="font-size:12.5px">${esc(c.name)}’s favourite</span>`:'')
    :kind==='stand'?`<p class="muted" style="margin:0;font-size:13px">${esc(c.name)} has a favourite game I haven’t built yet. Wisp chase will do for now.</p>`
    :`<p class="muted" style="margin:0;font-size:13px">Not its favourite. Less joy than ${PLAY[fav]&&PLAY[fav].ready?esc(PLAY[fav].n):'the real thing'}, but a change is a change.</p>`;
