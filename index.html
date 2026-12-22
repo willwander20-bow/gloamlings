@@ -346,7 +346,7 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 #msvg.anim #mw,#msvg.anim .ms{transition:transform .25s ease}
 .mapctl{position:absolute;right:8px;top:8px;display:flex;gap:6px}
 .mapctl .btn{width:38px;min-height:38px;padding:0;font-size:20px;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.18)}
-.mapcount{position:absolute;left:8px;bottom:8px;padding:4px 10px;border-radius:999px;background:var(--panel);font-size:12.5px;font-weight:700;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.mapname{position:absolute;left:12px;top:8px;font:700 21px/1.2 var(--f-display);color:#fff;text-shadow:0 1px 5px rgba(20,40,60,.65);pointer-events:none}.mapcount{position:absolute;left:8px;bottom:8px;padding:4px 10px;border-radius:999px;background:var(--panel);font-size:12.5px;font-weight:700;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .mlb:focus{outline:none}.mlb:focus-visible circle{stroke:#ffcf5e;stroke-width:4}
 .mhead{margin:-18px -16px 0;padding:18px 16px 12px;border-radius:22px 22px 0 0}
 .mnum{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font-weight:800;font-size:14px;flex:none}
@@ -2967,7 +2967,7 @@ const GUIDE_PAGES=[
   <ul><li>It needs at least ${R.minEnergy} energy, and a round costs ${R.energy} energy and a little belly.</li><li>Rewards scale with your score against the game's par: joy, bond, XP and glints. Beating par pays up to ${Math.round(R.tierMax*100)}%.</li><li>Its favourite gives more joy and XP. "Try something else" is allowed, with less joy.</li><li>Games pay at most ${R.glintDay} glints a day in total. One round gives at most ${R.joyCap} joy. Bond and XP have no cap.</li><li>Playing counts as care for the school that keeps a care streak.</li></ul>
   <p>If its favourite isn't built yet, it plays Wisp chase instead and gets the plain rewards.</p>`}},
  {id:'regions',n:'Regions and bosses',body:()=>`
-  <p>The continent is a chain of regions, each with its own school, level band, foods and boss. Open them from the map in Trials.</p>
+  <p>The continent is called Starfold. I was there when it got the name, and nobody asked me. It is a chain of regions, each with its own school, level band, foods and boss. Open them from the map in Trials.</p>
   <ul><li>The first region is always open. Each one after it opens when you beat the boss of the region before it.</li><li>Each region boss is a Warden and holds one of the eleven pieces of the gate key. The star chart under the map shows the ones you have.</li><li>Wild creatures there are mostly the region's own school, some from the regions it borders, and a few from anywhere. Night favours Shadow, Hollow and Dream. Day favours Light and Wild.</li><li>Every boss has sub-bosses. Beat all of them first, then the boss will see you.</li><li>Beaten bosses and sub-bosses take rematches, for ${Math.round(BOSS_REMATCH*100)}% of their purse.</li><li>Bosses only field their region's school. Sub-bosses bring anything that lives there.</li><li>Legendaries turn up in the wild very rarely, a little less rarely the longer your daily streak.</li><li>One region is sealed. Nobody has a map of it. That is the point.</li></ul>`},
  {id:'daily',n:'Days, streaks and errands',body:()=>`
   <ul><li>The first visit each day brings a basket: Fenberries, a Honey Bun, a Coax Charm and 25 glints.</li><li>Visit on consecutive days to build a streak. Miss a single day and I cover for you, once a week.</li><li>Each day has one errand, like serving meals or winning fights. Finish it and claim the reward on Home.</li><li>The day and night cycle follows your clock. It changes who turns up in the wild, and some creatures care what time it is.</li></ul>`}
@@ -3449,7 +3449,7 @@ function mapSvg(){
     return `<path class="mrg ${st}" data-r="${r.id}" d="${g.d}" fill="${mapCol(r)}"/>`}).join('');
   const fog=rs.filter(r=>!G.regions[r.map||r.id].cloud&&mapState(r)==='locked').map(r=>`<path class="mfog" d="${G.regions[r.map||r.id].d}" data-r="${r.id}"/>`).join('');
   const gl=G.glyphs.map(([k,x,y])=>`<use href="#mg-${k}" x="${x}" y="${y}"/>`).join('');
-  return `<svg id="msvg" width="100%" height="100%" role="group" aria-label="Map of the continent">${defs}
+  return `<svg id="msvg" width="100%" height="100%" role="group" aria-label="Map of Starfold">${defs}
    <rect class="msea" x="-5000" y="-5000" width="10960" height="10640"/>
    <g id="mw">
     <g class="misl">${G.islands.map(d=>`<path d="${d}"/>`).join('')}</g>
@@ -3476,7 +3476,7 @@ function renderMap(m){
   const lead=S.crea.find(c=>c.id===S.party[0])||act();
   m.innerHTML=`<div class="sectionh"><h2>Trials${guideQ('regions','regions and bosses')}</h2><span class="muted">${esc(lead.name)} leads, Lv ${lead.lv}</span></div>
    <div class="mapbox" id="mapbox">${mapSvg()}
-    <div class="mapctl"><button class="btn sm" data-z="in" aria-label="Zoom in">+</button><button class="btn sm" data-z="out" aria-label="Zoom out">−</button><button class="btn sm" data-z="fit" aria-label="Show the whole map">⤢</button></div><div class="mapcount">${REGIONS.filter(r=>S.cleared[r.id]).length} of ${REGIONS.filter(r=>!r.locked).length} cleared</div></div>
+    <div class="mapctl"><button class="btn sm" data-z="in" aria-label="Zoom in">+</button><button class="btn sm" data-z="out" aria-label="Zoom out">−</button><button class="btn sm" data-z="fit" aria-label="Show the whole map">⤢</button></div><div class="mapname">Starfold</div><div class="mapcount">${REGIONS.filter(r=>S.cleared[r.id]).length} of ${REGIONS.filter(r=>!r.locked).length} cleared</div></div>
    ${mapNext()}
    ${keyCard()}
    <p class="muted" style="font-size:13px;margin-top:14px">Every school is strong against two schools and weak to two: see the <button class="btn sm ghost" data-web style="padding:2px 8px">School web</button>.</p>`;
