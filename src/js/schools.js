@@ -1,7 +1,9 @@
 /* School matchups: the caster's school against the target's school. Neutral moves ignore schools. */
 function effSc(a,d){if(!a||!d)return 1;for(const b of SC_BEATS){if(b[0]===a&&b[1]===d)return 1.5;if(b[0]===d&&b[1]===a)return .67}return 1}
 function moveEff(m,a,d){return !m||m.t==='neutral'?1:effSc(a.sc,d.sc)}
-function scTag(k){const s=SC[k];return s?`<span class="tag" style="background:${s.c}">${s.n}</span>`:''}
+// Round school symbol. label:true names the school for screen readers; leave it off where the name is printed beside it.
+function scBadge(k,label){const s=SC[k];return s?`<svg class="scb" viewBox="0 0 24 24" ${label?`role="img" aria-label="${s.n} school"`:'aria-hidden="true"'}><circle cx="12" cy="12" r="12" fill="${s.c}"/><circle cx="12" cy="12" r="11.4" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.2"/>${SC_SYM[k].replace(/"W"/g,'"#fff"').replace(/"K"/g,`"${s.c}"`)}</svg>`:''}
+function scTag(k){const s=SC[k];return s?`<span class="tag sct" style="background:${s.c}">${scBadge(k)}${s.n}</span>`:''}
 function showSchools(start){
   let cur=SC[start]?start:null;const R=52;
   const el=openSheet(`<h3 class="center">School web</h3><svg id="scw" viewBox="0 0 900 780" role="img" aria-label="Eleven schools of magic. Arrows point at the school being beaten." style="width:100%;display:block;margin:0 auto"></svg><div id="scp" style="margin-top:8px"></div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-close>Close</button></div>`);
