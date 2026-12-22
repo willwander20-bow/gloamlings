@@ -48,9 +48,11 @@ function itemHeld(){return Object.keys(ITEMS).filter(k=>(S.inv[k]||0)>0)}
 /* can item k do anything for battle fighter b right now? (b.fainted: only revives; benched only for revives) */
 function itemFitsB(k,b,active){const it=ITEMS[k];
   if(b.fainted)return !!it.revive&&!active;
+  if(it.st)return !!active&&stWould(it.foe?foe():b,it.st)==='ok';
   return !!((healsHp(it)&&b.hp<b.maxHp)||(it.cure&&stBad(b).length))}
 async function useItemB(k,i){const it=ITEMS[k],b=B.party[i];S.inv[k]--;B.items=(B.items||0)+1;SFX.buff();
-  await say(`You use a ${it.n} on ${b.name}.`,700);
+  await say(`You use a ${it.n} on ${(it.foe?foe():b).name}.`,700);
+  if(it.st){await stApply(it.foe?foe():b,it.st);return}
   if(b.fainted){b.fainted=false;b.hp=Math.max(1,Math.round(b.maxHp*it.revive));await say(`${b.name} is back on its feet.`,800);return}
   if(healsHp(it)&&b.hp<b.maxHp){const h=Math.min(b.maxHp-b.hp,Math.max(1,Math.round(b.maxHp*itemShare(it,b.maxHp))));b.hp+=h;if(b===cur()){floatDmg('me','+'+h);paintHud()}await say(`${b.name} recovers ${h} HP.`,650)}
   if(it.cure&&stBad(b).length){b.sts=b.sts.filter(s=>!stBad(b).includes(s));if(b===cur())paintHud();await say(`${b.name} shakes everything off.`,650)}}
@@ -64,7 +66,7 @@ function useItemOut(k,c){const it=ITEMS[k];if(!(S.inv[k]>0)||!itemFitsOut(k,c))r
 /* item picker sheet for one creature outside battle */
 function healSheet(c,after){const ks=itemHeld().filter(k=>ITEMS[k].out);
   const el=openSheet(`<h3>Heal ${esc(c.name)}</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">${Math.round(hpNow(c)*100)}% HP${c.worn?' · Worn out':''}. Rest heals for free, just slower.</p>
-   ${ks.length?`<div class="list">${ks.map(k=>{const it=ITEMS[k],ok=itemFitsOut(k,c);return `<button class="item" data-it="${k}" ${ok?'':'disabled'}><span class="ic">${it.i}</span><span class="grow"><div class="nm">${it.n}</div><div class="ds">${it.d}</div></span><span class="ct">×${S.inv[k]}</span></button>`}).join('')}</div>`:'<p class="muted">No healing supplies. The Shop sells them, under Supplies.</p>'}`,after);
+   ${ks.length?`<div class="list">${ks.map(k=>{const it=ITEMS[k],ok=itemFitsOut(k,c);return `<button class="item" data-it="${k}" ${ok?'':'disabled'}><span class="ic">${it.i}</span><span class="grow"><div class="nm">${it.n}</div><div class="ds">${it.d}</div></span><span class="ct">×${S.inv[k]}</span></button>`}).join('')}</div>`:'<p class="muted">No healing supplies. Every region\'s shop has a pharmacy.</p>'}`,after);
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}const b=e.target.closest('[data-it]');if(!b||b.disabled)return;
     catchUp();const r=useItemOut(b.dataset.it,c);if(r){SFX.buff();toast(r);save()}el.close()})}
 /* ---- Gilded Charm: the boss reward ---- */

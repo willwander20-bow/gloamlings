@@ -47,7 +47,20 @@ const ITEMS={
  tonic:{n:'Hearth Tonic',heal:.6,out:true,price:60,wins:1,d:'Restores 60% of max HP. Warm, thick, faintly smug.'},
  drop:{n:'Clearwater Drop',cure:true,price:18,d:'In battle: clears bleeding, sleep, binds, seals and every other affliction. Food and rest still fix hunger and moods.'},
  wick:{n:'Ember Wick',revive:.4,out:true,price:60,d:'Brings a fainted creature back at 40% HP. In battle, only on one waiting on the bench.'},
- draught:{n:'Lantern Draught',heal:1,cure:true,revive:1,out:true,price:90,r:'candlecoast',d:'Full HP, every affliction cleared. Bottled late sunlight.'}
+ draught:{n:'Lantern Draught',heal:1,cure:true,revive:1,out:true,price:90,r:'candlecoast',d:'Full HP, every affliction cleared. Bottled late sunlight.'},
+ /* one battle item per region (local), sold only in its shop: st puts one of the region's school statuses on the creature
+    that is out, or with foe, on the one it faces. Same turn cost and per-fight cap as any other item. */
+ bulb:{n:'Riverroot Bulb',st:'wi_root',local:true,r:'reed',price:20,d:'Heals a little each turn for 4 turns. No swapping or fleeing while it holds. Plant it under somebody.'},
+ button:{n:'Ancestor\u2019s Button',st:'an_ward',local:true,r:'cinder',price:24,d:'Defence up for 3 turns. Off a very old coat. The coat is still watching.'},
+ fog:{n:'Bottled Marsh Chill',st:'ho_chill',foe:true,local:true,r:'gloam',price:28,d:'Chills the foe: slower, and hits softer. Uncork it facing away from you.'},
+ jar:{n:'Storm in a Jar',st:'ch_surge',local:true,r:'ridge',price:32,d:'Attack well up, defence and aim down, for 2 or 3 turns. The jar is doing most of the work.'},
+ brace:{n:'Regulation Brace',st:'or_bulwark',local:true,r:'tallyholm',price:36,d:'Defence well up for 3 turns. Posture, enforced.'},
+ stencil:{n:'Rune Stencil',st:'ru_inscribed',local:true,r:'inkfells',price:40,d:'Attack and aim up for 3 turns. Stay inside the lines.'},
+ lens:{n:'Dream Lens',st:'dr_lucid',local:true,r:'lullmere',price:44,d:'Speed and aim up for 3 turns. Everything is slower on the other side. You are not.'},
+ thimble:{n:'Red Thimble',st:'bl_rush',local:true,r:'heartmoor',price:48,d:'Attack far up for 3 turns, paid for in HP. It only asks for a little.'},
+ pocket:{n:'Pocket of Nothing',st:'expose',foe:true,local:true,r:'nullreach',price:52,d:'Strips the foe of everything it has raised, and stops it raising more for 2 turns.'},
+ noon:{n:'Noon in a Tin',st:'li_radiant',local:true,r:'candlecoast',price:56,d:'Attack and aim up for 3 turns. Open away from the eyes.'},
+ shade:{n:'Loose Shadow',st:'sh_shroud',local:true,r:'veilwood',price:60,d:'Faster, and some hits miss, for 2 or 3 turns. The owner has not noticed yet.'}
 };
 const itemPriceAt=(k,lv)=>{const it=ITEMS[k];return it.wins?Math.max(it.price,Math.round(winPay(lv)*it.wins)):it.price};
 const ITEM_CAP=3;     // items per fight, wild and boss alike

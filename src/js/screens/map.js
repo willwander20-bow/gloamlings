@@ -109,6 +109,7 @@ function openRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;
     const tw=z&&(isNight()?z.night:z.day);
     body=`<div style="margin:12px 0 4px">${zi>=0?`<button class="btn pri" style="width:100%" data-wander>Wander</button>`:`<button class="btn" style="width:100%" disabled>Wander</button><div class="muted" style="font-size:12.5px;margin-top:4px">Wild creatures arrive here with the region update.</div>`}
       ${tw?`<div class="note">${isNight()?'More common after dark':'More common by day'}: ${andList([...new Set(tw)].sort((x,y)=>(S.seen[y]||0)-(S.seen[x]||0)).map(i=>S.seen[i]?SP[i].n:'').filter(Boolean).concat([...new Set(tw)].some(i=>!S.seen[i])?['something you haven’t met']:[]))}.</div>`:''}</div>
+     ${SHOPS[r.id]?`<button class="btn" style="width:100%;margin-top:8px" data-shop>${ICON.shop}${esc(SHOPS[r.id].n)}</button>`:''}
      ${bossRowsHtml(r,zi>=0)}`}
   let disc='';
   if(st==='open'||st==='cleared'){const pool=mapPool(r),seen=pool.filter(i=>S.seen[i]||S.owned[i]);
@@ -117,6 +118,7 @@ function openRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;
   const el=openSheet(head+body+disc);
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}
     if(e.target.closest('[data-wander]')){el.remove();startWild(zi);return}
+    if(e.target.closest('[data-shop]')){el.close();S.shopAt=r.id;route('shop');return}
     if(bossRowClick(e,r,el))return})}
 
 /* ---- pan and zoom ---- */
