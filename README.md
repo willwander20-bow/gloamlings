@@ -6,6 +6,8 @@ Saves live in your browser's local storage (per device and browser). Use Export 
 
 Hosted with GitHub Pages from the `main` branch root. The build stamps `CACHE` in `sw.js` from the contents of `index.html`, so there is nothing to bump by hand.
 
+What changed in each version is in [CHANGELOG.md](CHANGELOG.md). The number players see is `VERSION` in `src/js/screens/guide.js`, at the foot of Settings next to the credits: change both with each release.
+
 ## Source and build
 `index.html` is built from `src/`. Edit the files in `src/`, then run `node tools/build.js` and commit `index.html` and `sw.js`. `node tools/build.js --check` fails if either is out of date. CI (`.github/workflows/checks.yml`) runs it and the tools in `tools/` on every pull request.
 
@@ -24,6 +26,7 @@ Hosted with GitHub Pages from the `main` branch root. The build stamps `CACHE` i
 - Cries: `src/js/cries.js` makes each species' cry from its name, the kind of creature it is (`CRY_THROAT`), school, family and stage, and `src/js/cry-voice.js` sings it, so a new species has one already. `node tools/cry-check.js` sings them all and fails if two sound too close.
 - Icons: `src/js/icons.js` holds one drawing per food, item, charm, status, medal and Guide page, handed out as `.i`. School attack effects: `src/js/school-fx.js`. `node tools/icon-check.js` fails if anything has no drawing.
 - Region backdrops: `src/js/scenery.js`, one drawing per region (`scenery(id)`), plus `homeScene()` for Home. Shown behind fights, on region sheets and on the Trials card.
+- App icon and link preview: `node tools/brand.js` draws `icon-192.png`, `icon-512.png` and `preview.jpg` from the game's own art (needs Playwright, so CI doesn't run it). The preview text and its web address are in `src/index.template.html`.
 - Fonts: `src/fonts/` (SIL Open Font License); the build puts them inside `index.html`, so the game looks the same offline.
 - `src/manifest.json`: the order the scripts are joined in. Every file shares one script scope, so order matters: a file may only use, at load time, names declared in files listed before it.
 

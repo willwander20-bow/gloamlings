@@ -1,0 +1,70 @@
+# Changelog
+
+What changed for players, newest first. The number at the foot of Settings says which version you have.
+
+## 2.0
+
+Not released yet. The biggest update so far: nearly everything has been rebuilt or added to.
+
+**World**
+- A continent, Starfold, with eleven regions to open one after another. Each has its own scenery, wild Gloamlings and market.
+- Forty Wardens and sub-bosses, each with a portrait, a team and a scene of their own.
+- A story: a moving opening, and a key to put back together one piece at a time. A star chart keeps track of it.
+
+**Gloamlings**
+- 50 new ones, for 83 in all.
+- Eleven schools of magic replace the five old types, each with its own symbol, colour, strengths and weaknesses.
+- Levels go to 155. Evolving now asks for more than a level: how you raise a Gloamling, and where, can count.
+- Every Gloamling has its own cry.
+
+**Fights**
+- 163 moves. Each Gloamling carries four and learns more as it grows.
+- Status effects, and a signature effect for each school.
+- How well you look after a Gloamling shows in how it fights.
+- HP carries over between fights. A Gloamling that faints is Worn out and sits out until it has recovered.
+- Losing with your whole party costs half your glints. Silas covers you while you are starting out.
+- Healing items you can use in or out of a fight, and Silas will patch up your party.
+- A rare Gilded Charm for clearing a region the first time.
+
+**Looking after them**
+- A party on the Home screen, with everyone else resting in the Den.
+- New foods, and each species has a favourite, some it dislikes and one that disagrees with it. You find out by feeding.
+- Each region cooks a healing dish with a rule of its own.
+- Eight new mini games. Each species has one it likes best.
+
+**Look and sound**
+- New look throughout: drawn backdrops and icons, an attack effect for each school, one-tap moves and full-screen results.
+- A written score and new sound effects. Music is on by default; the switch is in Settings.
+- A Pack that shows everything you own in one place.
+- The Guide is rewritten: the rules are always there to read, and the details of each Gloamling fill in as you find them.
+- New app icon, and a picture when you share the link.
+
+**Saves**
+- A save that can't be read is left alone instead of being overwritten, and you are warned if saving fails.
+- If the game is open twice, only the newest copy saves.
+- Saves from 1.x still load. Your old save is kept as a backup the first time.
+
+## 1.7.1
+- Fixed a Gloamling staying invisible after another one fainted.
+
+## 1.7
+- Move buttons no longer say whether a move is strong or weak against the foe.
+
+## 1.6
+- A type circle in the Field Guide.
+
+## 1.5
+- 12 new Gloamlings, with new shapes, coats and parts, and six new moods.
+
+## 1.4
+- Two very rare Gloamlings to meet in the wild.
+- Eggs that hatch over real hours, and sleep that shows how long is left.
+
+## 1.3
+- Silas became a clay golem. A new owl family.
+
+## 1.2
+- Save codes to move your game between devices, a daily streak and errand, and different Gloamlings by day and night.
+
+## 1.1
+- The first version, with its number in the header.
