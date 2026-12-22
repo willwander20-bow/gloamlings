@@ -29,10 +29,10 @@ const CRY_VOICE={
 const CRY_THROAT=Object.fromEntries(Object.entries({
  mew:'smolt hoblet gloamlet penumbit nought',yip:'cinderfox erasure',bark:'kilnhound ingleward sailfang ichorn',howl:'ashmere jaxen',hoot:'hushling murkowl duskwarden',
  screech:'skybeak thunderveil',chirp:'sprig pipsprout zapbean capling blank',bleat:'lullamb nodwool reverram',low:'thrummox mossback nadirax',bugle:'solstag',seal:'signet',
- croak:'fibbit mirajack cinderbun shellby',wings:'zipwing swornet tithewing',moth:'voltmoth moonmoth',whale:'noodlefin brinefin tidehollow',bubble:'drip',
+ croak:'fibbit mirajack cinderbun shellby',wings:'zipwing swornet tithewing',moth:'voltmoth moonmoth',whale:'noodlefin brinefin tidehollow',bubble:'drip lumenip clawrora helioclast',
  cat:'vesperling furtivore ambushade glimpsel backlink',hiss:'umbralisk',yawn:'mawkin gulfmaw lacuna absentee',ghost:'shivlet rimewraith hoarmourn droopkin',
- stone:'geodrake cairnold mimmock fauxlith tallywall',wood:'elderbramble whittlin kinpost totemarch barrowroot',clock:'tocklet mainspring',glass:'gloamgem prismit candorel meridawn',
- flame:'cindergourd wickle gutterglim',quill:'scrivlet marginalia',spore:'puffgill myconarch',heart:'lubdub cardiarch'
+ stone:'geodrake cairnold mimmock fauxlith tallywall haplet hazardillo cataclodon',wood:'elderbramble whittlin kinpost totemarch barrowroot',clock:'tocklet mainspring decimite mantissa',glass:'gloamgem prismit candorel meridawn',
+ flame:'cindergourd wickle gutterglim',quill:'scrivlet marginalia quirelet vellumane grimoryx',spore:'puffgill myconarch',heart:'lubdub cardiarch'
 }).flatMap(([k,l])=>l.split(' ').map(id=>[id,k])));
 const cryThroat=(id,sp)=>{const f=(sp.feat||[]).join(' '),has=r=>r.test(f);return CRY_THROAT[id]||(has(/disc|tufts/)?'hoot':has(/beak/)?'screech':has(/fleece|ramhorns/)?'bleat':has(/moth/)?'moth':has(/wings/)?'wings':has(/fishtail|fins/)?'whale':has(/clock|cogs/)?'clock':has(/prism|crystals/)?'glass':has(/masonry|cairn|dapple/)?'stone':has(/woodgrain|roots/)?'wood':has(/flame|lantern/)?'flame':has(/heart/)?'heart':has(/antlers/)?'bugle':has(/horn/)?'low':sp.s===3?'bark':sp.s===2?'cat':'mew')};
 function cryRoot(id){for(let n=0;n<4;n++){const p=Object.keys(SP).find(k=>SP[k].evo===id);if(!p)break;id=p}return id}

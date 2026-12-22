@@ -3,13 +3,13 @@
 Object.assign(MV,{
  ch_spark:{n:'Wild Spark',t:'spark',p:45,a:100,sw:[.6,1.4],sc:'chaos',tier:1,var:{zipwing:'Zipzap'},d:'Power swings from 27 to 63'},
  ch_jitter:{n:'Jitter',t:'spark',p:0,a:95,st:{id:'ch_scramble'},sc:'chaos',tier:1,d:'Scrambles: may mix up orders, less accurate'},
- ch_coin:{n:'Coin-Flip Jolt',t:'spark',p:55,a:95,sw:[.6,1.4],sc:'chaos',tier:2,var:{zapbean:'Bean Toss'},d:'Power swings from 33 to 77'},
+ ch_coin:{n:'Coin-Flip Jolt',t:'spark',p:55,a:95,sw:[.6,1.4],sc:'chaos',tier:2,var:{zapbean:'Bean Toss',haplet:'Tail Whim',hazardillo:'Tail Whim'},d:'Power swings from 33 to 77'},
  ch_rile:{n:'Rile Up',t:'spark',p:0,a:90,st:{id:'frenzy'},sc:'chaos',tier:2,d:'Frenzies the foe: stronger but erratic'},
  ch_overload:{n:'Overload',t:'spark',p:0,a:100,st:{id:'ch_surge',self:true},sc:'chaos',tier:3,d:'Surge: Attack up, Defence and aim down'},
  ch_scatter:{n:'Scatterbolt',t:'spark',p:61,a:85,sw:[.6,1.4],st:{id:'ch_scramble',ch:25},sc:'chaos',tier:3,var:{voltmoth:'Mothstorm Scatter'},d:'Swingy, 25% to scramble'},
  ch_roulette:{n:'Ember Roulette',t:'ember',p:67,a:90,sw:[.6,1.4],sc:'chaos',tier:4,var:{cinderbun:'Bunfire Roulette'},d:'Power swings from 40 to 94'},
  ch_madcap:{n:'Madcap Dive',t:'spark',p:77,a:90,st:{id:'frenzy',self:true},sc:'chaos',tier:4,var:{skybeak:'Skyfall Madcap'},d:'Big hit, then the user goes into a frenzy'},
- ch_maybe:{n:'Storm of Maybe',t:'spark',p:75,a:85,sw:[.6,1.4],sc:'chaos',tier:5,d:'Power swings from 45 to 105'},
+ ch_maybe:{n:'Storm of Maybe',t:'spark',p:75,a:85,sw:[.6,1.4],sc:'chaos',tier:5,var:{cataclodon:'Landslide of Maybe'},d:'Power swings from 45 to 105'},
  ch_static:{n:'Static Riot',t:'spark',p:78,a:90,st:{id:'ch_scramble',ch:40},sc:'chaos',tier:5,var:{thunderveil:'Veil of Static'},d:'40% to scramble'},
  ch_entropy:{n:'Entropy',t:'spark',p:84,a:80,sw:[.6,1.4],sc:'chaos',tier:6,var:{jaxen:'Jackpot'},d:'Power swings from 50 to 118'},
  ch_unravel:{n:'Unravel',t:'spark',p:85,a:90,st:{id:'frenzy',ch:50},sc:'chaos',tier:6,d:'50% to frenzy the foe'}

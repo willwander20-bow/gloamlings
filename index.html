@@ -1216,6 +1216,31 @@ const SP={
 const SPX={silas:{n:'Silas',t:'dusk',s:2,body:'tall',glow:true,pal:['#c0562e','#e8946a','#f5b83a'],feat:['bigears','pencil','arms','slashes','kintsugi','strap','satchel','brows']}};
 const LINES={smolt:'cinderfox',sprig:'mossback',drip:'brinefin',zipwing:'voltmoth',gloamlet:'vesperling'};
 const ORDER=Object.keys(SP);
+/* ============ Chaos: new creatures (2.0) ============ */
+/* 1 line, 3 creatures: the slow, heavy one. The rest of the school is in species.js.
+   Moves come from SC_LEARN.chaos (data/moves/chaos.js); evolution conditions from EVO_COND. */
+if(typeof FX!=='undefined')Object.assign(FX,{ // art parts; skipped when tools load only the data files
+  /* its own hide: rows of grown scutes across the back and brow, no two neighbours sure of their colour; arg = rows */
+  scutes(c,a){const n=+a||2,x=c.cx,g=shade(c.p[0],-.16),st=shade(c.p[0],-.5),hot=[c.p[2],c.x.b2,c.x.b3],R=[8,10,11][c.s-1];let bk='',fr='';
+    const m=[7,9,11][c.s-1];for(let i=0;i<m;i++){const t=(i/(m-1)*2-1)*1.45,px=x+c.rx*Math.sin(t),py=c.cy-c.ry*Math.cos(t);bk+=`<path transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${(t*180/Math.PI).toFixed(1)})" d="M${-R},5 Q${-R*.7},${-R*1.05} 0,${-R*1.1} Q${R*.7},${-R*1.05} ${R},5Z" fill="${g}" stroke="${st}" stroke-width="2.8" stroke-linejoin="round"/>`}
+    let q=c.s*3;for(let r=0;r<n;r++){const k=[4,6,7][c.s-1]+(r%2),dy=c.ry*(.8-r*.21);for(let i=0;i<k;i++){const u=(i-(k-1)/2)*R*1.95,px=x+u,py=c.cy-dy+c.ry*.24*Math.pow(u/c.rx,2);q=(q*7+5)%17;const h=q%5<2?hot[q%3]:null;
+      fr+=`<path transform="translate(${px.toFixed(1)} ${py.toFixed(1)})" d="M${-R*.86},${-R*.45} Q0,${-R*1.05} ${R*.86},${-R*.45} Q${R},${R*.45} 0,${R*.85} Q${-R},${R*.45} ${-R*.86},${-R*.45}Z" fill="${h||shade(c.p[0],q%2?-.1:.08)}" stroke="${st}" stroke-width="2" stroke-linejoin="round">${h?`<animate attributeName="fill" values="${h};${hot[(q+1)%3]};${h}" keyTimes="0;.5;1" calcMode="discrete" dur="${6+q%5}s" repeatCount="indefinite"/>`:''}</path>`}}
+    return [bk,`<g clip-path="url(#${c.id}c)">${fr}</g>`]},
+  /* a tail with a knobbly bone club grown on the end; it keeps changing colour; arg = size */
+  clubtail(c,a){const k=+a||1,x0=c.cx+c.rx*.8,y0=c.cy+c.ry*.5,x=Math.min(c.cx+c.rx+20*k,196-19.5*k),y=Math.max(c.cy-c.ry*.3,24*k),d=`M${x0},${y0} C${x+14*k},${y0+8} ${x+13*k},${y+30*k} ${x},${y+6}`,st=shade(c.p[0],-.5),cols=[c.p[2],c.x.b2,c.x.b3];
+    let kn='';for(const[dx,dy,r]of[[-9,4,9.5],[9,5,9.5],[1,-7,12]])kn+=`<circle cx="${(x+dx*k).toFixed(1)}" cy="${(y+dy*k).toFixed(1)}" r="${(r*k).toFixed(1)}" stroke="${st}" stroke-width="2.8"/>`;
+    kn=`<g fill="${cols[0]}">${kn}<animate attributeName="fill" values="${cols[0]};${cols[1]};${cols[2]};${cols[1]}" keyTimes="0;.4;.55;.85" calcMode="discrete" dur="9s" repeatCount="indefinite"/></g><path d="M${x-5*k},${y-12*k} Q${x},${y-16*k} ${x+5*k},${y-13*k}" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".5"/>`;
+    return [`<path d="${d}" stroke="${st}" stroke-width="${15*k}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${c.p[0]}" stroke-width="${9.5*k}" fill="none" stroke-linecap="round"/>`,kn]},
+  /* the ground under it, reconsidering: cracks and hopping pebbles */
+  tremor(c){const y=Math.min(c.cy+c.ry+2,182),g=shade(c.p[0],-.3),st=shade(c.p[0],-.6);let o=`<path d="M${c.cx-88},${y+4} l14,-5 l8,7 l13,-6 M${c.cx+88},${y+4} l-14,-5 l-8,7 l-13,-6 M${c.cx-20},${y+10} l12,-5 l10,6 l14,-6" stroke="${st}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>`;
+    for(const[dx,r,h,t]of[[-86,6,15,1.7],[-72,4,24,2.3],[74,4.5,20,1.9],[88,6.5,12,2.6]])o+=`<path d="M${c.cx+dx-r},${y} l${r*.5},${-r*1.3} l${r*1.1},${r*.1} l${r*.5},${r*1.1}Z" fill="${g}" stroke="${st}" stroke-width="2" stroke-linejoin="round"><animateTransform attributeName="transform" type="translate" values="0 0;0 ${-h};0 0;0 0" keyTimes="0;.22;.44;1" dur="${t}s" repeatCount="indefinite"/></path>`;return [o,'']}
+});
+Object.assign(SP,{
+ haplet:{n:'Haplet',t:'moss',sc:'chaos',s:1,evo:'hazardillo',evoLv:39,evoBond:30,rar:'Common',arch:'tank',body:'tiny',pal:['#6d8f9c','#e6efe9','#e0692e'],x:{b2:'#f0b44a',b3:'#8a5a9e'},feat:['clubtail:.8','scutes:2'],lore:'Rolls everywhere, decides nothing. Asked which way it was going, it waited to see what colour its tail went.'},
+ hazardillo:{n:'Hazardillo',t:'moss',sc:'chaos',s:2,evo:'cataclodon',evoLv:92,evoBond:60,rar:'Common',arch:'tank',body:'wide',pal:['#567a88','#dbe8e2','#d95d24'],x:{b2:'#f0b44a',b3:'#7d4c94'},feat:['clubtail:1','earsRound','scutes:2'],lore:'Hard to move and harder to predict. Has been the same boulder in the same field for a week, and then on Thursday it was not.'},
+ cataclodon:{n:'Cataclodon',t:'moss',sc:'chaos',s:3,rar:'Common',arch:'tank',body:'chunk',pal:['#43636f','#d2e0da','#cc4f1c'],x:{b2:'#eeae3f',b3:'#6c3f86'},feat:['tremor','clubtail:1.25','scutes:3','hornnub'],lore:'The size of a landslide and about as open to discussion. Takes one step a day. Nobody knows which direction, including the hills.'}
+});
+ORDER.push('haplet','hazardillo','cataclodon');
 /* ============ Void: new creatures (2.0) ============ */
 /* 4 lines, 8 creatures, designs approved by Justin on 2026-12-02.
    Fields beyond species.js: rar (Common, Uncommon, Rare) and the draw flags float, blank and fade (see art.js).
@@ -1367,6 +1392,21 @@ if(typeof FX!=='undefined')Object.assign(FX,{ // art parts; skipped when tools l
     for(const[pts,op]of[[[[-1,-.3],[-.62,-.95],[-.66,-.05]],.32],[[[-1,.15],[-.66,-.05],[-.82,.7]],.16],[[[1,.25],[.66,.0],[.84,.75]],.26],[[[.4,-1],[.78,-.62],[.5,-.5]],.22]])o+=`<polygon points="${pts.map(p=>P(...p)).join(' ')}" fill="#fff" opacity="${op}"/>`;
     o+=`<path d="M${P(-.62,-.95)} L${P(-.66,-.05)} L${P(-.82,.7)} M${P(.66,0)} L${P(.84,.75)}" stroke="#fff" stroke-width="1.6" fill="none" opacity=".55"/>`;
     return ['',`<g clip-path="url(#${c.id}c)">${o}</g>`]},
+  /* ---- the Lumenip line: a crab that hits with daylight ---- */
+  /* pincers whose biting edges glow; arg = size, 'sun' makes the right one bigger, with rays grown into the shell */
+  claws(c,a){const sun=a==='sun',k0=sun?1.12:+a||1,g=shade(c.p[0],.06),st=shade(c.p[0],-.42),hot=c.p[2];let bk='',fr='';
+    for(const s of[-1,1]){const big=sun&&s>0,k=k0*(big?1.34:1),x=c.cx+s*Math.min(c.rx*.98+10*k0,sun?(big?64:70):76),y=c.cy-c.ry*(big?.02:.12),sx=c.cx+s*c.rx*.8,sy=c.cy+c.ry*.42;
+      bk+=`<path d="M${sx},${sy} Q${x+s*10},${sy+4} ${x},${y+12}" stroke="${st}" stroke-width="${14*k}" fill="none" stroke-linecap="round"/><path d="M${sx},${sy} Q${x+s*10},${sy+4} ${x},${y+12}" stroke="${g}" stroke-width="${8.5*k}" fill="none" stroke-linecap="round"/>`;
+      const D='M-12,14 C-24,0 -23,-24 -7,-38 C-9,-25 -7,-14 0,-10 C7,-13 11,-22 10,-35 C23,-24 24,2 11,14 C4,20 -6,20 -12,14Z',E='M-7,-38 C-9,-25 -7,-14 0,-10 C7,-13 11,-22 10,-35';let ray='';
+      if(big)for(let i=0;i<7;i++){const t=-Math.PI/2+(i-3)*.5,q=(z,r)=>`${(r*Math.cos(z)).toFixed(1)},${(10+r*Math.sin(z)).toFixed(1)}`;ray+=`<path d="M${q(t-.18,5.5)} L${q(t,i%2?11:14)} L${q(t+.18,5.5)}Z"/>`}
+      fr+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(s*k).toFixed(3)} ${k.toFixed(3)}) rotate(6)"><path d="${D}" fill="${g}" stroke="${st}" stroke-width="3" stroke-linejoin="round"/>${ray?`<g fill="${hot}">${ray}<path d="M-4.6,11 A4.6,4.6 0 0 1 4.6,11Z"/></g>`:''}<path d="${E}" fill="none" stroke="${hot}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".45"><animate attributeName="opacity" values=".2;.6;.2" dur="2.8s" repeatCount="indefinite"/></path><path d="${E}" fill="none" stroke="${hot}" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><path d="${E}" fill="none" stroke="#fffbe6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-16,-2 C-19,-12 -18,-18 -15,-24" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".45"/></g>`}
+    return [bk,fr]},
+  /* little jointed legs, three a side */
+  crablegs(c){const g=shade(c.p[0],-.1),st=shade(c.p[0],-.42);let o='';for(const s of[-1,1])for(let i=0;i<3;i++){const x=c.cx+s*c.rx*(.86-i*.14),y=c.cy+c.ry*(.46+i*.14),e=Math.min(c.rx*(1.2-i*.1)+8,92),by=Math.min(c.cy+c.ry+3,180),d=`M${x},${y} L${c.cx+s*e},${y+2-(2-i)*3} L${c.cx+s*(e+3)},${by}`;
+      o+=`<path d="${d}" stroke="${st}" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="${g}" stroke-width="4.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}return [o,'']},
+  /* rays fanned across the shell, like a scallop or a sunrise */
+  sunshell(c){const g=c.p[2],x=c.cx,y=c.cy-c.ry*.28;let o='';for(let i=0;i<7;i++){const t=-Math.PI/2+(i-3)*.42,L=c.ry*1.5;o+=`<path d="M${x},${y} L${(x+L*Math.cos(t-.1)).toFixed(1)},${(y+L*Math.sin(t-.1)).toFixed(1)} L${(x+L*Math.cos(t+.1)).toFixed(1)},${(y+L*Math.sin(t+.1)).toFixed(1)}Z" fill="${g}"/>`}
+    return ['',`<clipPath id="${c.id}sh"><path d="M0,0 H200 V${y-c.ry*.16} Q${x},${y-c.ry*.42} 0,${y-c.ry*.16}Z"/></clipPath><g clip-path="url(#${c.id}c)"><g clip-path="url(#${c.id}sh)" opacity=".75">${o}</g></g>`]},
   /* a sun coming up behind it, rays turning slowly */
   dawn(c){const g=c.p[2],x=c.cx,y=c.cy-c.ry*.25,r=c.rx*1.0,cut=c.cy+c.ry*.92;let rays='';
     for(let i=0;i<18;i++){const t=i/18*Math.PI*2,u=.075;const q=(a,d)=>`${(x+d*Math.cos(a)).toFixed(1)},${(y+d*Math.sin(a)).toFixed(1)}`;rays+=`<path d="M${q(t-u,r+3)} L${q(t,r+(i%2?13:24))} L${q(t+u,r+3)}Z" fill="${g}"/>`}
@@ -1376,9 +1416,12 @@ if(typeof AURA!=='undefined')AURA.push('dawn');
 Object.assign(SP,{
  prismit:{n:'Prismit',t:'spark',sc:'light',s:1,evo:'candorel',evoLv:38,evoBond:30,rar:'Common',arch:'tank',body:'tiny',pal:['#e9c862','#fff4d2','#ff9f6b'],feat:['prism:.75','freckles'],lore:'Born with a sliver of glass in its head and no talent for lying. Sits in the window all afternoon and leaves rainbows on whatever you were hiding.'},
  candorel:{n:'Candorel',t:'spark',sc:'light',s:2,evo:'meridawn',evoLv:114,evoBond:60,rar:'Common',arch:'tank',body:'tall',pal:['#d9ad3c','#fbe8b8','#ff9f6b'],feat:['ears','tail','facets','prism:1','freckles'],lore:'Clear all the way through, which makes it a poor keeper of secrets and an excellent window. Tells you the truth about your haircut whether or not you asked.'},
- meridawn:{n:'Meridawn',t:'spark',sc:'light',s:3,rar:'Common',arch:'tank',body:'chunk',pal:['#c99428','#f7dfa6','#ff8f5e'],feat:['dawn','ears','facets','prism:1.05'],lore:'Stone that has been sitting in the sun since the first morning and has stored up every degree of it. Gets up early. Expects you to as well.'}
+ meridawn:{n:'Meridawn',t:'spark',sc:'light',s:3,rar:'Common',arch:'tank',body:'chunk',pal:['#c99428','#f7dfa6','#ff8f5e'],feat:['dawn','ears','facets','prism:1.05'],lore:'Stone that has been sitting in the sun since the first morning and has stored up every degree of it. Gets up early. Expects you to as well.'},
+ lumenip:{n:'Lumenip',t:'tide',sc:'light',s:1,evo:'clawrora',evoLv:42,evoBond:30,rar:'Common',arch:'str',body:'tiny',pal:['#f08a72','#fff0d6','#ffcf4a'],feat:['crablegs','claws:.62','freckles'],lore:'Pinches first and explains later. The explanation is always honest, and it is always that you were standing there.'},
+ clawrora:{n:'Clawrora',t:'tide',sc:'light',s:2,evo:'helioclast',evoLv:126,evoBond:60,rar:'Common',arch:'str',body:'wide',pal:['#e2674f','#ffe8c4','#ffcf4a'],feat:['crablegs','sunshell','claws:.85','freckles'],lore:'Walks sideways out of the sea at first light and hits the horizon until the sun comes up. It has never once failed, so it sees no reason to stop.'},
+ helioclast:{n:'Helioclast',t:'tide',sc:'light',s:3,rar:'Common',arch:'str',body:'big',pal:['#c23f3a','#ffdfae','#ffd257'],feat:['crablegs','spikes','sunshell','claws:sun'],lore:'Hit the sun once, to see. The big claw has glowed ever since, and the sun has been careful to come up on time.'}
 });
-ORDER.push('prismit','candorel','meridawn');
+ORDER.push('prismit','candorel','meridawn','lumenip','clawrora','helioclast');
 /* ============ Hollow: new creatures (2.0) ============ */
 /* 3 lines, 6 creatures, designs approved by Justin on 2026-12-02.
    Fields beyond species.js: rar (Common, Uncommon, Rare) and the draw flags float, blank and fade (see art.js).
@@ -1468,6 +1511,30 @@ if(typeof FX!=='undefined')Object.assign(FX,{ // art parts; skipped when tools l
   wardring(c){const g=c.p[2],dk=shade(c.p[0],-.25),x=c.cx,y=c.cy-c.ry*.05,r=Math.max(c.rx,c.ry)+16;let t='';for(let i=0;i<12;i++){const a=i/12*Math.PI*2,gx=x+Math.cos(a)*(r-6),gy=y+Math.sin(a)*(r-6);t+=`<path transform="rotate(${i*30+90} ${gx.toFixed(1)} ${gy.toFixed(1)})" d="${GLYPH[i%5](+gx.toFixed(1),+gy.toFixed(1),3.6)}"/>`}
     const ring=(col,w)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${col}" stroke-width="${2.4+w}"/><circle cx="${x}" cy="${y}" r="${r-12}" stroke="${col}" stroke-width="${1.6+w}"/><g stroke="${col}" stroke-width="${2+w}">${t}</g>`;
     return [`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><animateTransform attributeName="transform" type="rotate" from="0 ${x} ${y}" to="360 ${x} ${y}" dur="40s" repeatCount="indefinite"/>${ring(dk,3)}${ring(g,0)}</g>`,'']},
+  /* ---- the Quirelet line: an antelope whose coat grows in as writing ---- */
+  /* long ears with ink-dark tips */
+  inkears(c,a){const k=+a||1,g=c.p[0],st=shade(g,-.45),ink=c.x.ink||c.p[2];let o='';for(const s of[-1,1]){const x=c.cx+s*c.rx*(c.s===3?.62:.5),y=c.cy-c.ry*(c.s===3?.66:.74);
+    o+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s*k} ${k}) rotate(${c.s===3?52:30})"><path d="M-10,8 C-17,-14 -9,-32 3,-43 C13,-30 16,-12 10,8Z" fill="${g}" stroke="${st}" stroke-width="2.8" stroke-linejoin="round"/><path d="M-4,4 C-8,-10 -4,-20 2,-28 C7,-18 8,-8 5,4Z" fill="${c.p[1]}"/><path d="M-8.5,-25 C-5,-33 -1,-39 3,-43 C7,-38 10,-32 11.6,-26 C7,-30 5,-23 2,-28 C-1,-23 -4,-30 -8.5,-25Z" fill="${ink}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/></g>`}return [o,'']},
+  /* a mane of thick pointed locks, dipped in ink, two of them always stirring; arg = how many */
+  inkmane(c,a){const n=+a||9,g=shade(c.p[1],.02),st=shade(c.p[0],-.5),ink=c.x.ink||c.p[2],R=Math.max(c.rx,c.ry);let o='';
+    const lock=(deg,l,w,f,an)=>{const y=c.cy-l,x=c.cx,b=c.cy-R*.7;o+=`<g transform="rotate(${deg.toFixed(1)} ${x} ${c.cy})">${an}<path d="M${x-w},${b} C${x-w*1.25},${y+R*.32} ${x-w*.3},${y+R*.16} ${x+w*.35},${y} C${x+w*1.15},${y+R*.2} ${x+w*1.2},${y+R*.36} ${x+w},${b}Z" fill="${f}" stroke="${st}" stroke-width="2.6" stroke-linejoin="round"/><path d="M${x-w*.42},${y+R*.17} Q${x},${y+R*.1} ${x+w*.35},${y} Q${x+w*.8},${y+R*.1} ${x+w*.92},${y+R*.19} Q${x+w*.5},${y+R*.13} ${x+w*.3},${y+R*.24} Q${x+w*.05},${y+R*.15} ${x-w*.42},${y+R*.17}Z" fill="${ink}"/></g>`};
+    for(let i=0;i<n;i++){const u=i/(n-1)*2-1,deg=u*108,an=i===1||i===n-3?`<animateTransform attributeName="transform" type="rotate" values="${deg} ${c.cx} ${c.cy};${deg+6} ${c.cx} ${c.cy};${deg} ${c.cx} ${c.cy}" dur="${i===1?3.1:4.3}s" repeatCount="indefinite"/>`:'';lock(deg,R*(i%2?1.36:1.5),R*.25,i%2?shade(g,-.12):g,an)}
+    return [o,'']},
+  /* rows of small glyphs down the belly, writing themselves; arg = rows */
+  script(c,a){const n=+a||2,g=c.x.ink||c.p[2];let o='';for(let r=0;r<n;r++){const y=c.cy+c.ry*(.54+.15*r),w=c.rx*(.46-.09*r),k=Math.max(3,Math.round(w/7)),sz=c.s===1?3.1:4;let d='';
+      for(let i=0;i<k;i++)d+=GLYPH[(i*2+r*3)%5](+(c.cx-w+2*w*i/(k-1)).toFixed(1),+y.toFixed(1),sz);
+      o+=`<path d="${d}" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="100;0;0;0" keyTimes="0;.3;.96;1" dur="9s" begin="${r*1.6}s" repeatCount="indefinite"/></path>`}
+    return ['',`<g clip-path="url(#${c.id}c)" fill="none" stroke="${g}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${o}</g>`]},
+  /* a thin tail with a tuft like a loaded brush, grown that way; arg = size */
+  inktail(c,a){const k=+a||1,g=c.p[0],st=shade(g,-.5),ink=c.x.ink||c.p[2],x=Math.min(c.cx+c.rx*.8,152),y=c.cy+c.ry*.45;
+    return [`<g transform="translate(${x} ${y}) scale(${k})"><animateTransform attributeName="transform" type="rotate" additive="sum" values="0;6;0;-4;0" dur="4.4s" repeatCount="indefinite"/><path d="M-6,4 C14,10 28,2 28,-14" stroke="${st}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M-6,4 C14,10 28,2 28,-14" stroke="${g}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M21,-12 C14,-24 22,-34 32,-46 C33,-36 44,-28 36,-12 C32,-7 25,-7 21,-12Z" fill="${ink}" stroke="${st}" stroke-width="2.6" stroke-linejoin="round"/><path d="M27,-17 C25,-24 28,-29 31,-34" stroke="${shade(ink,.4)}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/></g>`,'']},
+  /* gold glyphs growing in the fur of its brow */
+  goldbrow(c){const g=c.p[2],x=c.cx,y=c.cy-c.ry*.6;let d='';for(let i=-2;i<=2;i++)d+=GLYPH[(i+7)%5](x+i*c.rx*.22,y+Math.abs(i)*Math.abs(i)*2.6,i?6:8);
+    return ['',`<path d="${d}" fill="none" stroke="${g}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="opacity" values=".65;1;.65" dur="3.4s" repeatCount="indefinite"/></path>`]},
+  /* long ringed horns, nearly straight */
+  oryxhorns(c){const g=c.p[2],st=shade(g,-.5);let o='';for(const s of[-1,1]){const x=c.cx+s*c.rx*.2,y=c.cy-c.ry*.9,p=t=>[x+s*(17*t),y-42*t];
+      const pt=t=>p(t).map(v=>v.toFixed(1)).join(','),d=`M${pt(0)} L${pt(1)}`;let r='';for(let i=0;i<5;i++){const[q,z]=p(.12+i*.14);r+=`<path d="M${(q-6).toFixed(1)},${(z+s*1.5).toFixed(1)} L${(q+6).toFixed(1)},${(z-s*1.5).toFixed(1)}"/>`}
+      o+=`<path d="${d}" stroke="${st}" stroke-width="13" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${g}" stroke-width="8" fill="none" stroke-linecap="round"/><g stroke="${st}" stroke-width="2" stroke-linecap="round" opacity=".75">${r}</g>`}return [o,'']},
   /* a wax seal pressed into the belly, stamped with a glyph */
   waxseal(c){const g=c.x.wax||'#b8322a',x=c.cx,y=c.cy+c.ry*.66,r=Math.min(c.rx,c.ry)*.25;let d='';for(let i=0;i<16;i++){const a=i/16*Math.PI*2,rr=r*(i%2?1:1.1);d+=(i?'L':'M')+(x+Math.cos(a)*rr).toFixed(1)+','+(y+Math.sin(a)*rr).toFixed(1)}
     return ['',`<path d="${d}Z" fill="${g}" stroke="${shade(g,-.4)}" stroke-width="2" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="${r*.68}" fill="none" stroke="${shade(g,-.3)}" stroke-width="1.8"/><path d="${GLYPH[1](x,y,r*.42)}" stroke="${shade(g,-.38)}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="${x-r*.35}" cy="${y-r*.4}" rx="${r*.25}" ry="${r*.14}" fill="#fff" opacity=".35"/>`]}
@@ -1475,9 +1542,12 @@ if(typeof FX!=='undefined')Object.assign(FX,{ // art parts; skipped when tools l
 Object.assign(SP,{
  scrivlet:{n:'Scrivlet',t:'dusk',sc:'rune',s:1,evo:'marginalia',evoLv:47,evoBond:35,rar:'Uncommon',arch:'spd',body:'tiny',pal:['#3a2c6b','#a99fd6','#ffcf6b'],iris:['#efe9ff','#efe9ff'],feat:['earsRound','nibtail','runes:1'],lore:'Hatched with a nib for a tail and nothing in particular to say. Writes it down anyway, then reads it back, impressed.'},
  marginalia:{n:'Marginalia',t:'dusk',sc:'rune',s:2,rar:'Uncommon',arch:'spd',body:'tall',pal:['#2f2360','#9a8fd0','#ffd98a'],iris:['#efe9ff','#efe9ff'],feat:['wardring','ears','nibtail','runes:2'],lore:'Draws a ward around itself every morning and checks each stroke twice. Also writes notes in the margins of your books. They mostly say no.'},
- signet:{n:'Signet',t:'tide',sc:'rune',s:2,rar:'Rare',arch:'str',body:'squat',pal:['#5d5a78','#cfcbe0','#4b4868'],feat:['fins','spots','whiskers','waxseal'],lore:'A seal, in both senses. Presses its belly onto anything it approves of, which so far is one letter and a biscuit.'}
+ signet:{n:'Signet',t:'tide',sc:'rune',s:2,rar:'Rare',arch:'str',body:'squat',pal:['#5d5a78','#cfcbe0','#4b4868'],feat:['fins','spots','whiskers','waxseal'],lore:'A seal, in both senses. Presses its belly onto anything it approves of, which so far is one letter and a biscuit.'},
+ quirelet:{n:'Quirelet',t:'spark',sc:'rune',s:1,evo:'vellumane',evoLv:34,evoBond:30,rar:'Common',arch:'bal',body:'tiny',pal:['#dcc48e','#fdf5df','#5a3fa6'],feat:['inktail:.8','inkears:.85','script:1'],lore:'Its fur is coming in as handwriting. Has grown its first word and will not say which one, only that you have been spelling it wrong.'},
+ vellumane:{n:'Vellumane',t:'spark',sc:'rune',s:2,evo:'grimoryx',evoLv:66,evoBond:60,rar:'Common',arch:'bal',body:'blob',pal:['#c9a868','#fbf0d2','#4b348d'],feat:['inkmane:9','inktail','inkears:.9','script:2'],lore:'Sheds twice a year, and the new coat always says something different. You may read it. Reading it aloud before it has finished growing is not allowed.'},
+ grimoryx:{n:'Grimoryx',t:'spark',sc:'rune',s:3,rar:'Common',arch:'bal',body:'big',pal:['#8a4334','#f8eac6','#e9be55'],x:{ink:'#4b2a78'},feat:['inkmane:11','inktail:1.1','oryxhorns','inkears:1','goldbrow','script:3'],lore:'Every spell it has ever heard has grown into its hide somewhere, in order. It knows them all by heart, and by shoulder, and by left knee.'}
 });
-ORDER.push('scrivlet','marginalia','signet');
+ORDER.push('scrivlet','marginalia','signet','quirelet','vellumane','grimoryx');
 /* ============ Order: new creatures (2.0) ============ */
 /* 2 lines, 3 creatures, designs approved by Justin on 2026-12-02.
    Fields beyond species.js: rar (Common, Uncommon, Rare) and the draw flags float, blank and fade (see art.js).
@@ -1502,6 +1572,19 @@ if(typeof FX!=='undefined')Object.assign(FX,{ // art parts; skipped when tools l
       for(let x=c.cx-c.rx+(row%2?18:0);x<c.cx+c.rx;x+=36)o+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+h}" stroke="${m}" stroke-width="2.2"/>`;
       o+=`<line x1="${c.cx-c.rx}" y1="${y+1.6}" x2="${c.cx+c.rx}" y2="${y+1.6}" stroke="${st}" stroke-width="1" opacity=".35"/>`}
     return ['',`<g clip-path="url(#${c.id}c)" opacity=".55">${o}</g>`]},
+  /* ---- the Decimite line: a mantis that keeps count ---- */
+  /* folded, hooked forearms with a row of spines, every gap the same; arg = size */
+  scythes(c,a){const k=+a||1,g=shade(c.p[0],.14),st=shade(c.p[0],-.5);let bk='',fr='';
+    for(const s of[-1,1]){const sx=c.cx+s*c.rx*.78,sy=c.cy+c.ry*.5,ex=c.cx+s*(c.rx+20*k),ey=c.cy-c.ry*.16-6*k,d=`M${sx},${sy} Q${ex+s*8*k},${sy} ${ex},${ey}`;
+      bk+=`<path d="${d}" stroke="${st}" stroke-width="${15*k}" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${g}" stroke-width="${9.5*k}" stroke-linecap="round" fill="none"/>`;
+      let t='';for(let i=0;i<6;i++){const u=.14+i*.13,q=1-u,bx=2*q*u*13+u*u*-9-7*(1-u*.8),by=2*q*u*26+u*u*62;t+=`<path d="M${(bx+2).toFixed(1)},${(by-3.6).toFixed(1)} L${(bx-13+u*4).toFixed(1)},${(by+2).toFixed(1)} L${(bx+2).toFixed(1)},${(by+3.6).toFixed(1)}Z"/>`}
+      fr+=`<g transform="translate(${ex.toFixed(1)} ${ey.toFixed(1)}) scale(${(s*k).toFixed(3)} ${k})"><g fill="${c.p[2]}" stroke="${st}" stroke-width="1.8" stroke-linejoin="round">${t}</g><path d="M-8,-3 C-7,-12 8,-12 10,-2 C15,18 8,44 -9,62 C-3,42 -4,20 -8,-3Z" fill="${g}" stroke="${st}" stroke-width="2.8" stroke-linejoin="round"/><path d="M5,0 C8,14 5,28 0,40" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".4"/></g>`}
+    return [bk,fr]},
+  /* clear insect wings, the veins evenly spaced; arg = size */
+  veinwings(c,a){const k=+a||1,g=shade(c.p[1],.15),st=shade(c.p[0],-.35);let o='';for(const s of[-1,1])for(const[r,l,w,op]of[[86,64,15,.75],[54,86,17,.92]]){const x=c.cx+s*c.rx*.45,y=c.cy-c.ry*.3;let d='';for(let i=1;i<7;i++){const u=i/7.4,h=w*Math.sin(Math.PI*Math.pow(u,.75))*.92;d+=`M${(-h).toFixed(1)},${(-l*u+3).toFixed(1)} Q0,${(-l*u-3).toFixed(1)} ${h.toFixed(1)},${(-l*u+3).toFixed(1)} `}
+      o+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${s*r}) scale(${k})"><path d="M0,0 C${-w*1.2},${-l*.3} ${-w*1.3},${-l*.8} 0,${-l} C${w*1.3},${-l*.8} ${w*1.2},${-l*.3} 0,0Z" fill="${g}" fill-opacity="${op}" stroke="${st}" stroke-width="2.6" stroke-linejoin="round"/><path d="${d}M0,-3 V${-l+3}" stroke="${st}" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".5"/></g>`}return [o,'']},
+  /* even stripes over the crown; arg = how many */
+  rungs(c,a){const n=+a||3,g=shade(c.p[0],-.26);let o='';for(let i=0;i<n;i++){const y=c.cy-c.ry*(.8-i*.17),w=c.rx*(.2+i*.12);o+=`<path d="M${c.cx-w},${y+3} Q${c.cx},${y-5} ${c.cx+w},${y+3}" stroke="${g}" stroke-width="${c.s===1?4.5:5.5}" fill="none" stroke-linecap="round"/>`}return ['',`<g clip-path="url(#${c.id}c)">${o}</g>`]},
   /* the wedge at the top of the arch that holds the rest up */
   keystone(c){const x=c.cx,y=c.cy-c.ry,g=c.p[2],st=shade(g,-.4);
     return ['',`<path d="M${x-21},${y-14} L${x+21},${y-14} L${x+12},${y+24} L${x-12},${y+24}Z" fill="${g}" stroke="${st}" stroke-width="3" stroke-linejoin="round"/><path d="M${x-15},${y-8} L${x+15},${y-8}" stroke="${shade(g,.35)}" stroke-width="2.5" stroke-linecap="round"/>`]}
@@ -1509,9 +1592,11 @@ if(typeof FX!=='undefined')Object.assign(FX,{ // art parts; skipped when tools l
 Object.assign(SP,{
  tocklet:{n:'Tocklet',t:'spark',sc:'order',s:1,evo:'mainspring',evoLv:40,evoBond:35,rar:'Uncommon',arch:'bal',body:'blob',pal:['#3d6296','#b9c6dc','#d4a84a'],iris:['#f3ead2','#f3ead2'],feat:['earsRound','clockface'],lore:'Ticks. Not loudly, but always, and always on time. If you are late it will not say anything. It will just tick a little more pointedly.'},
  mainspring:{n:'Mainspring',t:'spark',sc:'order',s:2,rar:'Uncommon',arch:'bal',body:'chunk',pal:['#2f5185','#a9b9d4','#d9ac46'],iris:['#f3ead2','#f3ead2'],feat:['cogs:1.1','earsRound','antennae','clockface:1.2'],lore:'Wound tight and has been since the day it evolved. Has never once run slow, and keeps a quiet list of everyone who has.'},
- tallywall:{n:'Tallywall',t:'ember',sc:'order',s:2,rar:'Rare',arch:'tank',body:'wide',pal:['#b0644a','#e3c6ac','#3f6aa8'],feat:['keystone','masonry'],lore:'Built itself one brick at a time and has counted every one. Will happily tell you the total. Will then tell you again, in case you were not listening.'}
+ tallywall:{n:'Tallywall',t:'ember',sc:'order',s:2,rar:'Rare',arch:'tank',body:'wide',pal:['#b0644a','#e3c6ac','#3f6aa8'],feat:['keystone','masonry'],lore:'Built itself one brick at a time and has counted every one. Will happily tell you the total. Will then tell you again, in case you were not listening.'},
+ decimite:{n:'Decimite',t:'moss',sc:'order',s:1,evo:'mantissa',evoLv:50,evoBond:35,rar:'Uncommon',arch:'spd',body:'tiny',pal:['#7db596','#f3f7e4','#c8433a'],feat:['veinwings:.5','antennae','rungs:2','scythes:.66'],lore:'One tenth the size it intends to be, and it has the figures to prove it. Counts you on arrival. Counts you again when you leave.'},
+ mantissa:{n:'Mantissa',t:'moss',sc:'order',s:2,rar:'Uncommon',arch:'spd',body:'tall',pal:['#4f9474','#e9f2d2','#c8433a'],feat:['veinwings','antennae','rungs:3','scythes:1.05'],lore:'Looks like it is praying. It is counting. When it gets to the number it had in mind you will be the last to know, and only by a hair.'}
 });
-ORDER.push('tocklet','mainspring','tallywall');
+ORDER.push('tocklet','mainspring','tallywall','decimite','mantissa');
 /* ============ Dream: new creatures (2.0) ============ */
 /* 2 lines, 5 creatures, designs approved by Justin on 2026-12-02.
    Fields beyond species.js: rar (Common, Uncommon, Rare) and the draw flags float, blank and fade (see art.js).
@@ -1579,7 +1664,6 @@ const SC_LEARN={};
    Boss and sub-boss characters live in src/data/bosses/<id>.js (boss system ticket). */
 const LV_CAP=155;
 const SPAWN_MIX={dom:.55,nb:.30,far:.15};
-const THIN_MIX={dom:.45,nb:.35,far:.20};             // schools with few creatures today: Chaos, Rune, Light
 /* Spawn weights by rarity label. Legendaries carry rar:'Legendary', are not in this table and never roll as normal spawns. */
 const RARITY={Common:60,Uncommon:28,Rare:10,'Very Rare':2};
 
@@ -1590,20 +1674,20 @@ const REGIONS=[
   day:['smolt','cinderfox'],night:['gloamlet','voltmoth'],d:'Warm ground. Do not lie down.',bg:['#e9a470','#8a4a35'],market:[],map:null,kingdoms:[],landmarks:[]},
  {id:'gloam',n:'Gloam Marsh',sc:'hollow',ord:3,locked:false,play:true,nb:['reed','cinder','ridge','tallyholm','nullreach','candlecoast'],lv:[21,32],subLv:[25,28],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['mossback','brinefin'],night:['vesperling','murkowl'],d:'Mist, lanterns, one very old frog.',bg:['#6c60a8','#2a2655'],market:[],map:null,kingdoms:[],landmarks:[]},
- {id:'ridge',n:'Stormcrown Ridge',sc:'chaos',ord:4,locked:false,play:true,nb:['cinder','gloam','tallyholm','inkfells','sealed'],lv:[33,45],subLv:[37,41],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
-  day:['zipwing','zapbean'],night:['voltmoth','cinderbun'],d:'Thin air, thick weather.',bg:['#8aa0c8','#3a4a6e'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'ridge',n:'Stormcrown Ridge',sc:'chaos',ord:4,locked:false,play:true,nb:['cinder','gloam','tallyholm','inkfells','sealed'],lv:[33,45],subLv:[37,41],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['zipwing','zapbean','haplet'],night:['voltmoth','cinderbun'],d:'Thin air, thick weather.',bg:['#8aa0c8','#3a4a6e'],market:[],map:null,kingdoms:[],landmarks:[]},
  {id:'tallyholm',n:'Tallyholm',sc:'order',ord:5,locked:false,play:true,nb:['ridge','gloam','inkfells','lullmere'],lv:[46,58],subLv:[50,54],legend:{add:4,min:22},mix:null,extra:[],ban:[],
-  day:['hushling','tocklet'],night:['murkowl','shellby'],d:'Hedges cut to the inch. Even the crows queue.',bg:['#8aa6d6','#34598d'],market:[],map:null,kingdoms:[],landmarks:[]},
- {id:'inkfells',n:'The Inkfells',sc:'rune',ord:6,locked:false,play:true,nb:['ridge','tallyholm'],lv:[59,72],subLv:[62,66,69],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
-  day:['scrivlet','marginalia'],night:['signet','geodrake'],d:'Every stone is written on. Some of it is rude.',bg:['#9a8ad0','#4b348d'],market:[],map:null,kingdoms:[],landmarks:[]},
+  day:['hushling','tocklet','decimite'],night:['murkowl','shellby'],d:'Hedges cut to the inch. Even the crows queue.',bg:['#8aa6d6','#34598d'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'inkfells',n:'The Inkfells',sc:'rune',ord:6,locked:false,play:true,nb:['ridge','tallyholm'],lv:[59,72],subLv:[62,66,69],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['scrivlet','marginalia','quirelet'],night:['signet','geodrake'],d:'Every stone is written on. Some of it is rude.',bg:['#9a8ad0','#4b348d'],market:[],map:null,kingdoms:[],landmarks:[]},
  {id:'lullmere',n:'Lullmere',sc:'dream',ord:7,locked:false,play:true,nb:['tallyholm','heartmoor','nullreach'],lv:[73,88],subLv:[77,81,84],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['lullamb','noodlefin'],night:['fibbit','gloamgem'],d:'A lake that is never quite where you left it.',bg:['#c29ad6','#77348d'],market:[],map:null,kingdoms:[],landmarks:[]},
  {id:'heartmoor',n:'Heartmoor',sc:'blood',ord:8,locked:false,play:true,nb:['lullmere','nullreach'],lv:[89,104],subLv:[93,97,100],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['lubdub','thrummox'],night:['swornet','tithewing'],d:'The ground has a pulse. Try not to count along.',bg:['#d68a80','#8d3c34'],market:[],map:null,kingdoms:[],landmarks:[]},
  {id:'nullreach',n:'The Nullreach',sc:'void',ord:9,locked:false,play:true,nb:['lullmere','heartmoor','gloam','candlecoast','veilwood'],lv:[105,120],subLv:[108,111,114,117],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['nought','lacuna'],night:['mawkin','blank'],d:'Nothing for miles, and it is listening.',bg:['#9a9ab4','#55556d'],market:[],map:null,kingdoms:[],landmarks:[]},
- {id:'candlecoast',n:'Candlecoast',sc:'light',ord:10,locked:false,play:true,nb:['gloam','nullreach','veilwood'],lv:[121,135],subLv:[124,127,129,132],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
-  day:['prismit','candorel'],night:['wickle','moonmoth'],d:'The sun sets late here and will not apologise.',bg:['#e6d27a','#aa8d18'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'candlecoast',n:'Candlecoast',sc:'light',ord:10,locked:false,play:true,nb:['gloam','nullreach','veilwood'],lv:[121,135],subLv:[124,127,129,132],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['prismit','candorel','lumenip'],night:['wickle','moonmoth'],d:'The sun sets late here and will not apologise.',bg:['#e6d27a','#aa8d18'],market:[],map:null,kingdoms:[],landmarks:[]},
  {id:'veilwood',n:'Veilwood',sc:'shadow',ord:11,locked:false,play:true,nb:['candlecoast','nullreach'],lv:[136,150],subLv:[139,142,144,147],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['penumbit','mimmock'],night:['gloamlet','furtivore'],d:'You were followed in. You will be followed out.',bg:['#9298b8','#4f5572'],market:[],map:null,kingdoms:[],landmarks:[]},
  {id:'sealed',n:'The Sealed Reach',sc:null,ord:null,locked:true,nb:['ridge'],lv:[151,155],subLv:[],legend:{add:4,min:22},mix:null,extra:[],ban:[],
@@ -1691,12 +1775,11 @@ BOSSES.gloam={
  ]
 };
 /* Stormcrown Ridge (Chaos, Lv 33-45). Regions 4 to 6 batch (C10).
-   Thane Orrin keeps his name and fields Chaos only. Chaos is thin below Lv 90 (Voltmoth and Cinderbun are its only
-   second stages). D1 number pass: the second Voltmoth made fights long (20 rounds) and still lost 9 in 10, so the
-   third slot is Zapbean and the team is trained (edge 1.25). Sub-bosses draw from the ridge's wild list. */
+   Thane Orrin keeps his name and fields Chaos only: Hazardillo to soak it up in front of two fast ones. The team is
+   trained (edge 1.15). Sub-bosses draw from the ridge's wild list. */
 BOSSES.ridge={
  boss:{n:'Thane Orrin',title:'Thane of Stormcrown',rank:'Region boss',portrait:{seed:'orrin-thane',parts:{age:'old',hair:'long',hairCol:'#d6d2ca',beard:'braided',cloth:'mantle',head:'circlet',mark1:'scar',mood:'fierce'}},
-  team:[['voltmoth',45],['cinderbun',44],['zapbean',43]],edge:1.25,glints:500,
+  team:[['hazardillo',45],['voltmoth',44],['cinderbun',43]],edge:1.15,glints:500,
   line:'The weather up here doesn\'t take turns. I\'ve always admired that about it.',
   lore:'Won the title in an argument with a thunderstorm. Both sides claim it, and they meet yearly to discuss it.'},
  subs:[
@@ -1705,7 +1788,7 @@ BOSSES.ridge={
    line:'I stand on the highest rock in every storm. On purpose. Ask me why after.',
    lore:'Has been struck by lightning eleven times and describes nine of them as useful.'},
   {n:'Brannoch Hale',title:'Avalanche Warden',rank:'Sub-boss',portrait:{seed:'brannoch-hale',parts:{age:'prime',hair:'crop',hairCol:'#3a2618',beard:'full',cloth:'armour',head:'hood',mark1:'none',mark2:'none',mood:'stern'}},
-   team:[['cinderfox',41],['murkowl',40],['zipwing',39]],glints:174,
+   team:[['hazardillo',41],['cinderfox',40],['murkowl',39]],glints:174,
    line:'Every rock on this ridge is waiting for a reason to fall. Don\'t be the reason.',
    lore:'Speaks softly for a living. Once sneezed in spring, and there is a valley named after it.'}
  ]
@@ -1715,7 +1798,7 @@ BOSSES.ridge={
    D1 number pass: Provost Strand's team is trained (edge 1.08): untrained, a random party at Lv 58 beat her about 8 times in 10. */
 BOSSES.tallyholm={
  boss:{n:'Provost Mirela Strand',title:'The Measured Hand',rank:'Region boss',portrait:{seed:'mirela-strand',parts:{age:'prime',hair:'bun',hairCol:'#1b1512',beard:'none',cloth:'robe',head:'circlet',mark1:'specs',mark2:'none',mood:'calm'}},
-  team:[['mainspring',58],['tallywall',57],['murkowl',56]],edge:1.08,glints:640,
+  team:[['mainspring',58],['tallywall',57],['mantissa',56]],edge:1.08,glints:640,
   line:'Everything in Tallyholm has its place. I have been looking for yours. It is outside.',
   lore:'Measured Tallyholm once, found it a hand’s width too long, and had it corrected.'},
  subs:[
@@ -1724,18 +1807,18 @@ BOSSES.tallyholm={
    line:'Take a number. Yours is four thousand one hundred and twelve. We are serving six.',
    lore:'Started the queue to find out what people were waiting for. It turned out to be the queue.'},
   {n:'Odile Marchbank',title:'Clockwright of the Third Bell',rank:'Sub-boss',portrait:{seed:'odile-marchbank',parts:{age:'prime',hair:'ponytail',hairCol:'#9c4a24',beard:'none',cloth:'wrap',head:'band',mark1:'freckles',mark2:'none',mood:'wry'}},
-   team:[['mainspring',54],['barrowroot',53],['signet',52]],glints:226,
+   team:[['mainspring',54],['barrowroot',53],['mantissa',52]],glints:226,
    line:'You are eleven seconds late. I can prove it, and I will.',
    lore:'Built the Third Bell because the first two disagreed. Now all three do, but by a known amount.'}
  ]
 };
 /* The Inkfells (Rune, Lv 59-72). Regions 4 to 6 batch (C10). The boss fields Rune only, never Backlink (that stays
-   Kessel's one-time gift), so Rune's pool below Lv 90 is Scrivlet, Marginalia and Signet. She fields two Marginalia; Scrivlet in that slot tested much softer. Sub-bosses draw from
+   Kessel's one-time gift), so she leads with Grimoryx, the one final form Rune has at her level. Sub-bosses draw from
    Rune and its neighbours' schools (Chaos, Order).
-   D1 number pass: Ysolde's team is trained (edge 1.08): untrained, a random party at Lv 72 beat her about 8 times in 10. */
+   Untrained: with Grimoryx a random party at Lv 72 beats her about 6 times in 10. */
 BOSSES.inkfells={
  boss:{n:'Archivist Ysolde Thorne',title:'Keeper of the Written Hills',rank:'Region boss',portrait:{seed:'ysolde-thorne',parts:{age:'old',hair:'long',hairCol:'ink',beard:'none',cloth:'stole',head:'hood',mark1:'rune',mark2:'none',mood:'smirk'}},
-  team:[['signet',72],['marginalia',71],['marginalia',70]],edge:1.08,glints:790,
+  team:[['grimoryx',72],['marginalia',71],['signet',70]],glints:790,
   line:'Every stone here was carved by someone who lost to me. There is a blank one with your name pencilled in.',
   lore:'Reads the hills in order, one a day, and is on her third time through. The endings have started to change.'},
  subs:[
@@ -1842,11 +1925,11 @@ BOSSES.nullreach={
    customs houses and a sundial chapel, run by people who cannot abide a lie. The boss fields Light only;
    sub-bosses draw from the region pool (Light plus Hollow, Void and Shadow guests). lore is the character's
    short background line; the screens show line (first meeting), not lore.
-   D1 number pass: Solenne Vey's team is trained (edge 1.2): Light has one final-stage creature, and untrained she lost 9 in 10, softer than her own last sub-boss. */
+   Solenne Vey leads with Helioclast and Meridawn, both final forms, so she needs little training (edge 1.08, was 1.2 with Meridawn alone). */
 BOSSES.candlecoast={
  boss:{n:'Solenne Vey',title:'The Lamplighter',rank:'Warden of Candlecoast',
   portrait:{seed:'candlecoast-solenne',parts:{age:'prime',hair:'long',hairCol:'#c9a25e',head:'circlet',cloth:'mantle',clothCol:'school',mood:'calm',beard:'none',mark1:'none',mark2:'earring'}},
-  team:[['meridawn',135],['cindergourd',134],['moonmoth',133]],edge:1.2,glints:1490,
+  team:[['helioclast',135],['meridawn',134],['cindergourd',133]],edge:1.08,glints:1490,
   line:'Nothing stays hidden here for long. Let us see what you really are.',
   lore:'Lights every lamp on the coast at dusk, which here is very late. Can tell a lie by the shadow it throws.'},
  subs:[
@@ -2106,7 +2189,18 @@ const TASTE={
  nodwool:{love:'lullDumpling',dislike:['nullCream','candleFish'],poison:'nullBowl'},
  reverram:{love:'lullDumpling',dislike:['nullCream','candleFish'],poison:'nullBowl'},
  fibbit:{love:'ridgeJerky',dislike:['nullCream','candleFish'],poison:'nullBowl'},
- mirajack:{love:'ridgeJerky',dislike:['nullCream','candleFish'],poison:'nullBowl'}
+ mirajack:{love:'ridgeJerky',dislike:['nullCream','candleFish'],poison:'nullBowl'},
+ haplet:{love:'gloamPlum',dislike:['cinderBake','tallyBiscuit'],poison:'cinderPepper'},
+ hazardillo:{love:'gloamPlum',dislike:['cinderBake','tallyBiscuit'],poison:'cinderPepper'},
+ cataclodon:{love:'gloamPlum',dislike:['cinderBake','tallyBiscuit'],poison:'cinderPepper'},
+ lumenip:{love:'candleMelon',dislike:['gloamBroth','nullCream'],poison:'gloamPlum'},
+ clawrora:{love:'candleMelon',dislike:['gloamBroth','nullCream'],poison:'gloamPlum'},
+ helioclast:{love:'candleMelon',dislike:['gloamBroth','nullCream'],poison:'gloamPlum'},
+ quirelet:{love:'inkCandy',dislike:['reedLoaf','ridgeJerky'],poison:'reedComb'},
+ vellumane:{love:'inkCandy',dislike:['reedLoaf','ridgeJerky'],poison:'reedComb'},
+ grimoryx:{love:'inkCandy',dislike:['reedLoaf','ridgeJerky'],poison:'reedComb'},
+ decimite:{love:'tallyBiscuit',dislike:['inkMash','lullDumpling'],poison:'inkCandy'},
+ mantissa:{love:'tallyBiscuit',dislike:['inkMash','lullDumpling'],poison:'inkCandy'}
 };
 const MEDALS=[
  {id:'hatch',n:'First hatch',d:'Something is alive because of you.',f:s=>s.stats.hatched>=1},
@@ -2124,8 +2218,7 @@ const MEDALS=[
 /* ============ evolution requirements ============ */
 /* Each species that evolves carries its own evoLv and evoBond (155-level scale) in species.js.
    A school can add one flavoured condition on top. Progress lives on the creature (c.ev) and
-   starts again from zero each time it evolves. Built: Dream, Blood, Order, Shadow, Chaos, Void, Light.
-   Rune waits on the school moves, Hollow on the care statuses. Ancestral and Wild use regions (B5).
+   starts again from zero each time it evolves. Every school has one. Ancestral and Wild use regions (B5).
    The numbers are starting values for the simulator pass. */
 const EVO_COND={
  dream:{k:'sleep',need:{1:24,2:60}},   // hours actually asleep (counted until it wakes)
@@ -2136,7 +2229,9 @@ const EVO_COND={
  void:{k:'away',need:{1:7,2:14}},      // days in a row left in the Den, out of the party and not at home (best stretch)
  light:{k:'light',need:{1:1,2:1}},     // favourite food discovered, and it evolves in daylight (8 am to 5 pm)
  ancestral:{k:'homeb',need:{1:25,2:50}}, // battles won in its home region, with it in the party
- wild:{k:'roam',need:{1:3,2:6}}        // different regions where it was in the party for a wild encounter
+ wild:{k:'roam',need:{1:3,2:6}},       // different regions where it was in the party for a wild encounter
+ rune:{k:'exact',need:{1:40,2:120}},   // wins it fought in with four moves set, every one of them Rune
+ hollow:{k:'famish',need:{1:15,2:40}}  // wins it fought in while Hungry (the care status, belly under CARE.hungry.belly)
 };
 /* Home region per school, from the approved continent page. Used only while a region lacks its own sc
    (the region data model adds sc to every region); a region's sc always wins. */
@@ -2481,7 +2576,7 @@ const dishNote=(c,k)=>{const no=dishBlock(c,k);return `<div class="ds">${dishRul
 /* ============ evolution ============ */
 /* Requirements per species (evoLv, evoBond) plus the school's condition from EVO_COND.
    Progress sits on the creature as c.ev and is reset when it evolves. */
-function evNew(){return {sleep:0,wins:0,care:0,careBest:0,careDay:0,night:0,luck:0,home:Date.now(),awayBest:0,homeB:0,roam:{},seen:{},grand:false}}
+function evNew(){return {sleep:0,wins:0,care:0,careBest:0,careDay:0,night:0,luck:0,home:Date.now(),awayBest:0,homeB:0,roam:{},exact:0,famish:0,seen:{},grand:false}}
 /* A creature without c.ev comes from a save made before evolution requirements existed.
    If it had already met the 1.x rule for its stage, it keeps the right to evolve (grand).
    Fields added later are filled in so older c.ev objects keep working. */
@@ -2513,6 +2608,8 @@ function condRow(c,cd,L,lvOk,bdOk){const t=evT(c),N=cd.need,f1=x=>Math.floor(x*1
    case 'away':{const d=awayDays(c);return [N+' days in a row left alone in the Den',f1(d)+' days at best',d>=N,d>=1]}
    case 'homeb':{const h=regionName(homeRegion(SP[c.sp].sc));return [N+' wins in '+h+', its home ground, with it in the party',t.homeB+' so far',t.homeB>=N,t.homeB>=1]}
    case 'roam':{const ks=Object.keys(t.roam),n=ks.length;return ['Wild encounters in '+N+' different regions, with it in the party'+(n&&n<N?' (so far: '+ks.map(regionName).join(', ')+')':''),n+' so far',n>=N,n>=1]}
+   case 'exact':return [N+' battle wins with four moves set, every one of them '+SC[SP[c.sp].sc].n,t.exact+' so far',t.exact>=N,t.exact>=1];
+   case 'famish':return [N+' battle wins while Hungry',t.famish+' so far',t.famish>=N,t.famish>=1];
    case 'light':{const ok=!!c.favKnown,day=isDaylight();return ['Its favourite food found, then evolve in daylight (8 am to 5 pm)',!ok?'favourite unknown':day?'':'wait for daylight',ok&&day,ok]}
   }
   return ['','',true,false]}
@@ -2544,8 +2641,12 @@ function evoBlock(c){const rows=evoReqs(c);if(!rows)return '';const t=evT(c);
   return `<div class="evreq" aria-label="Evolution requirements"><div class="eh">Evolution</div>${body}</div>`}
 /* ---- progress hooks ---- */
 function evoSlept(c,h){if(h>0)evT(c).sleep+=h}
-/* a battle win it fought in; for Chaos, once level and bond are met, a 1 in N roll */
-function evoWon(c){const t=evT(c),sp=SP[c.sp];t.wins++;const cd=sp&&sp.evo&&evCond(sp);
+/* a battle win it fought in; for Rune, also whether its four moves were all its school's; for Hollow, whether it was Hungry
+   (call before the win's own belly cost); for Chaos, once level and bond are met, a 1 in N roll */
+function evoWon(c){const t=evT(c),sp=SP[c.sp];t.wins++;
+  const mv=(c.moves||[]).filter(k=>MV[k]);if(sp&&mv.length===4&&mv.every(k=>MV[k].sc===sp.sc))t.exact++;
+  if(c.belly<CARE.hungry.belly)t.famish++;
+  const cd=sp&&sp.evo&&evCond(sp);
   if(cd&&cd.k==='luck'&&!t.luck&&c.lv>=(sp.evoLv||MAX_LV)&&c.bond>=(sp.evoBond||0)&&Math.random()<1/cd.need)t.luck=1}
 function evoCared(c){const t=evT(c),d=dayNum(todayKey());if(t.careDay===d)return;t.care=t.careDay===d-1?t.care+1:1;t.careDay=d;t.careBest=Math.max(t.careBest,t.care)}
 function evoLevelled(c){const sp=SP[c.sp];if(sp&&sp.evo&&isNight()&&c.lv>=(sp.evoLv||MAX_LV))evT(c).night++}
@@ -3074,10 +3175,10 @@ const CRY_VOICE={
 const CRY_THROAT=Object.fromEntries(Object.entries({
  mew:'smolt hoblet gloamlet penumbit nought',yip:'cinderfox erasure',bark:'kilnhound ingleward sailfang ichorn',howl:'ashmere jaxen',hoot:'hushling murkowl duskwarden',
  screech:'skybeak thunderveil',chirp:'sprig pipsprout zapbean capling blank',bleat:'lullamb nodwool reverram',low:'thrummox mossback nadirax',bugle:'solstag',seal:'signet',
- croak:'fibbit mirajack cinderbun shellby',wings:'zipwing swornet tithewing',moth:'voltmoth moonmoth',whale:'noodlefin brinefin tidehollow',bubble:'drip',
+ croak:'fibbit mirajack cinderbun shellby',wings:'zipwing swornet tithewing',moth:'voltmoth moonmoth',whale:'noodlefin brinefin tidehollow',bubble:'drip lumenip clawrora helioclast',
  cat:'vesperling furtivore ambushade glimpsel backlink',hiss:'umbralisk',yawn:'mawkin gulfmaw lacuna absentee',ghost:'shivlet rimewraith hoarmourn droopkin',
- stone:'geodrake cairnold mimmock fauxlith tallywall',wood:'elderbramble whittlin kinpost totemarch barrowroot',clock:'tocklet mainspring',glass:'gloamgem prismit candorel meridawn',
- flame:'cindergourd wickle gutterglim',quill:'scrivlet marginalia',spore:'puffgill myconarch',heart:'lubdub cardiarch'
+ stone:'geodrake cairnold mimmock fauxlith tallywall haplet hazardillo cataclodon',wood:'elderbramble whittlin kinpost totemarch barrowroot',clock:'tocklet mainspring decimite mantissa',glass:'gloamgem prismit candorel meridawn',
+ flame:'cindergourd wickle gutterglim',quill:'scrivlet marginalia quirelet vellumane grimoryx',spore:'puffgill myconarch',heart:'lubdub cardiarch'
 }).flatMap(([k,l])=>l.split(' ').map(id=>[id,k])));
 const cryThroat=(id,sp)=>{const f=(sp.feat||[]).join(' '),has=r=>r.test(f);return CRY_THROAT[id]||(has(/disc|tufts/)?'hoot':has(/beak/)?'screech':has(/fleece|ramhorns/)?'bleat':has(/moth/)?'moth':has(/wings/)?'wings':has(/fishtail|fins/)?'whale':has(/clock|cogs/)?'clock':has(/prism|crystals/)?'glass':has(/masonry|cairn|dapple/)?'stone':has(/woodgrain|roots/)?'wood':has(/flame|lantern/)?'flame':has(/heart/)?'heart':has(/antlers/)?'bugle':has(/horn/)?'low':sp.s===3?'bark':sp.s===2?'cat':'mew')};
 function cryRoot(id){for(let n=0;n<4;n++){const p=Object.keys(SP).find(k=>SP[k].evo===id);if(!p)break;id=p}return id}
@@ -3461,7 +3562,7 @@ const GUIDE_PAGES=[
   <ul><li>Coax Charms come from the Shop, the daily basket and errands.</li><li>Legendaries ignore them. You'll need something stronger, and I am not telling you what. They also won't hear a word from you until you hold enough of the gate key.</li><li>Your party holds 3. Everyone else waits in the Den, up to 24 creatures in all.</li><li>Eggs from wins hatch in the Den after a few hours. You name what comes out.</li></ul>`},
  {id:'evolution',n:'Evolution',body:()=>`
   <p>Most creatures change shape once or twice. Each species needs:</p>
-  <ul><li>a <b>level</b>,</li><li>a <b>bond</b>,</li><li>and, for most schools, <b>one thing of the school's own</b>. Some schools care how it sleeps, some where it fights, some what it has eaten. You find out by raising one.</li></ul>
+  <ul><li>a <b>level</b>,</li><li>a <b>bond</b>,</li><li>and <b>one thing of its school's own</b>. Some schools care how it sleeps, some where it fights, some what it has eaten. You find out by raising one.</li></ul>
   <p>I write down a requirement once it is close enough to notice: three quarters of the level, or ${Math.round(EVO_SEE.bond*100)}% of the bond. The school's condition shows up once there is progress on it. Everything I have noticed goes in the Den and in the Guide.</p>
   <p>Ready to evolve? It has to be in a decent mood, not sulking, and you do it from Home. Progress starts again from zero for the next stage. Legendaries do not evolve.</p>
   <p>In the wild, an evolved form only turns up once you've beaten the boss of the region whose levels hold its evolution, and never below that level.</p>`},
@@ -4805,7 +4906,7 @@ Object.assign(MV,{
  or_rule:{n:'Rule Strike',t:'dusk',p:60,a:95,sc:'order',tier:2,var:{hushling:'Hush Strike'},d:'A measured blow'},
  or_edict:{n:'Edict Shield',t:'dusk',p:0,a:100,pri:1,fx:'guard',st:{id:'or_bulwark',self:true},sc:'order',tier:3,var:{shellby:'Shell Statute'},d:'Blocks most damage, then Bulwark'},
  or_writ:{n:'Writ of Stillness',t:'dusk',p:66,a:95,st:{id:'bind',ch:40},sc:'order',tier:3,var:{murkowl:'Hush Order'},d:'40% to bind'},
- or_decree:{n:'Decree',t:'dusk',p:72,a:95,fx:'rattle',sc:'order',tier:4,d:'Lowers Defence'},
+ or_decree:{n:'Decree',t:'dusk',p:72,a:95,fx:'rattle',sc:'order',tier:4,var:{mantissa:'Final Digit'},d:'Lowers Defence'},
  or_ledger:{n:'Iron Ledger',t:'dusk',p:0,a:90,st:{id:'or_shackle'},sc:'order',tier:4,d:'Shackles: much slower, no swapping'},
  or_tidewall:{n:'Tidewall Mandate',t:'tide',p:78,a:90,st:{id:'or_bulwark',ch:50,self:true},sc:'order',tier:5,var:{shellby:'Shellwall Mandate'},d:'50% to raise Bulwark'},
  or_court:{n:'Court of Dusk',t:'dusk',p:80,a:90,st:{id:'bind',ch:35},sc:'order',tier:5,var:{duskwarden:"Warden's Verdict"},d:'35% to bind'},
@@ -4822,13 +4923,13 @@ SC_LEARN.order=[[1,'or_tap'],[1,'or_firm'],[7,'headbutt'],[12,'or_clause'],[12,'
 Object.assign(MV,{
  ch_spark:{n:'Wild Spark',t:'spark',p:45,a:100,sw:[.6,1.4],sc:'chaos',tier:1,var:{zipwing:'Zipzap'},d:'Power swings from 27 to 63'},
  ch_jitter:{n:'Jitter',t:'spark',p:0,a:95,st:{id:'ch_scramble'},sc:'chaos',tier:1,d:'Scrambles: may mix up orders, less accurate'},
- ch_coin:{n:'Coin-Flip Jolt',t:'spark',p:55,a:95,sw:[.6,1.4],sc:'chaos',tier:2,var:{zapbean:'Bean Toss'},d:'Power swings from 33 to 77'},
+ ch_coin:{n:'Coin-Flip Jolt',t:'spark',p:55,a:95,sw:[.6,1.4],sc:'chaos',tier:2,var:{zapbean:'Bean Toss',haplet:'Tail Whim',hazardillo:'Tail Whim'},d:'Power swings from 33 to 77'},
  ch_rile:{n:'Rile Up',t:'spark',p:0,a:90,st:{id:'frenzy'},sc:'chaos',tier:2,d:'Frenzies the foe: stronger but erratic'},
  ch_overload:{n:'Overload',t:'spark',p:0,a:100,st:{id:'ch_surge',self:true},sc:'chaos',tier:3,d:'Surge: Attack up, Defence and aim down'},
  ch_scatter:{n:'Scatterbolt',t:'spark',p:61,a:85,sw:[.6,1.4],st:{id:'ch_scramble',ch:25},sc:'chaos',tier:3,var:{voltmoth:'Mothstorm Scatter'},d:'Swingy, 25% to scramble'},
  ch_roulette:{n:'Ember Roulette',t:'ember',p:67,a:90,sw:[.6,1.4],sc:'chaos',tier:4,var:{cinderbun:'Bunfire Roulette'},d:'Power swings from 40 to 94'},
  ch_madcap:{n:'Madcap Dive',t:'spark',p:77,a:90,st:{id:'frenzy',self:true},sc:'chaos',tier:4,var:{skybeak:'Skyfall Madcap'},d:'Big hit, then the user goes into a frenzy'},
- ch_maybe:{n:'Storm of Maybe',t:'spark',p:75,a:85,sw:[.6,1.4],sc:'chaos',tier:5,d:'Power swings from 45 to 105'},
+ ch_maybe:{n:'Storm of Maybe',t:'spark',p:75,a:85,sw:[.6,1.4],sc:'chaos',tier:5,var:{cataclodon:'Landslide of Maybe'},d:'Power swings from 45 to 105'},
  ch_static:{n:'Static Riot',t:'spark',p:78,a:90,st:{id:'ch_scramble',ch:40},sc:'chaos',tier:5,var:{thunderveil:'Veil of Static'},d:'40% to scramble'},
  ch_entropy:{n:'Entropy',t:'spark',p:84,a:80,sw:[.6,1.4],sc:'chaos',tier:6,var:{jaxen:'Jackpot'},d:'Power swings from 50 to 118'},
  ch_unravel:{n:'Unravel',t:'spark',p:85,a:90,st:{id:'frenzy',ch:50},sc:'chaos',tier:6,d:'50% to frenzy the foe'}
@@ -4847,7 +4948,7 @@ Object.assign(MV,{
  ru_redraw:{n:'Erase and Redraw',t:'dusk',p:0,a:100,fx:'cleanse',st:{id:'ru_inscribed',self:true},sc:'rune',tier:3,d:'Clears afflictions, then Inscribed'},
  ru_lock:{n:'Lockrune',t:'dusk',p:0,a:90,st:{id:'ru_lock'},sc:'rune',tier:4,d:'Locks a second move and blocks stat raises'},
  ru_quake:{n:'Glyphquake',t:'moss',p:74,a:90,fx:'rattle',sc:'rune',tier:4,var:{geodrake:'Geoglyph Quake'},d:'Lowers Defence'},
- ru_script:{n:'Binding Script',t:'dusk',p:80,a:90,st:{id:'seal',ch:40},sc:'rune',tier:5,d:'40% to seal a move'},
+ ru_script:{n:'Binding Script',t:'dusk',p:80,a:90,st:{id:'seal',ch:40},sc:'rune',tier:5,var:{grimoryx:'Closing Chapter'},d:'40% to seal a move'},
  ru_sigil:{n:'Cinder Sigil',t:'ember',p:76,a:100,st:{id:'ru_inscribed',ch:50,self:true},sc:'rune',tier:5,d:'50% to become Inscribed'},
  ru_truename:{n:'True Name',t:'moss',p:93,a:100,sc:'rune',tier:6,d:'Exact. Never misses unless blinded'},
  ru_grandseal:{n:'Grand Seal',t:'dusk',p:88,a:90,st:{id:'ru_lock',ch:50},sc:'rune',tier:6,d:'50% to lock a move'}
@@ -4938,11 +5039,11 @@ Object.assign(MV,{
  li_glare:{n:'Glare',t:'dusk',p:61,a:95,st:{id:'blind',ch:30},d:'May blind',sc:'light',tier:2},
  li_lantern:{n:'Lantern Beam',t:'ember',p:68,a:95,st:{id:'li_sear',ch:30},d:'May sear',sc:'light',tier:3,var:{cindergourd:'Gourd Lantern'}},
  li_warmth:{n:'Warm Light',t:'ember',p:0,a:100,fx:'mend',d:'Heals 35%',sc:'light',tier:3},
- li_truth:{n:'Truthsear',t:'ember',p:74,a:90,st:{id:'li_sear',ch:40},d:'May sear',sc:'light',tier:4},
+ li_truth:{n:'Truthsear',t:'ember',p:74,a:90,st:{id:'li_sear',ch:40},d:'May sear',sc:'light',tier:4,var:{clawrora:'Daybreak Hook'}},
  li_dawn:{n:'Blinding Dawn',t:'dusk',p:70,a:90,st:{id:'blind',ch:50},d:'Often blinds',sc:'light',tier:4},
  li_noon:{n:'High Noon',t:'dusk',p:83,a:85,st:{id:'li_halo',self:true,ch:30},d:'May raise own Defence',sc:'light',tier:5},
  li_sanctify:{n:'Sanctify',t:'ember',p:0,a:100,fx:'cleanse',st:{id:'li_radiant',self:true},d:'Cleanses self, sharpens aim and Attack',sc:'light',tier:5},
- li_sunfall:{n:'Sunfall',t:'ember',p:95,a:80,st:{id:'li_sear',ch:50},d:'Often sears',sc:'light',tier:6}
+ li_sunfall:{n:'Sunfall',t:'ember',p:95,a:80,st:{id:'li_sear',ch:50},d:'Often sears',sc:'light',tier:6,var:{helioclast:'Suncrack'}}
 });
 Object.assign(STATUS,{
  li_sear:{n:'Sear',lbl:'Seared',bad:true,dur:[3,3],stack:'refresh',tick:.04,mod:{def:.9},txt:{on:'{n} is seared by the light.',tick:'{n} smoulders.',off:'{n} cools off.'}},
