@@ -9,7 +9,6 @@
    Boss and sub-boss characters live in src/data/bosses/<id>.js (boss system ticket). */
 const LV_CAP=155;
 const SPAWN_MIX={dom:.55,nb:.30,far:.15};
-const THIN_MIX={dom:.45,nb:.35,far:.20};             // schools with few creatures today: Chaos, Rune, Light
 /* Spawn weights by rarity label. Legendaries carry rar:'Legendary', are not in this table and never roll as normal spawns. */
 const RARITY={Common:60,Uncommon:28,Rare:10,'Very Rare':2};
 
@@ -20,20 +19,20 @@ const REGIONS=[
   day:['smolt','cinderfox'],night:['gloamlet','voltmoth'],d:'Warm ground. Do not lie down.',bg:['#e9a470','#8a4a35'],market:[],map:null,kingdoms:[],landmarks:[]},
  {id:'gloam',n:'Gloam Marsh',sc:'hollow',ord:3,locked:false,play:true,nb:['reed','cinder','ridge','tallyholm','nullreach','candlecoast'],lv:[21,32],subLv:[25,28],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['mossback','brinefin'],night:['vesperling','murkowl'],d:'Mist, lanterns, one very old frog.',bg:['#6c60a8','#2a2655'],market:[],map:null,kingdoms:[],landmarks:[]},
- {id:'ridge',n:'Stormcrown Ridge',sc:'chaos',ord:4,locked:false,play:true,nb:['cinder','gloam','tallyholm','inkfells','sealed'],lv:[33,45],subLv:[37,41],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
-  day:['zipwing','zapbean'],night:['voltmoth','cinderbun'],d:'Thin air, thick weather.',bg:['#8aa0c8','#3a4a6e'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'ridge',n:'Stormcrown Ridge',sc:'chaos',ord:4,locked:false,play:true,nb:['cinder','gloam','tallyholm','inkfells','sealed'],lv:[33,45],subLv:[37,41],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['zipwing','zapbean','haplet'],night:['voltmoth','cinderbun'],d:'Thin air, thick weather.',bg:['#8aa0c8','#3a4a6e'],market:[],map:null,kingdoms:[],landmarks:[]},
  {id:'tallyholm',n:'Tallyholm',sc:'order',ord:5,locked:false,play:true,nb:['ridge','gloam','inkfells','lullmere'],lv:[46,58],subLv:[50,54],legend:{add:4,min:22},mix:null,extra:[],ban:[],
-  day:['hushling','tocklet'],night:['murkowl','shellby'],d:'Hedges cut to the inch. Even the crows queue.',bg:['#8aa6d6','#34598d'],market:[],map:null,kingdoms:[],landmarks:[]},
- {id:'inkfells',n:'The Inkfells',sc:'rune',ord:6,locked:false,play:true,nb:['ridge','tallyholm'],lv:[59,72],subLv:[62,66,69],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
-  day:['scrivlet','marginalia'],night:['signet','geodrake'],d:'Every stone is written on. Some of it is rude.',bg:['#9a8ad0','#4b348d'],market:[],map:null,kingdoms:[],landmarks:[]},
+  day:['hushling','tocklet','decimite'],night:['murkowl','shellby'],d:'Hedges cut to the inch. Even the crows queue.',bg:['#8aa6d6','#34598d'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'inkfells',n:'The Inkfells',sc:'rune',ord:6,locked:false,play:true,nb:['ridge','tallyholm'],lv:[59,72],subLv:[62,66,69],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['scrivlet','marginalia','quirelet'],night:['signet','geodrake'],d:'Every stone is written on. Some of it is rude.',bg:['#9a8ad0','#4b348d'],market:[],map:null,kingdoms:[],landmarks:[]},
  {id:'lullmere',n:'Lullmere',sc:'dream',ord:7,locked:false,play:true,nb:['tallyholm','heartmoor','nullreach'],lv:[73,88],subLv:[77,81,84],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['lullamb','noodlefin'],night:['fibbit','gloamgem'],d:'A lake that is never quite where you left it.',bg:['#c29ad6','#77348d'],market:[],map:null,kingdoms:[],landmarks:[]},
  {id:'heartmoor',n:'Heartmoor',sc:'blood',ord:8,locked:false,play:true,nb:['lullmere','nullreach'],lv:[89,104],subLv:[93,97,100],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['lubdub','thrummox'],night:['swornet','tithewing'],d:'The ground has a pulse. Try not to count along.',bg:['#d68a80','#8d3c34'],market:[],map:null,kingdoms:[],landmarks:[]},
  {id:'nullreach',n:'The Nullreach',sc:'void',ord:9,locked:false,play:true,nb:['lullmere','heartmoor','gloam','candlecoast','veilwood'],lv:[105,120],subLv:[108,111,114,117],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['nought','lacuna'],night:['mawkin','blank'],d:'Nothing for miles, and it is listening.',bg:['#9a9ab4','#55556d'],market:[],map:null,kingdoms:[],landmarks:[]},
- {id:'candlecoast',n:'Candlecoast',sc:'light',ord:10,locked:false,play:true,nb:['gloam','nullreach','veilwood'],lv:[121,135],subLv:[124,127,129,132],legend:{add:4,min:22},mix:THIN_MIX,extra:[],ban:[],
-  day:['prismit','candorel'],night:['wickle','moonmoth'],d:'The sun sets late here and will not apologise.',bg:['#e6d27a','#aa8d18'],market:[],map:null,kingdoms:[],landmarks:[]},
+ {id:'candlecoast',n:'Candlecoast',sc:'light',ord:10,locked:false,play:true,nb:['gloam','nullreach','veilwood'],lv:[121,135],subLv:[124,127,129,132],legend:{add:4,min:22},mix:null,extra:[],ban:[],
+  day:['prismit','candorel','lumenip'],night:['wickle','moonmoth'],d:'The sun sets late here and will not apologise.',bg:['#e6d27a','#aa8d18'],market:[],map:null,kingdoms:[],landmarks:[]},
  {id:'veilwood',n:'Veilwood',sc:'shadow',ord:11,locked:false,play:true,nb:['candlecoast','nullreach'],lv:[136,150],subLv:[139,142,144,147],legend:{add:4,min:22},mix:null,extra:[],ban:[],
   day:['penumbit','mimmock'],night:['gloamlet','furtivore'],d:'You were followed in. You will be followed out.',bg:['#9298b8','#4f5572'],market:[],map:null,kingdoms:[],landmarks:[]},
  {id:'sealed',n:'The Sealed Reach',sc:null,ord:null,locked:true,nb:['ridge'],lv:[151,155],subLv:[],legend:{add:4,min:22},mix:null,extra:[],ban:[],

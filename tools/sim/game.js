@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const SRC = path.join(__dirname, '..', '..', 'src');
 
 // Game files the battle needs, in manifest order. Screens, art, audio and boot are left out.
-const ENGINE = ['js/util.js', 'js/schools.js', 'js/rules.js', 'js/creature.js', 'js/evolution.js', 'js/status.js', 'js/battle.js'];
+const ENGINE = ['js/util.js', 'js/schools.js', 'js/rules.js', 'js/creature.js', 'js/evolution.js', 'js/status.js', 'js/traits.js', 'js/battle.js'];
 
 // Small fast seeded PRNG (mulberry32)
 function rng(seed) {
@@ -26,6 +26,7 @@ function load(opts = {}) {
     console,
     document: { querySelector: () => null, querySelectorAll: () => [], createElement: () => ({ classList: { add: noop, remove: noop } }) },
     setTimeout: f => { f(); return 0; },
+    clearTimeout: noop, schoolFx: () => 0,
     SFX: new Proxy({}, { get: () => noop }),
     toast: noop, save: noop, checkMedals: noop, draw: () => '',
     localStorage: { getItem: () => null, setItem: noop },

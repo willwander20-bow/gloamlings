@@ -11,6 +11,7 @@
   "data/portrait-parts.js",
   "js/portrait.js",
   "data/species.js",
+  "data/species-chaos.js",
   "data/species-void.js",
   "data/species-shadow.js",
   "data/species-ancestral.js",

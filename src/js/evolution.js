@@ -1,7 +1,7 @@
 /* ============ evolution ============ */
 /* Requirements per species (evoLv, evoBond) plus the school's condition from EVO_COND.
    Progress sits on the creature as c.ev and is reset when it evolves. */
-function evNew(){return {sleep:0,wins:0,care:0,careBest:0,careDay:0,night:0,luck:0,home:Date.now(),awayBest:0,homeB:0,roam:{},seen:{},grand:false}}
+function evNew(){return {sleep:0,wins:0,care:0,careBest:0,careDay:0,night:0,luck:0,home:Date.now(),awayBest:0,homeB:0,roam:{},exact:0,famish:0,seen:{},grand:false}}
 /* A creature without c.ev comes from a save made before evolution requirements existed.
    If it had already met the 1.x rule for its stage, it keeps the right to evolve (grand).
    Fields added later are filled in so older c.ev objects keep working. */
@@ -33,6 +33,8 @@ function condRow(c,cd,L,lvOk,bdOk){const t=evT(c),N=cd.need,f1=x=>Math.floor(x*1
    case 'away':{const d=awayDays(c);return [N+' days in a row left alone in the Den',f1(d)+' days at best',d>=N,d>=1]}
    case 'homeb':{const h=regionName(homeRegion(SP[c.sp].sc));return [N+' wins in '+h+', its home ground, with it in the party',t.homeB+' so far',t.homeB>=N,t.homeB>=1]}
    case 'roam':{const ks=Object.keys(t.roam),n=ks.length;return ['Wild encounters in '+N+' different regions, with it in the party'+(n&&n<N?' (so far: '+ks.map(regionName).join(', ')+')':''),n+' so far',n>=N,n>=1]}
+   case 'exact':return [N+' battle wins with four moves set, every one of them '+SC[SP[c.sp].sc].n,t.exact+' so far',t.exact>=N,t.exact>=1];
+   case 'famish':return [N+' battle wins while Hungry',t.famish+' so far',t.famish>=N,t.famish>=1];
    case 'light':{const ok=!!c.favKnown,day=isDaylight();return ['Its favourite food found, then evolve in daylight (8 am to 5 pm)',!ok?'favourite unknown':day?'':'wait for daylight',ok&&day,ok]}
   }
   return ['','',true,false]}
@@ -64,8 +66,12 @@ function evoBlock(c){const rows=evoReqs(c);if(!rows)return '';const t=evT(c);
   return `<div class="evreq" aria-label="Evolution requirements"><div class="eh">Evolution</div>${body}</div>`}
 /* ---- progress hooks ---- */
 function evoSlept(c,h){if(h>0)evT(c).sleep+=h}
-/* a battle win it fought in; for Chaos, once level and bond are met, a 1 in N roll */
-function evoWon(c){const t=evT(c),sp=SP[c.sp];t.wins++;const cd=sp&&sp.evo&&evCond(sp);
+/* a battle win it fought in; for Rune, also whether its four moves were all its school's; for Hollow, whether it was Hungry
+   (call before the win's own belly cost); for Chaos, once level and bond are met, a 1 in N roll */
+function evoWon(c){const t=evT(c),sp=SP[c.sp];t.wins++;
+  const mv=(c.moves||[]).filter(k=>MV[k]);if(sp&&mv.length===4&&mv.every(k=>MV[k].sc===sp.sc))t.exact++;
+  if(c.belly<CARE.hungry.belly)t.famish++;
+  const cd=sp&&sp.evo&&evCond(sp);
   if(cd&&cd.k==='luck'&&!t.luck&&c.lv>=(sp.evoLv||MAX_LV)&&c.bond>=(sp.evoBond||0)&&Math.random()<1/cd.need)t.luck=1}
 function evoCared(c){const t=evT(c),d=dayNum(todayKey());if(t.careDay===d)return;t.care=t.careDay===d-1?t.care+1:1;t.careDay=d;t.careBest=Math.max(t.careBest,t.care)}
 function evoLevelled(c){const sp=SP[c.sp];if(sp&&sp.evo&&isNight()&&c.lv>=(sp.evoLv||MAX_LV))evT(c).night++}
