@@ -10,13 +10,13 @@ const files = man.script.filter(f => f.startsWith('data/') || want.includes(f));
 
 const store = {}, toasts = [];
 const ctx = {
-  console, window: { addEventListener() {} }, document: { addEventListener() {} },
+  console, window: { addEventListener() {} }, document: { addEventListener() {}, createElement: () => ({ style: {}, querySelector: () => ({}) }), body: { appendChild() {} } },
   localStorage: { getItem: k => (k in store ? store[k] : null), setItem(k, v) { if (ctx.FULL) throw new Error('quota'); store[k] = String(v) }, removeItem: k => { delete store[k] } },
   toast: m => toasts.push(m), ensureMoves() {}, btoa: s => Buffer.from(s, 'binary').toString('base64'), atob: s => Buffer.from(s, 'base64').toString('binary'),
 };
 vm.createContext(ctx);
 const G = vm.runInContext(files.map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n') +
-  '\n;({SP,SAVE_V,KEY,BAK,fresh,loadLocal,put,parseSaveCode,saveCode,setS:x=>{S=x},isLocked:()=>SAVE_LOCKED})', ctx);
+  '\n;({SP,SAVE_V,KEY,BAK,TAB,claimSave,unlock:()=>{SAVE_LOCKED=false},fresh,loadLocal,put,parseSaveCode,saveCode,setS:x=>{S=x},isLocked:()=>SAVE_LOCKED})', ctx);
 
 const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
 const sp = Object.keys(G.SP)[0];
@@ -31,6 +31,20 @@ const noLv = good(); noLv.crea[0].lv = 'x';
 ok(G.parseSaveCode(code(noLv)).err, 'a creature with a non-numeric level should be refused');
 const crowded = good(); crowded.crea = Array.from({ length: 25 }, (_, i) => ({ id: 'c' + i, sp, lv: 1 }));
 ok(G.parseSaveCode(code(crowded)).err, 'more than 24 creatures should be refused');
+
+const script = good(); script.inv.berry = '<img src=x onerror=alert(1)>';
+ok(G.parseSaveCode(code(script)).err, 'an item count that is not a number should be refused');
+const script2 = good(); script2.crea[0].id = '"><img src=x>';
+ok(G.parseSaveCode(code(script2)).err, 'HTML outside a name should be refused');
+const named = good(); named.crea[0].name = '<3 "Bun"';
+ok(G.parseSaveCode(code(named)).save, 'a name may hold any characters');
+
+// two copies open: the one opened last owns the save, the older one stops writing
+store[G.TAB] = 'newer-copy'; store[G.KEY] = 'newer save';
+G.setS(good()); G.put();
+ok(store[G.KEY] === 'newer save' && G.isLocked(), 'an older open copy must not write over the newer save');
+G.unlock(); G.claimSave(); G.put();
+ok(store[G.KEY] !== 'newer save', 'the copy that claims the save can write');
 
 // load: a damaged save stays in storage and nothing overwrites it
 store[G.KEY] = '{"v":5,"crea":[';
@@ -52,8 +66,8 @@ G.setS(good()); ctx.FULL = true; toasts.length = 0;
 // the lock from above blocks writes, so use a fresh context state for this check
 const ctx2 = vm.createContext(Object.assign({}, ctx, { localStorage: ctx.localStorage }));
 const H = vm.runInContext(files.map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n') + '\n;({put,setS:x=>{S=x},fresh})', ctx2);
-H.setS(H.fresh()); H.put(); H.put();
+ctx.localStorage.removeItem(G.TAB); H.setS(H.fresh()); H.put(); H.put();
 ok(toasts.length === 1, 'a failed write should warn once, got ' + toasts.length);
 
 if (fails.length) { console.log(fails.map(f => '✗ ' + f).join('\n')); process.exit(1); }
-console.log('save-check: import validation, locked saves, backup copy and write warning all pass.');
+console.log('save-check: import validation, locked saves, one copy saving at a time, backup copy and write warning all pass.');

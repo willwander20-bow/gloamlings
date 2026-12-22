@@ -13,6 +13,7 @@ Hosted with GitHub Pages from the `main` branch root. The build stamps `CACHE` i
 - `src/style.css`: all styles.
 - `src/js/`: game code (utilities, audio, art, rules, save, creature logic, chrome, screens, battle, onboarding, daily loop, boot).
 - `src/data/`: game data (types, species, moves, foods, regions, medals, Silas lines, errands).
+- Fights: `src/js/battle.js`. `node tools/fight-check.js` plays a win, a boss win, a loss and a flee from start to finish and checks what each one saves.
 - Healing dishes: numbers in `DISH` (`src/data/foods.js`), rules in `src/js/dishes.js`, checked by `node tools/dish-check.js`.
 - The opening story: words and scenes in `src/js/intro.js`. It plays before the egg choice in a new game and replays from the Guide's How to play section.
 - The Pack: `src/js/screens/pack.js`. Its pockets fill from `ITEMS`, `FOOD` and `CHARMS`; `node tools/pack-check.js` fails if an item has no pocket.

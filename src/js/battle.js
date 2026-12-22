@@ -169,7 +169,7 @@ async function victory(){B.over=true;stakesEnd();evoBattled(B.party.map(bp=>byId
   if(B.kind==='wild'){const dp=foodDrop(B.zone);if(dp)msgs.push(dp);if(Math.random()<ITEM_DROP){S.inv.salve=(S.inv.salve||0)+1;msgs.push(`Found a ${ITEMS.salve.n} in the grass.`)}}/* food rework: local produce (js/food.js) */
   let gift=B.kind==='boss'?bossWin(B):'';
   if(B.kind==='wild'){const hw=houndWon(B.foes[0].sp);if(hw)msgs.unshift(hw)}
-  S.last=Date.now();save();checkMedals();if(B.piece)await keyScene(B.zone);
+  save();checkMedals();if(B.piece)await keyScene(B.zone);
   const egg=maybeEgg(B.kind,B.zone);if(egg)save();
   const team=B.party.map(bp=>byId(bp.ref.id)).filter(Boolean),tired=team.some(c=>c.worn),wild=B.kind==='wild';
   const row=c=>{const w=was[c.id],up=c.lv>w.lv,pc=c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100;return `<div class="xrow"><span class="nm">${esc(c.name)}</span><span class="${up?'lvup':'muted'}">Lv ${c.lv}${up?' ▲':''}</span><div class="bar xp"><i data-to="${pc}" style="width:${up?0:w.pc}%"></i></div></div>`};
@@ -185,7 +185,7 @@ async function victory(){B.over=true;stakesEnd();evoBattled(B.party.map(bp=>byId
 /* A wipe: every faint has already paid its cost (playerDown); the wipe adds the glints. Lost fights don't count
    toward Ancestral evolution (evoBattled runs from victory only). */
 async function defeat(){B.over=true;stakesEnd();idleMenu();await say('Everyone is down.',900);
-  const lost=wipeCost();S.stats.losses=(S.stats.losses||0)+1;S.last=Date.now();S.silasNote=silasLine('lose');save();
+  const lost=wipeCost();S.stats.losses=(S.stats.losses||0)+1;S.silasNote=silasLine('lose');save();
   resultScreen({z:B.zone,title:'Not today',lost:true,cast:[draw('silas','ok')],body:`<p>Silas drags you out by the collar${lost?` and takes his fee: <b>${lost} glints</b>. You can protect yourself now, so he charges`:silasOn()?`. No charge while your team is this small. Once you have a full team and can protect yourself, he starts charging`:''}. Your party is worn out: let them rest or heal them before the next fight.</p>`,
     foot:`<button class="btn" id="bdone">Back to the fen</button><button class="btn pri" id="bden">To the Den</button>`});$('#bdone').onclick=endBattle;$('#bden').onclick=()=>{endBattle();route('den')}}
 function endBattle(){const el=$('#bt');if(el)el.remove();B=null;playMusic('home');if(view==='trials')renderTrials($('#view'));else route(view);checkMedals()}

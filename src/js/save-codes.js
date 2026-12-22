@@ -6,8 +6,11 @@ function parseSaveCode(txt){
   txt=String(txt||'').replace(/\s+/g,'');
   if(!txt)return {err:'Paste a save code first.'};
   if(!txt.startsWith(SAVE_TAG))return {err:'That is not a Gloamlings save code.'};
-  let r;try{r=JSON.parse(decodeURIComponent(escape(atob(txt.slice(SAVE_TAG.length)))))}catch(e){return {err:'That code is damaged or incomplete. Copy it again in full.'}}
+  /* most of a save goes on screen as it is, so nothing in it may look like HTML; names and Silas's note are free text, shown escaped */
+  let r,html=false;const safe=(k,v)=>{if(/[<>"]/.test(k)||typeof v==='string'&&k!=='name'&&k!=='silasNote'&&/[<>"]/.test(v))html=true;return v};
+  try{r=JSON.parse(decodeURIComponent(escape(atob(txt.slice(SAVE_TAG.length)))),safe)}catch(e){return {err:'That code is damaged or incomplete. Copy it again in full.'}}
   if(!r||typeof r!=='object'||!(Number.isInteger(r.v)&&r.v>=1&&r.v<=SAVE_V)||!Array.isArray(r.crea)||!r.crea.length||!r.onboard||typeof r.glints!=='number'||!r.inv||!r.seen||!r.owned)return {err:BAD_CODE};
+  if(html||Object.values(r.inv).some(n=>!Number.isFinite(n)))return {err:BAD_CODE};
   /* every creature must be a known species with a numeric level, and the Den holds 24 at most */
   if(r.crea.length>24||r.crea.some(c=>!c||typeof c!=='object'||!SP[c.sp]||!Number.isFinite(+c.lv)))return {err:BAD_CODE};
   try{return {save:migrate(r)}}catch(e){return {err:BAD_CODE}}}

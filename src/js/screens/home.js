@@ -1,5 +1,5 @@
 /* ============ HOME ============ */
-let petKey='',petCool=0;
+let petKey='';
 function renderHome(m){
   const c=act();
   m.innerHTML=`<div class="home">
@@ -76,7 +76,7 @@ let silasKey='';
 function setSilas(t){const e=$('#sil span');if(e)e.textContent=t}
 function hearts(n=3){const h=$('#hearts');if(!h)return;for(let i=0;i<n;i++){const s=document.createElement('span');s.className='heart';s.innerHTML=ico(pick(['love','evo','love']));s.style.left=(42+Math.random()*16)+'%';s.style.top=(38+Math.random()*14)+'%';s.style.animationDelay=(i*.12)+'s';h.appendChild(s);setTimeout(()=>s.remove(),1500)}}
 function hop(){const p=$('#pet');if(!p)return;p.classList.remove('hop');void p.offsetWidth;p.classList.add('hop')}
-function petIt(){const c=act();petCool=Date.now();ac();if(c.sleeping){setSilas('Let it sleep. Tapping a sleeping creature is how you get a sulking one.');SFX.tap();return}hearts(2);hop();petOne(c);save();paintHome();setTemp('excited',1300);petCry(c,$('#pet'))}
+function petIt(){const c=act();ac();if(c.sleeping){setSilas('Let it sleep. Tapping a sleeping creature is how you get a sulking one.');SFX.tap();return}hop();if(petOne(c)){hearts(2);save()}paintHome();setTemp('excited',1300);petCry(c,$('#pet'))}
 const onHome=c=>view==='home'&&c===act()&&!!$('#pet');
 function feedSheet(c=act(),after){if(c.sleeping){toast(c.name+' is asleep. Wake it first.');return}
   catchUp();
@@ -87,7 +87,9 @@ function feedSheet(c=act(),after){if(c.sleeping){toast(c.name+' is asleep. Wake 
 function feed(k,c=act()){if(isDish(k))catchUp();if(c.belly>=96){if(onHome(c))setSilas(c.name+' is full. Forcing food on it is how rumours start.');toast('Not hungry right now.');return}
   const msg=feedOne(c,k);SFX.eat();toast(msg,TASTE_KEEP.includes(reactionOf(c.sp,k)));save();
   if(onHome(c)){hearts(3);hop();setSilas(msg);paintHome();setTemp('eating',2400)}else paintHome();checkMedals()}
-function petOne(c){if(c.sleeping)return false;c.joy=Math.min(100,c.joy+2);c.bond=Math.min(100,c.bond+.25);return true}
+/* A pet counts once per creature every PET_WAIT; in between it still reacts, but gains nothing. */
+const PET_WAIT=10*6e4,petReady=c=>!c.sleeping&&!(Math.abs(Date.now()-c.petAt)<PET_WAIT);
+function petOne(c){if(!petReady(c))return false;c.petAt=Date.now();c.joy=Math.min(100,c.joy+2);c.bond=Math.min(100,c.bond+.25);return true}
 function toggleRest(c=act()){if(c.sleeping){c.sleeping=false;c.wokeAt=Date.now();toast(c.name+' woke up, unimpressed.')}else{if(c.energy>=98&&hpOf(c)>=1){toast(c.name+' is wide awake.');if(onHome(c))setSilas('It is not tired. Trying to put it to bed anyway is brave of you.');return}c.sleeping=true;delete c.wokeAt;SFX.pet();toast(c.name+' curls up.')}save();petKey='';paintHome(true)}
 
 /* ---- care for the whole party in one go ---- */
@@ -102,7 +104,7 @@ function careParty(){const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}
     const hb=e.target.closest('[data-heal]');if(hb){const c=byId(hb.dataset.heal);el.close();if(c)healSheet(c,()=>{paintHome();careParty()});return}
     if(e.target.closest('[data-restall]')){restable.forEach(c=>{c.sleeping=true;delete c.wokeAt});SFX.pet();toast(restable.length===1?restable[0].name+' curls up.':`All ${restable.length} curl up.`);save();el.close();petKey='';paintHome(true);return}
-    if(e.target.closest('[data-petall]')){const n=ps.filter(petOne).length;SFX.pet();if(view==='home'&&act()&&!act().sleeping){hearts(2);hop()}toast(n===1?'Petted.':`Petted all ${n}. Nobody was left out.`);save();el.close();paintHome();return}
+    if(e.target.closest('[data-petall]')){const n=ps.filter(petOne).length;SFX.pet();if(view==='home'&&act()&&!act().sleeping){hearts(2);hop()}toast(!n?'They have all been petted lately. Give it ten minutes.':n===1?'Petted.':n<awake.length?`Petted ${n}. The rest had theirs lately.`:`Petted all ${n}. Nobody was left out.`);save();el.close();paintHome();return}
     const b=e.target.closest('[data-feedall]');if(b){const k=b.dataset.feedall;const fed=[];if(isDish(k))catchUp();for(const c of hungry.slice().sort((a,b)=>a.belly-b.belly))if(feedOne(c,k))fed.push(c);const n=fed.length,call=tasteCall(fed,k);
       SFX.eat();if(view==='home'&&hungry.includes(act())){hearts(3);hop()}toast(n?`Fed ${n} with ${FOOD[k].n}.${n<hungry.length?' Ran out before everyone ate.':''}${call}`:'Nobody ate.',!!call);save();el.close();paintHome();checkMedals()}})}
 
