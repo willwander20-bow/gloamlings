@@ -36,11 +36,13 @@ function beginBattle(cfg){
     <div class="fighter foe" id="ffoe"></div><div class="fighter me" id="fme"></div>
     <div class="hud foe" id="hfoe"></div><div class="hud me" id="hme"></div></div>
     <div class="log" id="blog" aria-live="polite"></div><div id="bmenu" class="idle"></div></div>`;
-  $('#layer').appendChild(el);hurryAt=0;el.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))hurry()});paintB();
-  (async()=>{ac();const LG=SP[B.foes[0].sp].legend;playCry(B.foes[0].sp);await say(cfg.kind==='boss'?`${bossIntro(cfg)}`:LG?`A legendary ${B.foes[0].name} steps out of the mist.`:`A wild ${B.foes[0].name} appears.`,LG?1500:850);if(B.first)await say(LEGEND_SILAS[B.first],3000);if(cfg.hound==='bolt')return houndBolt();if(cfg.hound==='duel')await say(HOUND_LINE[B.foes[0].sp].duel,3000);playCry(cur().sp);const cl=careLine(cur());if(cl)await say(cl,1000);B.busy=false;mainMenu()})()}
+  $('#layer').appendChild(el);hurryAt=0;el.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))hurry()});airOn($('.arena',el),z.id);paintB();
+  (async()=>{ac();const LG=SP[B.foes[0].sp].legend;playMusic(cfg.kind==='boss'||LG?'boss':'battle',.5);playCry(B.foes[0].sp,cfg.kind==='boss'||LG?'bold':'',$('#ffoe'));crySoon(cur().sp,B.foes[0].sp+':faint',cur().sp+':faint',...B.foes.slice(1).map(x=>x.sp+(cfg.kind==='boss'?':bold':'')),...B.party.filter(x=>x!==cur()).map(x=>x.sp));await say(cfg.kind==='boss'?`${bossIntro(cfg)}`:LG?`A legendary ${B.foes[0].name} steps out of the mist.`:`A wild ${B.foes[0].name} appears.`,LG?1500:850);if(B.first)await say(LEGEND_SILAS[B.first],3000);if(cfg.hound==='bolt')return houndBolt();if(cfg.hound==='duel')await say(HOUND_LINE[B.foes[0].sp].duel,3000);playCry(cur().sp,'',$('#fme'));const cl=careLine(cur());if(cl)await say(cl,1000);B.busy=false;mainMenu()})()}
 const cur=()=>B.party[B.pi],foe=()=>B.foes[B.fi];
 function hudHtml(b,showHp){const pct=Math.max(0,b.hp/b.maxHp*100);const stg=[];if(b.st.atk)stg.push('Atk '+(b.st.atk>0?'+':'')+b.st.atk);if(b.st.def)stg.push('Def '+(b.st.def>0?'+':'')+b.st.def);if(b.guard)stg.push('Guarding');return `<div class="n"><span class="nb">${scBadge(b.sc,true)}<span>${esc(b.name)}</span></span><span class="mono">Lv${b.lv}</span></div><div class="bar ${pct<25?'low':pct<50?'mid':''}"><i style="width:${pct}%"></i></div>${showHp?`<div class="hp mono">${Math.max(0,b.hp)}/${b.maxHp}</div>`:''}${stg.length?`<div class="stg">${stg.join(', ')}</div>`:''}${stChips(b)}`}
-function paintB(){const p=cur(),f=foe();B.pm='ok';B.fm='fierce';clearFx($('#ffoe'));clearFx($('#fme'));$('#ffoe').innerHTML=draw(f.sp,'fierce');$('#fme').innerHTML=draw(p.sp,'ok');paintHuds()}
+function paintB(){const p=cur(),f=foe();B.pm='ok';B.fm='fierce';clearFx($('#ffoe'));clearFx($('#fme'));$('#ffoe').innerHTML=draw(f.sp,'fierce');$('#fme').innerHTML=draw(p.sp,'ok');paintHuds();
+  /* whoever is new steps in; whoever was already there stays put */
+  if(B.inFoe!==B.fi){B.inFoe=B.fi;fx($('#ffoe'),'enter')}if(B.inMe!==B.pi){B.inMe=B.pi;fx($('#fme'),'enter')}}
 /* boss teams show as a row of pips: beaten, out now, still to come */
 const foePips=()=>B.kind==='boss'?`<div class="pips" role="img" aria-label="Foe ${B.fi+1} of ${B.foes.length}">${B.foes.map((x,i)=>`<i class="${i<B.fi?'gone':i===B.fi?'now':''}"></i>`).join('')}</div>`:`<div class="stg">Wild</div>`;
 function paintHuds(){$('#hfoe').innerHTML=hudHtml(foe(),false)+foePips();$('#hme').innerHTML=hudHtml(cur(),true)}
@@ -78,7 +80,7 @@ function itemMenu(){const m=menuEl(),ks=itemHeld(),fits=k=>B.party.some((b,i)=>i
 function itemTarget(k){const m=menuEl();
   m.innerHTML=`<div class="muted" style="margin-bottom:6px">${ITEMS[k].i} ${ITEMS[k].n} on who?</div><div class="list">${B.party.map((p,i)=>`<button class="item" data-tg="${i}" ${itemFitsB(k,p,i===B.pi)?'':'disabled'}><span class="ic" style="padding:2px">${draw(p.sp,'ok')}</span><span><div class="nm">${esc(p.name)} <span class="mono muted">Lv${p.lv}</span></div><div class="ds">${p.fainted?'Fainted':p.hp+'/'+p.maxHp+' HP'}${stBad(p).length?' · '+stBad(p).map(s=>STATUS[s.id].lbl).join(', '):''}${i===B.pi?' · out now':''}</div></span></button>`).join('')}</div><button class="btn ghost" style="margin-top:8px;width:100%" data-back>Back</button>`;
   m.onclick=e=>{if(B.busy)return;if(e.target.closest('[data-back]'))return itemMenu();const b=e.target.closest('[data-tg]');if(b&&!b.disabled)round({type:'item',k,i:+b.dataset.tg})}}
-async function doSwap(i){B.busy=true;idleMenu();const old=cur();await say(`${old.name} steps back.`,500);if(stSwapOut(old))await say(`${old.name} leaves the tangle behind.`,600);B.pi=i;cur().used=true;paintB();playCry(cur().sp);await say(`${cur().name}, you're up.`,700)}
+async function doSwap(i){B.busy=true;idleMenu();const old=cur();await say(`${old.name} steps back.`,500);if(stSwapOut(old))await say(`${old.name} leaves the tangle behind.`,600);B.pi=i;cur().used=true;paintB();playCry(cur().sp,'',$('#fme'));crySoon(cur().sp+':faint');await say(`${cur().name}, you're up.`,700)}
 function pickFoeMove(f,p){const ok=f.moves.filter(k=>!stSealed(f,k)),ks=ok.length?ok:f.moves;const w=ks.map(k=>{const v=MV[k];let x;if(!v.p){if(v.fx==='mend')x=f.hp<f.maxHp*.5?3:.1;else if(v.fx==='guard')x=.5;else if(v.fx==='focus')x=f.st.atk<1?1.1:.1;else x=.6}else x=mvPow(v)/40*moveEff(v,f,p)*vsMul(v,p)*(v.a/100);return stWeigh(f,p,v,x)});let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<ks.length;i++){r-=w[i];if(r<=0)return ks[i]}return ks[0]}
 async function round(choice){B.busy=true;idleMenu();
   const p=cur(),f=foe();
@@ -102,7 +104,7 @@ async function endRound(){if(B.over)return;cur().guard=false;foe().guard=false;
   await stTick(foe());if(foe().hp<=0)return foeDown();
   paintHud();B.busy=false;mainMenu()}
 function fx(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
-const FX_CLS=['faint','lunge-me','lunge-foe','shake','flash'];function clearFx(el){if(el)el.classList.remove(...FX_CLS)}
+const FX_CLS=['faint','lunge-me','lunge-foe','shake','flash','enter'];function clearFx(el){if(el)el.classList.remove(...FX_CLS)}
 /* Damage/heal numbers pop, hold long enough to read, then drift up and fade (playtest: 1s was too quick).
    DMG_MS must match the .dmg animation in style.css. A new number on the same side stacks above the ones
    still showing instead of on top of them; at most DMG_MAX per side. */
@@ -135,8 +137,8 @@ async function doMove(a,d,mk){const m=MV[mk],aSide=a.isP?'me':'foe',dSide=a.isP?
   const r=hitRoll(m,a,d);if(r!=='hit')return missed(r);
   const {dmg,crit,e,pierced}=dmgCalc(m,a,d);if(d.guard&&!pierced)d.guard=false;
   d.hp=Math.max(0,d.hp-dmg);
-  const strong=e>1||crit;await beat(120);if(m.t!=='neutral')await beat(schoolFx(dSide,a.sc,strong));
-  fx($(a.isP?'#ffoe':'#fme'),'shake');(e>1?SFX.big:e<1?SFX.weak:SFX.hit)();if(m.t==='neutral')hitFx(dSide,'#fff',strong);floatDmg(dSide,'-'+dmg,strong?'big':e<1?'weak':'');paintHud();
+  const strong=e>1||crit;await beat(120);if(m.t!=='neutral'){SFX.school(a.sc);await beat(schoolFx(dSide,a.sc,strong))}
+  fx($(a.isP?'#ffoe':'#fme'),'shake');if(strong)fx($('.arena'),'jolt');(e>1?SFX.big:e<1?SFX.weak:SFX.hit)();if(m.t==='neutral')hitFx(dSide,'#fff',strong);floatDmg(dSide,'-'+dmg,strong?'big':e<1?'weak':'');paintHud();
   if(m.fx==='drain'){const h=Math.round(dmg*.5);a.hp=Math.min(a.maxHp,a.hp+h);floatDmg(aSide,'+'+h)}
   if(m.fx==='rattle'&&d.hp>0)d.st.def=Math.max(-3,d.st.def-1);
   if(m.fx==='jinx'&&d.hp>0)d.st.atk=Math.max(-3,d.st.atk-1);
@@ -146,21 +148,21 @@ async function doMove(a,d,mk){const m=MV[mk],aSide=a.isP?'me':'foe',dSide=a.isP?
   if(m.st)await stFromMove(a,d,m)}
 async function foeDown(){const f=foe();f.sts=[];SFX.faint();playCry(f.sp,'faint');fx($('#ffoe'),'faint');await say(`${f.name} is spent.`,900);
   const xp=Math.round(foeXp(f.lv)*(B.kind==='boss'?1.6:1));B.xp=(B.xp||0)+xp;
-  if(B.fi<B.foes.length-1){B.fi++;paintB();playCry(foe().sp);await say(`${bossFoeName(B)} sends out ${foe().name}.`,900);B.busy=false;return mainMenu()}
+  if(B.fi<B.foes.length-1){B.fi++;paintB();playCry(foe().sp,B.kind==='boss'?'bold':'',$('#ffoe'));crySoon(foe().sp+':faint');await say(`${bossFoeName(B)} sends out ${foe().name}.`,900);B.busy=false;return mainMenu()}
   return victory()}
 async function playerDown(){const p=cur();p.fainted=true;p.sts=[];SFX.faint();playCry(p.sp,'faint');fx($('#fme'),'faint');await say(`${p.name} can't go on.`,900);
   const pc=byId(p.ref.id);if(pc)await say(faintCost(pc),1100);
   if(B.party.some(x=>!x.fainted)){await say('Choose who goes in.',500);$('#fme').innerHTML='';swapMenu(true);B.busy=false;
-    const m=$('#bmenu');const h=m.onclick;m.onclick=async e=>{if(B.busy)return;const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;B.busy=true;idleMenu();B.pi=+b.dataset.sw;cur().used=true;paintB();playCry(cur().sp);await say(`${cur().name}, you're up.`,700);B.busy=false;mainMenu()}}
+    const m=$('#bmenu');const h=m.onclick;m.onclick=async e=>{if(B.busy)return;const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;B.busy=true;idleMenu();B.pi=+b.dataset.sw;cur().used=true;paintB();playCry(cur().sp,'',$('#fme'));crySoon(cur().sp+':faint');await say(`${cur().name}, you're up.`,700);B.busy=false;mainMenu()}}
   else return defeat()}
 /* The card for a boss gift: its own art and name; Backlink keeps Silas's line. */
 function giftCard(sp){const n=SP[sp].n,say=sp==='backlink'?"This is Backlink. Don't ask. It's been in the vault a while, quietly connecting things. It's yours now, level 8.":"This is "+n+". It's yours now, level 8.";
   return `<div class="card pad" style="background:var(--accent-soft)"><div class="big-sprite" style="width:min(44%,170px)">${draw(sp,'happy')}</div><b>Silas hands over a Gloamling.</b><p class="muted" style="margin:4px 0 0">"${esc(say)}"</p></div>`}
 /* The end of a fight, whatever the outcome: the place it happened with whoever is left standing in it, what changed, and the
    buttons at the bottom of the screen. */
-function resultScreen(o){const el=$('#bt');el.className='ov fight done'+(o.lost?' lost':'');
-  el.querySelector('.bt').innerHTML=`<div class="arena">${scenery(o.z.id,{bare:1})}<h2>${o.title}</h2><div class="cast${o.hop?' joy':''}">${o.cast.map(x=>`<div>${x}</div>`).join('')}</div></div><div class="rbody">${o.body}</div><div class="rfoot">${o.foot}</div>`;el.scrollTop=0}
-async function victory(){B.over=true;stakesEnd();evoBattled(B.party.map(bp=>byId(bp.ref.id)),B.zone&&B.zone.id);idleMenu();SFX.win();await say('Victory.',900);
+function resultScreen(o){playMusic(null,.5);const el=$('#bt');el.className='ov fight done'+(o.lost?' lost':'');
+  el.querySelector('.bt').innerHTML=`<div class="arena">${scenery(o.z.id,{bare:1})}<h2>${o.title}</h2><div class="cast${o.hop?' joy':''}">${o.cast.map(x=>`<div>${x}</div>`).join('')}</div></div><div class="rbody">${o.body}</div><div class="rfoot">${o.foot}</div>`;el.scrollTop=0;airOn($('.arena',el),o.z.id)}
+async function victory(){B.over=true;stakesEnd();evoBattled(B.party.map(bp=>byId(bp.ref.id)),B.zone&&B.zone.id);idleMenu();playMusic(null,.4);SFX.win();await say('Victory.',900);
   const gl=B.kind==='boss'?bossPay(B):winPay(B.foes[0].lv);S.glints+=Math.round(gl);S.stats.wins++;
   const msgs=[];let evo=false;const was={};for(const bp of B.party){const c=byId(bp.ref.id);if(c)was[c.id]={lv:c.lv,pc:c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100}}
   for(const bp of B.party){const c=byId(bp.ref.id);if(!c)continue;const amt=bp.used&&!bp.fainted?B.xp:bp.used?Math.round(B.xp*.7):Math.round(B.xp*.4);if(bp.used)evoWon(c);const r=giveXp(c,amt);if(!bp.fainted){c.bond=Math.min(100,c.bond+(bp.used?1.2:.4));c.joy=Math.min(100,c.joy+6)}c.energy=Math.max(0,c.energy-6);c.belly=Math.max(0,c.belly-5);const dw=bp.used?dishWon(c):'';if(dw)msgs.push(dw);if(bp.fainted)msgs.push(`${c.name} is worn out and sits out fights until it has rested.`);r.filter(x=>x.startsWith('learn:')).forEach(x=>msgs.push(`${c.name} learned ${x.slice(6)}.`));if(canEvolve(c))evo=true}
@@ -186,7 +188,7 @@ async function defeat(){B.over=true;stakesEnd();idleMenu();await say('Everyone i
   const lost=wipeCost();S.stats.losses=(S.stats.losses||0)+1;S.last=Date.now();S.silasNote=silasLine('lose');save();
   resultScreen({z:B.zone,title:'Not today',lost:true,cast:[draw('silas','ok')],body:`<p>Silas drags you out by the collar${lost?` and takes his fee: <b>${lost} glints</b>. You can protect yourself now, so he charges`:silasOn()?`. No charge while your team is this small. Once you have a full team and can protect yourself, he starts charging`:''}. Your party is worn out: let them rest or heal them before the next fight.</p>`,
     foot:`<button class="btn" id="bdone">Back to the fen</button><button class="btn pri" id="bden">To the Den</button>`});$('#bdone').onclick=endBattle;$('#bden').onclick=()=>{endBattle();route('den')}}
-function endBattle(){const el=$('#bt');if(el)el.remove();B=null;if(view==='trials')renderTrials($('#view'));else route(view);checkMedals()}
+function endBattle(){const el=$('#bt');if(el)el.remove();B=null;playMusic('home');if(view==='trials')renderTrials($('#view'));else route(view);checkMedals()}
 async function doFlee(){B.busy=true;idleMenu();if(Math.random()<.8){await say('You back away. Sensibly.',800);B.over=true;stakesEnd();save();endBattle()}else{await say('It blocks the way.',700);if(!await foeTurn())await endRound()}}
 /* Coax menu: straight to the Coax Charm unless a Gilded Charm is held, then a choice between the two. */
 function coaxMenu(){if(!(S.inv.gilded>0))return doCoax('charm');const m=menuEl();
@@ -199,6 +201,6 @@ async function doCoax(kind='charm'){const f=foe(),gold=kind==='gilded';if((S.inv
   if(S.crea.length>=24){await say('Your den is full. Release someone first.',900);S.inv[kind]++;B.busy=false;return mainMenu()}
   if(Math.random()<p){B.over=true;stakesEnd();const c=newCreature(f.sp,f.lv);S.crea.push(c);if(S.party.length<3)S.party.push(c.id);save();checkMedals();
     $('#ffoe').classList.add('flash');await say(`${f.name} trusts you. Welcome aboard.`,1000);
-    playCry(c.sp);resultScreen({z:B.zone,title:'New friend',cast:[draw(c.sp,'excited')],hop:true,body:`<p><b>${esc(SP[c.sp].n)}</b>, level ${c.lv}. ${scTag(SP[c.sp].sc)}</p><p class="muted">${SP[c.sp].lore}</p>`,foot:'<button class="btn pri" id="bdone">Take it home</button>'});$('#bdone').onclick=endBattle}
+    resultScreen({z:B.zone,title:'New friend',cast:[draw(c.sp,'excited')],hop:true,body:`<p><b>${esc(SP[c.sp].n)}</b>, level ${c.lv}. ${scTag(SP[c.sp].sc)}</p><p class="muted">${SP[c.sp].lore}</p>`,foot:'<button class="btn pri" id="bdone">Take it home</button>'});$('#bdone').onclick=endBattle;playCry(c.sp,'glad',$('.fight .cast>div'))}
   else{SFX.fail();await say(`${f.name} isn't convinced.`,800);if(!await foeTurn())await endRound()}}
 

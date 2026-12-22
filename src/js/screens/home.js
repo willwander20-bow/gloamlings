@@ -4,7 +4,6 @@ function renderHome(m){
   const c=act();
   m.innerHTML=`<div class="home">
    <div class="scene ${dayPhase()}" id="scene">${homeScene()}
-     <span class="fly" style="left:20%;bottom:28%"></span><span class="fly" style="left:76%;bottom:36%;animation-delay:-3s"></span><span class="fly" style="left:60%;bottom:22%;animation-delay:-6s"></span>
      <button class="pet" id="pet" aria-label="Pet your Gloamling"></button><div class="hearts" id="hearts"></div>
      <div class="bubble"><button class="av" id="silasBtn" aria-label="Silas">${draw('silas','ok')}</button><div class="txt" id="sil"><b>Silas</b><span></span></div></div>
    </div>
@@ -20,7 +19,7 @@ function renderHome(m){
      <div id="daily"></div>
      <div class="card pad meters" id="meters"></div>
    </div></div>`;
-  petKey='';
+  petKey='';airOn($('#scene'),dayPhase());
   $('#pstrip').addEventListener('click',e=>{const b=e.target.closest('[data-sel]');if(b){if(b.dataset.sel!==S.active){SFX.tap();S.active=b.dataset.sel;save();petKey='';paintHome(true)}return}
     if(e.target.closest('[data-care]')){ac();careParty();return}if(e.target.closest('[data-edit]')){ac();partyEditor()}});
   $('#silasBtn').onclick=()=>{ac();if(!partyHurt().length)SFX.tap();silasHeal()};
@@ -77,7 +76,7 @@ let silasKey='';
 function setSilas(t){const e=$('#sil span');if(e)e.textContent=t}
 function hearts(n=3){const h=$('#hearts');if(!h)return;for(let i=0;i<n;i++){const s=document.createElement('span');s.className='heart';s.innerHTML=ico(pick(['love','evo','love']));s.style.left=(42+Math.random()*16)+'%';s.style.top=(38+Math.random()*14)+'%';s.style.animationDelay=(i*.12)+'s';h.appendChild(s);setTimeout(()=>s.remove(),1500)}}
 function hop(){const p=$('#pet');if(!p)return;p.classList.remove('hop');void p.offsetWidth;p.classList.add('hop')}
-function petIt(){const c=act();petCool=Date.now();ac();if(c.sleeping){setSilas('Let it sleep. Tapping a sleeping creature is how you get a sulking one.');SFX.tap();return}petCry(c);hearts(2);hop();petOne(c);save();paintHome();setTemp('excited',1300)}
+function petIt(){const c=act();petCool=Date.now();ac();if(c.sleeping){setSilas('Let it sleep. Tapping a sleeping creature is how you get a sulking one.');SFX.tap();return}hearts(2);hop();petOne(c);save();paintHome();setTemp('excited',1300);petCry(c,$('#pet'))}
 const onHome=c=>view==='home'&&c===act()&&!!$('#pet');
 function feedSheet(c=act(),after){if(c.sleeping){toast(c.name+' is asleep. Wake it first.');return}
   catchUp();
@@ -112,9 +111,9 @@ function careParty(){const ps=S.party.map(byId).filter(Boolean),awake=ps.filter(
 /* ---- evolution ---- */
 async function evolve(){const c=act(),from=c.sp,to=SP[from].evo;ac();
   const el=document.createElement('div');el.className='ov rays';el.innerHTML=`<div class="in center"><h2 id="et">Something is happening.</h2><div class="big-sprite" id="es">${draw(from,'ok')}</div></div>`;$('#layer').appendChild(el);
-  SFX.evo();await sleep(700);$('#es',el).classList.add('flash');await sleep(550);
+  SFX.evo();crySoon(to+':glad');await sleep(700);$('#es',el).classList.add('flash');await sleep(550);
   c.sp=to;ensureMoves(c);evoReset(c);S.owned[to]=1;S.seen[to]=1;c.name=(c.name===SP[from].n)?SP[to].n:c.name;S.stats.evolves++;c.hpf=1;delete c.worn;c.joy=100;c.belly=Math.max(c.belly,70);c.energy=Math.max(c.energy,60);
-  $('#es',el).innerHTML=draw(to,'happy');playCry(to);$('#et',el).textContent=`${SP[from].n} became ${SP[to].n}!`;
+  $('#es',el).innerHTML=draw(to,'happy');playCry(to,'glad',$('#es',el));$('#et',el).textContent=`${SP[from].n} became ${SP[to].n}!`;
   $('.in',el).insertAdjacentHTML('beforeend',`<p>${SP[to].lore}</p><button class="btn pri" id="done">Marvellous</button>`);$('#done',el).onclick=()=>{el.remove();petKey='';paintHome(true);checkMedals()};
   setSilas('Evolved. I took notes. Several were about me.');save()}
 

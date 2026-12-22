@@ -52,10 +52,13 @@ function playPicker(c,cur){const fav=playFav(c.sp),favReady=PLAY[fav]&&PLAY[fav]
   sh.addEventListener('click',e=>{if(e.target.closest('[data-close]')){sh.close();playGame(c);return}const b=e.target.closest('[data-pick]');if(!b||b.disabled)return;sh.close();
     const id=b.dataset.pick;playIntro(c,id,id===fav&&favReady?'fav':favReady?'other':'stand')})}
 
+/* games you play by ear: the music steps aside for them */
+const PLAY_OWN_TUNE=['rhythm-tap','memory-sequence','match-merge'];
 /* run one round inside the overlay el */
 function playRound(el,c,id,kind){const g=PLAY[id];
   if(!g.ready){el.innerHTML=`<div class="in center"><h3>${esc(g.n)}</h3><p class="muted">Coming soon. I’m still working out the rules, and the rules keep arguing back.</p><button class="btn pri" data-x style="width:100%">Back</button></div>`;el.onclick=e=>{if(e.target.closest('[data-x]'))el.remove()};return}
   el.innerHTML=`<div class="in"><div class="row" style="justify-content:space-between"><h3>${esc(g.n)}</h3><span class="chip mono" data-pt>${g.sec}s</span><span class="chip mono">${esc(g.unit[0].toUpperCase()+g.unit.slice(1))} <b data-ps>0</b></span></div><p class="muted" style="margin:0">${g.how}</p><div class="playarea" data-pa></div></div>`;
+  if(PLAY_OWN_TUNE.includes(id))playMusic(null,.5);
   const timers=[];let ended=false,cur=0;
   const ctx={area:$('[data-pa]',el),c,sfx:SFX,over:()=>ended,
     score(n){cur=n;$('[data-ps]',el).textContent=n},time(s){$('[data-pt]',el).textContent=s+'s'},
@@ -70,7 +73,7 @@ function playFinish(el,c,g,score,kind){const R=PLAY_RULES,p=playState(),r=playRe
   S.glints+=r.gl;p.gl+=r.gl;S.stats.plays++;evoCared(c);const lv=giveXp(c,r.xp);
   const best=score>playHi(g.id)&&score>0;if(best)p.hi[g.id]=score;
   const loved=kind==='fav'&&!p.loved[c.sp]&&r.tier>0;if(loved)p.loved[c.sp]=1;
-  save();SFX.win();
+  save();SFX.win();playMusic('home',3);
   const head=r.tier>=1?'Excellent chaos':r.tier>=.5?'Respectable':'A start';
   $('.in',el).innerHTML=`<div class="center"><h3>${head}</h3><p>${score} ${esc(g.unit)}${best?' · <b>new best</b>':''}. Joy +${r.joy}, XP +${r.xp}, ${r.gl} glint${r.gl===1?'':'s'}${r.gl<r.want?' (daily cap reached)':''}.</p>
    ${loved?`<p><b>${esc(c.name)} loved that.</b> ${esc(g.n)} is its favourite game.</p>`:''}${lv.includes('lv')?`<p><b>${esc(c.name)} reached level ${c.lv}.</b></p>`:''}

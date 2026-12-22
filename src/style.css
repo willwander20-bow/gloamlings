@@ -61,9 +61,6 @@ nav.tabs button[aria-current="page"]{color:var(--ink);background:var(--accent-so
 @media (max-width:859px){.scene{aspect-ratio:5/4;max-height:max(210px,calc(100dvh - 405px));margin:0 -16px;border-radius:0 0 26px 26px;width:calc(100% + 32px)}}
 .lits *{visibility:hidden}.lits .lit,.lits .lit *{visibility:visible}
 .scn{position:absolute;inset:0;width:100%;height:100%;display:block}
-.fly{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffe27a;box-shadow:0 0 8px 3px rgba(255,226,122,.7);opacity:0;animation:fly 9s ease-in-out infinite}
-.scene.night .fly,.scene.dusk .fly{opacity:1}
-@keyframes fly{0%,100%{transform:translate(0,0)}25%{transform:translate(14px,-18px)}50%{transform:translate(-8px,-30px)}75%{transform:translate(18px,-12px)}}
 .pet{position:absolute;left:50%;bottom:9%;height:62%;aspect-ratio:1;transform:translateX(-50%);cursor:pointer;border:0;background:none;padding:0;-webkit-user-select:none;user-select:none}
 .pet svg{width:100%;height:auto;display:block;overflow:visible}
 .hearts{position:absolute;inset:0;pointer-events:none}
@@ -412,3 +409,12 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .kchart{border-radius:18px;overflow:hidden;background:linear-gradient(#050b1e,#16305a)}.kchart svg{display:block;width:100%;height:min(52vh,420px)}
 #ffoe.bolt{transition:transform .6s cubic-bezier(.5,0,.9,.4),opacity .6s;transform:translate(130%,-20%) scale(.7);opacity:0}
 .kcard svg path{stroke-width:6;opacity:.8}
+/* motion: drifting air (js/air.js), stepping into a fight, a jolt on a strong hit, screens settling in */
+.air{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#ffoe.enter{animation:stepfoe .6s cubic-bezier(.2,.9,.3,1.1)}#fme.enter{animation:stepme .6s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes stepfoe{from{transform:translateX(70%) scale(.7);opacity:0}}@keyframes stepme{from{transform:translateX(-70%) scale(.7);opacity:0}}
+.arena.jolt .scn{animation:jolt .42s ease-out}
+@keyframes jolt{0%{transform:scale(1.07)}25%{transform:scale(1.06) translate(-7px,4px)}50%{transform:scale(1.04) translate(6px,-3px)}100%{transform:none}}
+#view.viewin>*{animation:viewin .26s ease-out}@keyframes viewin{from{opacity:0;transform:translateY(10px)}}
+.cryr{position:absolute;left:50%;top:46%;width:58%;aspect-ratio:1;margin:-29% 0 0 -29%;border-radius:50%;border:3px solid #fff;opacity:0;pointer-events:none;animation:cryr .8s ease-out both}
+@keyframes cryr{0%{transform:scale(.55);opacity:.55}100%{transform:scale(1.55);opacity:0;border-width:1px}}

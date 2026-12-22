@@ -15,7 +15,7 @@ function migrate(s){if(!s||typeof s!=='object')return s;const v=s.v||1;if(v>SAVE
   foodMigrate(s);/* food rework: old snacks and favourites (js/food.js), same no-bump pattern */
   s.v=SAVE_V;return s}
 let S=null;
-function fresh(){return {v:SAVE_V,glints:50,inv:{berry:4,bun:1,charm:3,dab:3},crea:[],active:null,party:[],seen:{},owned:{},cleared:{},stats:{wins:0,hatched:0,evolves:0,plays:0,fed:0},day:'',streak:null,errand:null,eggs:[],bed:false,last:Date.now(),sound:true,music:false,onboard:false,medals:{},saved:0,silasNote:'',play:{hi:{},gl:0,glDay:'',loved:{}}}}
+function fresh(){return {v:SAVE_V,glints:50,inv:{berry:4,bun:1,charm:3,dab:3},crea:[],active:null,party:[],seen:{},owned:{},cleared:{},stats:{wins:0,hatched:0,evolves:0,plays:0,fed:0},day:'',streak:null,errand:null,eggs:[],bed:false,last:Date.now(),sound:true,music:true,score:1,onboard:false,medals:{},saved:0,silasNote:'',play:{hi:{},gl:0,glDay:'',loved:{}}}}
 /* A stored save that cannot be read or migrated is left alone: SAVE_LOCKED stops every write until the page is reloaded or a save is imported. */
 let SAVE_LOCKED=false,lastSaveWarn=0;
 function loadLocal(){let j=null;

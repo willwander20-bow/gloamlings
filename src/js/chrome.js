@@ -44,7 +44,7 @@ function toast(msg,keep){let box=$('#toasts');if(!box){box=document.createElemen
   while(box.children.length>=TOAST_MAX){const old=box.querySelector('.toast:not(.keep)');if(!old)break;old.remove()}
   box.appendChild(t);
   if(!keep)setTimeout(()=>{t.classList.add('bye');setTimeout(()=>t.remove(),TOAST_FADE)},toastMs(msg))}
-function route(v){view=v;buildTabs();refreshHeader();const m=$('#view');m.innerHTML='';window.scrollTo(0,0);({home:renderHome,den:renderDen,trials:renderTrials,shop:renderShop,guide:renderGuide})[v](m)}
+function route(v){view=v;buildTabs();refreshHeader();const m=$('#view');m.innerHTML='';window.scrollTo(0,0);({home:renderHome,den:renderDen,trials:renderTrials,shop:renderShop,guide:renderGuide})[v](m);fx(m,'viewin')}
 /* Every sheet closes the same four ways: the ✕ (always in view), a tap outside, a swipe down on its top edge, and Back. */
 function openSheet(html,onClose){const el=document.createElement('div');el.className='sheet';
   el.innerHTML=`<div class="box" role="dialog" aria-modal="true"><div class="grab" aria-hidden="true"></div><button class="sheetx" type="button" aria-label="Close">${ICON.x}</button>${html}</div>`;

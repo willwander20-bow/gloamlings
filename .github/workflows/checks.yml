@@ -22,3 +22,4 @@ jobs:
       - run: node tools/story-check.js
       - run: node tools/icon-check.js
       - run: node tools/cry-check.js
+      - run: node tools/music-check.js
