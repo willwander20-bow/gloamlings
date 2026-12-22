@@ -282,3 +282,13 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .md span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .md.unk span{color:var(--muted)}
 #msvg:not(.near) .mlb.cloud text{display:none}
+/* pack */
+.pkh{display:flex;justify-content:space-between;align-items:center;min-height:36px}.sheet .pkh h3{margin:0;font-size:24px}
+.pkg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (min-width:480px){.pkg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pkt{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px 10px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);min-height:92px}
+.pkt:hover{border-color:var(--accent)}
+.pkt .pi{font-size:30px;line-height:1.1}.pkt .pn{font-size:12.5px;font-weight:700;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.pkt .pc{position:absolute;top:6px;right:8px;font-size:12.5px;font-weight:500}
+.pkd{display:flex;gap:14px;align-items:flex-start;margin-top:8px}.pkd .pi{font-size:44px;line-height:1.1;flex:none}.pkd p{margin:4px 0 0;font-size:14px}.sheet .pkd h3{margin:0}
+.pksaid{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;margin:10px 0 0;padding:9px 12px;border-radius:12px;background:var(--accent-soft);font-weight:600;font-size:14px}

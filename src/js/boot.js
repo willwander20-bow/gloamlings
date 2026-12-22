@@ -3,6 +3,7 @@ function start(){route('home');setMusic();dailyBasket();checkMedals()}
 function boot(){
   S=Object.assign(fresh(),loadLocal()||{});if(SAVE_LOCKED)toast("Your saved game could not be read, so it was left untouched. Nothing will be saved this visit. Reload to try again.",1);
   $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b&&S.onboard){SFX.tap();route(b.dataset.tab)}});
+  $('#packBtn').onclick=()=>{if(!S.onboard)return;ac();SFX.tap();packSheet()};
   $('#sndBtn').onclick=()=>{S.sound=!S.sound;if(S.sound)ac();setMusic();save();refreshHeader()};
   $('#musBtn').onclick=()=>{S.music=!S.music;if(S.music){S.sound=true;ac()}setMusic();save();refreshHeader()};
   $('#view').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a){ac();({feed:feedSheet,play:playGame,rest:toggleRest,evolve,claim:claimErrand})[a.dataset.a]();return}if(e.target.closest('#pet'))petIt();if(e.target.closest('#rename'))renameDlg(S.active)});
