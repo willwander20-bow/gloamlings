@@ -10,7 +10,8 @@ const tripBack=c=>{const t=tripOf(c);return !!t&&t.end<=Date.now()};
 const tripRegions=()=>REGIONS.filter(r=>r.sc&&S.cleared[r.id]);
 /* '' when c can set out now, else why not */
 function tripBlock(c){if(tripOf(c))return 'Already out';if(S.party.includes(c.id))return 'In the party';if(c.id===S.active)return 'Visiting home';if(c.sleeping)return 'Asleep';if(c.worn)return 'Worn out';if(c.energy<TRIP.energy)return 'Too tired: needs '+TRIP.energy+' energy';return ''}
-function tripXp(c,r,k){const L=TRIP.len[k],lv=Math.min(r.lv[1],c.lv+TRIP.above);return Math.round(foeXp(lv)*L.wins*(SP[c.sp].sc===r.sc?TRIP.home:1)*(c.lv>=r.lv[1]?TRIP.outgrown:1))}
+const tripOver=(c,r)=>c.lv>r.lv[1],tripShare=(c,r)=>tripOver(c,r)?TRIP.outgrown:1;
+function tripXp(c,r,k){const L=TRIP.len[k],lv=Math.min(r.lv[1],c.lv+TRIP.above);return Math.round(foeXp(lv)*L.wins*(SP[c.sp].sc===r.sc?TRIP.home:1)*tripShare(c,r))}
 function tripSend(c,rid,k,now=Date.now()){const r=REGION[rid];if(!r||!TRIP.len[k]||!S.cleared[rid]||tripBlock(c)||tripFull())return false;
   c.trip={r:rid,k,at:now,end:now+TRIP.len[k].h*3.6e6};save();return true}
 /* it is back: pays out, and returns what to show */
@@ -19,7 +20,7 @@ function tripEnd(c){const t=tripOf(c),r=REGION[t.r],L=TRIP.len[t.k],xp=tripXp(c,
   const ks=marketOf(t.r).filter(k=>!FOOD[k].dish);for(let i=0;i<L.food&&ks.length;i++){const k=pick(ks);got[k]=(got[k]||0)+1}
   let find=Math.random()<L.find?pickW(TRIP.loot):'';if(find==='local')find=localItem(t.r)||'salve';if(find)got[find]=(got[find]||0)+1;
   for(const k in got)S.inv[k]=(S.inv[k]||0)+got[k];
-  const gl=Math.round(winPay(Math.min(r.lv[1],c.lv))*L.wins*TRIP.gl);S.glints+=gl;
+  const gl=Math.round(winPay(Math.min(r.lv[1],c.lv))*L.wins*TRIP.gl*tripShare(c,r));S.glints+=gl;
   const up=giveXp(c,xp);save();
   return {xp,gl,got,find,was,up,r,tale:pick(TRIP_TALE[t.r]).replace(/\{n\}/g,c.name)}}
 
@@ -56,7 +57,7 @@ function tripSheet(id){let who=id||null,k='day',rid=null;const el=openSheet('<di
      <div class="fgh">How long</div><div class="seg3">${Object.entries(TRIP.len).map(([x,L])=>`<button class="btn ${x===k?'pri':''}" data-len="${x}" aria-pressed="${x===k}"><span>${L.n}</span><small>${L.h} hours</small></button>`).join('')}</div>
      <div class="fgh">Region</div><div class="chipsw">${rs.map(x=>`<button class="chip btn ${x.id===rid?'on':''}" data-r="${x.id}" aria-pressed="${x.id===rid}">${scBadge(x.sc)}${esc(x.n)}</button>`).join('')}</div>
      <p style="margin:12px 0 2px"><b>About ${tripXp(c,r,k)} XP</b>, ${TRIP.len[k].food} local food${TRIP.len[k].food>1?'s':''}, and a chance of something useful.</p>
-     <p class="muted" style="margin:0;font-size:13px">${r.sc===SP[c.sp].sc&&r.lv[1]>c.lv?'This is its home ground: a quarter more XP.':r.lv[1]<=c.lv?'It has outgrown this place, so it learns about half as much.':home?`It learns a quarter more in ${esc(home.n)}, its home ground.`:'It can’t fight beside you until it is back.'}</p>
+     <p class="muted" style="margin:0;font-size:13px">${r.sc===SP[c.sp].sc&&!tripOver(c,r)?'This is its home ground: a quarter more XP.':tripOver(c,r)?'It is over the top level here, so it earns a third of the XP and glints.':home?`It learns a quarter more in ${esc(home.n)}, its home ground.`:'It can’t fight beside you until it is back.'}</p>
      <div class="foot">${id?'':'<button class="btn grow" data-back>Someone else</button>'}<button class="btn pri grow" data-go>Send it out</button></div>`};
   el.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let b;
     if(b=q('data-who')){if(!b.disabled){who=b.dataset.who;SFX.tap();paint();$('.box',el).scrollTop=0}return}

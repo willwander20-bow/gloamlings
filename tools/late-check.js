@@ -37,7 +37,7 @@ const state = (n, lvs = [80, 80, 80, 80]) => { G.setS({ owned: {}, seen: {} }); 
     ok(G.tripXp({ sp: 'sprig', lv: 80 }, G.REGION.reed, 'day') < G.tripXp({ sp: 'sprig', lv: 80 }, G.REGION.lullmere, 'day'), 'a region it has outgrown teaches less');
     const t = state(7, [80, 80, 80, 80, 80, 80, 80, 80]); ok(t.crea.slice(3).map(c => G.tripSend(c, 'reed', 'short')).join() === 'true,true,false,false,false' && !!G.tripFull(), 'no more out than there are slots');
     const slots = [0, 1, 2, 4, 5, 7, 8, 11].map(n => { state(n); return G.tripSlots(); }).join(''); ok(slots === '00112233', 'slots open with regions 3, 6 and 9: ' + slots);
-    ok(G.tripXp({ sp: 'smolt', lv: 20 }, G.REGION.reed, 'far') < G.tripXp({ sp: 'smolt', lv: 9 }, G.REGION.reed, 'far'), 'an outgrown region pays about half'); }
+    const at = lv => G.tripXp({ sp: 'smolt', lv }, G.REGION.reed, 'far'); ok(at(10) === G.foeXp(10) * G.TRIP.len.far.wins && Math.abs(at(11) - at(10) / 3) < 1, 'full pay at a region\'s top level, a third above it'); }
   // the Night Road
   { let bad = 0; for (const top of [40, 73, 110, 155]) for (let n = 1; n <= 40; n++) { const f = G.roadFoes(n, top); if (f.length !== (G.roadGuard(n) ? 2 : 1) || f.some(x => !G.SP[x.sp] || G.SP[x.sp].legend || x.lv < 2 || x.lv > G.MAX_LV)) bad++; } ok(!bad, 'foes are real, in range, and two at every guardian step'); }
   { const s = state(6), R = s.road = G.roadNew(s.crea.slice(0, 3)); ok(R.offer.length === 3 && new Set(R.offer).size === 3 && !R.offer.some(k => ['ember', 'broth', 'purse', 'coin'].includes(k)), 'three different boosts, none of them useless');

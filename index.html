@@ -2398,11 +2398,11 @@ const TRAITS={
 const ELDER={from:7,chance:.1,pity:13,edge:1.15,lv:1,xp:5,gl:3,loot:{gilded:7,draught:18,tonic:45,wick:30}};
 const ELDER_SAY=['It looks you over, the way a door looks at weather.','It was old when I was young, and I was never young.','I would take my hat off, but I am using both hands to hold on to it.','Mind your manners. It has outlived better ones.'];
 /* ---- expeditions ---- len: hours away, and how many ordinary wins' XP that is worth. home: bonus in its school's own region.
-   slots: how many can be out at once: one more as each of these regions opens. outgrown: share of the XP in a region whose top level it has reached,
+   slots: how many can be out at once: one more as each of these regions opens. outgrown: share of the XP and glints from a region whose top level it is over,
    so an expedition can't carry a party past the region it is stuck in.
    above: it learns from foes at most this many levels over its own. food: how many local foods it brings back. find: chance of a supply
    (local: that region's own battle item). */
-const TRIP={slots:[3,6,9],home:1.25,outgrown:.5,above:10,energy:30,cost:{belly:25,energy:25},gl:.3,
+const TRIP={slots:[3,6,9],home:1.25,outgrown:1/3,above:10,energy:30,cost:{belly:25,energy:25},gl:.3,
  len:{short:{n:'A short walk',h:2,wins:3,food:1,find:.12},day:{n:'A day out',h:6,wins:8,food:2,find:.3},far:{n:'A long way',h:12,wins:14,food:4,find:.55}},
  loot:{local:45,salve:30,charm:20,tonic:22,wick:8}};
 /* What happened out there, one line per trip. {n} is its name. */
@@ -3711,7 +3711,7 @@ const GUIDE_PAGES=[
   <ul><li>The first region is always open. Each one after it opens when you beat the boss of the region before it.</li><li>Each region boss is a Warden and holds one of the eleven pieces of the gate key. The star chart under the map shows the ones you have.</li><li>Wild creatures there are mostly the region's own school, some from the regions it borders, and a few from anywhere. Night favours Shadow, Hollow and Dream. Day favours Light and Wild.</li><li>Every boss has sub-bosses. Beat all of them first, then the boss will see you.</li><li>Beaten bosses and sub-bosses take rematches, for ${Math.round(BOSS_REMATCH*100)}% of their purse.</li><li>Bosses only field their region's school. Sub-bosses bring anything that lives there.</li><li>Legendaries turn up in the wild very rarely, a little less rarely the longer your daily streak.</li><li>One region is sealed. Nobody has a map of it. That is the point.</li></ul>`},
  {id:'trips',n:'Expeditions',body:()=>`
   <p>Gloamlings resting in the Den can go out to a region whose Warden you have beaten, for ${Object.values(TRIP.len).map(l=>l.h).join(', ').replace(/, (\d+)$/,' or $1')} hours. They come back with XP, local food, a few glints and a story.</p>
-  <ul><li>You can send one once region ${TRIP.slots[0]} opens, a second from region ${TRIP.slots[1]} and a third from region ${TRIP.slots[2]}.</li><li>Longer trips and higher regions teach more. Once it has reached a region's top level, it learns about half as much there.</li><li>In its school's own region it learns ${Math.round((TRIP.home-1)*100)}% more.</li><li>It needs ${TRIP.energy} energy to set out, and it comes home hungry and tired.</li></ul>`},
+  <ul><li>You can send one once region ${TRIP.slots[0]} opens, a second from region ${TRIP.slots[1]} and a third from region ${TRIP.slots[2]}.</li><li>Longer trips and higher regions teach more. Once it is over a region's top level, it earns a third of the XP and glints there.</li><li>In its school's own region it learns ${Math.round((TRIP.home-1)*100)}% more.</li><li>It needs ${TRIP.energy} energy to set out, and it comes home hungry and tired.</li></ul>`},
  {id:'late',n:'The late game',body:()=>`
   <p>Two things start once you hold ${LATE.pieces} pieces of the gate key.</p>
   <h4>Elders</h4><p>From the ${ELDER.from}th region on, a Wander sometimes wakes something very large and very old. About 1 in ${Math.round(1/ELDER.chance)}, and I have never waited longer than ${ELDER.pity}. It is worth ${ELDER.xp} ordinary wins and always leaves something behind. No charm works on one. Each has a trick, and I will tell you which before the first round:</p>
@@ -6480,7 +6480,8 @@ const tripBack=c=>{const t=tripOf(c);return !!t&&t.end<=Date.now()};
 const tripRegions=()=>REGIONS.filter(r=>r.sc&&S.cleared[r.id]);
 /* '' when c can set out now, else why not */
 function tripBlock(c){if(tripOf(c))return 'Already out';if(S.party.includes(c.id))return 'In the party';if(c.id===S.active)return 'Visiting home';if(c.sleeping)return 'Asleep';if(c.worn)return 'Worn out';if(c.energy<TRIP.energy)return 'Too tired: needs '+TRIP.energy+' energy';return ''}
-function tripXp(c,r,k){const L=TRIP.len[k],lv=Math.min(r.lv[1],c.lv+TRIP.above);return Math.round(foeXp(lv)*L.wins*(SP[c.sp].sc===r.sc?TRIP.home:1)*(c.lv>=r.lv[1]?TRIP.outgrown:1))}
+const tripOver=(c,r)=>c.lv>r.lv[1],tripShare=(c,r)=>tripOver(c,r)?TRIP.outgrown:1;
+function tripXp(c,r,k){const L=TRIP.len[k],lv=Math.min(r.lv[1],c.lv+TRIP.above);return Math.round(foeXp(lv)*L.wins*(SP[c.sp].sc===r.sc?TRIP.home:1)*tripShare(c,r))}
 function tripSend(c,rid,k,now=Date.now()){const r=REGION[rid];if(!r||!TRIP.len[k]||!S.cleared[rid]||tripBlock(c)||tripFull())return false;
   c.trip={r:rid,k,at:now,end:now+TRIP.len[k].h*3.6e6};save();return true}
 /* it is back: pays out, and returns what to show */
@@ -6489,7 +6490,7 @@ function tripEnd(c){const t=tripOf(c),r=REGION[t.r],L=TRIP.len[t.k],xp=tripXp(c,
   const ks=marketOf(t.r).filter(k=>!FOOD[k].dish);for(let i=0;i<L.food&&ks.length;i++){const k=pick(ks);got[k]=(got[k]||0)+1}
   let find=Math.random()<L.find?pickW(TRIP.loot):'';if(find==='local')find=localItem(t.r)||'salve';if(find)got[find]=(got[find]||0)+1;
   for(const k in got)S.inv[k]=(S.inv[k]||0)+got[k];
-  const gl=Math.round(winPay(Math.min(r.lv[1],c.lv))*L.wins*TRIP.gl);S.glints+=gl;
+  const gl=Math.round(winPay(Math.min(r.lv[1],c.lv))*L.wins*TRIP.gl*tripShare(c,r));S.glints+=gl;
   const up=giveXp(c,xp);save();
   return {xp,gl,got,find,was,up,r,tale:pick(TRIP_TALE[t.r]).replace(/\{n\}/g,c.name)}}
 
@@ -6526,7 +6527,7 @@ function tripSheet(id){let who=id||null,k='day',rid=null;const el=openSheet('<di
      <div class="fgh">How long</div><div class="seg3">${Object.entries(TRIP.len).map(([x,L])=>`<button class="btn ${x===k?'pri':''}" data-len="${x}" aria-pressed="${x===k}"><span>${L.n}</span><small>${L.h} hours</small></button>`).join('')}</div>
      <div class="fgh">Region</div><div class="chipsw">${rs.map(x=>`<button class="chip btn ${x.id===rid?'on':''}" data-r="${x.id}" aria-pressed="${x.id===rid}">${scBadge(x.sc)}${esc(x.n)}</button>`).join('')}</div>
      <p style="margin:12px 0 2px"><b>About ${tripXp(c,r,k)} XP</b>, ${TRIP.len[k].food} local food${TRIP.len[k].food>1?'s':''}, and a chance of something useful.</p>
-     <p class="muted" style="margin:0;font-size:13px">${r.sc===SP[c.sp].sc&&r.lv[1]>c.lv?'This is its home ground: a quarter more XP.':r.lv[1]<=c.lv?'It has outgrown this place, so it learns about half as much.':home?`It learns a quarter more in ${esc(home.n)}, its home ground.`:'It can’t fight beside you until it is back.'}</p>
+     <p class="muted" style="margin:0;font-size:13px">${r.sc===SP[c.sp].sc&&!tripOver(c,r)?'This is its home ground: a quarter more XP.':tripOver(c,r)?'It is over the top level here, so it earns a third of the XP and glints.':home?`It learns a quarter more in ${esc(home.n)}, its home ground.`:'It can’t fight beside you until it is back.'}</p>
      <div class="foot">${id?'':'<button class="btn grow" data-back>Someone else</button>'}<button class="btn pri grow" data-go>Send it out</button></div>`};
   el.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let b;
     if(b=q('data-who')){if(!b.disabled){who=b.dataset.who;SFX.tap();paint();$('.box',el).scrollTop=0}return}

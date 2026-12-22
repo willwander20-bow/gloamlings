@@ -18,11 +18,11 @@ const TRAITS={
 const ELDER={from:7,chance:.1,pity:13,edge:1.15,lv:1,xp:5,gl:3,loot:{gilded:7,draught:18,tonic:45,wick:30}};
 const ELDER_SAY=['It looks you over, the way a door looks at weather.','It was old when I was young, and I was never young.','I would take my hat off, but I am using both hands to hold on to it.','Mind your manners. It has outlived better ones.'];
 /* ---- expeditions ---- len: hours away, and how many ordinary wins' XP that is worth. home: bonus in its school's own region.
-   slots: how many can be out at once: one more as each of these regions opens. outgrown: share of the XP in a region whose top level it has reached,
+   slots: how many can be out at once: one more as each of these regions opens. outgrown: share of the XP and glints from a region whose top level it is over,
    so an expedition can't carry a party past the region it is stuck in.
    above: it learns from foes at most this many levels over its own. food: how many local foods it brings back. find: chance of a supply
    (local: that region's own battle item). */
-const TRIP={slots:[3,6,9],home:1.25,outgrown:.5,above:10,energy:30,cost:{belly:25,energy:25},gl:.3,
+const TRIP={slots:[3,6,9],home:1.25,outgrown:1/3,above:10,energy:30,cost:{belly:25,energy:25},gl:.3,
  len:{short:{n:'A short walk',h:2,wins:3,food:1,find:.12},day:{n:'A day out',h:6,wins:8,food:2,find:.3},far:{n:'A long way',h:12,wins:14,food:4,find:.55}},
  loot:{local:45,salve:30,charm:20,tonic:22,wick:8}};
 /* What happened out there, one line per trip. {n} is its name. */
