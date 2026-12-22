@@ -21,13 +21,13 @@ function scPeaks(r,y,a,n,f,snow){const w=400/n;let d=`M-20,480V${y}`,caps='';for
   return scP(d+`L420,${y}V480Z`,f)+caps}
 let scBare=false; /* true while drawing a band, which has nobody standing in it */
 const scPads=(top,edge)=>scBare?'':[[300,303,96,17],[112,432,118,22]].map(([x,y,a,b])=>scE(x,y+6,a,b,edge)+scE(x,y,a,b,top)).join('');
-/* After the ending (js/closing.js) no sky in the game has a sun, a moon or stars any more: it is black at every hour, with one
-   star left. The ground below still follows the time of day, and so do the rules that depend on it. */
+/* After the ending (js/closing.js) every star has come down but one, the sun. Days, dawns and dusks look as they always did; the
+   night sky is black, with no stars and no moon. Only the drawing changes: the rules that depend on the time of day do not. */
 const starsGone=()=>!!(S&&S.ending);
-const loneStar=(x,y,s)=>`<g class="lone" transform="translate(${x},${y}) scale(${s})">${scC(0,0,26,'#fff3c8',.08)}${scC(0,0,13,'#fff3c8',.16)}${scP('M0,-15L2.2,-2.2L15,0L2.2,2.2L0,15L-2.2,2.2L-15,0L-2.2,-2.2Z','#fffdf2')}</g>`;
-/* whatever hangs in a region's sky by day */
-const scSun=h=>starsGone()?'':h;
-const scCloud=(x,y,s,f,o)=>scAt(x,y,s,`<g opacity="${starsGone()&&y<200?o*.18:o}">${scE(0,0,46,12,f)}${scE(-18,-8,20,13,f)}${scE(12,-12,25,17,f)}</g>`);
+let scOut=false; /* true while drawing a night like that */
+/* whatever hangs in a region's sky */
+const scSun=h=>scOut?'':h;
+const scCloud=(x,y,s,f,o)=>scAt(x,y,s,`<g opacity="${scOut&&y<200?o*.18:o}">${scE(0,0,46,12,f)}${scE(-18,-8,20,13,f)}${scE(12,-12,25,17,f)}</g>`);
 const scReed=(x,y,s,f,h)=>scAt(x,y,s,scL('M0,0Q-3,-34 2,-62M8,0Q10,-26 20,-44M-8,0Q-12,-22 -20,-36',f,2.6)+(h?`<rect x="-1.6" y="-74" width="7" height="20" rx="3.5" fill="${h}"/>`:''));
 const scTree=(x,y,s,t,f)=>scAt(x,y,s,`<rect x="-3" y="-22" width="6" height="24" fill="${t}"/>${scC(0,-38,19,f)}${scC(-13,-28,13,f)}${scC(13,-28,13,f)}`);
 
@@ -67,7 +67,7 @@ const SCENES={
    return scSun(scLit(scC(204,122,42,'#fff6e6',.95))+scC(204,122,62,'#fff6e6',.18))+scCloud(70,96,1.2,'#fff',.55)+scCloud(330,148,1.1,'#fff',.5)+isle(76,196,.8)+isle(342,214,.62)
    +scHills(r,284,10,5,shade(b,.3))+scP('M-10,288H410V480H-10Z',shade(b,.12))+scSun(scLit(scMany(8,i=>scE(204+(r()-.5)*14,300+i*13,34-i*2+r()*10,2.4,'#fff3dc',.5))))
    +scMany(10,()=>{const x=r()*380,y=300+r()*170;return scL(`M${x},${y}q8,-5 16,0t16,0`,'#f3d9ff',1.8,'opacity=".45"')})+scPads('#b9d8b8',shade(b,-.25))
-   +scMany(starsGone()?0:11,()=>scP('M0,-5L1.4,-1.4L5,0L1.4,1.4L0,5L-1.4,1.4L-5,0L-1.4,-1.4Z','#fff',`opacity=".8" transform="translate(${(r()*400).toFixed(0)},${(60+r()*210).toFixed(0)}) scale(${(.5+r()*.7).toFixed(2)})"`))+scCloud(10,476,1.5,'#fff',.35)+scCloud(392,480,1.5,'#fff',.35)},
+   +scMany(scOut?0:11,()=>scP('M0,-5L1.4,-1.4L5,0L1.4,1.4L0,5L-1.4,1.4L-5,0L-1.4,-1.4Z','#fff',`opacity=".8" transform="translate(${(r()*400).toFixed(0)},${(60+r()*210).toFixed(0)}) scale(${(.5+r()*.7).toFixed(2)})"`))+scCloud(10,476,1.5,'#fff',.35)+scCloud(392,480,1.5,'#fff',.35)},
  heartmoor(r,a,b){const th=(x,y,s,f=1)=>scAt(x,y,s,scL(`M0,0C${8*f},-34 ${40*f},-40 ${34*f},-70C${30*f},-90 ${6*f},-86 ${12*f},-68M${17*f},-34l${-10*f},-6M${33*f},-54l${10*f},-7`,shade(b,-.42),6));
    return scSun(scLit(scC(296,124,38,'#ffd9c2',.9)))+scCloud(100,120,1.3,shade(a,.45),.5)+scHills(r,254,22,3,shade(a,-.1))+scHills(r,280,14,4,shade(b,.16))+scP('M-10,300Q110,282 210,300T410,296V480H-10Z',shade(b,-.05))
    +scLit(scL('M-10,350C60,330 90,380 160,352S250,320 410,348','#ff8f85',3.4,'opacity=".6"'))+scL('M160,352C180,390 240,400 260,440S330,470 410,452','#ff8f85',2.8,'opacity=".5"')+scL('M90,362C70,400 30,400 -10,430','#ff8f85',2.6,'opacity=".5"')
@@ -77,7 +77,7 @@ const SCENES={
    +sh(300,150,1.1)+sh(346,206,.7)+sh(246,206,.55)+sh(44,226,.8)+scHills(r,292,4,3,shade(b,.12))+scP('M-10,298H410V480H-10Z',shade(b,-.08))
    +[[210,336,40,8],[40,350,30,7],[350,372,46,10],[250,452,54,12]].map(([x,y,w,h])=>scE(x,y,w,h,shade(b,.2))+scE(x,y+2,w*.84,h*.75,shade(b,-.4))).join('')+scPads(shade(b,.3),shade(b,-.42))+sh(16,440,1.6)+sh(390,452,1.3)},
  candlecoast(r,a,b){const can=(x,y,s)=>scAt(x,y,s,scLit(scC(0,-74,26,'#ffd97a',.28))+`<rect x="-11" y="-56" width="22" height="60" rx="5" fill="#fbf3df"/>`+scP('M-11,-46Q-6,-34 -5,-48Q0,-26 4,-48Q8,-38 11,-46V-52Q0,-60 -11,-52Z','#e7d8b4')+scLit(scP('M0,-88Q9,-74 0,-62Q-9,-74 0,-88Z','#ffb53a')+scP('M0,-78Q4,-71 0,-64Q-4,-71 0,-78Z','#fff3c4')));
-   return scSun(scC(230,250,56,'#fff3c0',.35)+scLit(scP('M192,250A38,38 0 0 1 268,250V268H192Z','#fff8dc')))+scCloud(80,110,1.2,'#fff',.6)+scCloud(330,140,.9,'#fff',.55)+scP('M-10,268H410V480H-10Z','#6fb0b4')+scMany(starsGone()?0:8,i=>scE(230+(r()-.5)*20,276+i*9,46-i*3,2,'#fff3c0',.7))+scMany(8,()=>{const x=r()*380;return scL(`M${x},${280+r()*70}q8,-4 16,0t16,0`,'#e9f7ee',1.6,'opacity=".6"')})
+   return scSun(scC(230,250,56,'#fff3c0',.35)+scLit(scP('M192,250A38,38 0 0 1 268,250V268H192Z','#fff8dc')))+scCloud(80,110,1.2,'#fff',.6)+scCloud(330,140,.9,'#fff',.55)+scP('M-10,268H410V480H-10Z','#6fb0b4')+scMany(scOut?0:8,i=>scE(230+(r()-.5)*20,276+i*9,46-i*3,2,'#fff3c0',.7))+scMany(8,()=>{const x=r()*380;return scL(`M${x},${280+r()*70}q8,-4 16,0t16,0`,'#e9f7ee',1.6,'opacity=".6"')})
    +scP('M-10,300V250Q30,240 60,262L92,300Z',shade(b,-.25))+scP('M30,254L34,176H50L54,254Z','#fdf8ea')+scP('M31.500,226H52.500L53.300,240H30.800ZM33,196H51L51.700,210H32.300Z','#d0643c')+scLit(`<rect x="33" y="160" width="18" height="16" fill="#ffe27a"/>`)+scP('M29,161L42,147L55,161Z','#d0643c')+scLit(scP('M51,164L190,132V192L51,172Z','#fff3c0','opacity=".35"'))
    +scP('M-10,372Q120,334 230,352T410,320V480H-10Z','#e8d7a2')+scP('M-10,378Q120,340 230,358T410,326','none','stroke="#fff" stroke-width="4" opacity=".7"')+scPads('#f6eac2',shade(b,-.12))+can(374,318,.7)+can(204,372,.62)+can(6,486,1.35)+can(394,492,1.25)},
  veilwood(r,a,b){const tr=(x,w,f,y)=>scP(`M${x-w/2},-10H${x+w/2}Q${x+w*.38},${y*.6} ${x+w*.95},${y}H${x-w*.95}Q${x-w*.38},${y*.6} ${x-w/2},-10Z`,f),eye=(x,y,s)=>scLit(scAt(x,y,s,scP('M-9,0Q-5,-6 0,-1Q-4,4 -9,0ZM9,0Q5,-6 0,-1Q4,4 9,0Z','#f4e9a0')));
@@ -87,16 +87,16 @@ const SCENES={
  sealed(r,a,b){return scMany(7,i=>scCloud(20+i*62,120+r()*160,1.2+r(),'#fff',.6))+scHills(r,290,12,5,shade(a,.4))+scP('M-10,300H410V480H-10Z',shade(a,.2))+scPads('#fff',shade(b,.4))}
 };
 /* night, dusk and dawn colour any place by multiplying over it; night adds stars */
-const SCENE_TINT={night:'#6470b8',dusk:'#e0aabf',dawn:'#ffdfca'},SCENE_TINT_OUT={night:'#59629a',dusk:'#8f86ac',dawn:'#a5a0bd',day:'#b9bdd6'};
-function scenery(id,o={}){const z=REGION[id]||REGIONS[0],draw=SCENES[z.id]||SCENES.reed,[a,b]=z.bg,ph=o.phase||dayPhase(),out=starsGone(),t=(out?SCENE_TINT_OUT:SCENE_TINT)[ph],r=scRnd(z.id),g='sc'+(++GID);scBare=!!(o.band||o.bare);const place=draw(r,a,b);scBare=false;
-  const stars=out?loneStar(312,64,.8):ph==='night'?scMany(26,()=>scC((r()*400).toFixed(0),(r()*200).toFixed(0),(.7+r()).toFixed(1),'#fff',.75)):'';
+const SCENE_TINT={night:'#6470b8',dusk:'#e0aabf',dawn:'#ffdfca'};
+function scenery(id,o={}){const z=REGION[id]||REGIONS[0],draw=SCENES[z.id]||SCENES.reed,[a,b]=z.bg,ph=o.phase||dayPhase(),out=starsGone()&&ph==='night',t=SCENE_TINT[ph],r=scRnd(z.id),g='sc'+(++GID);scBare=!!(o.band||o.bare);scOut=out;const place=draw(r,a,b);scBare=scOut=false;
+  const stars=ph==='night'&&!out?scMany(26,()=>scC((r()*400).toFixed(0),(r()*200).toFixed(0),(.7+r()).toFixed(1),'#fff',.75)):'';
   return `<svg class="scn" viewBox="${o.band?'0 156 400 150':`0 0 ${SCENE_W} ${SCENE_H}`}" preserveAspectRatio="xMidY${o.band?'Mid':'Max'} slice" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1">${out?'<stop offset="0" stop-color="#000"/><stop offset=".45" stop-color="#04050a"/><stop offset=".62" stop-color="#1a1c28"/>':`<stop offset="0" stop-color="${shade(a,-.06)}"/><stop offset=".62" stop-color="${shade(a,.42)}"/>`}<stop offset="1" stop-color="${b}"/></linearGradient></defs><rect x="-10" y="-10" width="420" height="500" fill="url(#${g})"/>${place}${t?`<rect x="-10" y="-10" width="420" height="500" fill="${t}" style="mix-blend-mode:multiply"/>`:''}${stars}${ph==='night'||ph==='dusk'?`<g class="lits">${place}</g>`:''}</svg>`}
 /* Home: the fen outside the den, coloured by SKY for the time of day. The pet stands in the middle at 200,268. */
-function homeScene(){const ph=dayPhase(),out=starsGone(),[h1,h2,k1,k2]=SKY[ph],s1=out?'#000000':h1,s2=out?'#11131e':h2,g1=out?shade(k1,-.25):k1,g2=out?shade(k2,-.25):k2,r=scRnd('home'),g='sc'+(++GID),dark=ph==='night',lit=dark||out||ph==='dusk';
+function homeScene(){const ph=dayPhase(),out=starsGone()&&ph==='night',[h1,h2,g1,g2]=SKY[ph],s1=out?'#000000':h1,s2=out?'#0b0e18':h2,r=scRnd('home'),g='sc'+(++GID),dark=ph==='night',lit=dark||ph==='dusk';
   const far=shade(g2,dark?-.1:.12),hut=scAt(58,206,1,`<path d="M-30,16V-6Q-28,-34 0,-38Q28,-34 30,-6V16Z" fill="${shade(g2,-.12)}"/><path d="M-38,-2Q-30,-46 0,-52Q30,-46 38,-2Q0,-18 -38,-2Z" fill="${shade(g1,-.22)}"/><path d="M-9,16V0Q-8,-10 0,-10Q8,-10 9,0V16Z" fill="${shade(g2,-.5)}"/><circle cx="19" cy="-2" r="5" fill="${lit?'#ffe08a':shade(g2,.5)}"/>${lit?scC(19,-2,14,'#ffe08a',.22):''}`);
   return `<svg class="scn" viewBox="0 0 400 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s1}"/><stop offset=".7" stop-color="${s2}"/></linearGradient></defs><rect x="-60" y="-60" width="520" height="400" fill="url(#${g})"/>
-   ${out?loneStar(318,92,.95):dark?scMany(30,()=>scC((r()*400).toFixed(0),(r()*150).toFixed(0),(.6+r()).toFixed(1),'#fff',.8)):''}
-   ${out?'':dark?scC(326,122,40,'#e9e8ff',.12)+scC(326,122,20,'#f2f0ff'):scC(326,122,46,'#fff3b8',.35)+scC(326,122,26,'#fff3b8')}${ph==='day'&&!out?scCloud(226,84,.8,'#fff',.55)+scCloud(80,130,.7,'#fff',.4):''}
+   ${dark&&!out?scMany(30,()=>scC((r()*400).toFixed(0),(r()*150).toFixed(0),(.6+r()).toFixed(1),'#fff',.8)):''}
+   ${out?'':dark?scC(326,122,40,'#e9e8ff',.12)+scC(326,122,20,'#f2f0ff'):scC(326,122,46,'#fff3b8',.35)+scC(326,122,26,'#fff3b8')}${ph==='day'?scCloud(226,84,.8,'#fff',.55)+scCloud(80,130,.7,'#fff',.4):''}
    ${scHills(r,196,14,4,shade(g1,dark?.06:.3))}${scMany(8,i=>scTree(110+i*42+r()*10,210+r()*4,.5+r()*.25,shade(g2,-.3),far))}${scP('M-60,212H460V340H-60Z',out?'#131c2c':dark?'#27466a':ph==='dusk'?'#a8705f':'#79bcae')}${scMany(7,()=>{const x=r()*380,y=218+r()*14;return scL(`M${x},${y}h${14+r()*26}`,'#fff',1.4,'opacity=".35"')})}${hut}
    <path d="M-60,340V250Q80,206 200,222T460,238V340Z" fill="${g1}"/><path d="M-60,340V296Q90,256 220,276T460,282V340Z" fill="${g2}"/>
    ${scMany(16,()=>{const x=r()*400,y=246+r()*60;return scL(`M${x},${y}q2,-7 -1,-10M${x+4},${y}q3,-5 5,-7`,shade(g1,.16),1.6)})}${ph==='night'?'':scMany(7,i=>scC(r()*400,250+r()*56,2.4,['#fff3b8','#f3b0c4','#fff'][i%3],.9))}

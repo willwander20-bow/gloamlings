@@ -49,9 +49,9 @@ function keyChart(fresh){const by={};keyRegions().forEach(r=>by[r.sc]=r);
 function keyCard(){const n=keyCount();
   return `<button class="item kcard" data-key><svg viewBox="70 60 220 370" aria-hidden="true">${keyChart()}</svg><span class="grow"><div class="nm">The gate key</div><div class="ds">${n?`${n} of 11 pieces`:'In eleven pieces. A Warden holds each one.'}</div></span></button>`}
 function openKey(){const n=keyCount(),nx=keyRegions().find(r=>!S.cleared[r.id]);
-  const el=openSheet(`<h3>The gate key</h3><div class="kchart${starsGone()?' out':''}"><svg viewBox="60 50 240 385" role="img" aria-label="Star chart of the key, ${n} of 11 pieces lit">${starsGone()?loneStar(272,96,.7):inStars(70,77,460)}${keyChart()}</svg></div>
+  const el=openSheet(`<h3>The gate key</h3><div class="kchart${starsGone()?' out':''}"><svg viewBox="60 50 240 385" role="img" aria-label="Star chart of the key, ${n} of 11 pieces lit">${starsGone()?'':inStars(70,77,460)}${keyChart()}</svg></div>
    <p style="margin:10px 0 4px"><b>${n} of 11 pieces.</b> ${nx?`${esc(bossName(nx))} has the next one, in ${esc(nx.n)}.`:'That is all of them.'}</p>
-   <p class="muted" style="margin:0">${nx?'Every piece you win puts its stars back in the sky.':starsGone()?'It has been turned once. Its stars came down with the rest, all but one.':'"Give me a moment before we go up there," says Silas. He has been having a moment for a while.'}</p>${nx?'':'<div class="foot"><button class="btn grow" data-closing>Watch the gate open again</button></div>'}`);
+   <p class="muted" style="margin:0">${nx?'Every piece you win puts its stars back in the sky.':starsGone()?'It has been turned once. Its stars came down with all the others.':'"Give me a moment before we go up there," says Silas. He has been having a moment for a while.'}</p>${nx?'':'<div class="foot"><button class="btn grow" data-closing>Watch the gate open again</button></div>'}`);
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close();else if(e.target.closest('[data-closing]'))closingScene(1)})}
 
 /* ---- scenes with the Wardens and sub-bosses (words in data/story-scenes.js) ---- */

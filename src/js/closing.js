@@ -1,7 +1,7 @@
 /* ============ the ending ============ */
 /* Plays once, after the last piece of the gate key: when you leave that fight's result screen, or at the next start if the
    game was closed before then. The star chart replays it. S.ending: when it was seen, filled in lazily. From then on every
-   sky in the game is black with one star left in it (starsGone in js/scenery.js).
+   night sky in the game is black (starsGone in js/scenery.js).
    Same scene format as js/intro.js. A line can be a function, for words that depend on the save. */
 const endingDue=()=>!S.ending&&keyCount()===keyRegions().length;
 const partyNow=()=>S.party.map(byId).filter(Boolean);
@@ -20,6 +20,9 @@ const clGate=(open,mood)=>stL(inPeaks(400,150,'#2a3b60',9),.3)+stL(stMountain(),
   +stA(draw('silas','ok'),204,388,96,{in:open?'':'rise',d:.9,idle:'sway',z:1.2})+clParty(mood||'ok',124,410,58,'hop');
 /* a star coming out through the gate and falling somewhere over Starfold */
 const clPour=(st,n=1)=>{while(n--){const a=Math.PI*(.04+Math.random()*.92)*(Math.random()<.3?-1:1),r=430+Math.random()*140;st.star(180+(Math.random()-.5)*50,290+Math.random()*60,180+Math.cos(a)*r,310+Math.sin(a)*r,{d:1+Math.random()*.9,r:2.6+Math.random()*2.4,c:pick(['#dff0ff','#ffe9b0','#cfd8ff']),len:.2,bend:(Math.random()-.5)*110})}};
+const CL_DAWN={top:'#3d5c9c',mid:'#e39a7c',bot:'#ffe3ae',star:0,neb:.12,nebA:'#ffb08a',nebB:'#ffd9a8',band:0,lx:180,li:.8,ray:.35,lc:'#ffd58a'};
+const clSun=(x,y)=>stL(inGlow(x,y,92,'#fff1c0',.8)+`<circle cx="${x}" cy="${y}" r="30" fill="#fffbe6"/>`,.3);
+const clDawnHills=()=>inHill(372,34,'#7a8f86',4)+inHill(394,28,'#4f7a68',7)+inHill(438,14,'#2f5a4c',5)+inGrass(438,30,'#5c9474',5);
 const clStill=h=>h.replace(/in-(pop|rise)/g,'');
 /* n kinds of creature you have met, or some that everyone has */
 const clKinds=n=>{const met=ORDER.filter(id=>S.seen[id]&&!SP[id].legend),from=met.length<n?ORDER.filter(id=>!SP[id].legend):met;return Array.from({length:n},(_,i)=>from[Math.floor(i*from.length/n)])};
@@ -54,17 +57,21 @@ const CLOSING=[
  [[['','It goes on all night. Nobody goes indoors.']],()=>({cue:'ending',push:.6,sky:{...CL_NIGHT,star:.2,neb:.2,band:0},html:clTown(),
   run(st,at){at(200,()=>st.glide({star:0,neb:0,top:'#000000',mid:'#060b16',bot:'#1a2c40',li:0},9));
    const f=()=>{const x=10+Math.random()*340,y=380+Math.random()*110,c=pick(['#dff0ff','#ffe9b0','#cfd8ff']);st.star(x+150,y-470,x,y,{d:.7,r:2.4+Math.random()*2.6,c,len:.28,land(){st.ring(x,y,c,34);st.burst(x,y,c,7,70,{flat:.5,lift:50,g:180})}});at(90+Math.random()*150,f)};if(!st.calm)at(100,f);[1200,2800,4400,6000].forEach(t=>at(t,()=>SFX.star()))}})],
- /* 10, 11. the last one, then black, and the one that stayed */
- [[['','Then the last one lands.'],['','The sky is black, and it stays black.']],()=>({cue:null,push:.3,sky:CL_BLACK,html:clTown(1),
+ /* 10, 11. the last one, then black, then the one that stayed: the sun */
+ [[['','Then the last one lands.'],['','The sky is black.']],()=>({cue:null,push:.3,sky:CL_BLACK,html:clTown(1),
   run(st,at){at(700,()=>st.star(330,-60,212,392,{d:2.6,r:4,c:'#fff3c8',len:.3,ease:0,land(){st.ring(212,392,'#fff3c8',60);st.burst(212,392,'#fff3c8',20,80,{flat:.5,lift:50,g:180});SFX.star()}}))}})],
- [[['','One star is still up there.'],['Silas','I counted. It should have come down with the rest.']],()=>({cue:'after',push:.8,sky:{...CL_BLACK,lx:180,ly:130},html:stL(loneStar(180,130,1.6),.3,'lone')+stL(inHill(388,30,'#0c1a26',4),.5)+stL(inHill(438,14,'#070f18',5)+inGrass(438,30,'#12303a',5),1.3)+stA(draw('silas','ok'),204,270,132,{in:'rise',d:.4,idle:'sway',z:1.2})+clParty('ok',108,328,74,''),
-  run(st,at,q){at(1600,()=>{q('.lone').classList.add('go');st.glide({li:.4},2.5);SFX.wisp()})}})],
- /* 12, 13. everyone in your Den takes a bow, and the title */
- [[['Silas',()=>`${S.stats.wins} wins. ${ORDER.filter(id=>S.seen[id]||S.owned[id]).length} kinds of Gloamling. Eleven Wardens. One gate. I wrote all of it down, and all of them.`]],()=>{const cs=[...new Set([...partyNow(),...S.crea])],n=cs.length,cols=n<4?n:n<9?3:n<13?4:6,w=Math.min(96,332/cols),h=w*1.22,rows=Math.ceil(n/cols),y0=Math.max(64,250-rows*h/2);
-  return {cue:'after',push:.4,sky:{...CL_BLACK,lx:180,ly:40,li:.4},dust:[14,{c:['#ffe2a0'],up:8,blink:1}],html:stL(loneStar(180,38,.9),.3,'lone go')+stL(inHill(438,14,'#070f18',5),1)+cs.map((c,i)=>{const r=i/cols|0,k=r===rows-1?n-r*cols:cols;return stA(`${draw(c.sp,'happy')}<small>${esc(c.name)}</small>`,180+(i%cols-(k-1)/2)*w-w*.45,y0+r*h,w*.9,{in:'pop',d:.4+i*.22,idle:n<13?'hop':'',z:.8,c:'bow'})}).join(''),
+ [[['','One star stayed where it was.'],['Silas','That would be the sun. I was worried for a minute there.']],()=>({cue:'after',push:.8,sky:{...CL_BLACK,lx:180,ly:400},
+  html:`<div class="sun" style="position:absolute;inset:0">${clSun(180,190)}</div>`+stL(clDawnHills(),.8,'land')+`<div class="land" style="position:absolute;inset:0">${stA(draw('silas','ok'),204,270,132,{in:'rise',d:.4,idle:'sway',z:1.2})+clParty('ok',108,328,74,'')}</div>`,
+  run(st,at,q){at(1500,()=>{q('.sun').classList.add('go');st.box.querySelectorAll('.sc:not(.gone) .land').forEach(e=>e.classList.add('go'));st.glide({...CL_DAWN,ly:190},7)});at(4200,()=>partyNow().forEach((c,i)=>at(i*600,()=>playCry(c.sp,'glad'))))}})],
+ /* 12. everyone in your Den takes a bow in the morning */
+ [[['Silas',()=>`${S.stats.wins} wins. ${ORDER.filter(id=>S.seen[id]||S.owned[id]).length} kinds of Gloamling. Eleven Wardens. One gate. I wrote all of it down, and all of them.`]],()=>{const cs=[...new Set([...partyNow(),...S.crea])],n=cs.length,cols=n<4?n:n<9?3:n<13?4:6,w=Math.min(96,332/cols),h=w*1.22,rows=Math.ceil(n/cols),y0=Math.max(84,262-rows*h/2);
+  return {cue:'after',push:.4,sky:{...CL_DAWN,ly:60},dust:[14,{c:['#fff3c8'],up:8,blink:1}],html:clSun(180,60)+stL(clDawnHills(),1)+cs.map((c,i)=>{const r=i/cols|0,k=r===rows-1?n-r*cols:cols;return stA(`${draw(c.sp,'happy')}<small>${esc(c.name)}</small>`,180+(i%cols-(k-1)/2)*w-w*.45,y0+r*h,w*.9,{in:'pop',d:.4+i*.22,idle:n<13?'hop':'',z:.8,c:'bow'})}).join(''),
    run(st,at){cs.slice(0,8).forEach((c,i)=>at(500+i*700,()=>playCry(c.sp,'glad')))}}}],
- [[['','End of part one.'],['Silas','Well. Somebody has to go and pick all of that up.']],()=>({cue:'after',push:.5,sky:{...CL_BLACK,lx:180,ly:150,li:.55},html:stL(loneStar(180,150,1.6),.3,'lone go')+stL('<text class="ttl" x="180" y="258" text-anchor="middle" font-size="54" fill="#fff">Gloamlings</text>',.6,'in-glim')+clTown(1)})]
+ /* 13, 14. the first night without stars, and the title */
+ [[['','That evening the sun goes down, and nothing comes out.']],()=>({cue:'after',push:.4,sky:{...CL_DAWN,ly:230},html:`<div class="sun go" style="position:absolute;inset:0">${clSun(180,230)}</div>`+clTown(1),
+  run(st,at,q){CL_TOWN.forEach((h,i)=>{const e=q(`[data-l="${i}"]`);e.classList.add('out');at(4200+i*380,()=>{e.classList.remove('out');SFX.lamp()})});at(500,()=>{q('.sun').classList.add('set');st.glide({...CL_BLACK,ly:440},6)})}})],
+ [[['','End of part one.'],['Silas','Well. Somebody has to go and pick all of that up.']],()=>({cue:'after',push:.5,sky:CL_BLACK,html:stL('<text class="ttl" x="180" y="230" text-anchor="middle" font-size="54" fill="#fff">Gloamlings</text>',.6,'in-glim')+clTown(1)})]
 ];
 /* replay: from the star chart, so it hands back to wherever you were */
-function closingScene(replay){const say=x=>typeof x==='function'?x():x;playScenes(CLOSING.map(([t,art])=>[t.map(([w,x])=>[say(w),say(x)]),art]),{label:'The gate opens',cues:['key','gate','gate','gate',null,'ending','ending','ending','ending',null,'after','after','after'],
+function closingScene(replay){const say=x=>typeof x==='function'?x():x;playScenes(CLOSING.map(([t,art])=>[t.map(([w,x])=>[say(w),say(x)]),art]),{label:'The gate opens',cues:['key','gate','gate','gate',null,'ending','ending','ending','ending',null,'after','after','after','after'],
   done:replay?null:()=>{S.ending=Date.now();save();route(view)}})}

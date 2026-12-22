@@ -138,11 +138,12 @@ function introCSS(){if($('#incss'))return;const s=document.createElement('style'
 #intro .pc{transform-box:fill-box;transform-origin:50% 50%;transition:transform .9s cubic-bezier(.1,.8,.3,1)}#intro .pc.out{transform:translate(calc(var(--tx)*.42),calc(var(--ty)*.42)) rotate(var(--r))}#intro .pc.home{transition:transform .62s cubic-bezier(.6,0,.3,1);transform:translate(var(--tx),var(--ty)) scale(.62)}
 #intro .fk>div,#intro .spot .hopin,#intro .spot .pool{opacity:0}#intro .fk.go>div,#intro .spot.go .hopin{opacity:1}#intro .spot.go .pool{opacity:1}
 #intro .spot .pool{position:absolute;inset:0}
-#intro .rush{transform:translate(var(--ex),var(--ey)) scale(.8)}#intro .rush .fig{position:absolute;inset:0;opacity:.6}#intro .bow{text-align:center}#intro .bow small{display:block;font:600 calc(9*var(--u))/1.2 var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#intro .ttl{font-family:var(--f-display);font-weight:800}
-#intro .kwhole{opacity:0;transition:opacity 1.2s}#intro .kwhole.go{opacity:1}#intro .ly.lone{opacity:0;animation:none;transition:opacity 2.6s}#intro .ly.lone.go{opacity:1}
+#intro .rush{transform:translate(var(--ex),var(--ey)) scale(.8)}#intro .rush .fig{position:absolute;inset:0;opacity:.6}#intro .bow{text-align:center}#intro .bow small{display:block;font:600 calc(9*var(--u))/1.2 var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000a}#intro .ttl{font-family:var(--f-display);font-weight:800}
+#intro .kwhole{opacity:0;transition:opacity 1.2s}#intro .kwhole.go{opacity:1}#intro .land{filter:brightness(.16);transition:filter 6s ease-out}#intro .land.go{filter:none}#intro .sun{transform:translateY(calc(210*var(--u)));transition:transform 7s cubic-bezier(.2,.6,.3,1)}#intro .sun.go{transform:none}#intro .sun.set{transform:translateY(calc(230*var(--u)));transition-timing-function:cubic-bezier(.5,0,.8,.6)}
 #intro .door.r svg{transform-origin:100% 50%}#intro .door.r.go svg{transform:perspective(500px) rotateY(138deg)}
 #intro .lit{filter:drop-shadow(calc(-3*var(--u)) 0 calc(3*var(--u)) #ff8a2a55)}
 #intro .lids{position:absolute;inset:-100vh -100vw}#intro .lids i{position:absolute;left:0;right:0;height:52%;background:#04030a;transform:translateY(-100%);top:0}#intro .lids i+i{top:auto;bottom:0;transform:translateY(100%)}
+@media (prefers-reduced-motion:reduce){#intro .land,#intro .sun{transition:none}}
 @media (prefers-reduced-motion:no-preference){
 #intro .sc{animation:inScn .9s both}#intro .sc.gone{animation:outScn .75s both}
 #intro .cp span{animation:inWd .55s both;animation-delay:calc(.25s + var(--i)*45ms)}#intro .cp .sp{animation:inUp .5s .1s both}
