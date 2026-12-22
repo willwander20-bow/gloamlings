@@ -22,7 +22,7 @@ function dmgCalc(m,a,d,rng=Math.random,opt={}){
 const SELF_HIT={n:'Self-hit',t:'neutral',p:50,a:100};
 function selfHit(b,rng=Math.random){return dmgCalc(SELF_HIT,b,Object.assign({},b,{guard:false}),rng,{crit:false}).dmg}
 /* A boss character's edge (bosses/<region>.js, default 1) scales its creatures' HP, Attack and Defence; the challenge screen says so. */
-function mkB(spec,isP){const id=spec.sp,L=spec.lv,mood=isP?moodOf(spec).mult:1,eg=!isP&&spec.edge||1;const hp=Math.round(stat(id,L,'hp')*eg),hp0=isP?Math.max(1,Math.round(hp*hpOf(spec))):hp;return {ref:spec,id:spec.id||uid(),sp:id,name:isP?spec.name:SP[id].n,lv:L,t:SP[id].t,sc:SP[id].sc,maxHp:hp,hp:hp0,atk:Math.round(stat(id,L,'atk')*eg),def:Math.round(stat(id,L,'def')*eg),spd:stat(id,L,'spd'),st:{atk:0,def:0},guard:false,moves:isP?ensureMoves(spec).moves.slice():bestFour(id,L),mood,fainted:false,isP,used:false,sts:[],last:null}}
+function mkB(spec,isP){const id=spec.sp,L=spec.lv,mood=isP?moodOf(spec).mult:1,eg=!isP&&spec.edge||1;const hp=Math.round(stat(id,L,'hp')*eg),hp0=isP?Math.max(1,Math.round(hp*hpOf(spec))):hp;return {ref:spec,id:spec.id||uid(),sp:id,name:isP?spec.name:SP[id].n,lv:L,t:SP[id].t,sc:SP[id].sc,maxHp:hp,hp:hp0,atk:Math.round(stat(id,L,'atk')*eg),def:Math.round(stat(id,L,'def')*eg),spd:Math.max(1,Math.round(stat(id,L,'spd')*(!isP&&spec.tr&&spec.tr.slow||1))),tr:isP?null:spec.tr||null,st:{atk:0,def:0},guard:false,moves:isP?ensureMoves(spec).moves.slice():bestFour(id,L),mood,fainted:false,isP,used:false,sts:[],last:null}}
 function beginBattle(cfg){
   const all=S.party.map(byId).filter(Boolean),awake=all.filter(canFight);
   if(!all.length){toast('Your party is empty.',1);return}
@@ -30,21 +30,21 @@ function beginBattle(cfg){
   // Sleeping members sit the fight out. Care is now statuses (careApply), so the old moodOf multiplier is neutral here.
   const party=awake.map(c=>{const b=mkB(c,true);b.mood=1;careApply(b);delete c.wokeAt;return b});
   B=Object.assign({},cfg,{party,foes:cfg.foes.map(f=>mkB(f,false)),pi:0,fi:0,busy:true,over:false,xpGain:{},seenFoes:{},items:0});S.fight={kind:cfg.kind,party:party.map(b=>b.ref.id)};
-  if(cfg.kind==='wild')evoEncounter(all,cfg.zone&&cfg.zone.id);B.party[0].used=true;B.first=B.foes.map(f=>f.sp).find(id=>SP[id].legend&&(!S.seen[id]||cfg.hound==='bolt'));houndStart();B.foes.forEach(f=>{S.seen[f.sp]=1});guideMet(B.foes,cfg.zone);save();checkMedals();
+  if(cfg.kind==='wild')evoEncounter(all,cfg.zone&&cfg.zone.id);B.party[0].used=true;B.first=B.foes.map(f=>f.sp).find(id=>SP[id].legend&&(!S.seen[id]||cfg.hound==='bolt'));houndStart();if(cfg.road)roadArm();B.foes.forEach(f=>{S.seen[f.sp]=1});guideMet(B.foes,cfg.road?null:cfg.zone);save();checkMedals();
   const z=cfg.zone,el=document.createElement('div');el.className='ov fight';el.id='bt';
-  el.innerHTML=`<div class="bt"><div class="arena">${scenery(z.id)}
+  el.innerHTML=`<div class="bt"><div class="arena">${scenery(z.id,{phase:cfg.phase})}
     <div class="fighter foe" id="ffoe"></div><div class="fighter me" id="fme"></div>
     <div class="hud foe" id="hfoe"></div><div class="hud me" id="hme"></div></div>
     <div class="log" id="blog" aria-live="polite"></div><div id="bmenu" class="idle"></div></div>`;
-  $('#layer').appendChild(el);hurryAt=0;el.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))hurry()});airOn($('.arena',el),z.id);paintB();
-  (async()=>{ac();const LG=SP[B.foes[0].sp].legend;playMusic(cfg.kind==='boss'||LG?'boss':'battle',.5);playCry(B.foes[0].sp,cfg.kind==='boss'||LG?'bold':'',$('#ffoe'));crySoon(cur().sp,B.foes[0].sp+':faint',cur().sp+':faint',...B.foes.slice(1).map(x=>x.sp+(cfg.kind==='boss'?':bold':'')),...B.party.filter(x=>x!==cur()).map(x=>x.sp));await say(cfg.kind==='boss'?`${bossIntro(cfg)}`:LG?`A legendary ${B.foes[0].name} steps out of the mist.`:`A wild ${B.foes[0].name} appears.`,LG?1500:850);if(B.first)await say(LEGEND_SILAS[B.first],3000);if(cfg.hound==='bolt')return houndBolt();if(cfg.hound==='duel')await say(HOUND_LINE[B.foes[0].sp].duel,3000);playCry(cur().sp,'',$('#fme'));const cl=careLine(cur());if(cl)await say(cl,1000);B.busy=false;mainMenu()})()}
+  $('#layer').appendChild(el);hurryAt=0;el.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))hurry()});airOn($('.arena',el),cfg.phase||z.id);paintB();
+  (async()=>{ac();const LG=SP[B.foes[0].sp].legend;playMusic(cfg.kind==='boss'||LG||cfg.elder||cfg.road&&B.foes.length>1?'boss':'battle',.5);playCry(B.foes[0].sp,cfg.kind==='boss'||LG?'bold':'',$('#ffoe'));crySoon(cur().sp,B.foes[0].sp+':faint',cur().sp+':faint',...B.foes.slice(1).map(x=>x.sp+(cfg.kind==='boss'?':bold':'')),...B.party.filter(x=>x!==cur()).map(x=>x.sp));await say(cfg.kind==='boss'?`${bossIntro(cfg)}`:LG?`A legendary ${B.foes[0].name} steps out of the mist.`:cfg.elder?`An Elder ${B.foes[0].name} gets up. It takes a while. There is a lot of it.`:cfg.road?`Something on the road ahead: ${B.foes[0].name}.`:`A wild ${B.foes[0].name} appears.`,LG?1500:850);if(B.first)await say(LEGEND_SILAS[B.first],3000);if(cfg.elder){await say('Silas: "'+pick(ELDER_SAY)+'"',1500);await say(`${TRAITS[cfg.elder].n}. ${TRAITS[cfg.elder].d}`,1800)}if(cfg.hound==='bolt')return houndBolt();if(cfg.hound==='duel')await say(HOUND_LINE[B.foes[0].sp].duel,3000);playCry(cur().sp,'',$('#fme'));const cl=careLine(cur());if(cl)await say(cl,1000);B.busy=false;mainMenu()})()}
 const cur=()=>B.party[B.pi],foe=()=>B.foes[B.fi];
 function hudHtml(b,showHp){const pct=Math.max(0,b.hp/b.maxHp*100);const stg=[];if(b.st.atk)stg.push('Atk '+(b.st.atk>0?'+':'')+b.st.atk);if(b.st.def)stg.push('Def '+(b.st.def>0?'+':'')+b.st.def);if(b.guard)stg.push('Guarding');return `<div class="n"><span class="nb">${scBadge(b.sc,true)}<span>${esc(b.name)}</span></span><span class="mono">Lv${b.lv}</span></div><div class="bar ${pct<25?'low':pct<50?'mid':''}"><i style="width:${pct}%"></i></div>${showHp?`<div class="hp mono">${Math.max(0,b.hp)}/${b.maxHp}</div>`:''}${stg.length?`<div class="stg">${stg.join(', ')}</div>`:''}${stChips(b)}`}
-function paintB(){const p=cur(),f=foe();B.pm='ok';B.fm='fierce';clearFx($('#ffoe'));clearFx($('#fme'));$('#ffoe').innerHTML=draw(f.sp,'fierce');$('#fme').innerHTML=draw(p.sp,'ok');paintHuds();
+function paintB(){const p=cur(),f=foe();B.pm='ok';B.fm='fierce';clearFx($('#ffoe'));clearFx($('#fme'));$('#ffoe').classList.toggle('elder',!!(f.tr&&f.tr.n));$('#ffoe').innerHTML=draw(f.sp,'fierce');$('#fme').innerHTML=draw(p.sp,'ok');paintHuds();
   /* whoever is new steps in; whoever was already there stays put */
   if(B.inFoe!==B.fi){B.inFoe=B.fi;fx($('#ffoe'),'enter')}if(B.inMe!==B.pi){B.inMe=B.pi;fx($('#fme'),'enter')}}
 /* boss teams show as a row of pips: beaten, out now, still to come */
-const foePips=()=>B.kind==='boss'?`<div class="pips" role="img" aria-label="Foe ${B.fi+1} of ${B.foes.length}">${B.foes.map((x,i)=>`<i class="${i<B.fi?'gone':i===B.fi?'now':''}"></i>`).join('')}</div>`:`<div class="stg">Wild</div>`;
+const foePips=()=>B.foes.length>1||B.kind==='boss'?`<div class="pips" role="img" aria-label="Foe ${B.fi+1} of ${B.foes.length}">${B.foes.map((x,i)=>`<i class="${i<B.fi?'gone':i===B.fi?'now':''}"></i>`).join('')}</div>`:`<div class="stg">${B.elder?'Elder · '+TRAITS[B.elder].n:B.road?'Step '+B.road:'Wild'}</div>`;
 function paintHuds(){$('#hfoe').innerHTML=hudHtml(foe(),false)+foePips();$('#hme').innerHTML=hudHtml(cur(),true)}
 function paintHud(){const p=cur(),f=foe();const pm=p.hp/p.maxHp<.25?'scared':'ok',fm=f.hp/f.maxHp<.2?'scared':'fierce';if(B.pm!==pm){B.pm=pm;$('#fme').innerHTML=draw(p.sp,pm)}if(B.fm!==fm){B.fm=fm;$('#ffoe').innerHTML=draw(f.sp,fm)}paintHuds()}
 /* Every pause in a fight goes through beat(), and a tap anywhere on the fight ends the current one early (hurry, wired up in beginBattle).
@@ -64,10 +64,10 @@ function menuEl(){const m=$('#bmenu');m.classList.remove('idle');m.inert=false;m
 function moveBtn(k,p){const v=MV[k],sl=stSealed(p,k),neu=v.t==='neutral';
   const pow=v.sw?`${Math.round(v.p*v.sw[0])} to ${Math.round(v.p*v.sw[1])}`:v.p;
   return `<button class="mv" style="--mc:${neu?'var(--muted)':SC[p.sc].c}" data-mv="${k}" ${sl?'disabled':''}><span class="mvt">${neu?'<i class="scb neu"></i>':scBadge(p.sc)}<b>${mvName(k,p.sp)}</b></span><small>${sl?'Sealed':v.p?`Power ${pow}${v.a<100?`, hits ${v.a}%`:''}`:v.d}</small></button>`}
-function mainMenu(){if(B.over)return;const m=menuEl(),wild=B.kind==='wild',p=cur(),left=ITEM_CAP-(B.items||0),tame=houndCoax(foe().sp);
+function mainMenu(){if(B.over)return;const m=menuEl(),wild=B.kind==='wild',p=cur(),left=ITEM_CAP-(B.items||0),tame=!B.elder&&houndCoax(foe().sp);
   const act=(k,ic,l,sub,on)=>`<button class="btn" data-b="${k}" ${on?'':'disabled'}>${ICON[ic]}<span>${l}</span>${sub?`<small>${sub}</small>`:''}</button>`;
   m.innerHTML=`<div class="menu">${p.moves.map(k=>moveBtn(k,p)).join('')}</div>
-   <div class="bacts">${act('swap','swap','Swap','',B.party.filter(x=>!x.fainted).length>1&&!stTrapped(p))}${act('items','pack','Items',left+' left',itemHeld().length&&left>0)}${act('coax','coax','Coax',tame?`×${S.inv.charm||0}${S.inv.gilded?` ${ico('gilded')}${S.inv.gilded}`:''}`:'not yet',wild&&tame&&((S.inv.charm||0)>0||(S.inv.gilded||0)>0))}${act('flee','flee','Flee','',wild&&!stTrapped(p))}</div>`;
+   <div class="bacts">${act('swap','swap','Swap','',B.party.filter(x=>!x.fainted).length>1&&!stTrapped(p))}${act('items','pack','Items',left+' left',itemHeld().length&&left>0)}${act('coax','coax','Coax',tame?`×${S.inv.charm||0}${S.inv.gilded?` ${ico('gilded')}${S.inv.gilded}`:''}`:B.elder?'too old':'not yet',wild&&tame&&((S.inv.charm||0)>0||(S.inv.gilded||0)>0))}${act('flee','flee','Flee','',wild&&!stTrapped(p))}</div>`;
   $('#blog').textContent=`What will ${p.name} do?`;
   m.onclick=e=>{if(B.busy)return;const mv=e.target.closest('[data-mv]');if(mv){if(!mv.disabled)round({type:'move',mv:mv.dataset.mv});return}
     const b=e.target.closest('[data-b]');if(!b||b.disabled)return;SFX.tap();({swap:swapMenu,items:itemMenu,coax:coaxMenu,flee:()=>doFlee()})[b.dataset.b]()}}
@@ -102,6 +102,7 @@ async function endRound(){if(B.over)return;cur().guard=false;foe().guard=false;
   B.party.forEach(b=>{if(b!==cur())stBenchTick(b)});
   await stTick(cur());if(cur().hp<=0)return playerDown();
   await stTick(foe());if(foe().hp<=0)return foeDown();
+  await traitRound(foe());
   paintHud();B.busy=false;mainMenu()}
 function fx(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
 const FX_CLS=['faint','lunge-me','lunge-foe','shake','flash','enter'];function clearFx(el){if(el)el.classList.remove(...FX_CLS)}
@@ -135,22 +136,26 @@ async function doMove(a,d,mk){const m=MV[mk],aSide=a.isP?'me':'foe',dSide=a.isP?
     if(m.st){if(aimed&&m.fx){const r=hitRoll(m,a,d);if(r!=='hit'){paintHud();return missed(r)}}await stFromMove(a,d,m)}
     paintHud();return}
   const r=hitRoll(m,a,d);if(r!=='hit')return missed(r);
-  const {dmg,crit,e,pierced}=dmgCalc(m,a,d);if(d.guard&&!pierced)d.guard=false;
+  const {dmg:raw,crit,e,pierced}=dmgCalc(m,a,d),dmg=Math.max(1,Math.round(raw*traitMul(a,d,m,mk)));if(d.guard&&!pierced)d.guard=false;
   d.hp=Math.max(0,d.hp-dmg);
   const strong=e>1||crit;await beat(120);if(m.t!=='neutral'){SFX.school(a.sc);await beat(schoolFx(dSide,a.sc,strong))}
   fx($(a.isP?'#ffoe':'#fme'),'shake');if(strong)fx($('.arena'),'jolt');(e>1?SFX.big:e<1?SFX.weak:SFX.hit)();if(m.t==='neutral')hitFx(dSide,'#fff',strong);floatDmg(dSide,'-'+dmg,strong?'big':e<1?'weak':'');paintHud();
   if(m.fx==='drain'){const h=Math.round(dmg*.5);a.hp=Math.min(a.maxHp,a.hp+h);floatDmg(aSide,'+'+h)}
+  const tapped=traitHit(a,d,mk,dmg);if(tapped)floatDmg(aSide,'+'+tapped);
   if(m.fx==='rattle'&&d.hp>0)d.st.def=Math.max(-3,d.st.def-1);
   if(m.fx==='jinx'&&d.hp>0)d.st.atk=Math.max(-3,d.st.atk-1);
   paintHud();
   const note=e>1?'Struck a nerve!':e<1?'It glanced off.':'';await say((pierced?'Straight through the guard. ':'')+((crit?'A sharp one! ':'')+note||`${dmg} damage.`),e!==1||crit||pierced?900:300);
+  if(d.tr&&d.tr.memory&&d.rep&&d.hp>0)await say(d.tr.go.replace('{n}',d.name),900);
   if(m.fx==='rattle'&&d.hp>0)await say(`${d.name}'s defence drops.`,600);if(m.fx==='jinx'&&d.hp>0)await say(`${d.name} feels judged. Attack drops.`,650);
   if(m.st)await stFromMove(a,d,m)}
 async function foeDown(){const f=foe();f.sts=[];SFX.faint();playCry(f.sp,'faint');fx($('#ffoe'),'faint');await say(`${f.name} is spent.`,900);
-  const xp=Math.round(foeXp(f.lv)*(B.kind==='boss'?1.6:1));B.xp=(B.xp||0)+xp;
+  const xp=Math.round(foeXp(f.lv)*(B.kind==='boss'?1.6:1)*(B.xpm||1));B.xp=(B.xp||0)+xp;
   if(B.fi<B.foes.length-1){B.fi++;paintB();playCry(foe().sp,B.kind==='boss'?'bold':'',$('#ffoe'));crySoon(foe().sp+':faint');await say(`${bossFoeName(B)} sends out ${foe().name}.`,900);B.busy=false;return mainMenu()}
   return victory()}
-async function playerDown(){const p=cur();p.fainted=true;p.sts=[];SFX.faint();playCry(p.sp,'faint');fx($('#fme'),'faint');await say(`${p.name} can't go on.`,900);
+async function playerDown(){const p=cur();
+  if(roadSaves()){S.road.save--;p.hp=Math.max(1,Math.round(p.maxHp*.25));p.sts=[];SFX.buff();paintHud();await say(`${p.name} should be down. It gets its second wind instead.`,1200);B.busy=false;return mainMenu()}
+  p.fainted=true;p.sts=[];SFX.faint();playCry(p.sp,'faint');fx($('#fme'),'faint');await say(`${p.name} can't go on.`,900);
   const pc=byId(p.ref.id);if(pc)await say(faintCost(pc),1100);
   if(B.party.some(x=>!x.fainted)){await say('Choose who goes in.',500);$('#fme').innerHTML='';swapMenu(true);B.busy=false;
     const m=$('#bmenu');const h=m.onclick;m.onclick=async e=>{if(B.busy)return;const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;B.busy=true;idleMenu();B.pi=+b.dataset.sw;cur().used=true;paintB();playCry(cur().sp,'',$('#fme'));crySoon(cur().sp+':faint');await say(`${cur().name}, you're up.`,700);B.busy=false;mainMenu()}}
@@ -161,13 +166,14 @@ function giftCard(sp){const n=SP[sp].n,say=sp==='backlink'?"This is Backlink. Do
 /* The end of a fight, whatever the outcome: the place it happened with whoever is left standing in it, what changed, and the
    buttons at the bottom of the screen. */
 function resultScreen(o){playMusic(null,.5);const el=$('#bt');el.className='ov fight done'+(o.lost?' lost':'');
-  el.querySelector('.bt').innerHTML=`<div class="arena">${scenery(o.z.id,{bare:1})}<h2>${o.title}</h2><div class="cast${o.hop?' joy':''}">${o.cast.map(x=>`<div>${x}</div>`).join('')}</div></div><div class="rbody">${o.body}</div><div class="rfoot">${o.foot}</div>`;el.scrollTop=0;airOn($('.arena',el),o.z.id)}
-async function victory(){B.over=true;stakesEnd();evoBattled(B.party.map(bp=>byId(bp.ref.id)),B.zone&&B.zone.id);idleMenu();playMusic(null,.4);SFX.win();await say('Victory.',900);
-  const gl=B.kind==='boss'?bossPay(B):winPay(B.foes[0].lv);S.glints+=Math.round(gl);S.stats.wins++;
+  el.querySelector('.bt').innerHTML=`<div class="arena">${scenery(o.z.id,{bare:1,phase:o.phase})}<h2>${o.title}</h2><div class="cast${o.hop?' joy':''}">${o.cast.map(x=>`<div>${x}</div>`).join('')}</div></div><div class="rbody">${o.body}</div><div class="rfoot">${o.foot}</div>`;el.scrollTop=0;airOn($('.arena',el),o.phase||o.z.id)}
+async function victory(){B.over=true;stakesEnd();if(B.road){idleMenu();SFX.win();await say('The road is clear.',900);return roadWon()}evoBattled(B.party.map(bp=>byId(bp.ref.id)),B.zone&&B.zone.id);idleMenu();playMusic(null,.4);SFX.win();await say('Victory.',900);
+  const gl=B.kind==='boss'?bossPay(B):winPay(B.foes[0].lv)*(B.elder?ELDER.gl:1);S.glints+=Math.round(gl);S.stats.wins++;
   const msgs=[];let evo=false;const was={};for(const bp of B.party){const c=byId(bp.ref.id);if(c)was[c.id]={lv:c.lv,pc:c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100}}
   for(const bp of B.party){const c=byId(bp.ref.id);if(!c)continue;const amt=bp.used&&!bp.fainted?B.xp:bp.used?Math.round(B.xp*.7):Math.round(B.xp*.4);if(bp.used)evoWon(c);const r=giveXp(c,amt);if(!bp.fainted){c.bond=Math.min(100,c.bond+(bp.used?1.2:.4));c.joy=Math.min(100,c.joy+6)}c.energy=Math.max(0,c.energy-6);c.belly=Math.max(0,c.belly-5);const dw=bp.used?dishWon(c):'';if(dw)msgs.push(dw);if(bp.fainted)msgs.push(`${c.name} is worn out and sits out fights until it has rested.`);r.filter(x=>x.startsWith('learn:')).forEach(x=>msgs.push(`${c.name} learned ${x.slice(6)}.`));if(canEvolve(c))evo=true}
   if(B.kind==='wild'){const dp=foodDrop(B.zone);if(dp)msgs.push(dp);if(Math.random()<ITEM_DROP){S.inv.salve=(S.inv.salve||0)+1;msgs.push(`Found a ${ITEMS.salve.n} in the grass.`)}}/* food rework: local produce (js/food.js) */
   let gift=B.kind==='boss'?bossWin(B):'';
+  if(B.elder)msgs.unshift(elderWon());
   if(B.kind==='wild'){const hw=houndWon(B.foes[0].sp);if(hw)msgs.unshift(hw)}
   save();checkMedals();if(B.piece){await keyScene(B.zone);if(endingDue()){musSoon('key');musSoon('ending')}}
   const egg=maybeEgg(B.kind,B.zone);if(egg)save();
@@ -184,7 +190,7 @@ async function victory(){B.over=true;stakesEnd();evoBattled(B.party.map(bp=>byId
   $('#bt').querySelectorAll('[data-mvpick]').forEach(b=>b.onclick=()=>{const c=byId(b.dataset.mvpick);if(c)movePicker(c,()=>{b.remove()})});$('#bdone').onclick=()=>{endBattle();if(endingDue())closingScene()};const ag=$('#bagain');if(ag)ag.onclick=()=>{const z=B.zone;endBattle();startWild(ZONES.indexOf(z))}}
 /* A wipe: every faint has already paid its cost (playerDown); the wipe adds the glints. Lost fights don't count
    toward Ancestral evolution (evoBattled runs from victory only). */
-async function defeat(){B.over=true;stakesEnd();idleMenu();await say('Everyone is down.',900);
+async function defeat(){B.over=true;stakesEnd();idleMenu();await say('Everyone is down.',900);if(B.road)return roadLost();
   const lost=wipeCost();S.stats.losses=(S.stats.losses||0)+1;S.silasNote=silasLine('lose');save();
   resultScreen({z:B.zone,title:'Not today',lost:true,cast:[draw('silas','ok')],body:`<p>Silas drags you out by the collar${lost?` and takes his fee: <b>${lost} glints</b>. You can protect yourself now, so he charges`:silasOn()?`. No charge while your team is this small. Once you have a full team and can protect yourself, he starts charging`:''}. Your party is worn out: let them rest or heal them before the next fight.</p>`,
     foot:`<button class="btn" id="bdone">Back to the fen</button><button class="btn pri" id="bden">To the Den</button>`});$('#bdone').onclick=endBattle;$('#bden').onclick=()=>{endBattle();route('den')}}

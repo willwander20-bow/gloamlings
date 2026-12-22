@@ -430,6 +430,19 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 #view.viewin>*{animation:viewin .26s ease-out}@keyframes viewin{from{opacity:0;transform:translateY(10px)}}
 .cryr{position:absolute;left:50%;top:46%;width:58%;aspect-ratio:1;margin:-29% 0 0 -29%;border-radius:50%;border:3px solid #fff;opacity:0;pointer-events:none;animation:cryr .8s ease-out both}
 @keyframes cryr{0%{transform:scale(.55);opacity:.55}100%{transform:scale(1.55);opacity:0;border-width:1px}}
+/* the late game: Elders, expeditions, the Night Road */
+.fighter.elder>svg{transform:scale(1.32);transform-origin:50% 94%;filter:sepia(.28) saturate(.85) drop-shadow(0 0 10px rgba(255,226,160,.55))}
+.tripaway{width:100%;height:100%;position:relative;overflow:hidden;border-radius:12px}
+.tripadd{align-items:center;justify-content:center;border-style:dashed;font-weight:700;font-size:13px;color:var(--muted);min-height:120px;text-align:center}.tripadd span{font-size:28px;line-height:1}
+.seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.seg3 .btn{flex-direction:column;gap:0;padding:8px 4px;font-size:13.5px}.seg3 small{font-weight:600;font-size:12px;opacity:.8}
+.chipsw{display:flex;flex-wrap:wrap;gap:6px}.chipsw.center{justify-content:center}.chipsw .chip{font-size:13px;padding:6px 10px}.chipsw .chip svg{width:16px;height:16px}.chipsw .chip.btn{min-height:38px}.chipsw .on{border-color:var(--accent);background:var(--accent-soft)}
+.roadi{position:relative;width:52px;height:52px;border-radius:12px;overflow:hidden;flex:none}
+.roadr{margin:0;padding-left:20px;display:grid;gap:5px;font-size:14px}
+.ov.road{background:#0b0f1f;color:#e8ecf8;--muted:#a9b3cc}.ov.road .card,.ov.road .chip{color:var(--ink)}.ov.road .card{--muted:var(--mute-bg)}
+.roadsky{position:fixed;inset:0;opacity:.75}.ov.road .in{position:relative;gap:12px}.roadh{text-align:center}.roadh h2{margin:0;font-size:30px;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.roadp{background:rgba(5,9,20,.55);border-radius:14px;padding:8px 14px;justify-self:center}
+.roadt{display:flex;justify-content:center;gap:10px}.roadt>div{width:92px;text-align:center;font-size:13px}.roadt svg{width:72px;height:72px;overflow:visible}.roadt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.roadt .out{opacity:.5}
+.roadt i{display:block;height:6px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:3px}.roadt i b{height:100%;background:var(--good)}.roadt i.mid b{background:#f0b43a}.roadt i.low b{background:#f08572}
 </style></head><body>
 
 <div id="app">
@@ -2230,6 +2243,70 @@ const ITEM_DROP=.1;   // chance a wild win also drops a Fen Salve
    Charm can't reach. Chance = base + share of HP missing × hp (+ .1 if it is not above your level), clamped to [min,max].
    One is awarded the first time each region's boss falls. Not sold. */
 const GILDED={base:.55,hp:.4,min:.5,max:.98};
+/* ============ the late game: Elders, expeditions, the Night Road ============
+   All three open once LATE.pieces Wardens are beaten, as region 7 does. The rules run in js/traits.js (in a fight),
+   js/elders.js, js/trips.js and js/road.js; every number is here. tools/sim/late.js measures them, tools/late-check.js guards them. */
+const LATE={pieces:6};
+/* ---- traits: what makes an old one fight differently ----
+   Fields the fight reads (js/traits.js): rage: Attack steps gained once, at half HP · hide: braces every nth round ·
+   memory: a move used twice running does this share · mend:[every nth round, share of max HP] · slow: Speed multiplier · out: damage multiplier */
+const TRAITS={
+ scars:{n:'Old Scars',rage:2,d:'At half HP its Attack jumps. Finish it quickly after that.',go:'{n} has been here before. It gets serious.'},
+ hide:{n:'Stone Hide',hide:3,d:'It braces every third round. Save your big hits, or bring something that pierces.',go:'{n} settles its weight and braces.'},
+ memory:{n:'Long Memory',memory:.5,d:'The same move twice in a row only does half. Mix them up.',go:'{n} has seen that one.'},
+ breath:{n:'Deep Breath',mend:[3,.1],d:'It gets its breath back every third round. Don’t let it settle in.',go:'{n} breathes in for a very long time.'},
+ weight:{n:'Slow and Certain',slow:.2,out:1.3,d:'It nearly always goes last, and hits hard enough not to mind.'}
+};
+/* ---- Elders ---- one in 1/chance wanders in region 7 and up, and never more than `pity` wanders apart. edge: HP, Attack and Defence.
+   xp and gl: how many ordinary wins it is worth. loot: weights. They can't be coaxed. */
+const ELDER={from:7,chance:.1,pity:13,edge:1.2,lv:1,xp:5,gl:3,loot:{gilded:7,draught:18,tonic:45,wick:30}};
+const ELDER_SAY=['It looks you over, the way a door looks at weather.','It was old when I was young, and I was never young.','I would take my hat off, but I am using both hands to hold on to it.','Mind your manners. It has outlived better ones.'];
+/* ---- expeditions ---- len: hours away, and how many ordinary wins' XP that is worth. home: bonus in its school's own region.
+   above: it learns from foes at most this many levels over its own. food: how many local foods it brings back. find: chance of a supply. */
+const TRIP={max:3,home:1.25,above:10,energy:30,cost:{belly:25,energy:25},gl:.3,
+ len:{short:{n:'A short walk',h:2,wins:3,food:1,find:.12},day:{n:'A day out',h:6,wins:8,food:2,find:.3},far:{n:'A long way',h:12,wins:14,food:4,find:.55}},
+ loot:{salve:40,charm:30,tonic:22,wick:8}};
+/* What happened out there, one line per trip. {n} is its name. */
+const TRIP_TALE={
+ reed:['{n} followed a heron all day. The heron never noticed. {n} considers this a win.','{n} fell in twice and got out three times. Nobody can explain the third.','{n} sat very still in the reeds until something sat on it.'],
+ cinder:['{n} found the warmest rock in Cinder Flats and defended it from everyone.','{n} was given soup by somebody’s grandmother, and then by everybody else’s.','{n} walked across a hot bit. It will not be discussing the walk.'],
+ gloam:['{n} followed a lantern into the marsh, then followed a better one out.','{n} heard a bell under the water and rang back.','{n} met a very old frog. They did not speak. It went well.'],
+ ridge:['{n} was struck by lightning a little bit. It says it is fine. Its fur is standing up.','{n} raced a cloud along Stormcrown Ridge and came second.','{n} shouted off a cliff and is still waiting for the answer.'],
+ tallyholm:['{n} queued for four hours. There was nothing at the front. It was a lovely queue.','{n} walked on the grass in Tallyholm. There is now a form about it.','{n} was counted, stamped, and politely returned.'],
+ inkfells:['{n} read a rude word off a standing stone and has been saying it all the way home.','{n} came back with writing on it. It says "this way up".','{n} leaned on a very old inscription. It means something different now.'],
+ lullmere:['{n} dreamt it went to Lullmere, woke up in Lullmere, and isn’t sure about the walk back.','{n} rowed across the lake. The other side had left.','{n} slept in a field of sheep and was counted.'],
+ heartmoor:['{n} walked in time with the moor for a while, then found it could not stop.','{n} was charged a toll of one tenth. It left them a tenth of a stick.','{n} listened to the ground all day. It says the ground is worried about you.'],
+ nullreach:['{n} went out to look at nothing. There was more of it than expected.','{n} left a trail of pebbles. Something tidied them up behind it.','{n} shouted hello into the Nullreach, and somebody shouted "no".'],
+ candlecoast:['{n} watched the sun not set. It took eight hours.','{n} helped with a lamp on Candlecoast and has been insufferable since.','{n} found a boat with nobody in it, and waved to be safe.'],
+ veilwood:['{n} was followed the whole way. It turned round once. They both apologised.','{n} asked a signpost the way. The signpost asked it back.','{n} came home from Veilwood with two shadows. One has since left.']
+};
+const TRIP_FIND='It also had something in its mouth: {x}.';
+/* ---- the Night Road ----
+   Fights in a row, each a step. No rest between them: HP carries over and nothing heals but what you pick up. After each step you choose one
+   boost of three, then walk on or go home. Going home pays the whole pot, falling pays `fall` of it.
+   lv: the first foe's level against your strongest, then up `per` a step. edge: foes' extra HP, Attack and Defence per step.
+   guard: every nth step an old one waits, with a companion. xp:[a,b]: step n adds (a + b × n) wins of XP to the pot, for everyone who walked. */
+const ROAD={lv:-5,per:.7,edge:.012,guard:{every:5,edge:1.1,pot:2.2},xp:[.7,.07],gl:.8,fall:.5,items:3,cost:{belly:2,energy:3},
+ gifts:{5:{tonic:1,wick:1},10:{gilded:1},15:{draught:2},20:{gilded:1},25:{draught:3},30:{gilded:2}}};
+/* The boosts. w: how often each is offered · max: how many times it can be taken · one: works at once instead of for the whole road.
+   Fields the fight reads, one per copy: out, own, first, low (damage) · in (damage taken) · spd · drain (share of damage dealt that heals). */
+const BOONS={
+ whet:{n:'Whetstone',ic:'swords',w:10,max:5,out:.12,d:'Everyone hits 12% harder.'},
+ coat:{n:'Borrowed Coat',ic:'bulwark',w:10,max:4,in:.1,d:'Everyone takes 10% less damage.'},
+ boots:{n:'Somebody’s Boots',ic:'rush',w:7,max:3,spd:.15,d:'Everyone is 15% faster.'},
+ crest:{n:'School Crest',ic:'book',w:8,max:3,own:.2,d:'Moves of a creature’s own school hit 20% harder.'},
+ blow:{n:'First Word',ic:'bolt',w:8,max:2,first:.6,d:'Each creature’s first hit in a fight does 60% more.'},
+ spite:{n:'Spite',ic:'frenzy',w:7,max:2,low:.4,d:'Under a third HP, everyone hits 40% harder.'},
+ thirst:{n:'Night Thirst',ic:'love',w:6,max:2,drain:.1,d:'Damage you deal heals the one dealing it by a tenth.'},
+ fire:{n:'Travelling Fire',ic:'flame',w:7,max:2,rest:.06,d:'Everyone standing gets 6% HP back after each step.'},
+ wind:{n:'Second Wind',ic:'mist',w:6,max:2,save:1,d:'The next time one of yours would faint, it stays up at 25% HP. Works once.'},
+ broth:{n:'Roadside Broth',ic:'stew',w:12,one:1,heal:.3,d:'Everyone standing gets 30% HP back, right now.'},
+ ember:{n:'Kept Ember',ic:'wick',w:14,one:1,revive:.4,d:'Brings back one who fell, at 40% HP.'},
+ purse:{n:'Dropped Purse',ic:'gilded',w:5,one:1,purse:.2,d:'The pot grows by a fifth, right now.'},
+ dare:{n:'The Dare',ic:'eye',w:5,one:1,dare:[4,2.5],d:'The next fight is 4 levels higher and pays two and a half times as much.'},
+ coin:{n:'Coin in the Road',ic:'dice',w:5,one:1,coin:[.35,.2],d:'Heads, the pot grows by a third. Tails, everyone standing loses a fifth of their HP. It is a fair coin. I checked.'}
+};
+const ROAD_SAY=['It is only here after dark. It is always after dark somewhere.','I will wait at this end. Somebody has to hold the lamp.','People say it goes all the way round. People also come back early.','You can turn back whenever you like. That is the whole trick of it.'];
 /* ============ state ============ */
 const KEY='gloamlings.v1';  // storage key stays put; the save's own version is S.v
 const BAK=KEY+'.pre2';  // raw copy of the save as it was before the first migration to a newer version
@@ -2471,7 +2548,7 @@ function evoReqs(c){const sp=SP[c.sp];if(!sp||!sp.evo)return null;const t=evT(c)
   if(cd){const [n,have,met,prog]=condRow(c,cd,L,lvOk,bdOk);rows.push({id:'cond',n,have,met,see:met||prog||(lvOk&&bdOk)})}
   for(const r of rows){if(r.see)t.seen[r.id]=1;r.see=!!t.seen[r.id]}
   return rows}
-function canEvolve(c){const sp=SP[c.sp];if(!sp||!sp.evo||moodOf(c).label==='Sulking')return false;if(evT(c).grand)return true;return evoReqs(c).every(r=>r.met)}
+function canEvolve(c){const sp=SP[c.sp];if(!sp||!sp.evo||c.trip||moodOf(c).label==='Sulking')return false;if(evT(c).grand)return true;return evoReqs(c).every(r=>r.met)}
 /* one line for Home: only what has been discovered */
 function evoHint(c){const rows=evoReqs(c);if(!rows)return null;
   if(evT(c).grand||rows.every(r=>r.met))return 'Ready, but it needs to be in a good mood';
@@ -2535,6 +2612,7 @@ function wipeCost(){if(silasOn())return 0;const g=Math.floor(S.glints*WIPE.share
 /* A fight left open (the app closed mid-fight): a wild one counts as fled, a boss one as a wipe,
    since boss fights can't be run from. Runs from catchUp, only while no fight is on screen. */
 function fightLeftOpen(){const f=S.fight;if(!f||B)return;delete S.fight;
+  if(f.kind==='road')return roadLeftOpen();
   if(f.kind!=='boss'){toast('You slipped away from that fight while nobody was looking.',1);return}
   for(const id of f.party||[]){const c=byId(id);if(c){c.hpf=0;c.worn=true}}
   const lost=wipeCost();S.stats.losses=(S.stats.losses||0)+1;S.silasNote='You walked out of a trial. The trial counted it as a loss. So did I: '+lost+' glints.';
@@ -2656,7 +2734,7 @@ const TABS=[['home','Home'],['den','Den'],['trials','Trials'],['shop','Shop'],['
 let view='home';
 function refreshHeader(){$('#glints').textContent=S.glints;$('#packBtn').innerHTML=ICON.pack+'Pack';$('#setBtn').innerHTML=GEAR}
 /* a dot on Den when something there is waiting for you: an egg to hatch, or a creature ready to evolve */
-const denDot=()=>S&&S.onboard&&((S.eggs||[]).some(e=>e.at<=Date.now())||S.crea.some(canEvolve));
+const denDot=()=>S&&S.onboard&&((S.eggs||[]).some(e=>e.at<=Date.now())||S.crea.some(canEvolve)||tripNew());
 function buildTabs(){$('#tabs .in').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" ${k===view?'aria-current="page"':''}><span class="ti">${ICON[k]}${k==='den'&&denDot()?'<i class="dot" role="img" aria-label="Something is ready"></i>':''}</span>${l}</button>`).join('')}
 /* Pop-ups come in two kinds. toast(msg) is small talk: no ✕, it fades by itself after a time that grows with
    its length (a tap still clears it early). toast(msg,1) matters: it has a ✕ and stays until tapped.
@@ -3173,16 +3251,16 @@ function hatchEgg(id){const e=(S.eggs||[]).find(x=>x.id===id);if(!e||e.at>Date.n
 /* one small card per creature: who, how strong, how hurt. Used by the Den. */
 function denCard(c){const md=moodOf(c),sp=SP[c.sp],pi=S.party.indexOf(c.id),st=c.worn?'Worn out':canEvolve(c)?'Can evolve':md.label,k=c.worn||md.k==='sad'?'bad':canEvolve(c)||md.k==='happy'?'good':'';
   return `<div class="cc sm ${c.id===S.active?'active':''}" data-open="${c.id}" role="button" tabindex="0">${pi===0?'<span class="pbadge">Lead</span>':c.id===S.active?'<span class="pbadge">Home</span>':''}<div class="sp">${draw(c.sp,c.worn?'dizzy':md.k==='sleep'?'sleep':'ok')}</div><div class="nm">${esc(c.name)}</div><div class="lv">${scBadge(sp.sc,true)}Lv ${c.lv}</div>${miniBar(hpNow(c)*100)}<div class="mt pw ${k}">${st}</div></div>`}
-function renderDen(m){const party=S.party.map(byId).filter(Boolean),rest=S.crea.filter(c=>!S.party.includes(c.id)).sort((a,b)=>b.lv-a.lv);
-  m.innerHTML=`<div class="sectionh"><h2>Den</h2><button class="btn sm" id="editParty">Edit party</button></div><div id="eggs"></div><div id="dg">
+function renderDen(m){const party=S.party.map(byId).filter(Boolean),rest=S.crea.filter(c=>!S.party.includes(c.id)&&!tripOf(c)).sort((a,b)=>b.lv-a.lv);
+  m.innerHTML=`<div class="sectionh"><h2>Den</h2><button class="btn sm" id="editParty">Edit party</button></div><div id="eggs"></div><div id="trips"></div><div id="dg">
    <h3 class="gsh">Party <span>${party.length} of 3</span></h3><div class="grid sm">${party.map(denCard).join('')}</div>
-   <h3 class="gsh">Resting here <span>${S.crea.length} of 24 in the Den</span></h3>${rest.length?`<div class="grid sm">${rest.map(denCard).join('')}</div>`:'<p class="muted">Nobody yet. Coax a wild Gloamling to join you and it moves in here.</p>'}</div>`;paintEggs();$('#eggs').onclick=e=>{const b=e.target.closest('[data-egg2]');if(b&&!b.disabled)hatchEgg(b.dataset.egg2)};
+   <h3 class="gsh">Resting here <span>${S.crea.length} of 24 in the Den</span></h3>${rest.length?`<div class="grid sm">${rest.map(denCard).join('')}</div>`:'<p class="muted">Nobody yet. Coax a wild Gloamling to join you and it moves in here.</p>'}</div>`;paintEggs();paintTrips();$('#trips').onclick=tripClick;$('#eggs').onclick=e=>{const b=e.target.closest('[data-egg2]');if(b&&!b.disabled)hatchEgg(b.dataset.egg2)};
   $('#editParty').onclick=()=>{ac();partyEditor()};
   const g=$('#dg');
   g.onclick=e=>{const o=e.target.closest('[data-open]');if(o)denDetail(o.dataset.open)};
   g.onkeydown=e=>{if(e.key==='Enter'){const o=e.target.closest('[data-open]');if(o&&e.target===o)denDetail(o.dataset.open)}}}
 /* ---- party rules (1 to 3, slot order sets the lead) ---- */
-function partyAdd(id){if(S.party.includes(id))return true;if(S.party.length>=3){toast('Party is full. Remove one first.');return false}S.party.push(id);return true}
+function partyAdd(id){if(S.party.includes(id))return true;if(tripOf(byId(id))){toast('It is out on an expedition.');return false}if(S.party.length>=3){toast('Party is full. Remove one first.');return false}S.party.push(id);return true}
 function partyRemove(id){const i=S.party.indexOf(id);if(i<0)return true;if(S.party.length<=1){toast('You need at least one in the party.');return false}S.party.splice(i,1);if(S.active===id)S.active=S.party[0];return true}
 function partyMove(id,d){const i=S.party.indexOf(id),j=i+d;if(i<0||j<0||j>=S.party.length)return;[S.party[i],S.party[j]]=[S.party[j],S.party[i]]}
 function rerender(){if(view==='home')renderHome($('#view'));else if(view==='den')renderDen($('#view'));else if(view==='trials')renderTrials($('#view'))}
@@ -3190,7 +3268,7 @@ function rerender(){if(view==='home')renderHome($('#view'));else if(view==='den'
 function partyEditor(){let picking=false;const el=openSheet('<div id="pe"></div>',rerender);
   const KS=[['hp','HP'],['atk','Atk'],['def','Def'],['spd','Spd']];
   function paint(){const box=$('#pe',el),ps=S.party.map(byId).filter(Boolean);
-    if(picking){const pool=S.crea.filter(c=>!S.party.includes(c.id)).sort((a,b)=>b.lv-a.lv);
+    if(picking){const pool=S.crea.filter(c=>!S.party.includes(c.id)&&!tripOf(c)).sort((a,b)=>b.lv-a.lv);
       box.innerHTML=`<h3>Add to party</h3>${pool.length?`<div class="list">${pool.map(c=>{const sp=SP[c.sp];return `<button class="item" data-add="${c.id}"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':'ok')}</span><span class="grow"><div class="nm">${esc(c.name)} ${scTag(sp.sc)}</div><div class="ds mono">${c.sleeping?'Asleep · ':''}${c.worn?'Worn out · ':''}Lv ${c.lv} · ${KS.map(([k,l])=>l+' '+stat(c.sp,c.lv,k)).join(' · ')}</div></span></button>`}).join('')}</div>`:'<p class="muted">Everyone you have is already in the party.</p>'}<div style="height:12px"></div><button class="btn" style="width:100%" data-back>Back</button>`;return}
     const best={};for(const[k]of KS)best[k]=Math.max(...ps.map(c=>stat(c.sp,c.lv,k)));
     box.innerHTML=`<h3>Party</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">Up to three. Slot 1 leads every fight; the rest follow in order. Highest stat in each column is marked. Sleeping creatures sit fights out; one woken for a fight starts groggy.</p>
@@ -3208,7 +3286,7 @@ function partyEditor(){let picking=false;const el=openSheet('<div id="pe"></div>
     if(b=t('data-up')){partyMove(b.dataset.up,-1);SFX.tap();save();paint();return}
     if(b=t('data-dn')){partyMove(b.dataset.dn,1);SFX.tap();save();paint()}});
   paint()}
-function denDetail(id){const c=byId(id);if(!c)return;const sp=SP[c.sp],md=moodOf(c);const ms=ensureMoves(c).moves,inP=S.party.includes(c.id);
+function denDetail(id){const c=byId(id);if(!c)return;if(tripOf(c))return tripBack(c)?tripHome(c):tripAway(c);const sp=SP[c.sp],md=moodOf(c);const ms=ensureMoves(c).moves,inP=S.party.includes(c.id);
   const el=openSheet(`<div class="big-sprite" style="width:min(48%,190px)">${draw(c.sp,md.k)}</div><h3 class="center" style="margin-top:6px">${esc(c.name)}${cryBtn(c.sp)}</h3><div class="center muted" style="margin-bottom:10px">${scTag(sp.sc)} ${esc(sp.n)}, level ${c.lv}. ${c.worn?"Worn out":md.label}${inP?', '+(S.party[0]===c.id?'party lead':'in the party'):''}.</div>
    <div class="stat4"><div><b>${stat(c.sp,c.lv,'hp')}</b><span>HP</span></div><div><b>${stat(c.sp,c.lv,'atk')}</b><span>Atk</span></div><div><b>${stat(c.sp,c.lv,'def')}</b><span>Def</span></div><div><b>${stat(c.sp,c.lv,'spd')}</b><span>Spd</span></div></div>
    <div style="margin:12px 0">${needsHtml(c)}${hpNote(c)?`<div class="note">${hpNote(c)}</div>`:''}<div class="meters" style="margin-top:10px">${bar('XP',c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100,'xp')}${bar('Bond',c.bond,'bond')}</div></div>
@@ -3217,6 +3295,7 @@ function denDetail(id){const c=byId(id);if(!c)return;const sp=SP[c.sp],md=moodOf
    ${evoBlock(c)}
    <p class="muted" style="font-size:13px;margin:0 0 6px">${sp.lore}</p><p class="muted" style="font-size:13px;margin:0 0 12px">${c.favKnown?'Favourite food: '+FOOD[c.fav].n+'.':'Favourite food: still a mystery. Try a few.'}</p>
    <div class="row"><button class="btn pri grow" data-pt>${inP?'Remove from party':'Add to party'}</button><button class="btn grow" data-v ${c.id===S.active?'disabled':''}>${c.id===S.active?'At home':'Bring home'}</button><button class="btn" data-rn="${c.id}">Rename</button></div>
+   ${lateOpen()&&!inP&&c.id!==S.active?`<button class="btn" style="width:100%;margin-top:8px" data-tr>Send on an expedition</button>`:''}
    <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-rel="${c.id}" id="rel">Release</button></div>`);
   const again=()=>{el.remove();if(view==='den')renderDen($('#view'));denDetail(id)};
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close();
@@ -3226,9 +3305,10 @@ function denDetail(id){const c=byId(id);if(!c)return;const sp=SP[c.sp],md=moodOf
     if(e.target.closest('[data-cr]')){ac();toggleRest(c);again();return}
     if(e.target.closest('[data-ch]')){ac();el.remove();healSheet(c,()=>{if(view==='den')renderDen($('#view'));denDetail(id)});return}
     if(e.target.closest('[data-pt]')){if(inP?partyRemove(id):partyAdd(id)){SFX.tap();save();again()}return}
+    if(e.target.closest('[data-tr]')){const no=tripsOut().length>=TRIP.max?`${TRIP.max} are out already.`:tripBlock(c);if(no){toast(no);return}el.remove();tripSheet(id);return}
     if(e.target.closest('[data-v]')){S.active=id;save();el.close();toast(c.name+(inP?' is home.':' is visiting home.'));route('home');return}
     const r=e.target.closest('[data-rn]');if(r){el.close();renameDlg(r.dataset.rn)}
-    const rl=e.target.closest('[data-rel]');if(rl){if(S.crea.length<=1){toast('You can’t release your only Gloamling.');return}if(rl.dataset.sure){const i=S.crea.findIndex(x=>x.id===id);S.crea.splice(i,1);S.party=S.party.filter(x=>x!==id);if(!S.party.length)S.party=[S.crea[0].id];if(S.active===id)S.active=S.party[0];save();el.close();toast('Released. It looked back once.');renderDen($('#view'))}else{rl.dataset.sure=1;rl.textContent='Tap again to release for good';rl.classList.remove('ghost')}}})}
+    const rl=e.target.closest('[data-rel]');if(rl){if(S.crea.filter(x=>!tripOf(x)).length<=1){toast('You can’t release your only Gloamling.');return}if(rl.dataset.sure){const i=S.crea.findIndex(x=>x.id===id);S.crea.splice(i,1);S.party=S.party.filter(x=>x!==id);if(!S.party.length)S.party=[S.crea.find(x=>!tripOf(x)).id];if(S.active===id)S.active=S.party[0];save();el.close();toast('Released. It looked back once.');renderDen($('#view'))}else{rl.dataset.sure=1;rl.textContent='Tap again to release for good';rl.classList.remove('ghost')}}})}
 function renameDlg(id){const c=byId(id);const el=openSheet(`<h3>Rename</h3><input class="txt" id="rnin" maxlength="14" value="${esc(c.name)}" aria-label="Name"><div class="row" style="margin-top:12px"><button class="btn pri grow" id="rok">Save</button><button class="btn" data-close>Cancel</button></div>`);const i=$('#rnin',el);i.focus();i.select();
   const ok=()=>{const v=i.value.trim().slice(0,14);if(v){c.name=v;save();el.close();if(view==='home')paintHome(true);else if(view==='den')renderDen($('#view'))}};$('#rok',el).onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok()};el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()})}
 
@@ -3296,7 +3376,7 @@ function packSheet(){let at=null,said=[];catchUp();const el=openSheet('<div id="
        <button class="btn" style="width:100%;margin-top:16px" data-shop>${ICON.shop}Buy more in the Shop</button>`;return}
     const k=at,t=packThing(k),usable=!CHARMS[k]&&(FOOD[k]||ITEMS[k].out);
     const row=c=>{const f=packFit(k,c),chip=FOOD[k]&&!isDish(k)?tasteChip(knownTaste(c.sp,k)):'';return `<div class="item"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':moodOf(c).k)}</span><span class="grow"><div class="nm">${esc(c.name)} ${chip}</div><div class="ds">${f.t}</div>${f.warn?`<div class="ds taste-warn">${f.warn}</div>`:''}</span><button class="btn sm${f.ok&&!f.warn?' pri':''}" data-give="${c.id}" ${f.ok?'':'disabled'} aria-label="${packBtn(k)} ${esc(c.name)}">${packBtn(k)}</button></div>`};
-    const party=S.party.map(byId).filter(Boolean),den=usable?S.crea.filter(c=>!S.party.includes(c.id)).filter(c=>{const f=packFit(k,c);return f.ok&&!f.warn}).sort((a,b)=>FOOD[k]?a.belly-b.belly:hpNow(a)-hpNow(b)):[];
+    const party=S.party.map(byId).filter(Boolean),den=usable?S.crea.filter(c=>!S.party.includes(c.id)&&!c.trip).filter(c=>{const f=packFit(k,c);return f.ok&&!f.warn}).sort((a,b)=>FOOD[k]?a.belly-b.belly:hpNow(a)-hpNow(b)):[];
     box.innerHTML=`<div class="pkh"><button class="btn sm ghost" data-back>‹ Pack</button></div>
      <div class="pkd"><span class="pi" aria-hidden="true">${t.i}</span><div class="grow"><h3>${t.n} <span class="mono muted">×${S.inv[k]}</span></h3><p>${t.d}</p>${isDish(k)?`<p><b>${dishRule(k)}</b> Belly ${DISH.room} or lower.</p>`:FOOD[k]?`<p><b>Belly +${t.belly}, Joy +${t.joy}.</b></p>`:''}</div></div>
      ${saidHtml()}
@@ -3375,6 +3455,14 @@ const GUIDE_PAGES=[
  {id:'regions',n:'Regions and bosses',body:()=>`
   <p>The continent is called Starfold. I was there when it got the name, and nobody asked me. It is a chain of regions, each with its own school, level band, foods and boss. Open them from the map in Trials.</p>
   <ul><li>The first region is always open. Each one after it opens when you beat the boss of the region before it.</li><li>Each region boss is a Warden and holds one of the eleven pieces of the gate key. The star chart under the map shows the ones you have.</li><li>Wild creatures there are mostly the region's own school, some from the regions it borders, and a few from anywhere. Night favours Shadow, Hollow and Dream. Day favours Light and Wild.</li><li>Every boss has sub-bosses. Beat all of them first, then the boss will see you.</li><li>Beaten bosses and sub-bosses take rematches, for ${Math.round(BOSS_REMATCH*100)}% of their purse.</li><li>Bosses only field their region's school. Sub-bosses bring anything that lives there.</li><li>Legendaries turn up in the wild very rarely, a little less rarely the longer your daily streak.</li><li>One region is sealed. Nobody has a map of it. That is the point.</li></ul>`},
+ {id:'late',n:'The late game',body:()=>`
+  <p>Three things start once you hold ${LATE.pieces} pieces of the gate key.</p>
+  <h4>Elders</h4><p>From the ${ELDER.from}th region on, a Wander sometimes wakes something very large and very old. About 1 in ${Math.round(1/ELDER.chance)}, and I have never waited longer than ${ELDER.pity}. It is worth ${ELDER.xp} ordinary wins and always leaves something behind. No charm works on one. Each has a trick, and I will tell you which before the first round:</p>
+  <ul>${Object.values(TRAITS).map(t=>`<li><b>${t.n}</b>: ${t.d}</li>`).join('')}</ul>
+  <h4>Expeditions</h4><p>Up to ${TRIP.max} Gloamlings resting in the Den can go out to a region whose Warden you have beaten, for ${Object.values(TRIP.len).map(l=>l.h).join(', ').replace(/, (\d+)$/,' or $1')} hours. They come back with XP, local food, a few glints and a story.</p>
+  <ul><li>Longer trips and higher regions teach more. A region it has outgrown teaches less.</li><li>In its school's own region it learns ${Math.round((TRIP.home-1)*100)}% more.</li><li>It needs ${TRIP.energy} energy to set out, and it comes home hungry and tired.</li></ul>
+  <h4>The Night Road</h4><p>One fight after another, from the card under the map in Trials. Foes match your strongest Gloamling and get harder with every step.</p>
+  <ul><li>HP carries from fight to fight, and you get ${ROAD.items} items for the whole walk.</li><li>After each step you choose one boost of three. They last until you are home.</li><li>Every ${ROAD.guard.every}th step an old one is waiting with a friend, and pays about double.</li><li>Winnings go in a pot, and everyone who walked gets all of the XP in it. Go home and you keep the pot. Fall and you keep ${Math.round(ROAD.fall*100)}%, and I don't charge: I don't go up there.</li><li>Gifts wait at steps ${Object.keys(ROAD.gifts).join(', ')}, the first time you clear them.</li></ul>`},
  {id:'daily',n:'Days, streaks and errands',body:()=>`
   <ul><li>The first visit each day brings a basket: Fenberries, a Honey Bun, a Coax Charm and 25 glints.</li><li>Visit on consecutive days to build a streak. Miss a single day and I cover for you, once a week.</li><li>Each day has one errand, like serving meals or winning fights. Finish it and claim the reward on Home.</li><li>The day and night cycle follows your clock. It changes who turns up in the wild, and some creatures care what time it is.</li></ul>`}
 ];
@@ -3684,7 +3772,8 @@ function startWild(i){fightGate('wild',()=>startWildNow(i))}
 /* Legendaries you have in the Den don't turn up again (release one and it can come back); with both, none do. */
 const legendsLeft=()=>ORDER.filter(id=>SP[id].legend&&!S.crea.some(c=>c.sp===id)); /* what a hound does when it turns up: js/story.js */
 function startWildNow(i){const z=ZONES[i],all=legendsLeft(),story=storyWild(z,all),ls=all.filter(houndLoose);if(story)return beginBattle(Object.assign({kind:'wild',zone:z},story));
-  const spec=ls.length&&Math.random()*100<legendChance()?{sp:pick(ls),lv:legendLv(z)}:wildSpec(z);beginBattle({kind:'wild',zone:z,foes:[spec]})}
+  const leg=ls.length&&Math.random()*100<legendChance(),old=leg?null:elderWild(z);if(old)return beginBattle(Object.assign({kind:'wild',zone:z},old));
+  const spec=leg?{sp:pick(ls),lv:legendLv(z)}:wildSpec(z);beginBattle({kind:'wild',zone:z,foes:[spec]})}
 const LEGEND_SILAS={ashmere:'Silas, from somewhere behind you: "Do not move. Do not blink. That is not a wild thing. That is a story, and it has noticed you."',jaxen:'Silas, from somewhere behind you: "Ah. The dark one. Do not offer it anything. It will assume the whole pantry was always its idea."'};
 function startBoss(i){bossChallenge(ZONES[i].id,-1)} /* bosses and sub-bosses: js/bosses.js */
 /* Pre-fight check for wild fights, sub-bosses and bosses: sleeping members sit out, and care problems
@@ -3896,10 +3985,11 @@ function renderMap(m){
    <div class="mapbox" id="mapbox">${mapSvg()}
     <div class="mapctl"><button class="btn sm" data-z="in" aria-label="Zoom in">+</button><button class="btn sm" data-z="out" aria-label="Zoom out">−</button><button class="btn sm" data-z="fit" aria-label="Show the whole map">⤢</button></div><div class="mapname">Starfold</div><div class="mapcount">${REGIONS.filter(r=>S.cleared[r.id]).length} of ${REGIONS.filter(r=>!r.locked).length} cleared</div></div>
    ${mapNext()}
+   ${roadCard()}
    ${keyCard()}
    <p class="muted" style="font-size:13px;margin-top:14px">Every school is strong against two schools and weak to two: see the <button class="btn sm ghost" data-web style="padding:2px 8px">School web</button>.</p>`;
   m.onclick=e=>{const nx=e.target.closest('[data-nw]');if(nx){startWild(+nx.dataset.nw);return}const nb=e.target.closest('[data-nb]');if(nb){bossChallenge(nb.dataset.nr,+nb.dataset.nb);return}
-    if(e.target.closest('[data-key]')){openKey();return}
+    if(e.target.closest('[data-key]')){openKey();return}if(e.target.closest('[data-road]')){S.road?roadScreen():roadIntro();return}
     if(e.target.closest('[data-web]')){showSchools(act()&&SP[act().sp].sc);return}
     const o=e.target.closest('[data-open]');if(o)openRegion(o.dataset.open);
     const z=e.target.closest('[data-z]');if(z){const b=$('#mapbox').getBoundingClientRect();z.dataset.z==='fit'?mapFit(true):mapZoomAt(z.dataset.z==='in'?1.6:1/1.6,b.width/2,b.height/2,true)}};
@@ -3924,7 +4014,7 @@ function openRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;
   else{
     const tw=z&&(isNight()?z.night:z.day);
     body=`<div style="margin:12px 0 4px">${zi>=0?`<button class="btn pri" style="width:100%" data-wander>Wander</button>`:`<button class="btn" style="width:100%" disabled>Wander</button><div class="muted" style="font-size:12.5px;margin-top:4px">Wild creatures arrive here with the region update.</div>`}
-      ${tw?`<div class="note">${isNight()?'More common after dark':'More common by day'}: ${andList([...new Set(tw)].sort((x,y)=>(S.seen[y]||0)-(S.seen[x]||0)).map(i=>S.seen[i]?SP[i].n:'').filter(Boolean).concat([...new Set(tw)].some(i=>!S.seen[i])?['something you haven’t met']:[]))}.</div>`:''}</div>
+      ${tw?`<div class="note">${isNight()?'More common after dark':'More common by day'}: ${andList([...new Set(tw)].sort((x,y)=>(S.seen[y]||0)-(S.seen[x]||0)).map(i=>S.seen[i]?SP[i].n:'').filter(Boolean).concat([...new Set(tw)].some(i=>!S.seen[i])?['something you haven’t met']:[]))}.</div>`:''}${elderHere(r)?'<div class="note">Elders live out here. Now and then one gets up.</div>':''}</div>
      ${bossRowsHtml(r,zi>=0)}`}
   let disc='';
   if(st==='open'||st==='cleared'){const pool=mapPool(r),seen=pool.filter(i=>S.seen[i]||S.owned[i]);
@@ -5076,7 +5166,7 @@ const ART={
  flame:['#7a2408',_p('M25 3C27 12 39 17 39 30A15 14 0 0 1 9 30C9 23 13 20 15 15C17 18 18 19 19 21C23 17 25 11 25 3Z','#ff7a2e')+_n(_p('M25 21C27 26 32 28 32 34A8 7.500 0 0 1 16 34C16 30 19 29 20 26C22 28 24 26 25 21Z','#ffd25e'))]
 };
 const ico=(k,cls='')=>{const a=ART[k];return a?`<svg class="gi${cls?' '+cls:''}" viewBox="0 0 48 48" aria-hidden="true"><g stroke="${a[0]}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${a[1]}</g></svg>`:''};
-const GUIDE_ICO={care:'hungry',bond:'love',battle:'swords',statuses:'frenzy',befriend:'charm',evolution:'evo',food:'reedComb',play:'dice',regions:'mapi',daily:'flame'},
+const GUIDE_ICO={care:'hungry',bond:'love',battle:'swords',statuses:'frenzy',befriend:'charm',evolution:'evo',food:'reedComb',play:'dice',regions:'mapi',late:'mist',daily:'flame'},
  STATUS_ICO={an_ward:'ward',an_hearth:'flame',an_honor:'urn',bl_rush:'rush',ch_scramble:'dice',ch_surge:'bolt',dr_daze:'daze',dr_drowse:'tired',dr_lucid:'eye',ho_chill:'chill',ho_blight:'blight',li_sear:'sun',li_halo:'halo',li_radiant:'evo',
   or_bulwark:'bulwark',or_shackle:'scales',ru_lock:'runelock',ru_inscribed:'inscribed',sh_shroud:'mist',sh_dread:'dread',vo_unmade:'unmade',vo_fade:'fade',wi_bloom:'bloom',wi_root:'tree'},
  MEDAL_ICO={hatch:'egg',five:'book',wins:'swords',evo:'evo',bond:'love',silas:'stone',guide:'scope',clear:'peak',metash:'wave',metjax:'bolt'};
@@ -5216,6 +5306,25 @@ function careApply(b){const c=b.ref;for(const id of careOf(c)){const d=STATUS[id
 // "Mossbun is hungry and tired." for the battle log; '' when nothing is on
 function careLine(b){const ls=b.sts.filter(s=>STATUS[s.id].care||s.id==='groggy').map(s=>STATUS[s.id].lbl.toLowerCase());if(!ls.length)return '';
   return `${b.name} is ${ls.length>1?ls.slice(0,-1).join(', ')+' and '+ls[ls.length-1]:ls[0]}.`}
+/* ============ traits: extra rules a fighter carries through one fight ============
+   b.tr holds numbers and nothing else: an old one's trait (TRAITS), or everything picked up on the Night Road (roadTraits in js/road.js).
+   A fighter without b.tr fights exactly as it always has. No DOM here apart from the fight's own say() and HUD, so the simulator runs it too. */
+const lateOpen=()=>REGIONS.filter(r=>r.sc&&S.cleared&&S.cleared[r.id]).length>=LATE.pieces;
+/* what a's and d's traits do to the damage of move mk (m) */
+function traitMul(a,d,m,mk){const t=a.tr,u=d.tr;let v=1;
+  if(t){v*=t.out||1;if(t.own&&m.sc&&m.sc===a.sc)v*=t.own;if(t.first&&!a.struck)v*=t.first;if(t.low&&a.hp<a.maxHp/3)v*=t.low}
+  if(u){v*=u.in||1;if(u.memory&&d.memo===mk)v*=u.memory}
+  return v}
+/* after a hit has landed: remembers it, and heals the one who dealt it. Returns the HP healed. */
+function traitHit(a,d,mk,dmg){a.struck=true;const rep=d.memo===mk;d.memo=mk;d.rep=rep;
+  if(!(a.tr&&a.tr.drain)||a.hp<=0)return 0;const h=Math.min(a.maxHp-a.hp,Math.max(1,Math.round(dmg*a.tr.drain)));if(h>0)a.hp+=h;return h}
+/* end of round, for the fighter that is out and still up */
+async function traitRound(b){const t=b.tr;if(!t||b.hp<=0)return;b.rounds=(b.rounds||0)+1;const go=()=>say((t.go||'').replace('{n}',b.name),900);
+  if(t.rage&&!b.raged&&b.hp<=b.maxHp/2){b.raged=true;b.st.atk=Math.min(3,b.st.atk+t.rage);SFX.buff();paintHud();await go()}
+  if(t.hide&&b.rounds%t.hide===0){b.guard=true;SFX.buff();paintHud();await go()}
+  if(t.mend&&b.rounds%t.mend[0]===0&&b.hp<b.maxHp){const h=Math.min(b.maxHp-b.hp,Math.round(b.maxHp*t.mend[1]));b.hp+=h;SFX.buff();floatDmg(b.isP?'me':'foe','+'+h);paintHud();await go()}}
+/* the species that turn up at level lv: past its first form, no longer than it stays in this one. Used by the Night Road. */
+function grownAt(lv){return ORDER.filter(id=>{const sp=SP[id];if(sp.legend||sp.special||lv<wildFloor(id))return false;if(sp.evo)return sp.s>1?lv<(sp.evoLv||MAX_LV):lv<Math.min(30,sp.evoLv||30);return sp.s>1||lv<EVO_WILD_MIN[2]})}
 
 /* ============ BATTLE ============ */
 let B=null;
@@ -5240,7 +5349,7 @@ function dmgCalc(m,a,d,rng=Math.random,opt={}){
 const SELF_HIT={n:'Self-hit',t:'neutral',p:50,a:100};
 function selfHit(b,rng=Math.random){return dmgCalc(SELF_HIT,b,Object.assign({},b,{guard:false}),rng,{crit:false}).dmg}
 /* A boss character's edge (bosses/<region>.js, default 1) scales its creatures' HP, Attack and Defence; the challenge screen says so. */
-function mkB(spec,isP){const id=spec.sp,L=spec.lv,mood=isP?moodOf(spec).mult:1,eg=!isP&&spec.edge||1;const hp=Math.round(stat(id,L,'hp')*eg),hp0=isP?Math.max(1,Math.round(hp*hpOf(spec))):hp;return {ref:spec,id:spec.id||uid(),sp:id,name:isP?spec.name:SP[id].n,lv:L,t:SP[id].t,sc:SP[id].sc,maxHp:hp,hp:hp0,atk:Math.round(stat(id,L,'atk')*eg),def:Math.round(stat(id,L,'def')*eg),spd:stat(id,L,'spd'),st:{atk:0,def:0},guard:false,moves:isP?ensureMoves(spec).moves.slice():bestFour(id,L),mood,fainted:false,isP,used:false,sts:[],last:null}}
+function mkB(spec,isP){const id=spec.sp,L=spec.lv,mood=isP?moodOf(spec).mult:1,eg=!isP&&spec.edge||1;const hp=Math.round(stat(id,L,'hp')*eg),hp0=isP?Math.max(1,Math.round(hp*hpOf(spec))):hp;return {ref:spec,id:spec.id||uid(),sp:id,name:isP?spec.name:SP[id].n,lv:L,t:SP[id].t,sc:SP[id].sc,maxHp:hp,hp:hp0,atk:Math.round(stat(id,L,'atk')*eg),def:Math.round(stat(id,L,'def')*eg),spd:Math.max(1,Math.round(stat(id,L,'spd')*(!isP&&spec.tr&&spec.tr.slow||1))),tr:isP?null:spec.tr||null,st:{atk:0,def:0},guard:false,moves:isP?ensureMoves(spec).moves.slice():bestFour(id,L),mood,fainted:false,isP,used:false,sts:[],last:null}}
 function beginBattle(cfg){
   const all=S.party.map(byId).filter(Boolean),awake=all.filter(canFight);
   if(!all.length){toast('Your party is empty.',1);return}
@@ -5248,21 +5357,21 @@ function beginBattle(cfg){
   // Sleeping members sit the fight out. Care is now statuses (careApply), so the old moodOf multiplier is neutral here.
   const party=awake.map(c=>{const b=mkB(c,true);b.mood=1;careApply(b);delete c.wokeAt;return b});
   B=Object.assign({},cfg,{party,foes:cfg.foes.map(f=>mkB(f,false)),pi:0,fi:0,busy:true,over:false,xpGain:{},seenFoes:{},items:0});S.fight={kind:cfg.kind,party:party.map(b=>b.ref.id)};
-  if(cfg.kind==='wild')evoEncounter(all,cfg.zone&&cfg.zone.id);B.party[0].used=true;B.first=B.foes.map(f=>f.sp).find(id=>SP[id].legend&&(!S.seen[id]||cfg.hound==='bolt'));houndStart();B.foes.forEach(f=>{S.seen[f.sp]=1});guideMet(B.foes,cfg.zone);save();checkMedals();
+  if(cfg.kind==='wild')evoEncounter(all,cfg.zone&&cfg.zone.id);B.party[0].used=true;B.first=B.foes.map(f=>f.sp).find(id=>SP[id].legend&&(!S.seen[id]||cfg.hound==='bolt'));houndStart();if(cfg.road)roadArm();B.foes.forEach(f=>{S.seen[f.sp]=1});guideMet(B.foes,cfg.road?null:cfg.zone);save();checkMedals();
   const z=cfg.zone,el=document.createElement('div');el.className='ov fight';el.id='bt';
-  el.innerHTML=`<div class="bt"><div class="arena">${scenery(z.id)}
+  el.innerHTML=`<div class="bt"><div class="arena">${scenery(z.id,{phase:cfg.phase})}
     <div class="fighter foe" id="ffoe"></div><div class="fighter me" id="fme"></div>
     <div class="hud foe" id="hfoe"></div><div class="hud me" id="hme"></div></div>
     <div class="log" id="blog" aria-live="polite"></div><div id="bmenu" class="idle"></div></div>`;
-  $('#layer').appendChild(el);hurryAt=0;el.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))hurry()});airOn($('.arena',el),z.id);paintB();
-  (async()=>{ac();const LG=SP[B.foes[0].sp].legend;playMusic(cfg.kind==='boss'||LG?'boss':'battle',.5);playCry(B.foes[0].sp,cfg.kind==='boss'||LG?'bold':'',$('#ffoe'));crySoon(cur().sp,B.foes[0].sp+':faint',cur().sp+':faint',...B.foes.slice(1).map(x=>x.sp+(cfg.kind==='boss'?':bold':'')),...B.party.filter(x=>x!==cur()).map(x=>x.sp));await say(cfg.kind==='boss'?`${bossIntro(cfg)}`:LG?`A legendary ${B.foes[0].name} steps out of the mist.`:`A wild ${B.foes[0].name} appears.`,LG?1500:850);if(B.first)await say(LEGEND_SILAS[B.first],3000);if(cfg.hound==='bolt')return houndBolt();if(cfg.hound==='duel')await say(HOUND_LINE[B.foes[0].sp].duel,3000);playCry(cur().sp,'',$('#fme'));const cl=careLine(cur());if(cl)await say(cl,1000);B.busy=false;mainMenu()})()}
+  $('#layer').appendChild(el);hurryAt=0;el.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))hurry()});airOn($('.arena',el),cfg.phase||z.id);paintB();
+  (async()=>{ac();const LG=SP[B.foes[0].sp].legend;playMusic(cfg.kind==='boss'||LG||cfg.elder||cfg.road&&B.foes.length>1?'boss':'battle',.5);playCry(B.foes[0].sp,cfg.kind==='boss'||LG?'bold':'',$('#ffoe'));crySoon(cur().sp,B.foes[0].sp+':faint',cur().sp+':faint',...B.foes.slice(1).map(x=>x.sp+(cfg.kind==='boss'?':bold':'')),...B.party.filter(x=>x!==cur()).map(x=>x.sp));await say(cfg.kind==='boss'?`${bossIntro(cfg)}`:LG?`A legendary ${B.foes[0].name} steps out of the mist.`:cfg.elder?`An Elder ${B.foes[0].name} gets up. It takes a while. There is a lot of it.`:cfg.road?`Something on the road ahead: ${B.foes[0].name}.`:`A wild ${B.foes[0].name} appears.`,LG?1500:850);if(B.first)await say(LEGEND_SILAS[B.first],3000);if(cfg.elder){await say('Silas: "'+pick(ELDER_SAY)+'"',1500);await say(`${TRAITS[cfg.elder].n}. ${TRAITS[cfg.elder].d}`,1800)}if(cfg.hound==='bolt')return houndBolt();if(cfg.hound==='duel')await say(HOUND_LINE[B.foes[0].sp].duel,3000);playCry(cur().sp,'',$('#fme'));const cl=careLine(cur());if(cl)await say(cl,1000);B.busy=false;mainMenu()})()}
 const cur=()=>B.party[B.pi],foe=()=>B.foes[B.fi];
 function hudHtml(b,showHp){const pct=Math.max(0,b.hp/b.maxHp*100);const stg=[];if(b.st.atk)stg.push('Atk '+(b.st.atk>0?'+':'')+b.st.atk);if(b.st.def)stg.push('Def '+(b.st.def>0?'+':'')+b.st.def);if(b.guard)stg.push('Guarding');return `<div class="n"><span class="nb">${scBadge(b.sc,true)}<span>${esc(b.name)}</span></span><span class="mono">Lv${b.lv}</span></div><div class="bar ${pct<25?'low':pct<50?'mid':''}"><i style="width:${pct}%"></i></div>${showHp?`<div class="hp mono">${Math.max(0,b.hp)}/${b.maxHp}</div>`:''}${stg.length?`<div class="stg">${stg.join(', ')}</div>`:''}${stChips(b)}`}
-function paintB(){const p=cur(),f=foe();B.pm='ok';B.fm='fierce';clearFx($('#ffoe'));clearFx($('#fme'));$('#ffoe').innerHTML=draw(f.sp,'fierce');$('#fme').innerHTML=draw(p.sp,'ok');paintHuds();
+function paintB(){const p=cur(),f=foe();B.pm='ok';B.fm='fierce';clearFx($('#ffoe'));clearFx($('#fme'));$('#ffoe').classList.toggle('elder',!!(f.tr&&f.tr.n));$('#ffoe').innerHTML=draw(f.sp,'fierce');$('#fme').innerHTML=draw(p.sp,'ok');paintHuds();
   /* whoever is new steps in; whoever was already there stays put */
   if(B.inFoe!==B.fi){B.inFoe=B.fi;fx($('#ffoe'),'enter')}if(B.inMe!==B.pi){B.inMe=B.pi;fx($('#fme'),'enter')}}
 /* boss teams show as a row of pips: beaten, out now, still to come */
-const foePips=()=>B.kind==='boss'?`<div class="pips" role="img" aria-label="Foe ${B.fi+1} of ${B.foes.length}">${B.foes.map((x,i)=>`<i class="${i<B.fi?'gone':i===B.fi?'now':''}"></i>`).join('')}</div>`:`<div class="stg">Wild</div>`;
+const foePips=()=>B.foes.length>1||B.kind==='boss'?`<div class="pips" role="img" aria-label="Foe ${B.fi+1} of ${B.foes.length}">${B.foes.map((x,i)=>`<i class="${i<B.fi?'gone':i===B.fi?'now':''}"></i>`).join('')}</div>`:`<div class="stg">${B.elder?'Elder · '+TRAITS[B.elder].n:B.road?'Step '+B.road:'Wild'}</div>`;
 function paintHuds(){$('#hfoe').innerHTML=hudHtml(foe(),false)+foePips();$('#hme').innerHTML=hudHtml(cur(),true)}
 function paintHud(){const p=cur(),f=foe();const pm=p.hp/p.maxHp<.25?'scared':'ok',fm=f.hp/f.maxHp<.2?'scared':'fierce';if(B.pm!==pm){B.pm=pm;$('#fme').innerHTML=draw(p.sp,pm)}if(B.fm!==fm){B.fm=fm;$('#ffoe').innerHTML=draw(f.sp,fm)}paintHuds()}
 /* Every pause in a fight goes through beat(), and a tap anywhere on the fight ends the current one early (hurry, wired up in beginBattle).
@@ -5282,10 +5391,10 @@ function menuEl(){const m=$('#bmenu');m.classList.remove('idle');m.inert=false;m
 function moveBtn(k,p){const v=MV[k],sl=stSealed(p,k),neu=v.t==='neutral';
   const pow=v.sw?`${Math.round(v.p*v.sw[0])} to ${Math.round(v.p*v.sw[1])}`:v.p;
   return `<button class="mv" style="--mc:${neu?'var(--muted)':SC[p.sc].c}" data-mv="${k}" ${sl?'disabled':''}><span class="mvt">${neu?'<i class="scb neu"></i>':scBadge(p.sc)}<b>${mvName(k,p.sp)}</b></span><small>${sl?'Sealed':v.p?`Power ${pow}${v.a<100?`, hits ${v.a}%`:''}`:v.d}</small></button>`}
-function mainMenu(){if(B.over)return;const m=menuEl(),wild=B.kind==='wild',p=cur(),left=ITEM_CAP-(B.items||0),tame=houndCoax(foe().sp);
+function mainMenu(){if(B.over)return;const m=menuEl(),wild=B.kind==='wild',p=cur(),left=ITEM_CAP-(B.items||0),tame=!B.elder&&houndCoax(foe().sp);
   const act=(k,ic,l,sub,on)=>`<button class="btn" data-b="${k}" ${on?'':'disabled'}>${ICON[ic]}<span>${l}</span>${sub?`<small>${sub}</small>`:''}</button>`;
   m.innerHTML=`<div class="menu">${p.moves.map(k=>moveBtn(k,p)).join('')}</div>
-   <div class="bacts">${act('swap','swap','Swap','',B.party.filter(x=>!x.fainted).length>1&&!stTrapped(p))}${act('items','pack','Items',left+' left',itemHeld().length&&left>0)}${act('coax','coax','Coax',tame?`×${S.inv.charm||0}${S.inv.gilded?` ${ico('gilded')}${S.inv.gilded}`:''}`:'not yet',wild&&tame&&((S.inv.charm||0)>0||(S.inv.gilded||0)>0))}${act('flee','flee','Flee','',wild&&!stTrapped(p))}</div>`;
+   <div class="bacts">${act('swap','swap','Swap','',B.party.filter(x=>!x.fainted).length>1&&!stTrapped(p))}${act('items','pack','Items',left+' left',itemHeld().length&&left>0)}${act('coax','coax','Coax',tame?`×${S.inv.charm||0}${S.inv.gilded?` ${ico('gilded')}${S.inv.gilded}`:''}`:B.elder?'too old':'not yet',wild&&tame&&((S.inv.charm||0)>0||(S.inv.gilded||0)>0))}${act('flee','flee','Flee','',wild&&!stTrapped(p))}</div>`;
   $('#blog').textContent=`What will ${p.name} do?`;
   m.onclick=e=>{if(B.busy)return;const mv=e.target.closest('[data-mv]');if(mv){if(!mv.disabled)round({type:'move',mv:mv.dataset.mv});return}
     const b=e.target.closest('[data-b]');if(!b||b.disabled)return;SFX.tap();({swap:swapMenu,items:itemMenu,coax:coaxMenu,flee:()=>doFlee()})[b.dataset.b]()}}
@@ -5320,6 +5429,7 @@ async function endRound(){if(B.over)return;cur().guard=false;foe().guard=false;
   B.party.forEach(b=>{if(b!==cur())stBenchTick(b)});
   await stTick(cur());if(cur().hp<=0)return playerDown();
   await stTick(foe());if(foe().hp<=0)return foeDown();
+  await traitRound(foe());
   paintHud();B.busy=false;mainMenu()}
 function fx(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
 const FX_CLS=['faint','lunge-me','lunge-foe','shake','flash','enter'];function clearFx(el){if(el)el.classList.remove(...FX_CLS)}
@@ -5353,22 +5463,26 @@ async function doMove(a,d,mk){const m=MV[mk],aSide=a.isP?'me':'foe',dSide=a.isP?
     if(m.st){if(aimed&&m.fx){const r=hitRoll(m,a,d);if(r!=='hit'){paintHud();return missed(r)}}await stFromMove(a,d,m)}
     paintHud();return}
   const r=hitRoll(m,a,d);if(r!=='hit')return missed(r);
-  const {dmg,crit,e,pierced}=dmgCalc(m,a,d);if(d.guard&&!pierced)d.guard=false;
+  const {dmg:raw,crit,e,pierced}=dmgCalc(m,a,d),dmg=Math.max(1,Math.round(raw*traitMul(a,d,m,mk)));if(d.guard&&!pierced)d.guard=false;
   d.hp=Math.max(0,d.hp-dmg);
   const strong=e>1||crit;await beat(120);if(m.t!=='neutral'){SFX.school(a.sc);await beat(schoolFx(dSide,a.sc,strong))}
   fx($(a.isP?'#ffoe':'#fme'),'shake');if(strong)fx($('.arena'),'jolt');(e>1?SFX.big:e<1?SFX.weak:SFX.hit)();if(m.t==='neutral')hitFx(dSide,'#fff',strong);floatDmg(dSide,'-'+dmg,strong?'big':e<1?'weak':'');paintHud();
   if(m.fx==='drain'){const h=Math.round(dmg*.5);a.hp=Math.min(a.maxHp,a.hp+h);floatDmg(aSide,'+'+h)}
+  const tapped=traitHit(a,d,mk,dmg);if(tapped)floatDmg(aSide,'+'+tapped);
   if(m.fx==='rattle'&&d.hp>0)d.st.def=Math.max(-3,d.st.def-1);
   if(m.fx==='jinx'&&d.hp>0)d.st.atk=Math.max(-3,d.st.atk-1);
   paintHud();
   const note=e>1?'Struck a nerve!':e<1?'It glanced off.':'';await say((pierced?'Straight through the guard. ':'')+((crit?'A sharp one! ':'')+note||`${dmg} damage.`),e!==1||crit||pierced?900:300);
+  if(d.tr&&d.tr.memory&&d.rep&&d.hp>0)await say(d.tr.go.replace('{n}',d.name),900);
   if(m.fx==='rattle'&&d.hp>0)await say(`${d.name}'s defence drops.`,600);if(m.fx==='jinx'&&d.hp>0)await say(`${d.name} feels judged. Attack drops.`,650);
   if(m.st)await stFromMove(a,d,m)}
 async function foeDown(){const f=foe();f.sts=[];SFX.faint();playCry(f.sp,'faint');fx($('#ffoe'),'faint');await say(`${f.name} is spent.`,900);
-  const xp=Math.round(foeXp(f.lv)*(B.kind==='boss'?1.6:1));B.xp=(B.xp||0)+xp;
+  const xp=Math.round(foeXp(f.lv)*(B.kind==='boss'?1.6:1)*(B.xpm||1));B.xp=(B.xp||0)+xp;
   if(B.fi<B.foes.length-1){B.fi++;paintB();playCry(foe().sp,B.kind==='boss'?'bold':'',$('#ffoe'));crySoon(foe().sp+':faint');await say(`${bossFoeName(B)} sends out ${foe().name}.`,900);B.busy=false;return mainMenu()}
   return victory()}
-async function playerDown(){const p=cur();p.fainted=true;p.sts=[];SFX.faint();playCry(p.sp,'faint');fx($('#fme'),'faint');await say(`${p.name} can't go on.`,900);
+async function playerDown(){const p=cur();
+  if(roadSaves()){S.road.save--;p.hp=Math.max(1,Math.round(p.maxHp*.25));p.sts=[];SFX.buff();paintHud();await say(`${p.name} should be down. It gets its second wind instead.`,1200);B.busy=false;return mainMenu()}
+  p.fainted=true;p.sts=[];SFX.faint();playCry(p.sp,'faint');fx($('#fme'),'faint');await say(`${p.name} can't go on.`,900);
   const pc=byId(p.ref.id);if(pc)await say(faintCost(pc),1100);
   if(B.party.some(x=>!x.fainted)){await say('Choose who goes in.',500);$('#fme').innerHTML='';swapMenu(true);B.busy=false;
     const m=$('#bmenu');const h=m.onclick;m.onclick=async e=>{if(B.busy)return;const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;B.busy=true;idleMenu();B.pi=+b.dataset.sw;cur().used=true;paintB();playCry(cur().sp,'',$('#fme'));crySoon(cur().sp+':faint');await say(`${cur().name}, you're up.`,700);B.busy=false;mainMenu()}}
@@ -5379,13 +5493,14 @@ function giftCard(sp){const n=SP[sp].n,say=sp==='backlink'?"This is Backlink. Do
 /* The end of a fight, whatever the outcome: the place it happened with whoever is left standing in it, what changed, and the
    buttons at the bottom of the screen. */
 function resultScreen(o){playMusic(null,.5);const el=$('#bt');el.className='ov fight done'+(o.lost?' lost':'');
-  el.querySelector('.bt').innerHTML=`<div class="arena">${scenery(o.z.id,{bare:1})}<h2>${o.title}</h2><div class="cast${o.hop?' joy':''}">${o.cast.map(x=>`<div>${x}</div>`).join('')}</div></div><div class="rbody">${o.body}</div><div class="rfoot">${o.foot}</div>`;el.scrollTop=0;airOn($('.arena',el),o.z.id)}
-async function victory(){B.over=true;stakesEnd();evoBattled(B.party.map(bp=>byId(bp.ref.id)),B.zone&&B.zone.id);idleMenu();playMusic(null,.4);SFX.win();await say('Victory.',900);
-  const gl=B.kind==='boss'?bossPay(B):winPay(B.foes[0].lv);S.glints+=Math.round(gl);S.stats.wins++;
+  el.querySelector('.bt').innerHTML=`<div class="arena">${scenery(o.z.id,{bare:1,phase:o.phase})}<h2>${o.title}</h2><div class="cast${o.hop?' joy':''}">${o.cast.map(x=>`<div>${x}</div>`).join('')}</div></div><div class="rbody">${o.body}</div><div class="rfoot">${o.foot}</div>`;el.scrollTop=0;airOn($('.arena',el),o.phase||o.z.id)}
+async function victory(){B.over=true;stakesEnd();if(B.road){idleMenu();SFX.win();await say('The road is clear.',900);return roadWon()}evoBattled(B.party.map(bp=>byId(bp.ref.id)),B.zone&&B.zone.id);idleMenu();playMusic(null,.4);SFX.win();await say('Victory.',900);
+  const gl=B.kind==='boss'?bossPay(B):winPay(B.foes[0].lv)*(B.elder?ELDER.gl:1);S.glints+=Math.round(gl);S.stats.wins++;
   const msgs=[];let evo=false;const was={};for(const bp of B.party){const c=byId(bp.ref.id);if(c)was[c.id]={lv:c.lv,pc:c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100}}
   for(const bp of B.party){const c=byId(bp.ref.id);if(!c)continue;const amt=bp.used&&!bp.fainted?B.xp:bp.used?Math.round(B.xp*.7):Math.round(B.xp*.4);if(bp.used)evoWon(c);const r=giveXp(c,amt);if(!bp.fainted){c.bond=Math.min(100,c.bond+(bp.used?1.2:.4));c.joy=Math.min(100,c.joy+6)}c.energy=Math.max(0,c.energy-6);c.belly=Math.max(0,c.belly-5);const dw=bp.used?dishWon(c):'';if(dw)msgs.push(dw);if(bp.fainted)msgs.push(`${c.name} is worn out and sits out fights until it has rested.`);r.filter(x=>x.startsWith('learn:')).forEach(x=>msgs.push(`${c.name} learned ${x.slice(6)}.`));if(canEvolve(c))evo=true}
   if(B.kind==='wild'){const dp=foodDrop(B.zone);if(dp)msgs.push(dp);if(Math.random()<ITEM_DROP){S.inv.salve=(S.inv.salve||0)+1;msgs.push(`Found a ${ITEMS.salve.n} in the grass.`)}}/* food rework: local produce (js/food.js) */
   let gift=B.kind==='boss'?bossWin(B):'';
+  if(B.elder)msgs.unshift(elderWon());
   if(B.kind==='wild'){const hw=houndWon(B.foes[0].sp);if(hw)msgs.unshift(hw)}
   save();checkMedals();if(B.piece){await keyScene(B.zone);if(endingDue()){musSoon('key');musSoon('ending')}}
   const egg=maybeEgg(B.kind,B.zone);if(egg)save();
@@ -5402,7 +5517,7 @@ async function victory(){B.over=true;stakesEnd();evoBattled(B.party.map(bp=>byId
   $('#bt').querySelectorAll('[data-mvpick]').forEach(b=>b.onclick=()=>{const c=byId(b.dataset.mvpick);if(c)movePicker(c,()=>{b.remove()})});$('#bdone').onclick=()=>{endBattle();if(endingDue())closingScene()};const ag=$('#bagain');if(ag)ag.onclick=()=>{const z=B.zone;endBattle();startWild(ZONES.indexOf(z))}}
 /* A wipe: every faint has already paid its cost (playerDown); the wipe adds the glints. Lost fights don't count
    toward Ancestral evolution (evoBattled runs from victory only). */
-async function defeat(){B.over=true;stakesEnd();idleMenu();await say('Everyone is down.',900);
+async function defeat(){B.over=true;stakesEnd();idleMenu();await say('Everyone is down.',900);if(B.road)return roadLost();
   const lost=wipeCost();S.stats.losses=(S.stats.losses||0)+1;S.silasNote=silasLine('lose');save();
   resultScreen({z:B.zone,title:'Not today',lost:true,cast:[draw('silas','ok')],body:`<p>Silas drags you out by the collar${lost?` and takes his fee: <b>${lost} glints</b>. You can protect yourself now, so he charges`:silasOn()?`. No charge while your team is this small. Once you have a full team and can protect yourself, he starts charging`:''}. Your party is worn out: let them rest or heal them before the next fight.</p>`,
     foot:`<button class="btn" id="bdone">Back to the fen</button><button class="btn pri" id="bden">To the Den</button>`});$('#bdone').onclick=endBattle;$('#bden').onclick=()=>{endBattle();route('den')}}
@@ -6069,6 +6184,190 @@ const CLOSING=[
 /* replay: from the star chart, so it hands back to wherever you were */
 function closingScene(replay){const say=x=>typeof x==='function'?x():x;playScenes(CLOSING.map(([t,art])=>[t.map(([w,x])=>[say(w),say(x)]),art]),{label:'The gate opens',cues:['key','gate','gate','gate',null,'ending','ending','ending','ending',null,'after','after','after','gloam','gloam'],
   done:replay?null:()=>{S.ending=Date.now();save();route(view)}})}
+/* ============ Elders: huge old wild ones, from region 7 on ============ */
+/* Numbers and traits are in data/late.js. S.elder counts the wanders since the last one. */
+const elderHere=z=>!!z&&z.ord>=ELDER.from;
+const pickW=(o,rng=Math.random)=>{const ks=Object.keys(o);let u=rng()*ks.reduce((a,k)=>a+o[k],0);for(const k of ks)if((u-=o[k])<0)return k;return ks[0]};
+/* The fight for a Wander in region z when an Elder is due, or null. Called once per ordinary wander. */
+function elderWild(z){if(!elderHere(z))return null;S.elder=(S.elder||0)+1;if(Math.random()>=ELDER.chance&&S.elder<ELDER.pity)return null;S.elder=0;return elderSpec(z)}
+function elderSpec(z,kind){let l=spawnOdds(z,{time:new Date(),cleared:S.cleared}).filter(x=>SP[x.id].s>1);if(!l.length)return null;
+  const t=l.reduce((a,x)=>a+x.p,0),x=spDraw(l.map(y=>Object.assign({},y,{p:y.p/t}))),k=kind||pick(Object.keys(TRAITS));
+  return {elder:k,xpm:ELDER.xp,foes:[{sp:x.id,lv:Math.min(MAX_LV,Math.max(z.lv[1],x.lv[0])+ELDER.lv),edge:ELDER.edge,tr:TRAITS[k]}]}}
+/* its rare find, after a win: a line for the result screen */
+function elderWon(){const k=pickW(ELDER.loot);S.inv[k]=(S.inv[k]||0)+1;return `The old one left something behind for you: ${packThing(k).n}.`}
+/* ============ expeditions: Den creatures away in a region you have cleared ============ */
+/* c.trip={r: region id, k: length id, at, end}. While it is set the creature is out: it can't join the party, come home, be fed or fight.
+   The reward is worked out when it is welcomed back, so a trip can't be reloaded for a better one before it ends. Numbers: TRIP (data/late.js). */
+const tripOf=c=>c&&c.trip&&REGION[c.trip.r]&&TRIP.len[c.trip.k]?c.trip:null;
+const tripsOut=()=>S.crea.filter(tripOf);
+const tripBack=c=>{const t=tripOf(c);return !!t&&t.end<=Date.now()};
+const tripRegions=()=>REGIONS.filter(r=>r.sc&&S.cleared[r.id]);
+/* '' when c can set out now, else why not */
+function tripBlock(c){if(tripOf(c))return 'Already out';if(S.party.includes(c.id))return 'In the party';if(c.id===S.active)return 'Visiting home';if(c.sleeping)return 'Asleep';if(c.worn)return 'Worn out';if(c.energy<TRIP.energy)return 'Too tired: needs '+TRIP.energy+' energy';return ''}
+function tripXp(c,r,k){const L=TRIP.len[k],lv=Math.min(r.lv[1],c.lv+TRIP.above);return Math.round(foeXp(lv)*L.wins*(SP[c.sp].sc===r.sc?TRIP.home:1))}
+function tripSend(c,rid,k,now=Date.now()){const r=REGION[rid];if(!lateOpen()||!r||!TRIP.len[k]||!S.cleared[rid]||tripBlock(c)||tripsOut().length>=TRIP.max)return false;
+  c.trip={r:rid,k,at:now,end:now+TRIP.len[k].h*3.6e6};save();return true}
+/* it is back: pays out, and returns what to show */
+function tripEnd(c){const t=tripOf(c),r=REGION[t.r],L=TRIP.len[t.k],xp=tripXp(c,r,t.k),was=c.lv,got={};
+  delete c.trip;c.belly=Math.max(0,c.belly-TRIP.cost.belly);c.energy=Math.max(0,c.energy-TRIP.cost.energy);
+  const ks=marketOf(t.r).filter(k=>!FOOD[k].dish);for(let i=0;i<L.food&&ks.length;i++){const k=pick(ks);got[k]=(got[k]||0)+1}
+  const find=Math.random()<L.find?pickW(TRIP.loot):'';if(find)got[find]=(got[find]||0)+1;
+  for(const k in got)S.inv[k]=(S.inv[k]||0)+got[k];
+  const gl=Math.round(winPay(Math.min(r.lv[1],c.lv))*L.wins*TRIP.gl);S.glints+=gl;
+  const up=giveXp(c,xp);save();
+  return {xp,gl,got,find,was,up,r,tale:pick(TRIP_TALE[t.r]).replace(/\{n\}/g,c.name)}}
+
+/* ---- the Den ---- */
+const tripNew=()=>S.crea.some(tripBack);
+/* one pop-up per return, from the timer in boot.js */
+function tripPing(){for(const c of S.crea)if(tripBack(c)&&!c.trip.ping){c.trip.ping=true;toast(c.name+' is back from its expedition.',1)}}
+function tripsHtml(){if(!lateOpen())return '';const out=tripsOut();
+  return `<h3 class="gsh">Expeditions <span>${out.length} of ${TRIP.max}</span></h3><div class="grid sm">${out.map(c=>{const b=tripBack(c),t=c.trip;return `<button class="cc sm egc ${b?'ready':''}" data-trip="${c.id}"><div class="sp">${b?draw(c.sp,'happy'):`<div class="tripaway">${scenery(t.r,{band:1})}</div>`}</div><div class="nm">${esc(c.name)}</div><span class="mt">${b?'Back! Tap to hear':esc(REGION[t.r].n)+'<br>'+timeLeft(t.end-Date.now())+' left'}</span></button>`}).join('')}
+   ${out.length<TRIP.max?`<button class="cc sm tripadd" data-tripnew><span aria-hidden="true">+</span>Send one out</button>`:''}</div>`}
+function paintTrips(){const el=$('#trips');if(el&&view==='den')el.innerHTML=tripsHtml()}
+function tripClick(e){const n=e.target.closest('[data-tripnew]'),b=e.target.closest('[data-trip]');if(!n&&!b)return;ac();SFX.tap();if(n)return tripSheet();
+  const c=byId(b.dataset.trip);if(tripBack(c))tripHome(c);else tripAway(c)}
+function tripAway(c){const t=c.trip,r=REGION[t.r],el=openSheet(`<div class="mband">${scenery(r.id,{band:1})}</div><h3 style="margin-top:10px">${esc(c.name)} is out</h3><p>${TRIP.len[t.k].n} in ${esc(r.n)}. Back in ${timeLeft(t.end-Date.now())}.</p><p class="muted">Call it back early and it comes home with nothing. It will be polite about it.</p><div class="foot"><button class="btn grow" data-call>Call it back</button></div>`);
+  el.addEventListener('click',e=>{if(!e.target.closest('[data-call]'))return;if(!tripBack(c))delete c.trip;save();el.close();rerender()})}
+function tripHome(c){catchUp();const o=tripEnd(c),lv=o.up.includes('lv');SFX.win();playCry(c.sp,'glad');
+  const el=openSheet(`<div class="mband">${scenery(o.r.id,{band:1})}</div><div class="center" style="margin-top:-46px;position:relative"><div style="width:120px;margin:0 auto">${draw(c.sp,'happy')}</div><h3 style="margin:6px 0 4px">${esc(c.name)} is back</h3></div>
+   <p class="center">${esc(o.tale)}${o.find?' '+TRIP_FIND.replace('{x}',packThing(o.find).n):''}</p>
+   <div class="loot" style="margin:10px 0"><span><i class="glint"></i>+${o.gl}</span><span>+${o.xp} XP</span></div>
+   ${lv?`<p class="center"><b>Level ${o.was} to ${c.lv}.</b></p>`:''}
+   <div class="pkg">${Object.keys(o.got).map(k=>`<div class="pkt"><span class="pi" aria-hidden="true">${packThing(k).i}</span><span class="pc mono">+${o.got[k]}</span><span class="pn">${packThing(k).n}</span></div>`).join('')}</div>
+   <div class="foot"><button class="btn pri grow" data-close>Welcome home</button></div>`,()=>{rerender();refreshHeader();buildTabs()});
+  el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()});checkMedals()}
+/* who, where, how long */
+function tripSheet(id){let who=id||null,k='day',rid=null;const el=openSheet('<div id="ts"></div>',rerender);
+  const paint=()=>{const box=$('#ts',el),c=who&&byId(who);
+    if(!c){const l=S.crea.filter(x=>!S.party.includes(x.id)&&!tripOf(x)).sort((a,b)=>b.lv-a.lv);
+      box.innerHTML=`<h3>Who is going?</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">Anyone resting in the Den. They come back with XP, local food and something to say.</p>${l.length?`<div class="list">${l.map(x=>{const no=tripBlock(x);return `<button class="item" data-who="${x.id}" ${no?'disabled':''}><span class="ic pic">${draw(x.sp,x.sleeping?'sleep':'ok')}</span><span class="grow"><div class="nm">${esc(x.name)}</div><div class="ds">Lv ${x.lv}${no?' · '+no:''}</div></span>${scTag(SP[x.sp].sc)}</button>`}).join('')}</div>`:'<p class="muted">Nobody is resting in the Den. Your party can’t go: you would miss them.</p>'}`;return}
+    const rs=tripRegions(),home=rs.find(r=>r.sc===SP[c.sp].sc);if(!rid)rid=rs.slice().sort((a,b)=>tripXp(c,b,k)-tripXp(c,a,k)||b.ord-a.ord)[0].id;const r=REGION[rid];
+    box.innerHTML=`<div class="mband">${scenery(rid,{band:1})}</div><h3 style="margin-top:10px">Where to, ${esc(c.name)}?</h3>
+     <div class="fgh">How long</div><div class="seg3">${Object.entries(TRIP.len).map(([x,L])=>`<button class="btn ${x===k?'pri':''}" data-len="${x}" aria-pressed="${x===k}"><span>${L.n}</span><small>${L.h} hours</small></button>`).join('')}</div>
+     <div class="fgh">Region</div><div class="chipsw">${rs.map(x=>`<button class="chip btn ${x.id===rid?'on':''}" data-r="${x.id}" aria-pressed="${x.id===rid}">${scBadge(x.sc)}${esc(x.n)}</button>`).join('')}</div>
+     <p style="margin:12px 0 2px"><b>About ${tripXp(c,r,k)} XP</b>, ${TRIP.len[k].food} local food${TRIP.len[k].food>1?'s':''}, and a chance of something useful.</p>
+     <p class="muted" style="margin:0;font-size:13px">${r.sc===SP[c.sp].sc?'This is its home ground: a quarter more XP.':r.lv[1]<c.lv?'It has outgrown this place, so it learns less here.':home?`It learns a quarter more in ${esc(home.n)}, its home ground.`:'It can’t fight beside you until it is back.'}</p>
+     <div class="foot">${id?'':'<button class="btn grow" data-back>Someone else</button>'}<button class="btn pri grow" data-go>Send it out</button></div>`};
+  el.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let b;
+    if(b=q('data-who')){if(!b.disabled){who=b.dataset.who;SFX.tap();paint();$('.box',el).scrollTop=0}return}
+    if(b=q('data-len')){k=b.dataset.len;SFX.tap();paint();return}if(b=q('data-r')){rid=b.dataset.r;SFX.tap();paint();return}
+    if(q('data-back')){who=null;rid=null;paint();return}
+    if(q('data-go')){catchUp();const c=byId(who),no=tripsOut().length>=TRIP.max?`${TRIP.max} are out already.`:tripBlock(c);if(no||!tripSend(c,rid,k)){toast(no||'It can’t go right now.',1);return}
+      SFX.win();el.close();toast(`${c.name} sets off for ${REGION[rid].n}.`)}});
+  paint()}
+/* ============ the Night Road ============ */
+/* S.road is the walk in progress, and is gone when it ends:
+   {ids, hp:{id: share}, n: steps cleared, pot:{xp,gl}, b:{boost: copies}, save: Second Winds left, used: items used, top: level it is scaled to,
+    next: the foes waiting, offer: boosts to choose from (null once chosen), dare: true when the next step pays more}.
+   The walk keeps its own HP, so closing the game between fights is safe and rests nobody. A walk left mid-fight counts as a fall, as a boss does.
+   S.roadBest is the longest walk; S.roadGift[n] marks a first-time gift as given. Numbers and boosts: data/late.js. */
+const roadXp=(lv,n,mul=1)=>Math.round(foeXp(lv)*(ROAD.xp[0]+ROAD.xp[1]*n)*mul);
+const roadGuard=n=>n%ROAD.guard.every===0;
+/* the foes of step n (1 is the first) for a party whose strongest is level top. dare: a level bump. */
+function roadFoes(n,top,dare=0){const lv=clamp(Math.floor(top+ROAD.lv+ROAD.per*(n-1))+dare,2,MAX_LV),over=Math.max(0,top+ROAD.lv+ROAD.per*(n-1)+dare-MAX_LV),edge=1+ROAD.edge*(n-1)+over*.03,ks=grownAt(lv);
+  const one=(e,l)=>({sp:pick(ks),lv:l,edge:+(edge*e).toFixed(3)});
+  if(!roadGuard(n))return [one(1,lv)];
+  const k=pick(Object.keys(TRAITS));return [one(.92,Math.max(2,lv-2)),Object.assign(one(ROAD.guard.edge,lv),{k})]}
+/* what the boosts add up to, in the shape the fight reads (js/traits.js) */
+function roadTraits(b){const o={},add=(k,m)=>{let v=0;for(const x in b)if(BOONS[x]&&BOONS[x][k])v+=BOONS[x][k]*b[x];if(v)o[k]=m(v)};
+  for(const k of ['out','own','first','low'])add(k,v=>1+v);add('in',v=>Math.max(.4,1-v));add('drain',v=>v);add('spd',v=>1+v);return o}
+/* three different boosts worth offering right now */
+function roadOffer(R){const up=R.ids.filter(i=>R.hp[i]>0),down=R.ids.length-up.length,hurt=up.some(i=>R.hp[i]<.9),w={};
+  for(const k in BOONS){const x=BOONS[k];if(x.max&&(R.b[k]||0)>=x.max)continue;if(x.revive&&!down)continue;if(x.heal&&!hurt)continue;if((x.purse||x.coin)&&!R.pot.xp)continue;w[k]=x.w}
+  const out=[];while(out.length<3&&Object.keys(w).length){const k=pickW(w);out.push(k);delete w[k]}return out}
+/* takes boost k; returns a line about what happened */
+function roadTake(R,k){const x=BOONS[k],up=()=>R.ids.filter(i=>R.hp[i]>0);R.offer=null;
+  if(!x.one){R.b[k]=(R.b[k]||0)+1;if(x.save)R.save=(R.save||0)+x.save;return ''}
+  const pot=v=>{R.pot.xp=Math.round(R.pot.xp*(1+v));R.pot.gl=Math.round(R.pot.gl*(1+v))};
+  if(x.heal){up().forEach(i=>{R.hp[i]=Math.min(1,R.hp[i]+x.heal)});return 'Warm all the way down.'}
+  if(x.revive){const i=R.ids.find(j=>!(R.hp[j]>0));if(i)R.hp[i]=x.revive;return i&&byId(i)?`${byId(i).name} is back on its feet.`:''}
+  if(x.purse){pot(x.purse);return 'Nobody around to give it back to.'}
+  if(x.dare){R.dare=true;R.next=roadFoes(R.n+1,R.top,x.dare[0]);return 'Something up ahead heard that.'}
+  if(x.coin){if(Math.random()<.5){pot(x.coin[0]);return 'Heads.'}up().forEach(i=>{R.hp[i]=Math.max(.02,R.hp[i]*(1-x.coin[1]))});return 'Tails.'}
+  return ''}
+/* step cleared: hp is {id: share} after the fight. Fills the pot, moves on, and rolls the next foes and boosts. */
+function roadStep(R,foes,hp){const n=R.n+1,mul=(roadGuard(n)?ROAD.guard.pot:1)*(R.dare?BOONS.dare.dare[1]:1),lv=foes[foes.length-1].lv;
+  R.n=n;R.pot.xp+=roadXp(lv,n,mul);R.pot.gl+=Math.round(winPay(lv)*ROAD.gl*mul);R.dare=false;Object.assign(R.hp,hp);
+  const rest=BOONS.fire.rest*(R.b.fire||0);if(rest)for(const i of R.ids)if(R.hp[i]>0)R.hp[i]=Math.min(1,R.hp[i]+rest);
+  R.next=roadFoes(n+1,R.top);R.offer=roadOffer(R)}
+function roadNew(cs){const top=Math.max(...cs.map(c=>c.lv)),R={ids:cs.map(c=>c.id),hp:{},n:0,pot:{xp:0,gl:0},b:{},save:0,used:0,top,dare:false};
+  for(const c of cs)R.hp[c.id]=hpOf(c);R.next=roadFoes(1,top);R.offer=roadOffer(R);return R}
+/* gifts for getting this far for the first time: returns {item: count} */
+function roadGifts(n){const g={};S.roadGift=S.roadGift||{};for(const k in ROAD.gifts)if(+k<=n&&!S.roadGift[k]){S.roadGift[k]=Date.now();for(const i in ROAD.gifts[k])g[i]=(g[i]||0)+ROAD.gifts[k][i]}
+  for(const i in g)S.inv[i]=(S.inv[i]||0)+g[i];return g}
+
+/* ---- keeping the walk and the party in step ---- */
+/* the walk's HP is the party's HP while it lasts, however long the game was closed */
+function roadSync(){const R=S.road;if(!R)return false;const ok=Array.isArray(R.ids)&&R.ids.length&&R.ids.every(i=>byId(i)&&!byId(i).trip)&&R.hp&&R.pot&&R.b&&Array.isArray(R.next)&&R.next.every(f=>f&&SP[f.sp])&&(!R.offer||R.offer.every(k=>BOONS[k]));
+  if(!ok){delete S.road;return false}
+  S.party=R.ids.slice();for(const i of R.ids){const c=byId(i),h=clamp(+R.hp[i]||0,0,1);c.hpf=h;c.sleeping=false;if(h>0)delete c.worn;else c.worn=true}return true}
+/* a fight on the road begins (js/battle.js): boosts on, used items counted */
+function roadArm(){const R=S.road,t=roadTraits(R.b);B.items=R.used;for(const b of B.party){b.tr=Object.assign({},t);if(t.spd)b.spd=Math.round(b.spd*t.spd)}}
+const roadSaves=()=>B&&B.road&&S.road&&S.road.save>0;
+/* ends the walk: share of the pot, XP for everyone who walked. Returns what to show. */
+function roadPay(share){const R=S.road,xp=Math.round(R.pot.xp*share),gl=Math.round(R.pot.gl*share),was={},ups=[],first=R.n>(S.roadBest||0);
+  const gifts=roadGifts(R.n);if(first)S.roadBest=R.n;delete S.road;S.glints+=gl;
+  for(const i of R.ids){const c=byId(i);if(!c)continue;was[i]={lv:c.lv,pc:c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100};if(xp)giveXp(c,xp).filter(x=>x.startsWith('learn:')).forEach(x=>ups.push(`${c.name} learned ${x.slice(6)}.`))}
+  save();return {xp,gl,was,ups,gifts,first,n:R.n,ids:R.ids}}
+
+/* ---- fight results (called from victory and defeat in js/battle.js) ---- */
+function roadWon(){const R=S.road,hp={};for(const b of B.party){const c=byId(b.ref.id);if(!c)continue;hp[c.id]=b.fainted||b.hp<=0?0:b.hp/b.maxHp;
+    if(b.used)evoWon(c);c.energy=Math.max(0,c.energy-ROAD.cost.energy);c.belly=Math.max(0,c.belly-ROAD.cost.belly);if(!b.fainted&&b.used)c.bond=Math.min(100,c.bond+.8)}
+  R.used=B.items||0;S.stats.wins++;roadStep(R,R.next,hp);const el=$('#bt');if(el)el.remove();B=null;roadSync();save();roadScreen('Step '+R.n+' is behind you.')}
+function roadLost(){S.stats.losses=(S.stats.losses||0)+1;roadEnd(ROAD.fall)}
+/* the game was closed mid-fight (fightLeftOpen in js/stakes.js) */
+function roadLeftOpen(){if(!roadSync())return;for(const i of S.road.ids){const c=byId(i);c.hpf=0;c.worn=true}const o=roadPay(ROAD.fall);
+  toast(`You left the Night Road in the middle of a fight, so it kept half: +${o.xp} XP and +${o.gl} glints.`,1)}
+function roadEnd(share){const o=roadPay(share),fell=share<1;checkMedals();
+  let el=$('#bt');if(!el){el=document.createElement('div');el.id='bt';el.className='ov fight';el.innerHTML='<div class="bt"></div>';$('#layer').appendChild(el)}document.querySelectorAll('.ov.road').forEach(x=>x.remove());
+  const cs=o.ids.map(byId).filter(Boolean),pc=c=>c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100,gk=Object.keys(o.gifts);if(!fell)SFX.win();
+  resultScreen({z:REGIONS[0],phase:'night',lost:fell,title:fell?'The road wins':'Home before dawn',cast:cs.map(c=>draw(c.sp,c.worn?'dizzy':'happy')),hop:!fell,
+   body:`<p>${o.n?`<b>${o.n} step${o.n===1?'':'s'}</b>${o.first?', your longest walk yet':`. Your longest is ${S.roadBest}`}.`:'Not a single step. It happens to the road, too.'}${fell&&o.n?' The road kept half of what you had.':''}</p>
+    <div class="loot"><span><i class="glint"></i>+${o.gl}</span><span>+${o.xp} XP each</span></div>
+    <div class="xrows">${cs.map(c=>{const w=o.was[c.id],up=c.lv>w.lv;return `<div class="xrow"><span class="nm">${esc(c.name)}</span><span class="${up?'lvup':'muted'}">Lv ${c.lv}${up?' ▲':''}</span><div class="bar xp"><i data-to="${pc(c)}" style="width:${up?0:w.pc}%"></i></div></div>`}).join('')}</div>
+    ${gk.length?`<p>For walking further than ever before: <b>${andList(gk.map(k=>o.gifts[k]+' '+packThing(k).n+(o.gifts[k]>1?'s':'')))}</b>.</p>`:''}
+    ${o.ups.length?`<div class="muted">${o.ups.map(esc).join('<br>')}</div>`:''}${cs.some(canEvolve)?'<p><b>Someone is ready to evolve.</b></p>':''}
+    ${cs.filter(c=>c.newMv&&c.newMv.length).map(c=>`<button class="btn" data-mvpick="${c.id}">${esc(c.name)} learned a move: choose moves</button>`).join('')}`,
+   foot:'<button class="btn pri" id="bdone">Back to the fen</button>'});
+  setTimeout(()=>document.querySelectorAll('#bt .xrow i').forEach(i=>{i.style.width=i.dataset.to+'%'}),350);
+  $('#bt').querySelectorAll('[data-mvpick]').forEach(b=>b.onclick=()=>{const c=byId(b.dataset.mvpick);if(c)movePicker(c,()=>b.remove())});$('#bdone').onclick=endBattle}
+
+/* ---- screens ---- */
+/* the card on Trials */
+function roadCard(){if(!lateOpen())return '';const b=S.roadBest||0;
+  return `<button class="item kcard roadc" data-road><span class="roadi" aria-hidden="true">${scenery('gloam',{band:1,phase:'night'})}</span><span class="grow"><div class="nm">The Night Road</div><div class="ds">${b?`Longest walk: ${b} step${b===1?'':'s'}`:'Something new, and very dark'}</div></span></button>`}
+function roadIntro(){catchUp();const ps=S.party.map(byId).filter(Boolean),fit=ps.filter(canFight),nx=Object.keys(ROAD.gifts).map(Number).find(k=>!(S.roadGift||{})[k]);
+  const el=openSheet(`<div class="mband">${scenery('gloam',{band:1,phase:'night'})}</div><h3 style="margin-top:10px">The Night Road</h3><p class="muted" style="margin:-2px 0 10px">"${pick(ROAD_SAY)}"</p>
+   <ul class="roadr"><li>One fight after another, a little harder each time. Every ${ROAD.guard.every}th step, an old one is waiting.</li><li>After each step you choose one boost of three. They last until you are home.</li><li>Nobody rests on the road. HP carries over, and you get ${ROAD.items} items for the whole walk.</li><li>Winnings go in a pot. Go home and you keep all of it. Fall and you keep half. Closing the game mid-fight counts as falling.</li></ul>
+   ${nx?`<p class="note">First time you clear step ${nx}: ${andList(Object.entries(ROAD.gifts[nx]).map(([k,n])=>n+' '+packThing(k).n+(n>1?'s':'')))}.</p>`:''}
+   <div class="list" style="margin:12px 0">${ps.map(c=>`<div class="item"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':c.worn?'dizzy':moodOf(c).k)}</span><span class="grow"><div class="nm">${esc(c.name)} <span class="mono muted" style="font-size:12px">Lv ${c.lv}</span></div><div class="ds">${c.sleeping?'Asleep, stays behind':c.worn?'Worn out, stays behind':Math.round(hpNow(c)*100)+'% HP'}</div></span></div>`).join('')}</div>
+   <div class="foot"><button class="btn grow" data-ed>Edit party</button><button class="btn pri grow" data-go ${fit.length?'':'disabled'}>Set off</button></div>`);
+  el.addEventListener('click',e=>{if(e.target.closest('[data-ed]')){el.close();partyEditor();return}if(!e.target.closest('[data-go]'))return;
+    const cs=S.party.map(byId).filter(c=>c&&canFight(c));if(!cs.length)return;el.remove();S.road=roadNew(cs);roadSync();save();SFX.tap();roadScreen()})}
+const roadFoeLine=f=>{const s=SP[f.sp];return `<span class="bfoe"><span class="ic pic">${S.seen[f.sp]?draw(f.sp,'fierce'):'<span class="muted" style="font-size:24px">?</span>'}</span><b>${S.seen[f.sp]?esc(s.n):'???'}</b><small>${scBadge(s.sc)} Lv ${f.lv}</small></span>`};
+/* between two fights: choose a boost, then walk on or go home */
+function roadScreen(note=''){if(!roadSync())return false;const R=S.road;document.querySelectorAll('.ov.road').forEach(x=>x.remove());playMusic('home',1);
+  const el=document.createElement('div');el.className='ov road';$('#layer').appendChild(el);
+  const boon=k=>{const x=BOONS[k],n=R.b[k]||0;return `<button class="item" data-boon="${k}"><span class="ic">${ico(x.ic)}</span><span class="grow"><div class="nm">${x.n}${n?` <span class="muted mono" style="font-size:12px">×${n} so far</span>`:''}</div><div class="ds">${x.d}</div></span></button>`};
+  const paint=()=>{const have=Object.keys(R.b),g=roadGuard(R.n+1),f=R.next,tr=f[f.length-1].k,mul=(g?ROAD.guard.pot:1)*(R.dare?BOONS.dare.dare[1]:1);
+    el.innerHTML=`<div class="roadsky">${scenery('gloam',{bare:1,phase:'night'})}</div><div class="in">
+     <div class="roadh"><h2>The Night Road</h2><div class="muted">${R.n?`${R.n} step${R.n===1?'':'s'} walked`:'The first step'}</div></div>
+     <div class="loot roadp"><span><i class="glint"></i>${R.pot.gl}</span><span>${R.pot.xp} XP</span></div>
+     ${note?`<p class="center" role="status" style="margin:0"><b>${esc(note)}</b></p>`:''}
+     <div class="roadt">${R.ids.map(byId).map(c=>{const h=R.hp[c.id];return `<div class="${h>0?'':'out'}">${draw(c.sp,h>0?h<.3?'scared':'ok':'dizzy')}<b>${esc(c.name)}</b>${miniBar(h*100)}</div>`}).join('')}</div>
+     ${R.offer?`<div class="card pad"><b>${R.n?'You find something by the road':'Something for the road'}</b><p class="muted" style="margin:2px 0 10px;font-size:13px">Take one.</p><div class="list">${R.offer.map(boon).join('')}</div></div>`
+      :`<div class="card pad"><b>Step ${R.n+1}${g?': an old one is waiting':''}</b>
+       <div class="row" style="justify-content:center;gap:10px;margin:8px 0">${f.map(roadFoeLine).join('')}</div>${tr&&TRAITS[tr]?`<p class="center" style="margin:0 0 6px;font-size:13px"><b>${TRAITS[tr].n}.</b> ${TRAITS[tr].d}</p>`:''}
+       <p class="center muted" style="margin:0 0 12px;font-size:13px">Clear it and the pot grows by ${roadXp(f[f.length-1].lv,R.n+1,mul)} XP. Fall and you keep half.</p>
+       <div class="row"><button class="btn grow" data-home>${R.n?'Go home':'Turn back'}</button><button class="btn pri grow" data-on>Walk on</button></div></div>`}
+     ${have.length||R.save?`<div class="chipsw center" aria-label="Your boosts">${have.filter(k=>k!=='wind').map(k=>`<span class="chip">${ico(BOONS[k].ic)}${BOONS[k].n}${R.b[k]>1?' ×'+R.b[k]:''}</span>`).join('')}${R.save?`<span class="chip">${ico(BOONS.wind.ic)}${BOONS.wind.n}${R.save>1?' ×'+R.save:''}</span>`:''}</div>`:''}
+     <p class="muted center" style="margin:0;font-size:12.5px">${ROAD.items-R.used} of ${ROAD.items} items left for this walk</p></div>`;airOn($('.roadsky',el),'night')};
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-boon]');
+    if(b&&R.offer&&R.offer.includes(b.dataset.boon)){ac();SFX.buff();note=roadTake(R,b.dataset.boon);save();paint();el.scrollTop=0;return}
+    if(e.target.closest('[data-home]')){ac();el.remove();if(!R.n){delete S.road;save();route('trials');return}roadEnd(1);return}
+    if(e.target.closest('[data-on]')){ac();roadSync();el.remove();beginBattle({kind:'road',road:R.n+1,zone:REGION[homeRegionOf(R.next[0].sp)]||REGIONS[0],phase:'night',foes:R.next.map(f=>Object.assign({},f,{tr:f.k?TRAITS[f.k]:null}))})}});
+  paint();return true}
 /* ============ onboarding ============ */
 function onboard(){
   const el=document.createElement('div');el.className='ov start';el.id='ob';playMusic('title');$('#layer').appendChild(el);
@@ -6151,8 +6450,8 @@ function boot(){
   $('#view').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a){ac();({feed:feedSheet,play:playGame,rest:toggleRest,evolve,claim:claimErrand})[a.dataset.a]();return}if(e.target.closest('#pet'))petIt();if(e.target.closest('#rename'))renameDlg(S.active)});
   refreshHeader();buildTabs();
   if(!S.onboard||!S.crea.length){S.onboard=false;$('#tabs').style.display='none';storyIntro(onboard);const o=setInterval(()=>{if(S.onboard){clearInterval(o);$('#tabs').style.display='';}},400)}
-  else{catchUp();start();if(endingDue())closingScene()}
-  setInterval(()=>{if(!S||!S.onboard||B)return;const now=Date.now(),dt=(now-S.last)/3.6e6;for(const c of S.crea)tick(c,dt,c.id===S.active);S.last=now;for(const g of S.eggs||[])if(!g.ping&&g.at<=now){g.ping=true;toast('An egg in your Den is ready to hatch.',1)}put();paintHome();paintEggs();buildTabs()},20000);
+  else{catchUp();start();if(endingDue())closingScene();else if(S.road)roadScreen()}
+  setInterval(()=>{if(!S||!S.onboard||B)return;const now=Date.now(),dt=(now-S.last)/3.6e6;for(const c of S.crea)tick(c,dt,c.id===S.active);S.last=now;for(const g of S.eggs||[])if(!g.ping&&g.at<=now){g.ping=true;toast('An egg in your Den is ready to hatch.',1)}tripPing();put();paintHome();paintEggs();paintTrips();buildTabs()},20000);
   setInterval(()=>{if(view==='home'&&S&&S.onboard&&!B){const c=act();if(c&&c.sleeping)paintMeters(c)}},1000);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})}
 boot();

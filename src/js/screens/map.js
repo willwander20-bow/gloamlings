@@ -80,10 +80,11 @@ function renderMap(m){
    <div class="mapbox" id="mapbox">${mapSvg()}
     <div class="mapctl"><button class="btn sm" data-z="in" aria-label="Zoom in">+</button><button class="btn sm" data-z="out" aria-label="Zoom out">−</button><button class="btn sm" data-z="fit" aria-label="Show the whole map">⤢</button></div><div class="mapname">Starfold</div><div class="mapcount">${REGIONS.filter(r=>S.cleared[r.id]).length} of ${REGIONS.filter(r=>!r.locked).length} cleared</div></div>
    ${mapNext()}
+   ${roadCard()}
    ${keyCard()}
    <p class="muted" style="font-size:13px;margin-top:14px">Every school is strong against two schools and weak to two: see the <button class="btn sm ghost" data-web style="padding:2px 8px">School web</button>.</p>`;
   m.onclick=e=>{const nx=e.target.closest('[data-nw]');if(nx){startWild(+nx.dataset.nw);return}const nb=e.target.closest('[data-nb]');if(nb){bossChallenge(nb.dataset.nr,+nb.dataset.nb);return}
-    if(e.target.closest('[data-key]')){openKey();return}
+    if(e.target.closest('[data-key]')){openKey();return}if(e.target.closest('[data-road]')){S.road?roadScreen():roadIntro();return}
     if(e.target.closest('[data-web]')){showSchools(act()&&SP[act().sp].sc);return}
     const o=e.target.closest('[data-open]');if(o)openRegion(o.dataset.open);
     const z=e.target.closest('[data-z]');if(z){const b=$('#mapbox').getBoundingClientRect();z.dataset.z==='fit'?mapFit(true):mapZoomAt(z.dataset.z==='in'?1.6:1/1.6,b.width/2,b.height/2,true)}};
@@ -108,7 +109,7 @@ function openRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;
   else{
     const tw=z&&(isNight()?z.night:z.day);
     body=`<div style="margin:12px 0 4px">${zi>=0?`<button class="btn pri" style="width:100%" data-wander>Wander</button>`:`<button class="btn" style="width:100%" disabled>Wander</button><div class="muted" style="font-size:12.5px;margin-top:4px">Wild creatures arrive here with the region update.</div>`}
-      ${tw?`<div class="note">${isNight()?'More common after dark':'More common by day'}: ${andList([...new Set(tw)].sort((x,y)=>(S.seen[y]||0)-(S.seen[x]||0)).map(i=>S.seen[i]?SP[i].n:'').filter(Boolean).concat([...new Set(tw)].some(i=>!S.seen[i])?['something you haven’t met']:[]))}.</div>`:''}</div>
+      ${tw?`<div class="note">${isNight()?'More common after dark':'More common by day'}: ${andList([...new Set(tw)].sort((x,y)=>(S.seen[y]||0)-(S.seen[x]||0)).map(i=>S.seen[i]?SP[i].n:'').filter(Boolean).concat([...new Set(tw)].some(i=>!S.seen[i])?['something you haven’t met']:[]))}.</div>`:''}${elderHere(r)?'<div class="note">Elders live out here. Now and then one gets up.</div>':''}</div>
      ${bossRowsHtml(r,zi>=0)}`}
   let disc='';
   if(st==='open'||st==='cleared'){const pool=mapPool(r),seen=pool.filter(i=>S.seen[i]||S.owned[i]);

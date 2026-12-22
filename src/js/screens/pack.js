@@ -32,7 +32,7 @@ function packSheet(){let at=null,said=[];catchUp();const el=openSheet('<div id="
        <button class="btn" style="width:100%;margin-top:16px" data-shop>${ICON.shop}Buy more in the Shop</button>`;return}
     const k=at,t=packThing(k),usable=!CHARMS[k]&&(FOOD[k]||ITEMS[k].out);
     const row=c=>{const f=packFit(k,c),chip=FOOD[k]&&!isDish(k)?tasteChip(knownTaste(c.sp,k)):'';return `<div class="item"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':moodOf(c).k)}</span><span class="grow"><div class="nm">${esc(c.name)} ${chip}</div><div class="ds">${f.t}</div>${f.warn?`<div class="ds taste-warn">${f.warn}</div>`:''}</span><button class="btn sm${f.ok&&!f.warn?' pri':''}" data-give="${c.id}" ${f.ok?'':'disabled'} aria-label="${packBtn(k)} ${esc(c.name)}">${packBtn(k)}</button></div>`};
-    const party=S.party.map(byId).filter(Boolean),den=usable?S.crea.filter(c=>!S.party.includes(c.id)).filter(c=>{const f=packFit(k,c);return f.ok&&!f.warn}).sort((a,b)=>FOOD[k]?a.belly-b.belly:hpNow(a)-hpNow(b)):[];
+    const party=S.party.map(byId).filter(Boolean),den=usable?S.crea.filter(c=>!S.party.includes(c.id)&&!c.trip).filter(c=>{const f=packFit(k,c);return f.ok&&!f.warn}).sort((a,b)=>FOOD[k]?a.belly-b.belly:hpNow(a)-hpNow(b)):[];
     box.innerHTML=`<div class="pkh"><button class="btn sm ghost" data-back>‹ Pack</button></div>
      <div class="pkd"><span class="pi" aria-hidden="true">${t.i}</span><div class="grow"><h3>${t.n} <span class="mono muted">×${S.inv[k]}</span></h3><p>${t.d}</p>${isDish(k)?`<p><b>${dishRule(k)}</b> Belly ${DISH.room} or lower.</p>`:FOOD[k]?`<p><b>Belly +${t.belly}, Joy +${t.joy}.</b></p>`:''}</div></div>
      ${saidHtml()}

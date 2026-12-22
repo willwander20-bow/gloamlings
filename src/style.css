@@ -423,3 +423,16 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 #view.viewin>*{animation:viewin .26s ease-out}@keyframes viewin{from{opacity:0;transform:translateY(10px)}}
 .cryr{position:absolute;left:50%;top:46%;width:58%;aspect-ratio:1;margin:-29% 0 0 -29%;border-radius:50%;border:3px solid #fff;opacity:0;pointer-events:none;animation:cryr .8s ease-out both}
 @keyframes cryr{0%{transform:scale(.55);opacity:.55}100%{transform:scale(1.55);opacity:0;border-width:1px}}
+/* the late game: Elders, expeditions, the Night Road */
+.fighter.elder>svg{transform:scale(1.32);transform-origin:50% 94%;filter:sepia(.28) saturate(.85) drop-shadow(0 0 10px rgba(255,226,160,.55))}
+.tripaway{width:100%;height:100%;position:relative;overflow:hidden;border-radius:12px}
+.tripadd{align-items:center;justify-content:center;border-style:dashed;font-weight:700;font-size:13px;color:var(--muted);min-height:120px;text-align:center}.tripadd span{font-size:28px;line-height:1}
+.seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.seg3 .btn{flex-direction:column;gap:0;padding:8px 4px;font-size:13.5px}.seg3 small{font-weight:600;font-size:12px;opacity:.8}
+.chipsw{display:flex;flex-wrap:wrap;gap:6px}.chipsw.center{justify-content:center}.chipsw .chip{font-size:13px;padding:6px 10px}.chipsw .chip svg{width:16px;height:16px}.chipsw .chip.btn{min-height:38px}.chipsw .on{border-color:var(--accent);background:var(--accent-soft)}
+.roadi{position:relative;width:52px;height:52px;border-radius:12px;overflow:hidden;flex:none}
+.roadr{margin:0;padding-left:20px;display:grid;gap:5px;font-size:14px}
+.ov.road{background:#0b0f1f;color:#e8ecf8;--muted:#a9b3cc}.ov.road .card,.ov.road .chip{color:var(--ink)}.ov.road .card{--muted:var(--mute-bg)}
+.roadsky{position:fixed;inset:0;opacity:.75}.ov.road .in{position:relative;gap:12px}.roadh{text-align:center}.roadh h2{margin:0;font-size:30px;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.roadp{background:rgba(5,9,20,.55);border-radius:14px;padding:8px 14px;justify-self:center}
+.roadt{display:flex;justify-content:center;gap:10px}.roadt>div{width:92px;text-align:center;font-size:13px}.roadt svg{width:72px;height:72px;overflow:visible}.roadt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.roadt .out{opacity:.5}
+.roadt i{display:block;height:6px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:3px}.roadt i b{height:100%;background:var(--good)}.roadt i.mid b{background:#f0b43a}.roadt i.low b{background:#f08572}
