@@ -71,7 +71,7 @@ function renderGuide(m){guideCSS();guideSync();const fl=GUIDE_FILTERS[GD.sec]||[
 function guidePaint(){const b=$('#gbody');if(!b)return;
   b.innerHTML=({creatures:gCreatures,schools:gSchools,regions:gRegions,foods:gFoods,moves:gMoves,games:gGames,howto:gHowto,medals:gMedals})[GD.sec]()}
 function guideClick(e){const t=e.target.closest('[data-gx]');if(!t)return;const [k,id]=t.dataset.gx.split(':');
-  ({sp:gSpecies,hint:gHint,web:showSchools,rg:gRegion,food:gFood,page:guideHelp})[k](id)}
+  ({sp:gSpecies,hint:gHint,web:showSchools,rg:gRegion,food:gFood,page:guideHelp,story:()=>playIntro()})[k](id)}
 const gHit=(...s)=>{const q=GD.q.trim().toLowerCase();return !q||s.some(x=>String(x||'').toLowerCase().includes(q))};
 const gEmpty=t=>`<p class="muted gempty">${t}</p>`;
 const gRegionN=id=>(REGIONS.find(r=>r.id===id)||{n:id}).n;
@@ -170,7 +170,7 @@ function gGames(){const loved=playState().loved||{},R=PLAY_RULES;
 
 /* ---- how to play ---- */
 function gHowto(){const strip=h=>h.replace(/<[^>]+>/g,' ');const ps=GUIDE_PAGES.filter(p=>gHit(p.n,strip(p.body())));
-  return `<p class="muted" style="font-size:13px;margin:0 0 10px">The rules, as I understand them. I wrote them down so I'd stop being asked.</p><div class="glist">${ps.map(p=>`<button class="gcard" data-gx="page:${p.id}"><div class="row" style="gap:10px"><span style="font-size:20px">${p.i}</span><b>${p.n}</b></div></button>`).join('')||gEmpty('No page matches that.')}</div>`}
+  return `<p class="muted" style="font-size:13px;margin:0 0 10px">The rules, as I understand them. I wrote them down so I'd stop being asked.</p><div class="glist">${gHit('The story so far','intro')?'<button class="gcard" data-gx="story:"><div class="row" style="gap:10px"><span style="font-size:20px">🌠</span><b>The story so far</b></div></button>':''}${ps.map(p=>`<button class="gcard" data-gx="page:${p.id}"><div class="row" style="gap:10px"><span style="font-size:20px">${p.i}</span><b>${p.n}</b></div></button>`).join('')||gEmpty('No page matches that.')}</div>`}
 
 /* ---- medals and ledger ---- */
 function gMedals(){const ms=MEDALS.filter(x=>gHit(x.n,x.d));

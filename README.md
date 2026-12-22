@@ -14,6 +14,7 @@ Hosted with GitHub Pages from the `main` branch root. The build stamps `CACHE` i
 - `src/js/`: game code (utilities, audio, art, rules, save, creature logic, chrome, screens, battle, onboarding, daily loop, boot).
 - `src/data/`: game data (types, species, moves, foods, regions, medals, Silas lines, errands).
 - Healing dishes: numbers in `DISH` (`src/data/foods.js`), rules in `src/js/dishes.js`, checked by `node tools/dish-check.js`.
+- The opening story: words and scenes in `src/js/intro.js`. It plays before the egg choice in a new game and replays from the Guide's How to play section.
 - The Pack: `src/js/screens/pack.js`. Its pockets fill from `ITEMS`, `FOOD` and `CHARMS`; `node tools/pack-check.js` fails if an item has no pocket.
 - `src/manifest.json`: the order the scripts are joined in. Every file shares one script scope, so order matters: a file may only use, at load time, names declared in files listed before it.
 
