@@ -43,7 +43,7 @@ function marketOf(id){const r=REGIONS.find(z=>z.id===id);return r&&Array.isArray
 const regionOpenById=id=>regionOpen(REGIONS.find(z=>z.id===id),S.cleared);
 /* one of the region's foods after a won wild fight, hearty more often; returns a line for the victory card */
 function foodDrop(z){if(!z||Math.random()>=FOOD_DROP)return '';const ks=marketOf(z.id).filter(k=>!FOOD[k].dish);if(!ks.length)return '';
-  const k=Math.random()<.65?(ks.find(x=>FOOD[x].k==='hearty')||ks[0]):pick(ks);S.inv[k]=(S.inv[k]||0)+1;return `Found some local produce: ${FOOD[k].i} ${FOOD[k].n}.`}
+  const k=Math.random()<.65?(ks.find(x=>FOOD[x].k==='hearty')||ks[0]):pick(ks);S.inv[k]=(S.inv[k]||0)+1;return `Found some local produce: ${FOOD[k].n}.`}
 /* Field Guide: what you've learned about a species' tastes */
 function tasteNote(sp){const b=tasteBook()[sp]||{},ks=Object.keys(b).filter(k=>FOOD[k]);
   if(!ks.length)return '<p class="center muted" style="font-size:13px">Tastes: nothing learned yet. Feed one and find out.</p>';

@@ -19,6 +19,12 @@ function build() {
   for (const mark of ['/*@style*/\n', '/*@script*/\n']) {
     if (tpl.split(mark).length !== 2) throw new Error('template needs exactly one ' + mark.trim());
   }
+  // All scripts share one scope, so a second top-level function with the same name silently replaces the first.
+  const seen = {};
+  for (const f of man.script) for (const [, n] of read(f).matchAll(/^(?:(?:async )?function\*?|const|let|var|class) ([\w$]+)/gm)) {
+    if (seen[n]) throw new Error(n + ' is declared in both ' + seen[n] + ' and ' + f);
+    seen[n] = f;
+  }
   return tpl
     .replace('/*@style*/\n', () => style(man.style))
     .replace('/*@script*/\n', () => man.script.map(f => read(f)).join(''));

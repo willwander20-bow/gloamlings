@@ -90,6 +90,7 @@
   "js/school-fx.js",
   "js/status.js",
   "js/battle.js",
+  "js/intro.js",
   "js/onboarding.js",
   "js/daily.js",
   "data/errands.js",
