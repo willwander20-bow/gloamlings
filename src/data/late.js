@@ -25,7 +25,7 @@ const ELDER_SAY=['It looks you over, the way a door looks at weather.','It was o
    prizes, and it loses joy and bond (fail).
    home: XP bonus in its school's own region. outgrown: share of the XP and glints from a region whose top level it is over.
    above: it learns from foes at most this many levels over its own. slots: how many can be out at once: one more as each region opens. */
-const TRIP={slots:[3,6,9],home:1.25,outgrown:1/4,above:10,gl:.3,swing:.25,homeHp:.8,strong:1.25,weak:.85,easy:.35,fail:{joy:20,bond:5},
+const TRIP={slots:[3,6,9],home:1.25,outgrown:1/4,above:10,gl:.3,swing:.25,homeHp:.8,strong:1.25,weak:.85,easy:.35,fail:{joy:50,bond:15},
  len:{short:{n:'A short walk',h:2,wins:3,food:1,find:.12,hp:.15,belly:12,energy:12},day:{n:'A day out',h:6,wins:8,food:2,find:.3,hp:.35,belly:25,energy:25},far:{n:'A long way',h:12,wins:14,food:4,find:.55,hp:.55,belly:40,energy:40}},
  loot:{local:45,salve:30,charm:20,tonic:22,wick:8}};
 /* What happened out there, one line per trip. {n} is its name. */
