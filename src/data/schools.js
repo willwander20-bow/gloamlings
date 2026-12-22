@@ -1,19 +1,33 @@
 /* ============ schools of magic ============ */
 /* Eleven schools replace the five elements in battle. The old element (sp.t) stays as flavour: art, eggs, snacks. */
 const SC={
- order:{n:'Order',c:'#34598d',g:'Pattern',d:'Binds, fixes and keeps. Law, contract and structure hold things to what they are.'},
- chaos:{n:'Chaos',c:'#8d3452',g:'Pattern',d:'Change for its own sake. It breaks patterns and makes outcomes unpredictable.'},
- rune:{n:'Rune',c:'#4b348d',g:'Pattern',d:'Written magic. Exact inscriptions, wards and seals that work only when drawn right.'},
- dream:{n:'Dream',c:'#77348d',g:'Mind & Life',d:'Illusion and sleep. It works on minds and desire rather than on the world.'},
- blood:{n:'Blood',c:'#8d3c34',g:'Mind & Life',d:'Life force spent on purpose. Vitality, pacts and sacrifice, paid in the living.'},
- void:{n:'Void',c:'#55556d',g:'Mind & Life',d:'Absence. It unmakes, swallows and leaves nothing behind.'},
- light:{n:'Light',c:'#aa8d18',g:'Light & Shade',d:'Truth and warmth. It reveals, cleanses and burns off what is false.'},
- shadow:{n:'Shadow',c:'#4f5572',g:'Light & Shade',d:'Concealment. It hides, slips away and deceives sight.'},
- hollow:{n:'Hollow',c:'#348d7f',g:'Lineage, Light & Shade',d:'The restless dead. A hunger that drains warmth, hope and growth.'},
- ancestral:{n:'Ancestral',c:'#8d5e34',g:'Lineage',d:'Names, rites and memory. It calls on the honored dead and the hearth.'},
- wild:{n:'Wild',c:'#348d3c',g:'Lineage',d:'Living nature. Growth and instinct that answer to no bloodline or law.'}
+ order:{n:'Order',c:'#1f5fc9',g:'Pattern',d:'Binds, fixes and keeps. Law, contract and structure hold things to what they are.'},
+ chaos:{n:'Chaos',c:'#0a97d6',g:'Pattern',d:'Change for its own sake. It breaks patterns and makes outcomes unpredictable.'},
+ rune:{n:'Rune',c:'#3b2a9e',g:'Pattern',d:'Written magic. Exact inscriptions, wards and seals that work only when drawn right.'},
+ dream:{n:'Dream',c:'#a35be0',g:'Mind & Life',d:'Illusion and sleep. It works on minds and desire rather than on the world.'},
+ blood:{n:'Blood',c:'#b3161f',g:'Mind & Life',d:'Life force spent on purpose. Vitality, pacts and sacrifice, paid in the living.'},
+ void:{n:'Void',c:'#1d1a26',g:'Mind & Life',d:'Absence. It unmakes, swallows and leaves nothing behind.'},
+ light:{n:'Light',c:'#b98a00',g:'Light & Shade',d:'Truth and warmth. It reveals, cleanses and burns off what is false.'},
+ shadow:{n:'Shadow',c:'#6b7486',g:'Light & Shade',d:'Concealment. It hides, slips away and deceives sight.'},
+ hollow:{n:'Hollow',c:'#0f8f8c',g:'Lineage, Light & Shade',d:'The restless dead. A hunger that drains warmth, hope and growth.'},
+ ancestral:{n:'Ancestral',c:'#d4621a',g:'Lineage',d:'Names, rites and memory. It calls on the honored dead and the hearth.'},
+ wild:{n:'Wild',c:'#3b8f1f',g:'Lineage',d:'Living nature. Growth and instinct that answer to no bloodline or law.'}
 };
 const SC_ORDER=Object.keys(SC);
+/* School symbols: 24x24 glyphs drawn on a disc in the school's colour by scBadge(). W is white, K is the school's colour. */
+const SC_SYM={
+ order:'<path fill="none" stroke="W" stroke-width="2.3" stroke-linejoin="round" d="M5.6 5.6h12.8v12.8H5.6z"/><path fill="W" d="M9.2 9.2h5.6v5.6H9.2z"/>',
+ chaos:'<path fill="W" d="M10.2 3.2 13 8l5.6-3.4-1.8 5.3 4 2.9-5 .9 1.5 6-4.9-3.5-3.9 4.2-.4-5-5.1-1.1 4.2-2.7-2.6-5.1 4.7 1.7z"/>',
+ rune:'<path fill="none" stroke="W" stroke-width="2.4" stroke-linejoin="miter" d="M12 3.6v16.8M12 7.4 16.8 12 12 16.6 7.2 12z"/>',
+ dream:'<path fill="W" d="M13.6 4.4A8 8 0 1 0 19.4 15 6.8 6.8 0 0 1 13.6 4.4z"/><path fill="W" d="m17.2 5.6.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z"/>',
+ blood:'<path fill="W" d="M12 3.6c2.6 4 5.4 6.8 5.4 10.4a5.4 5.4 0 0 1-10.8 0c0-3.6 2.8-6.4 5.4-10.4z"/><path fill="none" stroke="K" stroke-width="1.6" stroke-linecap="round" d="M9.3 14.2a2.7 2.7 0 0 0 2.3 2.6"/>',
+ void:'<circle cx="12" cy="12" r="5.7" fill="none" stroke="W" stroke-width="3"/>',
+ light:'<circle cx="12" cy="12" r="3.7" fill="W"/><path stroke="W" stroke-width="2.2" stroke-linecap="round" d="M12 3.8v1.8M12 18.4v1.8M3.8 12h1.8M18.4 12h1.8M6.2 6.2l1.3 1.3M16.5 16.5l1.3 1.3M6.2 17.8l1.3-1.3M16.5 7.5l1.3-1.3"/>',
+ shadow:'<path fill="W" d="M3.8 8.2c2.8-.9 5.4-.8 8.2.6 2.8-1.4 5.4-1.5 8.2-.6.3 5-1.6 8.3-4.7 8.3-1.7 0-2.6-1.7-3.5-1.7s-1.8 1.7-3.5 1.7c-3.1 0-5-3.3-4.7-8.3z"/><path fill="K" d="M6.3 11c1.5-.5 3.1 0 3.9 1.7-1.7.9-3.4.3-3.9-1.7zM17.7 11c-1.5-.5-3.1 0-3.9 1.7 1.7.9 3.4.3 3.9-1.7z"/>',
+ hollow:'<path fill="W" d="M12 4c-4.2 0-6.9 2.8-6.9 6.4 0 2.4 1.1 4 2.9 4.9V19h8v-3.7c1.8-.9 2.9-2.5 2.9-4.9C18.9 6.8 16.2 4 12 4z"/><circle cx="9.2" cy="10.9" r="1.9" fill="K"/><circle cx="14.8" cy="10.9" r="1.9" fill="K"/><path stroke="K" stroke-width="1.2" d="M12 16v3.2"/>',
+ ancestral:'<path fill="W" d="M12 3.4 20.2 10.6h-2.2v8.6H6v-8.6H3.8z"/><path fill="K" d="M12 9c2.2 2.5 3 3.9 3 5.3a3 3 0 0 1-6 0c0-1.4.8-2.8 3-5.3z"/>',
+ wild:'<g fill="W"><path d="M12 11.4c2.7 0 5 2.6 5 5 0 1.7-1.2 2.5-2.5 2.5-1 0-1.6-.5-2.5-.5s-1.5.5-2.5.5C8.2 18.9 7 18.1 7 16.4c0-2.4 2.3-5 5-5z"/><ellipse cx="5.8" cy="11.4" rx="1.7" ry="2.2" transform="rotate(-24 5.8 11.4)"/><ellipse cx="9.5" cy="7.3" rx="1.8" ry="2.5" transform="rotate(-8 9.5 7.3)"/><ellipse cx="14.5" cy="7.3" rx="1.8" ry="2.5" transform="rotate(8 14.5 7.3)"/><ellipse cx="18.2" cy="11.4" rx="1.7" ry="2.2" transform="rotate(24 18.2 11.4)"/></g>'
+};
 /* [winner, loser, why, bow]: bow curves a long link in the Guide's web; the winner's magic hits the loser for 1.5x; the reverse is resisted (about 0.67x). */
 const SC_BEATS=[
  ['order','chaos','Law binds what is changeable: a contract pins a shifting thing in place.'],
