@@ -178,14 +178,23 @@ function gMedals(){const ms=MEDALS.filter(x=>gHit(x.n,x.d));
    <div class="card pad mono" style="font-size:13px;display:grid;gap:4px"><div>Battles won: ${S.stats.wins}</div><div>Meals served: ${S.stats.fed}</div>${playLedger()}<div>Evolutions: ${S.stats.evolves}</div><div>Eggs hatched: ${S.stats.hatched||0}</div>${S.streak?`<div>Best streak: ${S.streak.best||S.streak.n} days</div>`:''}</div>`}
 
 /* ---- settings (behind the gear) ---- */
+/* The number players see, at the foot of Settings. Change it with each release, along with CHANGELOG.md. */
+const VERSION='2.0';
+function showCredits(){openSheetSimple(`<h3>Credits</h3>
+   <p>Made by <b>Justin</b>, with <b>Claude</b>.</p>
+   <p class="muted" style="font-size:13.5px">Every creature and place is drawn by the game's own code, and every note and cry is played by it. There are no recordings and no stock art.</p>
+   <h4 style="margin:16px 0 4px">Typefaces</h4><p style="margin:0;font-size:13.5px"><b>Bricolage Grotesque</b>, by The Bricolage Grotesque Project Authors<br><b>Figtree</b>, by The Figtree Project Authors</p>
+   <p class="muted" style="font-size:13px;margin:6px 0 0">Both are used under the <a href="https://openfontlicense.org" target="_blank" rel="noopener" style="color:inherit">SIL Open Font License 1.1</a>.</p>`)}
 function guideSettings(){const el=openSheet(`<h3>Settings</h3><div class="list" id="gsl"></div>
    <h4 style="margin:16px 0 4px">Move your save</h4><p class="muted" style="margin:0 0 8px;font-size:13px">Copy your save as a code, then paste it on another device to carry on there.</p>
    <div class="row" style="gap:8px"><button class="btn sm" data-s="exp">Export save</button><button class="btn sm" data-s="imp">Import save</button></div>
-   <div style="margin-top:18px"><button class="btn sm ghost" data-s="reset">Start over</button></div>`);
+   <div class="row" style="margin-top:18px;gap:8px"><button class="btn sm ghost" data-s="reset">Start over</button><button class="btn sm ghost" data-s="credits">Credits</button></div>
+   <p class="muted" style="margin:14px 0 0;font-size:12.5px">Gloamlings ${VERSION}</p>`);
   const paint=()=>{$('#gsl',el).innerHTML=[['snd','Sound',S.sound,ICON.snd],['mus','Music',S.music&&S.sound,ICON.mus]].map(([k,n,v,ic])=>`<button class="item" data-s="${k}" role="switch" aria-checked="${!!v}" style="width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"><span class="ic">${ic}</span><span class="grow"><div class="nm">${n}</div></span><span class="mono ${v?'':'muted'}">${v?'On':'Off'}</span></button>`).join('')};
   paint();
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;
     if(k==='snd'){S.sound=!S.sound;if(S.sound)ac();setMusic();save();refreshHeader();paint()}
     else if(k==='mus'){S.music=!S.music;if(S.music){S.sound=true;ac()}setMusic();save();refreshHeader();paint()}
+    else if(k==='credits')showCredits();
     else if(k==='exp')exportSave();else if(k==='imp')importSave();
     else if(k==='reset'){if(b.dataset.ok){try{localStorage.removeItem(KEY)}catch(e){}S=fresh();save();location.reload()}else{b.dataset.ok=1;b.textContent='Tap again. This erases everything.';b.classList.remove('ghost')}}})}

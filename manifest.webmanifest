@@ -1,7 +1,7 @@
 {
   "name": "Gloamlings",
   "short_name": "Gloamlings",
-  "description": "Raise a creature, explore the fen, battle and befriend wild Gloamlings. Works offline.",
+  "description": "Hatch a creature, look after it, and befriend wild Gloamlings across a continent of eleven schools of magic. Works offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
