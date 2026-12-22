@@ -48,7 +48,7 @@ function itemHeld(){return Object.keys(ITEMS).filter(k=>(S.inv[k]||0)>0)}
 /* can item k do anything for battle fighter b right now? (b.fainted: only revives; benched only for revives) */
 function itemFitsB(k,b,active){const it=ITEMS[k];
   if(b.fainted)return !!it.revive&&!active;
-  if(it.st)return !!active&&stWould(it.foe?foe():b,it.st)==='ok';
+  if(it.st)return !!active&&!B.trick&&stWould(it.foe?foe():b,it.st)==='ok';
   return !!((healsHp(it)&&b.hp<b.maxHp)||(it.cure&&stBad(b).length))}
 async function useItemB(k,i){const it=ITEMS[k],b=B.party[i];S.inv[k]--;B.items=(B.items||0)+1;SFX.buff();
   await say(`You use a ${it.n} on ${(it.foe?foe():b).name}.`,700);

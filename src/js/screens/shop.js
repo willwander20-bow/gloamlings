@@ -21,7 +21,7 @@ function renderShop(m){const ids=shopIds(),id=shopAt(),sh=SHOPS[id],st=shopStock
    <div class="shnew">New stock at midnight, in ${restockIn()}</div>
    ${shelfHtml(id,st)}`;
   const strip=$('.shstrip',m),cur=$('[aria-current]',strip);if(x0!=null)strip.scrollLeft=x0;if(cur){const a=cur.offsetLeft,b=a+cur.offsetWidth;if(a<strip.scrollLeft||b>strip.scrollLeft+strip.clientWidth)strip.scrollLeft=a-16}
-  m.onclick=e=>{const q=a=>e.target.closest('['+a+']');let b;
+  m.onclick=e=>{m.classList.remove('viewin');/* the entrance fade is for arriving, not for every tap */const q=a=>e.target.closest('['+a+']');let b;
     if(b=q('data-shopat')){S.shopAt=b.dataset.shopat;SFX.tap();save();renderShop(m);return}
     if(b=q('data-shelf')){shelf=b.dataset.shelf;SFX.tap();renderShop(m);return}
     if((b=q('data-buy'))&&!b.disabled&&shopBuy(id,b.dataset.buy,shelf==='special')){SFX.buy();save();renderShop(m);refreshHeader()}}}

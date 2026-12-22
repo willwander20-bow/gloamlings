@@ -7,7 +7,7 @@ What changed for players, newest first. The number at the foot of Settings says 
 Not released yet. The biggest update so far: nearly everything has been rebuilt or added to.
 
 **World**
-- A continent, Starfold, with eleven regions to open one after another. Each has its own scenery, wild Gloamlings and market.
+- A continent, Starfold, with eleven regions to open one after another. Each has its own scenery, wild Gloamlings and shop.
 - Forty Wardens and sub-bosses, each with a portrait, a team and a scene of their own.
 - A story: a moving opening, and a key to put back together one piece at a time. A star chart keeps track of it.
 
@@ -24,12 +24,14 @@ Not released yet. The biggest update so far: nearly everything has been rebuilt 
 - HP carries over between fights. A Gloamling that faints is Worn out and sits out until it has recovered.
 - Losing with your whole party costs half your glints. Silas covers you while you are starting out.
 - Healing items you can use in or out of a fight, and Silas will patch up your party.
+- Eleven battle items, one sold in each region's shop.
 - A rare Gilded Charm for clearing a region the first time.
 
 **Looking after them**
 - A party on the Home screen, with everyone else resting in the Den.
 - New foods, and each species has a favourite, some it dislikes and one that disagrees with it. You find out by feeding.
 - Each region cooks a healing dish with a rule of its own.
+- A shop in every region, in place of the single Shop. Each has its own keeper, a market, a pharmacy and specials shipped in from elsewhere, and stock that changes every day.
 - Eight new mini games. Each species has one it likes best.
 
 **Look and sound**
