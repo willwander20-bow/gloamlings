@@ -1,5 +1,6 @@
 /* ============ schools of magic ============ */
 /* Eleven schools replace the five elements in battle. The old element (sp.t) stays as flavour: art, eggs, snacks. */
+/* c is the colour, ink is what sits on it (white unless given). Colours are picked to stay apart for colour-blind players too, so check a change against deutan and protan vision. */
 const SC={
  order:{n:'Order',c:'#1f5fc9',g:'Pattern',d:'Binds, fixes and keeps. Law, contract and structure hold things to what they are.'},
  chaos:{n:'Chaos',c:'#e25c00',g:'Pattern',d:'Change for its own sake. It breaks patterns and makes outcomes unpredictable.'},
@@ -7,14 +8,14 @@ const SC={
  dream:{n:'Dream',c:'#a35be0',g:'Mind & Life',d:'Illusion and sleep. It works on minds and desire rather than on the world.'},
  blood:{n:'Blood',c:'#b3161f',g:'Mind & Life',d:'Life force spent on purpose. Vitality, pacts and sacrifice, paid in the living.'},
  void:{n:'Void',c:'#1d1a26',g:'Mind & Life',d:'Absence. It unmakes, swallows and leaves nothing behind.'},
- light:{n:'Light',c:'#b98a00',g:'Light & Shade',d:'Truth and warmth. It reveals, cleanses and burns off what is false.'},
+ light:{n:'Light',c:'#f2c230',ink:'#2b2000',g:'Light & Shade',d:'Truth and warmth. It reveals, cleanses and burns off what is false.'},
  shadow:{n:'Shadow',c:'#6b7486',g:'Light & Shade',d:'Concealment. It hides, slips away and deceives sight.'},
- hollow:{n:'Hollow',c:'#0f8f8c',g:'Lineage, Light & Shade',d:'The restless dead. A hunger that drains warmth, hope and growth.'},
- ancestral:{n:'Ancestral',c:'#6b4a2b',g:'Lineage',d:'Names, rites and memory. It calls on the honored dead and the hearth.'},
+ hollow:{n:'Hollow',c:'#0b9a8a',g:'Lineage, Light & Shade',d:'The restless dead. A hunger that drains warmth, hope and growth.'},
+ ancestral:{n:'Ancestral',c:'#4a2f1a',g:'Lineage',d:'Names, rites and memory. It calls on the honored dead and the hearth.'},
  wild:{n:'Wild',c:'#3b8f1f',g:'Lineage',d:'Living nature. Growth and instinct that answer to no bloodline or law.'}
 };
 const SC_ORDER=Object.keys(SC);
-/* School symbols: 24x24 glyphs drawn on a disc in the school's colour by scBadge(). W is white, K is the school's colour. */
+/* School symbols: 24x24 glyphs drawn on a disc in the school's colour by scBadge(). W is the school's ink, K is its colour. */
 const SC_SYM={
  order:'<path fill="none" stroke="W" stroke-width="2.3" stroke-linejoin="round" d="M5.6 5.6h12.8v12.8H5.6z"/><path fill="W" d="M9.2 9.2h5.6v5.6H9.2z"/>',
  chaos:'<path fill="W" d="M10.2 3.2 13 8l5.6-3.4-1.8 5.3 4 2.9-5 .9 1.5 6-4.9-3.5-3.9 4.2-.4-5-5.1-1.1 4.2-2.7-2.6-5.1 4.7 1.7z"/>',

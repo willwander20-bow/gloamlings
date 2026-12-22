@@ -70,7 +70,7 @@ function mapLabel(r){const [x,y]=MAP_SVG.regions[r.map||r.id].label,st=mapState(
   const lock=st==='locked'||st==='sealed'?'<g transform="translate(9,-9)"><rect x="-4.5" y="-1.5" width="9" height="7" rx="1.5" fill="#3a4152"/><path d="M-2.6-1.5V-3.6a2.6 2.6 0 0 1 5.2 0V-1.5" stroke="#3a4152" stroke-width="1.6" fill="none"/></g>':'';
   const done=st==='cleared'?'<g transform="translate(9,-9)"><circle r="5.5" fill="#2f8a55" stroke="#fff" stroke-width="1.2"/><path d="M-2.5 0L-.6 2L2.6-1.8" stroke="#fff" stroke-width="1.5" fill="none"/></g>':'';
   return `<g class="mlb ${st}${up?" cloud":""}" data-r="${r.id}" data-x="${x}" data-y="${y}" transform="translate(${x},${y})"><g class="ms">${next}
-    <circle r="11" fill="${mapCol(r)}" stroke="#fff" stroke-width="2"/><text class="mn" y="4">${r.sc?num:'?'}</text>${lock}${done}
+    <circle r="11" fill="${mapCol(r)}" stroke="#fff" stroke-width="2"/><text class="mn" y="4" style="fill:${scInk(r.sc)}">${r.sc?num:'?'}</text>${lock}${done}
     <text class="mt1" y="${ty[0]}">${esc(r.n)}</text><text class="mt2" y="${ty[1]}">Lv ${r.lv[0]}–${r.lv[1]}</text></g></g>`}
 
 function renderMap(m){
@@ -87,12 +87,12 @@ function renderMap(m){
     const z=e.target.closest('[data-z]');if(z){const b=$('#mapbox').getBoundingClientRect();z.dataset.z==='fit'?mapFit(true):mapZoomAt(z.dataset.z==='in'?1.6:1/1.6,b.width/2,b.height/2,true)}};
   mapInit()}
 function mapRow(r){const st=mapState(r),lbl={open:'Open',cleared:'Cleared',locked:'Locked',sealed:'Sealed'}[st];
-  return `<button class="item mrow ${st}" data-open="${r.id}"><span class="ic mono" style="background:${mapCol(r)};color:#fff;font-weight:700">${r.ord||'?'}</span><span class="grow"><div class="nm">${esc(r.n)}</div><div class="ds">${r.sc?scBadge(r.sc)+' '+SC[r.sc].n+' · ':''}Lv ${r.lv[0]}–${r.lv[1]}</div></span><span class="tag mtag ${st}">${lbl}</span></button>`}
+  return `<button class="item mrow ${st}" data-open="${r.id}"><span class="ic mono" style="background:${mapCol(r)};color:${scInk(r.sc)};font-weight:700">${r.ord||'?'}</span><span class="grow"><div class="nm">${esc(r.n)}</div><div class="ds">${r.sc?scBadge(r.sc)+' '+SC[r.sc].n+' · ':''}Lv ${r.lv[0]}–${r.lv[1]}</div></span><span class="tag mtag ${st}">${lbl}</span></button>`}
 
 /* ---- region sheet ---- */
 function openRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;
   const st=mapState(r),z=mapZone(r),zi=mapZi(r),p=mapPrev(r);
-  const head=`<div class="mhead" style="background:linear-gradient(135deg,${mapCol(r)}55,transparent 70%)"><div class="row" style="gap:8px;align-items:center"><span class="mnum" style="background:${mapCol(r)}">${r.ord||'?'}</span><h3 style="margin:0">${esc(r.n)}</h3></div>
+  const head=`<div class="mhead" style="background:linear-gradient(135deg,${mapCol(r)}55,transparent 70%)"><div class="row" style="gap:8px;align-items:center"><span class="mnum" style="background:${mapCol(r)};color:${scInk(r.sc)}">${r.ord||'?'}</span><h3 style="margin:0">${esc(r.n)}</h3></div>
     <div class="row" style="gap:6px;margin-top:6px">${r.sc?scTag(r.sc):'<span class="tag" style="background:#6b7280">No school</span>'}<span class="mono muted" style="font-size:12.5px">Lv ${r.lv[0]}–${r.lv[1]}</span>${st==='cleared'?'<span class="tag" style="background:var(--good)">Cleared</span>':''}</div>
     <p class="muted" style="margin:8px 0 0">${esc(r.d||'')}</p></div>`;
   let body='';

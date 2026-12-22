@@ -69,14 +69,14 @@ function renameDlg(id){const c=byId(id);const el=openSheet(`<h3>Rename</h3><inpu
   const ok=()=>{const v=i.value.trim().slice(0,14);if(v){c.name=v;save();el.close();if(view==='home')paintHome(true);else if(view==='den')renderDen($('#view'))}};$('#rok',el).onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok()};el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()})}
 
 /* ---- moves: four equipped out of everything learned ---- */
-function mvTag(k,c){const m=MV[k];return `<span class="tag" style="background:${m.t==='neutral'?'var(--muted)':SC[SP[c.sp].sc].c}">${esc(mvName(k,c.sp))}</span>`}
+function mvTag(k,c){const m=MV[k];return `<span class="tag" style="background:${m.t==='neutral'?'var(--muted)':`${SC[SP[c.sp].sc].c};color:${scInk(SP[c.sp].sc)}`}">${esc(mvName(k,c.sp))}</span>`}
 function mvLine(m){return m.p?`Power ${m.p} · Acc ${m.a}`:esc(m.d||'Utility')}
 function movePicker(c,onClose){ensureMoves(c);const fresh=new Set(c.newMv||[]);delete c.newMv;save();
   const el=openSheet('<div id="mp"></div>',onClose);
   const paint=()=>{const eq=c.moves,sc=SP[c.sp].sc;
     $('#mp',el).innerHTML=`<h3>${esc(c.name)}'s moves</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">Four go into battle. Tap to equip or unequip. ${eq.length}/4 equipped.</p>
     <div class="list">${c.learned.map(k=>{const m=MV[k],on=eq.includes(k),full=!on&&eq.length>=4;
-      return `<button class="item" data-mk="${k}" ${full?'aria-disabled="true"':''} style="${on?'outline:2px solid var(--accent);':''}${full?'opacity:.55':''}"><span class="ic" style="background:${m.t==='neutral'?'var(--muted)':SC[sc].c};color:#fff;font-weight:700">${on?eq.indexOf(k)+1:''}</span><span class="grow"><div class="nm">${esc(mvName(k,c.sp))}${fresh.has(k)?' <span class="tag" style="background:var(--good)">New</span>':''}</div><div class="ds">${m.t==='neutral'?'Neutral':SC[sc].n} · ${mvLine(m)}</div></span></button>`}).join('')}</div>
+      return `<button class="item" data-mk="${k}" ${full?'aria-disabled="true"':''} style="${on?'outline:2px solid var(--accent);':''}${full?'opacity:.55':''}"><span class="ic" style="background:${m.t==='neutral'?'var(--muted)':SC[sc].c};color:${m.t==='neutral'?'#fff':scInk(sc)};font-weight:700">${on?eq.indexOf(k)+1:''}</span><span class="grow"><div class="nm">${esc(mvName(k,c.sp))}${fresh.has(k)?' <span class="tag" style="background:var(--good)">New</span>':''}</div><div class="ds">${m.t==='neutral'?'Neutral':SC[sc].n} · ${mvLine(m)}</div></span></button>`}).join('')}</div>
     <p class="muted" id="mpn" style="font-size:12.5px;min-height:1em;margin:8px 0 0"></p>
     <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn pri" data-close>Done</button></div>`};
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}const b=e.target.closest('[data-mk]');if(!b)return;const k=b.dataset.mk,i=c.moves.indexOf(k);
