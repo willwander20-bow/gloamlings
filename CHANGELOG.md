@@ -19,6 +19,7 @@ Not released yet. The biggest update so far: nearly everything has been rebuilt 
 
 **Fights**
 - 163 moves. Each Gloamling carries four and learns more as it grows.
+- A small check by a wild Gloamling's name means you have befriended its kind.
 - Status effects, and a signature effect for each school.
 - How well you look after a Gloamling shows in how it fights.
 - HP carries over between fights. A Gloamling that faints is Worn out and sits out until it has recovered.

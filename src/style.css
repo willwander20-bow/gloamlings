@@ -186,6 +186,8 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 .hud .bar{margin-top:5px;height:9px}
 .hud .hp{font-size:12.5px;font-weight:700;margin-top:3px;text-align:right}
 .hud .stg{font-size:12px;margin-top:3px;color:var(--muted)}
+.own{width:11px;height:11px;flex:none;color:var(--good)}.md .own{width:9px;height:9px}.md .mdn{display:flex;align-items:center;gap:3px}
+.hud .n .nb>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hud .sts{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;max-width:190px}
 .stc{display:inline-flex;align-items:center;gap:2px;font-size:10.5px;font-weight:700;line-height:1;padding:2px 5px;border-radius:999px;background:color-mix(in srgb,var(--bad) 18%,transparent);border:1px solid var(--line)}
 .stc.good{background:var(--accent-soft)}.stc i{font-style:normal}.stc small{opacity:.7;margin-left:2px}

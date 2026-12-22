@@ -48,6 +48,7 @@ ok(n === first && G.getS().inv.tonic === n, `bought all ${n} Hearth Tonics, then
 ok(G.shopStock('cinder').pharmacy.find(x => x.k === 'tonic').left > 0, 'the next shop still has its own');
 let salves = 0; for (let i = 0; i < 100; i++, G.getS().inv = { tonic: n }) salves += G.shopBuy('reed', 'salve');
 ok(salves === 100, 'a hundred Fen Salves in one day');
+ok(ids.every(id => { const s = G.shopStock(id); return ![...s.market, ...s.staples, ...s.pharmacy, ...s.special].some(x => x.k === 'gilded') && !G.shopBuy(id, 'gilded') && !G.shopBuy(id, 'gilded', true); }), 'no shop shows or sells the Gilded Charm');
 const sp = G.shopStock('reed').special[0]; ok(G.shopBuy('reed', sp.k, true) && G.shopStock('reed').special.find(x => x.k === sp.k).left === sp.left - 1, 'a special counts down');
 G.setS(JSON.parse(JSON.stringify(G.getS()))); ok(!G.shopBuy('reed', 'tonic'), 'still sold out after saving and loading');
 G.setDay('2026-05-02'); ok(G.shopBuy('reed', 'tonic'), 'back the next day');
