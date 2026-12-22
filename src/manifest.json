@@ -97,6 +97,7 @@
   "js/intro.js",
   "data/story-scenes.js",
   "js/story.js",
+  "js/closing.js",
   "js/onboarding.js",
   "js/daily.js",
   "data/errands.js",

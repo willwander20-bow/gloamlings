@@ -102,7 +102,7 @@ function openRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;
     <div class="row" style="gap:6px;margin-top:6px">${r.sc?scTag(r.sc):'<span class="tag" style="background:#6b7280">No school</span>'}<span class="mono muted" style="font-size:12.5px">Lv ${r.lv[0]}–${r.lv[1]}</span>${st==='cleared'?'<span class="tag" style="background:var(--good)">Cleared</span>':''}</div>
     <p class="muted" style="margin:8px 0 0">${esc(r.d||'')}</p></div>`;
   let body='';
-  if(st==='sealed')body=`<p style="margin:12px 0">Sealed. The gate is up there, and you hold ${keyCount()} of the 11 pieces of its key.</p>`;
+  if(st==='sealed')body=starsGone()?'<p style="margin:12px 0">The gate is open, and the sky behind it is empty. Silas is not letting anybody through until he has had a look.</p>':`<p style="margin:12px 0">Sealed. The gate is up there, and you hold ${keyCount()} of the 11 pieces of its key.</p>`;
   else if(st==='locked'){const pb=mapBossOf(p);body=`<p style="margin:12px 0">Fog over everything. Beat ${pb?esc(pb.n):'the boss of '+esc(p.n)} in ${esc(p.n)} to open this.</p>
     <div class="muted" style="font-size:13px">${r.subLv.length} sub-boss${r.subLv.length>1?'es':''} and a boss wait here.</div>`}
   else{

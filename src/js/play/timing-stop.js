@@ -13,7 +13,8 @@ playRegister({id:'timing-stop',n:'Lamp watch',unit:'points',par:38,sec:30,
   const rad=d=>d*Math.PI/180,pt=(d,r)=>[(OX+r*Math.sin(rad(d))).toFixed(2),(OY-r*Math.cos(rad(d))).toFixed(2)];
   const wedge=(c,h,r)=>{const p=pt(c-h,r),q=pt(c+h,r);return `M${OX},${OY}L${p[0]},${p[1]}A${r},${r} 0 0 1 ${q[0]},${q[1]}Z`};
   let stars='';for(let i=0;i<26;i++)stars+=`<circle cx="${(Math.random()*100).toFixed(1)}" cy="${(Math.random()*34).toFixed(1)}" r="${(.25+Math.random()*.45).toFixed(2)}" fill="#fff" opacity="${(.35+Math.random()*.5).toFixed(2)}"/>`;
-  pa.style.background='linear-gradient(#0c1330 0,#1a2552 38%,#123049 40%,#0b1e30 100%)';
+  if(starsGone())stars='';
+  pa.style.background=starsGone()?'linear-gradient(#000 0,#070a14 38%,#123049 40%,#0b1e30 100%)':'linear-gradient(#0c1330 0,#1a2552 38%,#123049 40%,#0b1e30 100%)';
   pa.innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%;display:block" aria-hidden="true">
    <defs><radialGradient id="tsBeam" cx="${OX}" cy="${OY}" r="${R}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff6c4" stop-opacity=".95"/><stop offset=".55" stop-color="#ffd75a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd75a" stop-opacity="0"/></radialGradient></defs>
    ${stars}<path d="M0,40 Q25,38.6 50,40 T100,40" stroke="#3f5f8a" stroke-width=".5" fill="none" opacity=".7"/>

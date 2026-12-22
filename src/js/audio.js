@@ -94,12 +94,14 @@ const SFX_MAKE={
   gate:(a,o,t,n)=>{auHiss(a,o,t,1.7,.13,'bandpass',170,420,5,.5);auHiss(a,o,t+.2,1.3,.1,'bandpass',330,240,9,.4);n('boom','C2',1.45,.2,.34);n('swell','C4',.5,.95,.07)},
   shatter:(a,o,t,n)=>{n('boom','C2',0,.2,.34);auHiss(a,o,t,.5,.3,'highpass',2400,5200,.5);for(let i=0;i<12;i++)auOsc(a,'sine',1700+Math.random()*4600,t+i*.035,t+i*.035+.4,auPluck(a,o,t+i*.035,.03,.35,.001))},
   star:(a,o,t,n)=>{auHiss(a,o,t,.4,.07,'bandpass',4200,1100,2,.2);auThump(a,o,t+.36,210,70,.24,.15);n('cel',pick(['D6','F#6','A6','B5']),.37,.3,.045)},
+  /* the whole sky getting out */
+  open:(a,o,t,n)=>{n('boom','C2',0,.2,.4);auThump(a,o,t+.04,80,30,1.6,.3);auHiss(a,o,t,1.9,.2,'bandpass',420,4200,.7,.25);['D3','A3','D4','F#4'].forEach(k=>n('horn',k,.03,1.1,.05));n('bell','D5',.02,.4,.05)},
   gloam:(a,o,t)=>{auHiss(a,o,t,2.6,.16,'bandpass',130,480,2.4,1.3);auThump(a,o,t+.1,92,44,1.3,.24)},
   thunder:(a,o,t)=>{auHiss(a,o,t,.12,.2,'highpass',1800,900,.5);auHiss(a,o,t+.04,1.6,.28,'lowpass',620,90,.6,.05);auThump(a,o,t+.05,110,42,.9,.24)},
   lamp:(a,o,t)=>auHiss(a,o,t,.2,.09,'bandpass',1600,300,1.1,.02)
 };
 /* noise reads quieter than notes do; these bring everything to the level it should sit at */
-const SFX_VOL={tap:2.6,eat:3,hit:2.1,big:1.35,weak:4,miss:2.6,buy:1.7,lamp:4,star:1.4,gloam:1.7,thunder:1.4,shatter:.9};
+const SFX_VOL={tap:2.6,eat:3,hit:2.1,big:1.35,weak:4,miss:2.6,buy:1.7,lamp:4,star:1.4,open:1.1,gloam:1.7,thunder:1.4,shatter:.9};
 const SFX=Object.fromEntries(Object.keys(SFX_MAKE).map(k=>[k,()=>sfxPlay(SFX_MAKE[k],SFX_VOL[k])]));
 /* what each school's magic sounds like as it lands; the thud itself is SFX.hit and friends */
 const SCHOOL_SND={
