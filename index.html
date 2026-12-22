@@ -110,8 +110,8 @@ nav.tabs button[aria-current="page"]{color:var(--ink);background:var(--accent-so
 .evo{background:linear-gradient(90deg,var(--accent-soft),var(--panel));border:1px solid var(--accent);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
 .evreq{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;display:grid;gap:6px;font-size:13px}.evreq .eh{font-weight:700;font-size:13.5px}.evreq .er{display:flex;gap:8px;align-items:baseline}.evreq .er .ck{width:14px;color:var(--muted)}.evreq .er.ok .ck{color:var(--good)}.evreq .er.ok .grow{color:var(--muted)}
 .sheet{position:fixed;inset:0;z-index:40;background:rgba(8,16,16,.55);display:flex;align-items:flex-end;justify-content:center;padding:0 max(0px,env(safe-area-inset-left,0px))}
-.sheet .box{position:relative;overscroll-behavior:contain;transition:transform .2s;animation:sheetin .22s ease-out;clip-path:inset(0 round 22px 22px 0 0);background:var(--panel);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:88dvh;overflow:auto}
-@media (min-width:700px){.sheet{align-items:center}.sheet .box{border-radius:22px;clip-path:inset(0 round 22px)}}
+.sheet .box{position:relative;overscroll-behavior:contain;transition:transform .2s;animation:sheetin .22s ease-out;opacity:.999;/* not quite opaque, or Chrome skips painting the page behind the rounded corners and they go black */background:var(--panel);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:88dvh;overflow:auto}
+@media (min-width:700px){.sheet{align-items:center}.sheet .box{border-radius:22px}}
 .sheet h3{font-size:20px;margin-bottom:10px}
 @keyframes sheetin{from{transform:translateY(40px);opacity:.4}}
 .grab{position:absolute;top:0;left:0;right:56px;height:30px;touch-action:none;cursor:grab;z-index:4}.grab::after{content:"";position:absolute;top:7px;left:calc(50% + 28px);margin-left:-20px;width:40px;height:4px;border-radius:9px;background:var(--line)}
