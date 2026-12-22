@@ -3,7 +3,7 @@
 Object.assign(MV,{
  ch_spark:{n:'Wild Spark',t:'spark',p:45,a:100,sw:[.6,1.4],sc:'chaos',tier:1,var:{zipwing:'Zipzap'},d:'Power swings from 27 to 63'},
  ch_jitter:{n:'Jitter',t:'spark',p:0,a:95,st:{id:'ch_scramble'},sc:'chaos',tier:1,d:'Scrambles: may mix up orders, less accurate'},
- ch_coin:{n:'Coin-Flip Jolt',t:'spark',p:55,a:95,sw:[.6,1.4],sc:'chaos',tier:2,var:{zapbean:'Bean Toss',haplet:'Tail Roll',hazardillo:'Tail Roll'},d:'Power swings from 33 to 77'},
+ ch_coin:{n:'Coin-Flip Jolt',t:'spark',p:55,a:95,sw:[.6,1.4],sc:'chaos',tier:2,var:{zapbean:'Bean Toss',haplet:'Tail Whim',hazardillo:'Tail Whim'},d:'Power swings from 33 to 77'},
  ch_rile:{n:'Rile Up',t:'spark',p:0,a:90,st:{id:'frenzy'},sc:'chaos',tier:2,d:'Frenzies the foe: stronger but erratic'},
  ch_overload:{n:'Overload',t:'spark',p:0,a:100,st:{id:'ch_surge',self:true},sc:'chaos',tier:3,d:'Surge: Attack up, Defence and aim down'},
  ch_scatter:{n:'Scatterbolt',t:'spark',p:61,a:85,sw:[.6,1.4],st:{id:'ch_scramble',ch:25},sc:'chaos',tier:3,var:{voltmoth:'Mothstorm Scatter'},d:'Swingy, 25% to scramble'},

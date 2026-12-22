@@ -1205,29 +1205,26 @@ const ORDER=Object.keys(SP);
 /* ============ Chaos: new creatures (2.0) ============ */
 /* 1 line, 3 creatures: the slow, heavy one. The rest of the school is in species.js.
    Moves come from SC_LEARN.chaos (data/moves/chaos.js); evolution conditions from EVO_COND. */
-/* a die, corner on, that rolls itself: the pips change every couple of seconds */
-const PIPS={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
-function dieSvg(x,y,r,col,ink,rot){const st=shade(col,-.5),roll=[5,2,6,1,4,3];let o='';
-  roll.forEach((n,i)=>{const v=roll.map((_,j)=>j===i?1:0).join(';');o+=`<g opacity="${i?0:1}">${PIPS[n].map(([a,b])=>`<circle cx="${a*r*.48}" cy="${b*r*.48}" r="${(r*.17).toFixed(1)}"/>`).join('')}<animate attributeName="opacity" values="${v}" calcMode="discrete" dur="10.8s" repeatCount="indefinite"/></g>`});
-  return `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" rx="${r*.3}" fill="${col}" stroke="${st}" stroke-width="3"/><path d="M${-r*.62},${-r*.8} H${r*.3}" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".6"/><g fill="${ink}">${o}</g></g>`}
 if(typeof FX!=='undefined')Object.assign(FX,{ // art parts; skipped when tools load only the data files
-  /* banded shell over the back and brow, no two bands from the same animal; arg = bands */
-  bands(c,a){const n=+a||2,cols=[c.p[2],c.x.b2||shade(c.p[2],.35),c.x.b3||shade(c.p[0],-.25)],x=c.cx,w=c.s===3?1.07:1.12,rx=c.rx*w,ry=c.ry*w,cy=c.cy-c.ry*.08;let bk='',fr='';
-    const st=shade(c.p[2],-.5);let sc='';const m=[7,9,13][c.s-1];for(let i=0;i<m;i++){const t=-1.62+3.24*i/(m-1),px=x+rx*Math.sin(t),py=cy-ry*Math.cos(t);sc+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${(c.rx*(c.s===3?.13:.17)).toFixed(1)}" fill="${shade(c.p[2],-.12)}" stroke="${st}" stroke-width="2.8"/>`}
-    bk=`${sc}<ellipse cx="${x}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${cols[0]}" stroke="${st}" stroke-width="3"/>`;
-    const top=c.cy-c.ry,h=c.ry*.52/n;for(let i=n-1;i>=0;i--){const y=top+h*(i+1);fr+=`<path d="M${x-c.rx-4},${top-20} H${x+c.rx+4} V${y+c.ry*.2} Q${x},${y-c.ry*.24} ${x-c.rx-4},${y+c.ry*.2}Z" fill="${cols[i%3]}" stroke="${st}" stroke-width="2.6"/>`}
-    return [bk,`<g clip-path="url(#${c.id}c)">${fr}</g>`+(c.B.path?`<path d="${c.B.path(c)}" fill="none" stroke="${shade(c.p[0],-.35)}" stroke-width="3.5"/>`:`<ellipse cx="${x}" cy="${c.cy}" rx="${c.rx}" ry="${c.ry}" fill="none" stroke="${shade(c.p[0],-.35)}" stroke-width="3.5"/>`)]},
-  /* a tail ending in a die it can't stop rolling; arg = size */
-  dietail(c,a){const k=+a||1,x0=c.cx+c.rx*.8,y0=c.cy+c.ry*.5,x=Math.min(c.cx+c.rx+22*k,200-17*k),y=Math.max(c.cy-c.ry*.62,20*k),d=`M${x0},${y0} C${x+16*k},${y0+6} ${x+12*k},${y+34*k} ${x},${y+8}`,st=shade(c.p[0],-.45);
-    return [`<path d="${d}" stroke="${st}" stroke-width="${15*k}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${c.p[0]}" stroke-width="${9.5*k}" fill="none" stroke-linecap="round"/>`,dieSvg(x,y,13*k,'#fbf4e4','#3a2430',14)]},
+  /* its own hide: rows of grown scutes across the back and brow, no two neighbours sure of their colour; arg = rows */
+  scutes(c,a){const n=+a||2,x=c.cx,g=shade(c.p[0],-.16),st=shade(c.p[0],-.5),hot=[c.p[2],c.x.b2,c.x.b3],R=[8,10,11][c.s-1];let bk='',fr='';
+    const m=[7,9,11][c.s-1];for(let i=0;i<m;i++){const t=(i/(m-1)*2-1)*1.45,px=x+c.rx*Math.sin(t),py=c.cy-c.ry*Math.cos(t);bk+=`<path transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${(t*180/Math.PI).toFixed(1)})" d="M${-R},5 Q${-R*.7},${-R*1.05} 0,${-R*1.1} Q${R*.7},${-R*1.05} ${R},5Z" fill="${g}" stroke="${st}" stroke-width="2.8" stroke-linejoin="round"/>`}
+    let q=c.s*3;for(let r=0;r<n;r++){const k=[4,6,7][c.s-1]+(r%2),dy=c.ry*(.8-r*.21);for(let i=0;i<k;i++){const u=(i-(k-1)/2)*R*1.95,px=x+u,py=c.cy-dy+c.ry*.24*Math.pow(u/c.rx,2);q=(q*7+5)%17;const h=q%5<2?hot[q%3]:null;
+      fr+=`<path transform="translate(${px.toFixed(1)} ${py.toFixed(1)})" d="M${-R*.86},${-R*.45} Q0,${-R*1.05} ${R*.86},${-R*.45} Q${R},${R*.45} 0,${R*.85} Q${-R},${R*.45} ${-R*.86},${-R*.45}Z" fill="${h||shade(c.p[0],q%2?-.1:.08)}" stroke="${st}" stroke-width="2" stroke-linejoin="round">${h?`<animate attributeName="fill" values="${h};${hot[(q+1)%3]};${h}" keyTimes="0;.5;1" calcMode="discrete" dur="${6+q%5}s" repeatCount="indefinite"/>`:''}</path>`}}
+    return [bk,`<g clip-path="url(#${c.id}c)">${fr}</g>`]},
+  /* a tail with a knobbly bone club grown on the end; it keeps changing colour; arg = size */
+  clubtail(c,a){const k=+a||1,x0=c.cx+c.rx*.8,y0=c.cy+c.ry*.5,x=Math.min(c.cx+c.rx+20*k,196-19.5*k),y=Math.max(c.cy-c.ry*.3,24*k),d=`M${x0},${y0} C${x+14*k},${y0+8} ${x+13*k},${y+30*k} ${x},${y+6}`,st=shade(c.p[0],-.5),cols=[c.p[2],c.x.b2,c.x.b3];
+    let kn='';for(const[dx,dy,r]of[[-9,4,9.5],[9,5,9.5],[1,-7,12]])kn+=`<circle cx="${(x+dx*k).toFixed(1)}" cy="${(y+dy*k).toFixed(1)}" r="${(r*k).toFixed(1)}" stroke="${st}" stroke-width="2.8"/>`;
+    kn=`<g fill="${cols[0]}">${kn}<animate attributeName="fill" values="${cols[0]};${cols[1]};${cols[2]};${cols[1]}" keyTimes="0;.4;.55;.85" calcMode="discrete" dur="9s" repeatCount="indefinite"/></g><path d="M${x-5*k},${y-12*k} Q${x},${y-16*k} ${x+5*k},${y-13*k}" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".5"/>`;
+    return [`<path d="${d}" stroke="${st}" stroke-width="${15*k}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${c.p[0]}" stroke-width="${9.5*k}" fill="none" stroke-linecap="round"/>`,kn]},
   /* the ground under it, reconsidering: cracks and hopping pebbles */
   tremor(c){const y=Math.min(c.cy+c.ry+2,182),g=shade(c.p[0],-.3),st=shade(c.p[0],-.6);let o=`<path d="M${c.cx-88},${y+4} l14,-5 l8,7 l13,-6 M${c.cx+88},${y+4} l-14,-5 l-8,7 l-13,-6 M${c.cx-20},${y+10} l12,-5 l10,6 l14,-6" stroke="${st}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>`;
     for(const[dx,r,h,t]of[[-86,6,15,1.7],[-72,4,24,2.3],[74,4.5,20,1.9],[88,6.5,12,2.6]])o+=`<path d="M${c.cx+dx-r},${y} l${r*.5},${-r*1.3} l${r*1.1},${r*.1} l${r*.5},${r*1.1}Z" fill="${g}" stroke="${st}" stroke-width="2" stroke-linejoin="round"><animateTransform attributeName="transform" type="translate" values="0 0;0 ${-h};0 0;0 0" keyTimes="0;.22;.44;1" dur="${t}s" repeatCount="indefinite"/></path>`;return [o,'']}
 });
 Object.assign(SP,{
- haplet:{n:'Haplet',t:'moss',sc:'chaos',s:1,evo:'hazardillo',evoLv:39,evoBond:30,rar:'Common',arch:'tank',body:'tiny',pal:['#6d8f9c','#e6efe9','#e0692e'],x:{b2:'#f0b44a',b3:'#8a5a9e'},feat:['dietail:.72','bands:1'],lore:'Rolls everywhere, decides nothing. Asked which way it was going, it checked its tail and said four.'},
- hazardillo:{n:'Hazardillo',t:'moss',sc:'chaos',s:2,evo:'cataclodon',evoLv:92,evoBond:60,rar:'Common',arch:'tank',body:'wide',pal:['#567a88','#dbe8e2','#d95d24'],x:{b2:'#f0b44a',b3:'#7d4c94'},feat:['dietail:.95','earsRound','bands:2'],lore:'Hard to move and harder to predict. Has been the same boulder in the same field for a week, and then on Thursday it was not.'},
- cataclodon:{n:'Cataclodon',t:'moss',sc:'chaos',s:3,rar:'Common',arch:'tank',body:'chunk',pal:['#43636f','#d2e0da','#cc4f1c'],x:{b2:'#eeae3f',b3:'#6c3f86'},feat:['tremor','dietail:1.2','bands:3','hornnub'],lore:'The size of a landslide and about as open to discussion. Takes one step a day. Nobody knows which direction, including the hills.'}
+ haplet:{n:'Haplet',t:'moss',sc:'chaos',s:1,evo:'hazardillo',evoLv:39,evoBond:30,rar:'Common',arch:'tank',body:'tiny',pal:['#6d8f9c','#e6efe9','#e0692e'],x:{b2:'#f0b44a',b3:'#8a5a9e'},feat:['clubtail:.8','scutes:2'],lore:'Rolls everywhere, decides nothing. Asked which way it was going, it waited to see what colour its tail went.'},
+ hazardillo:{n:'Hazardillo',t:'moss',sc:'chaos',s:2,evo:'cataclodon',evoLv:92,evoBond:60,rar:'Common',arch:'tank',body:'wide',pal:['#567a88','#dbe8e2','#d95d24'],x:{b2:'#f0b44a',b3:'#7d4c94'},feat:['clubtail:1','earsRound','scutes:2'],lore:'Hard to move and harder to predict. Has been the same boulder in the same field for a week, and then on Thursday it was not.'},
+ cataclodon:{n:'Cataclodon',t:'moss',sc:'chaos',s:3,rar:'Common',arch:'tank',body:'chunk',pal:['#43636f','#d2e0da','#cc4f1c'],x:{b2:'#eeae3f',b3:'#6c3f86'},feat:['tremor','clubtail:1.25','scutes:3','hornnub'],lore:'The size of a landslide and about as open to discussion. Takes one step a day. Nobody knows which direction, including the hills.'}
 });
 ORDER.push('haplet','hazardillo','cataclodon');
 /* ============ Void: new creatures (2.0) ============ */
@@ -1382,14 +1379,13 @@ if(typeof FX!=='undefined')Object.assign(FX,{ // art parts; skipped when tools l
     o+=`<path d="M${P(-.62,-.95)} L${P(-.66,-.05)} L${P(-.82,.7)} M${P(.66,0)} L${P(.84,.75)}" stroke="#fff" stroke-width="1.6" fill="none" opacity=".55"/>`;
     return ['',`<g clip-path="url(#${c.id}c)">${o}</g>`]},
   /* ---- the Lumenip line: a crab that hits with daylight ---- */
-  /* pincers with a spark held in each; arg = size, 'sun' makes the right one bigger, with a small sun in it */
+  /* pincers whose biting edges glow; arg = size, 'sun' makes the right one bigger, with rays grown into the shell */
   claws(c,a){const sun=a==='sun',k0=sun?1.12:+a||1,g=shade(c.p[0],.06),st=shade(c.p[0],-.42),hot=c.p[2];let bk='',fr='';
-    for(const s of[-1,1]){const k=k0*(sun&&s>0?1.22:1),x=c.cx+s*Math.min(c.rx*.98+10*k0,sun?(s>0?66:70):76),y=c.cy-c.ry*.12,sx=c.cx+s*c.rx*.8,sy=c.cy+c.ry*.42;
+    for(const s of[-1,1]){const big=sun&&s>0,k=k0*(big?1.34:1),x=c.cx+s*Math.min(c.rx*.98+10*k0,sun?(big?64:70):76),y=c.cy-c.ry*(big?.02:.12),sx=c.cx+s*c.rx*.8,sy=c.cy+c.ry*.42;
       bk+=`<path d="M${sx},${sy} Q${x+s*10},${sy+4} ${x},${y+12}" stroke="${st}" stroke-width="${14*k}" fill="none" stroke-linecap="round"/><path d="M${sx},${sy} Q${x+s*10},${sy+4} ${x},${y+12}" stroke="${g}" stroke-width="${8.5*k}" fill="none" stroke-linecap="round"/>`;
-      let ray='';if(sun&&s>0)for(let i=0;i<10;i++){const t=i*Math.PI/5;ray+=`<path d="M${(1+17*Math.cos(t-.16)).toFixed(1)},${(-31+17*Math.sin(t-.16)).toFixed(1)} L${(1+(i%2?22:27)*Math.cos(t)).toFixed(1)},${(-31+(i%2?22:27)*Math.sin(t)).toFixed(1)} L${(1+17*Math.cos(t+.16)).toFixed(1)},${(-31+17*Math.sin(t+.16)).toFixed(1)}Z"/>`}
-      const orb=sun&&s>0?`<g><g fill="${hot}">${ray}<animateTransform attributeName="transform" type="rotate" from="0 1 -31" to="360 1 -31" dur="24s" repeatCount="indefinite"/></g><circle cx="1" cy="-31" r="14.5" fill="${hot}" stroke="${shade(hot,-.25)}" stroke-width="2"/><circle cx="-2" cy="-34" r="7.5" fill="#fffbe6"/></g>`
-        :`<circle cx="1" cy="-22" r="13" fill="${hot}" opacity=".35"><animate attributeName="opacity" values=".18;.5;.18" dur="2.8s" repeatCount="indefinite"/></circle><circle cx="1" cy="-21" r="6" fill="#fff6cf" stroke="${hot}" stroke-width="2.4"/>`;
-      fr+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s*k} ${k}) rotate(6)">${orb}<path d="M-12,14 C-24,0 -23,-24 -7,-38 C-9,-25 -7,-14 0,-10 C7,-13 11,-22 10,-35 C23,-24 24,2 11,14 C4,20 -6,20 -12,14Z" fill="${g}" stroke="${st}" stroke-width="3" stroke-linejoin="round"/><path d="M-15,-2 C-18,-12 -16,-20 -12,-26" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".45"/></g>`}
+      const D='M-12,14 C-24,0 -23,-24 -7,-38 C-9,-25 -7,-14 0,-10 C7,-13 11,-22 10,-35 C23,-24 24,2 11,14 C4,20 -6,20 -12,14Z',E='M-7,-38 C-9,-25 -7,-14 0,-10 C7,-13 11,-22 10,-35';let ray='';
+      if(big)for(let i=0;i<7;i++){const t=-Math.PI/2+(i-3)*.5,q=(z,r)=>`${(r*Math.cos(z)).toFixed(1)},${(10+r*Math.sin(z)).toFixed(1)}`;ray+=`<path d="M${q(t-.18,5.5)} L${q(t,i%2?11:14)} L${q(t+.18,5.5)}Z"/>`}
+      fr+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(s*k).toFixed(3)} ${k.toFixed(3)}) rotate(6)"><path d="${D}" fill="${g}" stroke="${st}" stroke-width="3" stroke-linejoin="round"/>${ray?`<g fill="${hot}">${ray}<path d="M-4.6,11 A4.6,4.6 0 0 1 4.6,11Z"/></g>`:''}<path d="${E}" fill="none" stroke="${hot}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".45"><animate attributeName="opacity" values=".2;.6;.2" dur="2.8s" repeatCount="indefinite"/></path><path d="${E}" fill="none" stroke="${hot}" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><path d="${E}" fill="none" stroke="#fffbe6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-16,-2 C-19,-12 -18,-18 -15,-24" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".45"/></g>`}
     return [bk,fr]},
   /* little jointed legs, three a side */
   crablegs(c){const g=shade(c.p[0],-.1),st=shade(c.p[0],-.42);let o='';for(const s of[-1,1])for(let i=0;i<3;i++){const x=c.cx+s*c.rx*(.86-i*.14),y=c.cy+c.ry*(.46+i*.14),e=Math.min(c.rx*(1.2-i*.1)+8,92),by=Math.min(c.cy+c.ry+3,180),d=`M${x},${y} L${c.cx+s*e},${y+2-(2-i)*3} L${c.cx+s*(e+3)},${by}`;
@@ -1409,7 +1405,7 @@ Object.assign(SP,{
  meridawn:{n:'Meridawn',t:'spark',sc:'light',s:3,rar:'Common',arch:'tank',body:'chunk',pal:['#c99428','#f7dfa6','#ff8f5e'],feat:['dawn','ears','facets','prism:1.05'],lore:'Stone that has been sitting in the sun since the first morning and has stored up every degree of it. Gets up early. Expects you to as well.'},
  lumenip:{n:'Lumenip',t:'tide',sc:'light',s:1,evo:'clawrora',evoLv:42,evoBond:30,rar:'Common',arch:'str',body:'tiny',pal:['#f08a72','#fff0d6','#ffcf4a'],feat:['crablegs','claws:.62','freckles'],lore:'Pinches first and explains later. The explanation is always honest, and it is always that you were standing there.'},
  clawrora:{n:'Clawrora',t:'tide',sc:'light',s:2,evo:'helioclast',evoLv:126,evoBond:60,rar:'Common',arch:'str',body:'wide',pal:['#e2674f','#ffe8c4','#ffcf4a'],feat:['crablegs','sunshell','claws:.85','freckles'],lore:'Walks sideways out of the sea at first light and hits the horizon until the sun comes up. It has never once failed, so it sees no reason to stop.'},
- helioclast:{n:'Helioclast',t:'tide',sc:'light',s:3,rar:'Common',arch:'str',body:'big',pal:['#c23f3a','#ffdfae','#ffd257'],feat:['crablegs','spikes','sunshell','claws:sun'],lore:'Broke a piece off the sun and has been asked to put it back. Holds it in the good claw. Swings with it, too, if the question comes up again.'}
+ helioclast:{n:'Helioclast',t:'tide',sc:'light',s:3,rar:'Common',arch:'str',body:'big',pal:['#c23f3a','#ffdfae','#ffd257'],feat:['crablegs','spikes','sunshell','claws:sun'],lore:'Hit the sun once, to see. The big claw has glowed ever since, and the sun has been careful to come up on time.'}
 });
 ORDER.push('prismit','candorel','meridawn','lumenip','clawrora','helioclast');
 /* ============ Hollow: new creatures (2.0) ============ */
@@ -1501,28 +1497,26 @@ if(typeof FX!=='undefined')Object.assign(FX,{ // art parts; skipped when tools l
   wardring(c){const g=c.p[2],dk=shade(c.p[0],-.25),x=c.cx,y=c.cy-c.ry*.05,r=Math.max(c.rx,c.ry)+16;let t='';for(let i=0;i<12;i++){const a=i/12*Math.PI*2,gx=x+Math.cos(a)*(r-6),gy=y+Math.sin(a)*(r-6);t+=`<path transform="rotate(${i*30+90} ${gx.toFixed(1)} ${gy.toFixed(1)})" d="${GLYPH[i%5](+gx.toFixed(1),+gy.toFixed(1),3.6)}"/>`}
     const ring=(col,w)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${col}" stroke-width="${2.4+w}"/><circle cx="${x}" cy="${y}" r="${r-12}" stroke="${col}" stroke-width="${1.6+w}"/><g stroke="${col}" stroke-width="${2+w}">${t}</g>`;
     return [`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><animateTransform attributeName="transform" type="rotate" from="0 ${x} ${y}" to="360 ${x} ${y}" dur="40s" repeatCount="indefinite"/>${ring(dk,3)}${ring(g,0)}</g>`,'']},
-  /* ---- the Quirelet line: a creature made of pages ---- */
-  /* ears like dog-eared pages, one corner folded down */
-  folio(c,a){const k=+a||1,g=shade(c.p[1],.15),st=shade(c.p[1],-.5);let o='';for(const s of[-1,1]){const x=c.cx+s*c.rx*(c.s===3?.68:.52),y=c.cy-c.ry*(c.s===3?.6:.72);
-    o+=`<g transform="translate(${x} ${y}) scale(${s*k} ${k}) rotate(${c.s===3?34:16})"><path d="M-12,8 L-12,-34 L4,-34 L15,-23 L15,8Z" fill="${g}" stroke="${st}" stroke-width="2.8" stroke-linejoin="round"/><path d="M4,-34 L4,-23 L15,-23Z" fill="${c.p[2]}" stroke="${st}" stroke-width="2.4" stroke-linejoin="round"/><path d="M-7,-24 L-1,-24 M-7,-17 L10,-17 M-7,-10 L10,-10" stroke="${st}" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></g>`}return [o,'']},
-  /* a mane of loose leaves, two of them always turning; arg = how many */
-  leaves(c,a){const n=+a||9,g=shade(c.p[1],.1),st=shade(c.p[1],-.45),R=Math.max(c.rx,c.ry),L=R*(c.s===3?1.4:1.5);let o='';
-    for(let i=0;i<n;i++){const u=n===1?0:i/(n-1)*2-1,j=i%2?-1:1,deg=u*98+j*3,l=L*(i%2?.94:1.02),w=R*.23;
-      const flap=i===1||i===n-3?`<animateTransform attributeName="transform" type="rotate" values="${deg} ${c.cx} ${c.cy};${deg+9} ${c.cx} ${c.cy};${deg} ${c.cx} ${c.cy}" dur="${i===1?3.1:4.3}s" repeatCount="indefinite"/>`:'';
-      const y=c.cy-l;o+=`<g transform="rotate(${deg.toFixed(1)} ${c.cx} ${c.cy})">${flap}<path d="M${c.cx-w},${c.cy} L${c.cx-w},${y+4} Q${c.cx-w*.4},${y-3} ${c.cx+w*.2},${y} L${c.cx+w},${y+9} L${c.cx+w},${c.cy}Z" fill="${i%2?shade(g,-.1):g}" stroke="${st}" stroke-width="2.4" stroke-linejoin="round"/><path d="M${c.cx-w*.6},${y+13} L${c.cx+w*.6},${y+13} M${c.cx-w*.6},${y+20} L${c.cx+w*.3},${y+20}" stroke="${st}" stroke-width="1.7" stroke-linecap="round" opacity=".6"/></g>`}
+  /* ---- the Quirelet line: an antelope whose coat grows in as writing ---- */
+  /* long ears with ink-dark tips */
+  inkears(c,a){const k=+a||1,g=c.p[0],st=shade(g,-.45),ink=c.x.ink||c.p[2];let o='';for(const s of[-1,1]){const x=c.cx+s*c.rx*(c.s===3?.62:.5),y=c.cy-c.ry*(c.s===3?.66:.74);
+    o+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s*k} ${k}) rotate(${c.s===3?52:30})"><path d="M-10,8 C-17,-14 -9,-32 3,-43 C13,-30 16,-12 10,8Z" fill="${g}" stroke="${st}" stroke-width="2.8" stroke-linejoin="round"/><path d="M-4,4 C-8,-10 -4,-20 2,-28 C7,-18 8,-8 5,4Z" fill="${c.p[1]}"/><path d="M-8.5,-25 C-5,-33 -1,-39 3,-43 C7,-38 10,-32 11.6,-26 C7,-30 5,-23 2,-28 C-1,-23 -4,-30 -8.5,-25Z" fill="${ink}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/></g>`}return [o,'']},
+  /* a mane of thick pointed locks, dipped in ink, two of them always stirring; arg = how many */
+  inkmane(c,a){const n=+a||9,g=shade(c.p[1],.02),st=shade(c.p[0],-.5),ink=c.x.ink||c.p[2],R=Math.max(c.rx,c.ry);let o='';
+    const lock=(deg,l,w,f,an)=>{const y=c.cy-l,x=c.cx,b=c.cy-R*.7;o+=`<g transform="rotate(${deg.toFixed(1)} ${x} ${c.cy})">${an}<path d="M${x-w},${b} C${x-w*1.25},${y+R*.32} ${x-w*.3},${y+R*.16} ${x+w*.35},${y} C${x+w*1.15},${y+R*.2} ${x+w*1.2},${y+R*.36} ${x+w},${b}Z" fill="${f}" stroke="${st}" stroke-width="2.6" stroke-linejoin="round"/><path d="M${x-w*.42},${y+R*.17} Q${x},${y+R*.1} ${x+w*.35},${y} Q${x+w*.8},${y+R*.1} ${x+w*.92},${y+R*.19} Q${x+w*.5},${y+R*.13} ${x+w*.3},${y+R*.24} Q${x+w*.05},${y+R*.15} ${x-w*.42},${y+R*.17}Z" fill="${ink}"/></g>`};
+    for(let i=0;i<n;i++){const u=i/(n-1)*2-1,deg=u*108,an=i===1||i===n-3?`<animateTransform attributeName="transform" type="rotate" values="${deg} ${c.cx} ${c.cy};${deg+6} ${c.cx} ${c.cy};${deg} ${c.cx} ${c.cy}" dur="${i===1?3.1:4.3}s" repeatCount="indefinite"/>`:'';lock(deg,R*(i%2?1.36:1.5),R*.25,i%2?shade(g,-.12):g,an)}
     return [o,'']},
   /* rows of small glyphs down the belly, writing themselves; arg = rows */
   script(c,a){const n=+a||2,g=c.x.ink||c.p[2];let o='';for(let r=0;r<n;r++){const y=c.cy+c.ry*(.54+.15*r),w=c.rx*(.46-.09*r),k=Math.max(3,Math.round(w/7)),sz=c.s===1?3.1:4;let d='';
       for(let i=0;i<k;i++)d+=GLYPH[(i*2+r*3)%5](+(c.cx-w+2*w*i/(k-1)).toFixed(1),+y.toFixed(1),sz);
       o+=`<path d="${d}" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="100;0;0;0" keyTimes="0;.3;.96;1" dur="9s" begin="${r*1.6}s" repeatCount="indefinite"/></path>`}
     return ['',`<g clip-path="url(#${c.id}c)" fill="none" stroke="${g}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${o}</g>`]},
-  /* a bookmark ribbon for a tail, forked at the end */
-  ribbon(c,a){const k=+a||1,g=c.x.ribbon||'#c23b4b',st=shade(g,-.4),x=Math.min(c.cx+c.rx*.74,152),y=c.cy+c.ry*.5;
-    return [`<g transform="translate(${x} ${y}) scale(${k})"><animateTransform attributeName="transform" type="rotate" additive="sum" values="0;5;0;-4;0" dur="4.4s" repeatCount="indefinite"/><path d="M-8,-10 C8,-22 14,-2 26,-14 C32,-20 27,-30 33,-38 L36,-28 L45,-33 C41,-24 43,-12 35,-3 C22,11 10,-6 -8,6Z" fill="${g}" stroke="${st}" stroke-width="2.6" stroke-linejoin="round"/><path d="M-2,-6 C10,-12 18,4 31,-9 C35,-14 34,-20 36,-26" stroke="${shade(g,.35)}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/></g>`,'']},
-  /* gold tooling stamped into the leather, like the front board of an old book */
-  gilt(c){const g=c.p[2],x=c.cx,y=c.cy-c.ry*.56,w=c.rx+6;let d='';for(let i=-2;i<=2;i++)d+=GLYPH[(i+7)%5](x+i*c.rx*.23,y+Math.abs(i)*2.5,6);
-    const arc=dy=>`M${x-w},${y+dy+c.ry*.2} Q${x},${y+dy-c.ry*.18} ${x+w},${y+dy+c.ry*.2}`;
-    return ['',`<g clip-path="url(#${c.id}c)" fill="none" stroke="${g}" stroke-linecap="round" stroke-linejoin="round"><path d="${arc(-14)} ${arc(16)}" stroke-width="2.4"/><path d="${d}" stroke-width="2.3"><animate attributeName="opacity" values=".65;1;.65" dur="3.4s" repeatCount="indefinite"/></path></g>`]},
+  /* a thin tail with a tuft like a loaded brush, grown that way; arg = size */
+  inktail(c,a){const k=+a||1,g=c.p[0],st=shade(g,-.5),ink=c.x.ink||c.p[2],x=Math.min(c.cx+c.rx*.8,152),y=c.cy+c.ry*.45;
+    return [`<g transform="translate(${x} ${y}) scale(${k})"><animateTransform attributeName="transform" type="rotate" additive="sum" values="0;6;0;-4;0" dur="4.4s" repeatCount="indefinite"/><path d="M-6,4 C14,10 28,2 28,-14" stroke="${st}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M-6,4 C14,10 28,2 28,-14" stroke="${g}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M21,-12 C14,-24 22,-34 32,-46 C33,-36 44,-28 36,-12 C32,-7 25,-7 21,-12Z" fill="${ink}" stroke="${st}" stroke-width="2.6" stroke-linejoin="round"/><path d="M27,-17 C25,-24 28,-29 31,-34" stroke="${shade(ink,.4)}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/></g>`,'']},
+  /* gold glyphs growing in the fur of its brow */
+  goldbrow(c){const g=c.p[2],x=c.cx,y=c.cy-c.ry*.6;let d='';for(let i=-2;i<=2;i++)d+=GLYPH[(i+7)%5](x+i*c.rx*.22,y+Math.abs(i)*Math.abs(i)*2.6,i?6:8);
+    return ['',`<path d="${d}" fill="none" stroke="${g}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="opacity" values=".65;1;.65" dur="3.4s" repeatCount="indefinite"/></path>`]},
   /* long ringed horns, nearly straight */
   oryxhorns(c){const g=c.p[2],st=shade(g,-.5);let o='';for(const s of[-1,1]){const x=c.cx+s*c.rx*.2,y=c.cy-c.ry*.9,p=t=>[x+s*(17*t),y-42*t];
       const pt=t=>p(t).map(v=>v.toFixed(1)).join(','),d=`M${pt(0)} L${pt(1)}`;let r='';for(let i=0;i<5;i++){const[q,z]=p(.12+i*.14);r+=`<path d="M${(q-6).toFixed(1)},${(z+s*1.5).toFixed(1)} L${(q+6).toFixed(1)},${(z-s*1.5).toFixed(1)}"/>`}
@@ -1535,9 +1529,9 @@ Object.assign(SP,{
  scrivlet:{n:'Scrivlet',t:'dusk',sc:'rune',s:1,evo:'marginalia',evoLv:47,evoBond:35,rar:'Uncommon',arch:'spd',body:'tiny',pal:['#3a2c6b','#a99fd6','#ffcf6b'],iris:['#efe9ff','#efe9ff'],feat:['earsRound','nibtail','runes:1'],lore:'Hatched with a nib for a tail and nothing in particular to say. Writes it down anyway, then reads it back, impressed.'},
  marginalia:{n:'Marginalia',t:'dusk',sc:'rune',s:2,rar:'Uncommon',arch:'spd',body:'tall',pal:['#2f2360','#9a8fd0','#ffd98a'],iris:['#efe9ff','#efe9ff'],feat:['wardring','ears','nibtail','runes:2'],lore:'Draws a ward around itself every morning and checks each stroke twice. Also writes notes in the margins of your books. They mostly say no.'},
  signet:{n:'Signet',t:'tide',sc:'rune',s:2,rar:'Rare',arch:'str',body:'squat',pal:['#5d5a78','#cfcbe0','#4b4868'],feat:['fins','spots','whiskers','waxseal'],lore:'A seal, in both senses. Presses its belly onto anything it approves of, which so far is one letter and a biscuit.'},
- quirelet:{n:'Quirelet',t:'spark',sc:'rune',s:1,evo:'vellumane',evoLv:34,evoBond:30,rar:'Common',arch:'bal',body:'tiny',pal:['#dcc48e','#fdf5df','#5a3fa6'],feat:['ribbon:.8','folio:.85','script:1'],lore:'Four folded pages and a great deal of nerve. Has written its first word and will not say which one, only that you have been spelling it wrong.'},
- vellumane:{n:'Vellumane',t:'spark',sc:'rune',s:2,evo:'grimoryx',evoLv:66,evoBond:60,rar:'Common',arch:'bal',body:'blob',pal:['#c9a868','#fbf0d2','#4b348d'],feat:['leaves:9','ribbon','folio:.9','script:2'],lore:'Sheds a page now and then and always knows which. Reading over its shoulder is allowed. Turning the page before it has finished is not.'},
- grimoryx:{n:'Grimoryx',t:'spark',sc:'rune',s:3,rar:'Common',arch:'bal',body:'big',pal:['#8a4334','#f8eac6','#e9be55'],x:{ink:'#4b2a78',ribbon:'#5a3fa6'},feat:['leaves:11','ribbon:1.1','oryxhorns','folio:1.15','gilt','script:3'],lore:'Every spell it has ever read is in there somewhere, in order, with an index. It opens itself. Nobody else has managed it twice.'}
+ quirelet:{n:'Quirelet',t:'spark',sc:'rune',s:1,evo:'vellumane',evoLv:34,evoBond:30,rar:'Common',arch:'bal',body:'tiny',pal:['#dcc48e','#fdf5df','#5a3fa6'],feat:['inktail:.8','inkears:.85','script:1'],lore:'Its fur is coming in as handwriting. Has grown its first word and will not say which one, only that you have been spelling it wrong.'},
+ vellumane:{n:'Vellumane',t:'spark',sc:'rune',s:2,evo:'grimoryx',evoLv:66,evoBond:60,rar:'Common',arch:'bal',body:'blob',pal:['#c9a868','#fbf0d2','#4b348d'],feat:['inkmane:9','inktail','inkears:.9','script:2'],lore:'Sheds twice a year, and the new coat always says something different. You may read it. Reading it aloud before it has finished growing is not allowed.'},
+ grimoryx:{n:'Grimoryx',t:'spark',sc:'rune',s:3,rar:'Common',arch:'bal',body:'big',pal:['#8a4334','#f8eac6','#e9be55'],x:{ink:'#4b2a78'},feat:['inkmane:11','inktail:1.1','oryxhorns','inkears:1','goldbrow','script:3'],lore:'Every spell it has ever heard has grown into its hide somewhere, in order. It knows them all by heart, and by shoulder, and by left knee.'}
 });
 ORDER.push('scrivlet','marginalia','signet','quirelet','vellumane','grimoryx');
 /* ============ Order: new creatures (2.0) ============ */
@@ -1564,17 +1558,19 @@ if(typeof FX!=='undefined')Object.assign(FX,{ // art parts; skipped when tools l
       for(let x=c.cx-c.rx+(row%2?18:0);x<c.cx+c.rx;x+=36)o+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+h}" stroke="${m}" stroke-width="2.2"/>`;
       o+=`<line x1="${c.cx-c.rx}" y1="${y+1.6}" x2="${c.cx+c.rx}" y2="${y+1.6}" stroke="${st}" stroke-width="1" opacity=".35"/>`}
     return ['',`<g clip-path="url(#${c.id}c)" opacity=".55">${o}</g>`]},
-  /* ---- the Decimite line: a mantis that measures twice ---- */
-  /* folded forearms, straight as a ruler and marked like one; arg = size */
-  rulers(c,a){const k=+a||1,g=shade(c.p[0],.1),st=shade(c.p[0],-.5),w=c.p[1];let bk='',fr='';
-    for(const s of[-1,1]){const sx=c.cx+s*c.rx*.8,sy=c.cy+c.ry*.42,ex=c.cx+s*(c.rx+20*k),ey=c.cy-c.ry*.2-4*k,L=66*k;
-      bk+=`<path d="M${sx},${sy} L${ex},${ey}" stroke="${st}" stroke-width="${12*k}" stroke-linecap="round"/><path d="M${sx},${sy} L${ex},${ey}" stroke="${g}" stroke-width="${7*k}" stroke-linecap="round"/>`;
-      let t='';for(let i=1;i<9;i++){const u=i/9.6*L;t+=`M${(-7*k*(1-u/L*.75)).toFixed(1)},${u.toFixed(1)} l${(i%2?4:7)*k*(1-u/L*.5)},0`}
-      fr+=`<g transform="translate(${ex.toFixed(1)} ${ey.toFixed(1)}) scale(${s} 1) rotate(24)"><path d="M${-8*k},-2 L${8*k},-2 L${5*k},${L*.72} L${-2*k},${L}Z" fill="${w}" stroke="${st}" stroke-width="2.8" stroke-linejoin="round"/><path d="${t}" stroke="${c.p[2]}" stroke-width="1.8" stroke-linecap="round"/><circle cx="0" cy="0" r="${6.5*k}" fill="${g}" stroke="${st}" stroke-width="2.6"/></g>`}
+  /* ---- the Decimite line: a mantis that keeps count ---- */
+  /* folded, hooked forearms with a row of spines, every gap the same; arg = size */
+  scythes(c,a){const k=+a||1,g=shade(c.p[0],.14),st=shade(c.p[0],-.5);let bk='',fr='';
+    for(const s of[-1,1]){const sx=c.cx+s*c.rx*.78,sy=c.cy+c.ry*.5,ex=c.cx+s*(c.rx+20*k),ey=c.cy-c.ry*.16-6*k,d=`M${sx},${sy} Q${ex+s*8*k},${sy} ${ex},${ey}`;
+      bk+=`<path d="${d}" stroke="${st}" stroke-width="${15*k}" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${g}" stroke-width="${9.5*k}" stroke-linecap="round" fill="none"/>`;
+      let t='';for(let i=0;i<6;i++){const u=.14+i*.13,q=1-u,bx=2*q*u*13+u*u*-9-7*(1-u*.8),by=2*q*u*26+u*u*62;t+=`<path d="M${(bx+2).toFixed(1)},${(by-3.6).toFixed(1)} L${(bx-13+u*4).toFixed(1)},${(by+2).toFixed(1)} L${(bx+2).toFixed(1)},${(by+3.6).toFixed(1)}Z"/>`}
+      fr+=`<g transform="translate(${ex.toFixed(1)} ${ey.toFixed(1)}) scale(${(s*k).toFixed(3)} ${k})"><g fill="${c.p[2]}" stroke="${st}" stroke-width="1.8" stroke-linejoin="round">${t}</g><path d="M-8,-3 C-7,-12 8,-12 10,-2 C15,18 8,44 -9,62 C-3,42 -4,20 -8,-3Z" fill="${g}" stroke="${st}" stroke-width="2.8" stroke-linejoin="round"/><path d="M5,0 C8,14 5,28 0,40" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".4"/></g>`}
     return [bk,fr]},
-  /* long straight wings ruled into squares */
-  gridwings(c){const g=shade(c.p[1],.1),st=shade(c.p[0],-.4);let o='';for(const s of[-1,1])for(const[r,l,op]of[[52,86,.95],[84,70,.8]]){const x=c.cx+s*c.rx*.4,y=c.cy-c.ry*.3;let d='';for(let i=1;i<7;i++)d+=`M${-9},${-l*i/7} H9 `;
-      o+=`<g transform="translate(${x} ${y}) rotate(${s*r})"><path d="M-6,0 L-10,${-l+10} L-4,${-l} L8,${-l+4} L10,-10 L5,0Z" fill="${g}" fill-opacity="${op}" stroke="${st}" stroke-width="2.6" stroke-linejoin="round"/><path d="${d}M0,-3 V${-l+4}" stroke="${st}" stroke-width="1.4" opacity=".55"/></g>`}return [o,'']},
+  /* clear insect wings, the veins evenly spaced; arg = size */
+  veinwings(c,a){const k=+a||1,g=shade(c.p[1],.15),st=shade(c.p[0],-.35);let o='';for(const s of[-1,1])for(const[r,l,w,op]of[[86,64,15,.75],[54,86,17,.92]]){const x=c.cx+s*c.rx*.45,y=c.cy-c.ry*.3;let d='';for(let i=1;i<7;i++){const u=i/7.4,h=w*Math.sin(Math.PI*Math.pow(u,.75))*.92;d+=`M${(-h).toFixed(1)},${(-l*u+3).toFixed(1)} Q0,${(-l*u-3).toFixed(1)} ${h.toFixed(1)},${(-l*u+3).toFixed(1)} `}
+      o+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${s*r}) scale(${k})"><path d="M0,0 C${-w*1.2},${-l*.3} ${-w*1.3},${-l*.8} 0,${-l} C${w*1.3},${-l*.8} ${w*1.2},${-l*.3} 0,0Z" fill="${g}" fill-opacity="${op}" stroke="${st}" stroke-width="2.6" stroke-linejoin="round"/><path d="${d}M0,-3 V${-l+3}" stroke="${st}" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".5"/></g>`}return [o,'']},
+  /* even stripes over the crown; arg = how many */
+  rungs(c,a){const n=+a||3,g=shade(c.p[0],-.26);let o='';for(let i=0;i<n;i++){const y=c.cy-c.ry*(.8-i*.17),w=c.rx*(.2+i*.12);o+=`<path d="M${c.cx-w},${y+3} Q${c.cx},${y-5} ${c.cx+w},${y+3}" stroke="${g}" stroke-width="${c.s===1?4.5:5.5}" fill="none" stroke-linecap="round"/>`}return ['',`<g clip-path="url(#${c.id}c)">${o}</g>`]},
   /* the wedge at the top of the arch that holds the rest up */
   keystone(c){const x=c.cx,y=c.cy-c.ry,g=c.p[2],st=shade(g,-.4);
     return ['',`<path d="M${x-21},${y-14} L${x+21},${y-14} L${x+12},${y+24} L${x-12},${y+24}Z" fill="${g}" stroke="${st}" stroke-width="3" stroke-linejoin="round"/><path d="M${x-15},${y-8} L${x+15},${y-8}" stroke="${shade(g,.35)}" stroke-width="2.5" stroke-linecap="round"/>`]}
@@ -1583,8 +1579,8 @@ Object.assign(SP,{
  tocklet:{n:'Tocklet',t:'spark',sc:'order',s:1,evo:'mainspring',evoLv:40,evoBond:35,rar:'Uncommon',arch:'bal',body:'blob',pal:['#3d6296','#b9c6dc','#d4a84a'],iris:['#f3ead2','#f3ead2'],feat:['earsRound','clockface'],lore:'Ticks. Not loudly, but always, and always on time. If you are late it will not say anything. It will just tick a little more pointedly.'},
  mainspring:{n:'Mainspring',t:'spark',sc:'order',s:2,rar:'Uncommon',arch:'bal',body:'chunk',pal:['#2f5185','#a9b9d4','#d9ac46'],iris:['#f3ead2','#f3ead2'],feat:['cogs:1.1','earsRound','antennae','clockface:1.2'],lore:'Wound tight and has been since the day it evolved. Has never once run slow, and keeps a quiet list of everyone who has.'},
  tallywall:{n:'Tallywall',t:'ember',sc:'order',s:2,rar:'Rare',arch:'tank',body:'wide',pal:['#b0644a','#e3c6ac','#3f6aa8'],feat:['keystone','masonry'],lore:'Built itself one brick at a time and has counted every one. Will happily tell you the total. Will then tell you again, in case you were not listening.'},
- decimite:{n:'Decimite',t:'moss',sc:'order',s:1,evo:'mantissa',evoLv:50,evoBond:35,rar:'Uncommon',arch:'spd',body:'tiny',pal:['#7db596','#f3f7e4','#c8433a'],feat:['antennae','rulers:.62'],lore:'One tenth the size it intends to be, and it has the figures to prove it. Measures you on arrival. Measures you again when you leave.'},
- mantissa:{n:'Mantissa',t:'moss',sc:'order',s:2,rar:'Uncommon',arch:'spd',body:'tall',pal:['#4f9474','#e9f2d2','#c8433a'],feat:['gridwings','antennae','rulers:1'],lore:'Looks like it is praying. It is counting. When it gets to the number it had in mind you will be the last to know, and only by a hair.'}
+ decimite:{n:'Decimite',t:'moss',sc:'order',s:1,evo:'mantissa',evoLv:50,evoBond:35,rar:'Uncommon',arch:'spd',body:'tiny',pal:['#7db596','#f3f7e4','#c8433a'],feat:['veinwings:.5','antennae','rungs:2','scythes:.66'],lore:'One tenth the size it intends to be, and it has the figures to prove it. Counts you on arrival. Counts you again when you leave.'},
+ mantissa:{n:'Mantissa',t:'moss',sc:'order',s:2,rar:'Uncommon',arch:'spd',body:'tall',pal:['#4f9474','#e9f2d2','#c8433a'],feat:['veinwings','antennae','rungs:3','scythes:1.05'],lore:'Looks like it is praying. It is counting. When it gets to the number it had in mind you will be the last to know, and only by a hair.'}
 });
 ORDER.push('tocklet','mainspring','tallywall','decimite','mantissa');
 /* ============ Dream: new creatures (2.0) ============ */
@@ -4819,7 +4815,7 @@ SC_LEARN.order=[[1,'or_tap'],[1,'or_firm'],[7,'headbutt'],[12,'or_clause'],[12,'
 Object.assign(MV,{
  ch_spark:{n:'Wild Spark',t:'spark',p:45,a:100,sw:[.6,1.4],sc:'chaos',tier:1,var:{zipwing:'Zipzap'},d:'Power swings from 27 to 63'},
  ch_jitter:{n:'Jitter',t:'spark',p:0,a:95,st:{id:'ch_scramble'},sc:'chaos',tier:1,d:'Scrambles: may mix up orders, less accurate'},
- ch_coin:{n:'Coin-Flip Jolt',t:'spark',p:55,a:95,sw:[.6,1.4],sc:'chaos',tier:2,var:{zapbean:'Bean Toss',haplet:'Tail Roll',hazardillo:'Tail Roll'},d:'Power swings from 33 to 77'},
+ ch_coin:{n:'Coin-Flip Jolt',t:'spark',p:55,a:95,sw:[.6,1.4],sc:'chaos',tier:2,var:{zapbean:'Bean Toss',haplet:'Tail Whim',hazardillo:'Tail Whim'},d:'Power swings from 33 to 77'},
  ch_rile:{n:'Rile Up',t:'spark',p:0,a:90,st:{id:'frenzy'},sc:'chaos',tier:2,d:'Frenzies the foe: stronger but erratic'},
  ch_overload:{n:'Overload',t:'spark',p:0,a:100,st:{id:'ch_surge',self:true},sc:'chaos',tier:3,d:'Surge: Attack up, Defence and aim down'},
  ch_scatter:{n:'Scatterbolt',t:'spark',p:61,a:85,sw:[.6,1.4],st:{id:'ch_scramble',ch:25},sc:'chaos',tier:3,var:{voltmoth:'Mothstorm Scatter'},d:'Swingy, 25% to scramble'},
