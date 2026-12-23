@@ -1,6 +1,8 @@
 /* School matchups: the caster's school against the target's school. Neutral moves ignore schools. */
 function effSc(a,d){if(!a||!d)return 1;for(const b of SC_BEATS){if(b[0]===a&&b[1]===d)return 1.5;if(b[0]===d&&b[1]===a)return .67}return 1}
-function moveEff(m,a,d){return !m||m.t==='neutral'?1:effSc(a.sc,d.sc)}
+/* The school a move is cast as: the caster's own, except a move a bred creature brought from its other parent (a.inh, its school) */
+const moveSc=(m,a)=>a.inh&&m.sc===a.inh?a.inh:a.sc;
+function moveEff(m,a,d){return !m||m.t==='neutral'?1:effSc(moveSc(m,a),d.sc)}
 // Round school symbol. label:true names the school for screen readers; leave it off where the name is printed beside it.
 function scBadge(k,label){const s=SC[k];return s?`<svg class="scb" viewBox="0 0 24 24" ${label?`role="img" aria-label="${s.n} school"`:'aria-hidden="true"'}><circle cx="12" cy="12" r="12" fill="${s.c}"/><circle cx="12" cy="12" r="11.4" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.2"/>${SC_SYM[k].replace(/"W"/g,'"#fff"').replace(/"K"/g,`"${s.c}"`)}</svg>`:''}
 function scTag(k){const s=SC[k];return s?`<span class="tag sct" style="background:${s.c}">${scBadge(k)}${s.n}</span>`:''}

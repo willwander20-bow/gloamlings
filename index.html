@@ -482,6 +482,8 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 textarea.code{width:100%;font:12px monospace;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:inherit;padding:8px 12px;resize:none;display:block}
 .cmsg{font-size:13px;min-height:1.4em;margin:8px 0 0;color:var(--muted)}.cmsg.err{color:var(--bad)}
 .gsee{border:0;background:none;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+/* the nest: both parents in one card */
+.nestduo{display:flex!important;justify-content:center;align-items:center}.nestduo svg{width:56%!important;margin:0 -6%}.kids{display:grid;gap:10px}.kid{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--panel2);display:grid;gap:8px}.kid .ic{width:64px;height:64px;flex:none}.kid .nm{font-weight:700}.kid .ds{font-size:12.5px;color:var(--muted)}.kid .odds{font-size:20px;font-variant-numeric:tabular-nums}
 </style></head><body>
 
 <div id="app">
@@ -574,7 +576,9 @@ const SC_BEATS=[
 const SC_POS={order:[140,120],chaos:[290,120],rune:[215,250],dream:[610,120],blood:[760,120],void:[685,250],light:[600,460],shadow:[740,660],hollow:[450,585],ancestral:[300,460],wild:[160,660]};
 /* School matchups: the caster's school against the target's school. Neutral moves ignore schools. */
 function effSc(a,d){if(!a||!d)return 1;for(const b of SC_BEATS){if(b[0]===a&&b[1]===d)return 1.5;if(b[0]===d&&b[1]===a)return .67}return 1}
-function moveEff(m,a,d){return !m||m.t==='neutral'?1:effSc(a.sc,d.sc)}
+/* The school a move is cast as: the caster's own, except a move a bred creature brought from its other parent (a.inh, its school) */
+const moveSc=(m,a)=>a.inh&&m.sc===a.inh?a.inh:a.sc;
+function moveEff(m,a,d){return !m||m.t==='neutral'?1:effSc(moveSc(m,a),d.sc)}
 // Round school symbol. label:true names the school for screen readers; leave it off where the name is printed beside it.
 function scBadge(k,label){const s=SC[k];return s?`<svg class="scb" viewBox="0 0 24 24" ${label?`role="img" aria-label="${s.n} school"`:'aria-hidden="true"'}><circle cx="12" cy="12" r="12" fill="${s.c}"/><circle cx="12" cy="12" r="11.4" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.2"/>${SC_SYM[k].replace(/"W"/g,'"#fff"').replace(/"K"/g,`"${s.c}"`)}</svg>`:''}
 function scTag(k){const s=SC[k];return s?`<span class="tag sct" style="background:${s.c}">${scBadge(k)}${s.n}</span>`:''}
@@ -2060,7 +2064,8 @@ const MAX_LV=LV_CAP,GROW10=1.19,DMG_K=.35;
 const SCHOOL_BONUS=1.15;
 const lvGrow=L=>Math.pow(GROW10,(L-1)/10);
 const lvDmg=L=>DMG_K*lvGrow(L);
-function stat(id,L,k){const sp=SP[id];let v=STG[sp.s][k]*ARCH[sp.arch][k]*lvGrow(L)*(sp.boost||1);return Math.floor(k==='hp'?v+8:v)}
+/* br: a bred creature's c.bred (js/breeding.js), which averages its build with its other parent's and may add the same-school bonus */
+function stat(id,L,k,br){const sp=SP[id],o=br&&ARCH[br.a];let v=STG[sp.s][k]*(o?(ARCH[sp.arch][k]+o[k])/2:ARCH[sp.arch][k])*(br&&br.up?1+BREED.up:1)*lvGrow(L)*(sp.boost||1);return Math.floor(k==='hp'?v+8:v)}
 /* XP: a level takes winsPerLv(L) wins over a same-level foe.
    Bands: Lv 1-10 about 3 wins, 11-30 about 4.5, 31-60 about 7, 61-100 about 10.5, 101-155 about 15.
    Lv 1 to 25 is about 90 wins (was about 50); Lv 1 to 155 is about 1,580. */
@@ -2485,6 +2490,17 @@ const BOONS={
  coin:{n:'Coin in the Road',ic:'dice',w:5,one:1,coin:[.35,.2],d:'Heads, the pot grows by a third. Tails, everyone standing loses a fifth of their HP. It is a fair coin. I checked.'}
 };
 const ROAD_SAY=['It is only here after dark. It is always after dark somewhere.','I will wait at this end. Somebody has to hold the lamp.','People say it goes all the way round. People also come back early.','You can turn back whenever you like. That is the whole trick of it.'];
+/* ============ breeding: every number ============ */
+/* Rules in js/breeding.js. Checked by node tools/breed-check.js.
+     ord    opens once the Warden of this region (its place in the chain) is beaten
+     lv     lowest and highest level a parent can be; bond: the least it needs
+     gl     the price, the same at every level
+     away   hours the parents are gone, at an average of lv[0] and of lv[1], evenly in between
+     hatch  hours the egg takes once they are back; rest: days until each parent can breed again (both rolled when they leave)
+     lean   how far the toss for which parent it takes after leans to the higher one, per level between them; leanMax: at most
+     up     what the same school adds to all four stats; moves: how many a baby brings from its other parent, if that one is of another school
+     xp     how much faster it learns until it reaches the level of its lower parent */
+const BREED={ord:3,lv:[30,99],bond:50,gl:500,away:[12,18],hatch:[8,10],rest:[12,21],lean:.005,leanMax:.15,up:.05,moves:2,xp:2};
 /* ============ region shops ============
    One shop per region, open once the region is. Three shelves: Market (what the region grows, its own battle item, staples
    and charms), Pharmacy, and Specials (goods shipped from other regions).
@@ -2536,7 +2552,7 @@ function migrate(s){if(!s||typeof s!=='object')return s;const v=s.v||1;if(v>SAVE
   foodMigrate(s);/* food rework: old snacks and favourites (js/food.js), same no-bump pattern */
   s.v=SAVE_V;return s}
 let S=null;
-function fresh(){return {v:SAVE_V,glints:50,inv:{berry:4,bun:1,charm:3,dab:3},crea:[],active:null,party:[],seen:{},owned:{},cleared:{},stats:{wins:0,hatched:0,evolves:0,plays:0,fed:0},day:'',streak:null,errand:null,eggs:[],bed:false,last:Date.now(),sound:true,music:true,score:1,onboard:false,medals:{},saved:0,silasNote:'',play:{hi:{},gl:0,glDay:'',loved:{}}}}
+function fresh(){return {v:SAVE_V,glints:50,inv:{berry:4,bun:1,charm:3,dab:3},crea:[],active:null,party:[],seen:{},owned:{},cleared:{},stats:{wins:0,hatched:0,evolves:0,plays:0,fed:0},day:'',streak:null,errand:null,eggs:[],nest:null,bed:false,last:Date.now(),sound:true,music:true,score:1,onboard:false,medals:{},saved:0,silasNote:'',play:{hi:{},gl:0,glDay:'',loved:{}}}}
 /* A stored save that cannot be read or migrated is left alone: SAVE_LOCKED stops every write until the page is reloaded or a save is imported. */
 let SAVE_LOCKED=false,lastSaveWarn=0;
 function loadLocal(){let j=null;
@@ -2570,14 +2586,21 @@ const act=()=>byId(S.active);
 function newCreature(sp,lv=1,extra={}){const c=Object.assign({id:uid(),sp,name:SP[sp].n,lv,xp:0,belly:80,joy:70,energy:90,bond:5,sleeping:false,born:Date.now(),ev:evNew(),fav:tasteOf(sp).love,favKnown:false},extra);ensureMoves(c);S.owned[sp]=1;S.seen[sp]=1;return c}
 /* learned: every move it knows; moves: the (up to) four it takes into battle. A save without them gets
    the moves its level would have taught, with its old automatic four equipped. */
-function ensureMoves(c){const all=learnedBy(c.sp,c.lv);if(!Array.isArray(c.learned))c.learned=[];c.learned=c.learned.filter(k=>MV[k]);for(const k of all)if(!c.learned.includes(k))c.learned.push(k);
+/* what c learns, [[level, move], ...]: its species' list, and the moves a bred one brought (js/breeding.js) */
+const learnsetOf=c=>c.bred&&c.bred.mv?learnset(c.sp).concat(c.bred.mv):learnset(c.sp);
+function ensureMoves(c){const all=learnsetOf(c).filter(x=>x[0]<=c.lv).map(x=>x[1]).filter(k=>MV[k]);if(!Array.isArray(c.learned))c.learned=[];c.learned=c.learned.filter(k=>MV[k]);for(const k of all)if(!c.learned.includes(k))c.learned.push(k);
   if(!Array.isArray(c.moves))c.moves=bestFour(c.sp,c.lv);c.moves=[...new Set(c.moves)].filter(k=>c.learned.includes(k)).slice(0,4);if(!c.moves.length)c.moves=c.learned.slice(-4);return c}
 /* a newly learned move: equipped at once if a slot is free, otherwise waits for the player (c.newMv) */
 function learnMove(c,k){if(!MV[k]||c.learned.includes(k))return false;c.learned.push(k);if(c.moves.length<4)c.moves.push(k);else c.newMv=[...new Set((c.newMv||[]).concat(k))];return true}
 /* Drain: party members (and a den creature visiting home) drain lighter than the old companion and stop at 20,
    so a workday leaves them hungry but never sulking; den creatures keep their slow rate and floor of 35. */
 const DRAIN={party:{rate:.8,floor:20},den:{rate:.5,floor:35}};
-function tick(c,dt){evoAway(c);if(c.trip)return;/* out on an expedition: what that costs is settled when it is back */const d=S.party.includes(c.id)||c.id===S.active?DRAIN.party:DRAIN.den,rate=d.rate,fl=d.floor;
+/* the nest (js/breeding.js), if there is a sound one. Its two parents are away until nest.back, and time leaves them alone until then. */
+const nestOf=()=>S.nest&&S.nest.egg&&SP[S.nest.egg.sp]&&S.nest.egg.bred?S.nest:null;
+const inNest=c=>{const n=nestOf();return n&&c&&(n.a===c.id||n.b===c.id)?n:null};
+const nestAway=c=>{const n=inNest(c);return !!n&&n.back>Date.now()};
+const isAway=c=>!!tripOf(c)||nestAway(c);
+function tick(c,dt){evoAway(c);if(c.trip||nestAway(c))return;/* out on an expedition: what that costs is settled when it is back */const nb=inNest(c);if(nb)dt=Math.min(dt,(Date.now()-nb.back)/3.6e6);const d=S.party.includes(c.id)||c.id===S.active?DRAIN.party:DRAIN.den,rate=d.rate,fl=d.floor;
   const dn=(v,amt)=>Math.max(Math.min(fl,v),v-amt*dt*rate);/* drains toward the floor, never lifts a value already below it */
   if(c.sleeping){const zr=S.bed?36:24,wh=warmHours(dt);evoSlept(c,Math.min(wh,Math.max(0,100-c.energy)/zr));/* a night's rest counts the same however fast it went */c.energy=Math.min(100,c.energy+zr*wh);c.belly=dn(c.belly,2.5);c.joy=dn(c.joy,1);if(c.energy>=100&&hpOf(c)>=1)c.sleeping=false}
   else{c.belly=dn(c.belly,6);c.joy=dn(c.joy,4);c.energy=dn(c.energy,3)}
@@ -2592,7 +2615,8 @@ function moodOf(c){const m=Math.min(c.belly,c.joy,c.energy);
   if(c.energy<25)return {k:'sad',label:'Drowsy',mult:.9};
   if(m>=70)return {k:'happy',label:'Radiant',mult:1.1};
   return {k:'ok',label:'Content',mult:1}}
-function giveXp(c,amt){const out=[];ensureMoves(c);if(c.lv>=MAX_LV)return out;c.xp+=amt;while(c.lv<MAX_LV&&c.xp>=xpNeed(c.lv)){c.xp-=xpNeed(c.lv);c.lv++;out.push('lv');lvHeal(c);evoLevelled(c);const ml=learnset(c.sp).filter(x=>x[0]===c.lv&&learnMove(c,x[1])).map(x=>mvName(x[1],c.sp));if(ml.length)out.push('learn:'+ml.join(', '))}if(c.lv>=MAX_LV)c.xp=0;return out}
+function giveXp(c,amt){const out=[];ensureMoves(c);if(c.lv>=MAX_LV)return out;const to=c.bred&&c.bred.to||0,fast=c.lv<to;c.xp+=fast?amt*BREED.xp:amt;/* a bred one catches up faster; what is left over once it has is worth the usual */
+  while(c.lv<MAX_LV&&c.xp>=xpNeed(c.lv)){c.xp-=xpNeed(c.lv);c.lv++;if(fast&&c.lv===to)c.xp=Math.floor(c.xp/BREED.xp);out.push('lv');lvHeal(c);evoLevelled(c);const ml=learnsetOf(c).filter(x=>x[0]===c.lv&&learnMove(c,x[1])).map(x=>mvName(x[1],c.sp));if(ml.length)out.push('learn:'+ml.join(', '))}if(c.lv>=MAX_LV)c.xp=0;return out}
 function checkMedals(){silasCheck();let n=0;for(const m of MEDALS){if(!S.medals[m.id]&&m.f(S)){S.medals[m.id]=Date.now();toast('Medal: '+m.n,1);n++}}if(n)save()}
 
 /* ============ food: tastes, feeding, markets, drops (2.0) ============ */
@@ -2690,7 +2714,7 @@ function dishBlock(c,k){const r=FOOD[k].dish,d=DISH[r],h=hpNow(c);
   return ''}
 /* the share of max HP the eater gets now */
 function dishHeal(c,r){const d=DISH[r],h=hpOf(c);
-  if(r==='flat')return d.hp/stat(c.sp,c.lv,'hp');
+  if(r==='flat')return d.hp/stat(c.sp,c.lv,'hp',c.bred);
   if(r==='dice')return d.min+Math.random()*(d.max-d.min);
   if(r==='third'){for(let i=1;i<=d.steps;i++)if(i/d.steps>h+.001)return i/d.steps-h;return 0}
   if(r==='night')return isNight()?d.night:d.day;
@@ -2762,7 +2786,7 @@ function evoReqs(c){const sp=SP[c.sp];if(!sp||!sp.evo)return null;const t=evT(c)
   if(cd){const [n,have,met,prog]=condRow(c,cd,L,lvOk,bdOk);rows.push({id:'cond',n,have,met,see:met||prog||(lvOk&&bdOk)})}
   for(const r of rows){if(r.see)t.seen[r.id]=1;r.see=!!t.seen[r.id]}
   return rows}
-function canEvolve(c){const sp=SP[c.sp];if(!sp||!sp.evo||c.trip||moodOf(c).label==='Sulking')return false;if(evT(c).grand)return true;return evoReqs(c).every(r=>r.met)}
+function canEvolve(c){const sp=SP[c.sp];if(!sp||!sp.evo||c.trip||nestAway(c)||moodOf(c).label==='Sulking')return false;if(evT(c).grand)return true;return evoReqs(c).every(r=>r.met)}
 /* one line for Home: only what has been discovered */
 function evoHint(c){const rows=evoReqs(c);if(!rows)return null;
   if(evT(c).grand||rows.every(r=>r.met))return 'Ready, but it needs to be in a good mood';
@@ -2805,7 +2829,7 @@ function hpOf(c){if(typeof c.hpf!=='number'||!(c.hpf>=0))c.hpf=1;return c.hpf}
 const wornOut=c=>!!c.worn;
 const canFight=c=>!c.sleeping&&!wornOut(c);
 /* bigger creatures rest back slower (HEAL.hp); 1 for anything at or below the reference HP */
-function hpSize(c){const h=HEAL.hp;if(!h)return 1;return clamp(Math.pow(h.ref/stat(c.sp,c.lv,'hp'),h.pow),h.min,1)}
+function hpSize(c){const h=HEAL.hp;if(!h)return 1;return clamp(Math.pow(h.ref/stat(c.sp,c.lv,'hp',c.bred),h.pow),h.min,1)}
 function hpRate(c){return (c.sleeping?(S.bed?HEAL.bed:HEAL.sleep):HEAL.awake)*hpSize(c)}
 /* The Get-well Kettle. warmHours: what dt hours since the last tick (S.last) are worth in recovery, counting only the part the
    kettle was on for. warmMs: how long, from now, until h ordinary hours of recovery have passed. */
@@ -2867,7 +2891,7 @@ async function useItemB(k,i){const it=ITEMS[k],b=B.party[i];S.inv[k]--;B.items=(
 /* outside battle: heal, or revive a Worn out creature. Returns a toast line, or '' when it would do nothing. */
 function itemFitsOut(k,c){const it=ITEMS[k];if(!it.out)return false;if(c.worn)return !!(it.revive||healsHp(it));return healsHp(it)&&hpOf(c)<1}
 /* HP share after using item k on c outside battle */
-function itemAfter(k,c,h=hpOf(c)){const it=ITEMS[k];if(c.worn&&it.revive)h=Math.max(h,it.revive);return Math.min(1,h+itemShare(it,stat(c.sp,c.lv,'hp')))}
+function itemAfter(k,c,h=hpOf(c)){const it=ITEMS[k];if(c.worn&&it.revive)h=Math.max(h,it.revive);return Math.min(1,h+itemShare(it,stat(c.sp,c.lv,'hp',c.bred)))}
 function useItemOut(k,c){const it=ITEMS[k];if(!(S.inv[k]>0)||!itemFitsOut(k,c))return '';S.inv[k]--;
   c.hpf=itemAfter(k,c);if(c.hpf>=HEAL.ready)delete c.worn;
   return `${c.name}: ${c.worn?'still worn out':Math.round(c.hpf*100)+'% HP'}.`}
@@ -3020,7 +3044,7 @@ const TABS=[['home','Home'],['den','Den'],['trials','Trials'],['shop','Shops'],[
 let view='home';
 function refreshHeader(){$('#glints').textContent=S.glints;$('#packBtn').innerHTML=ICON.pack+'Pack';$('#setBtn').innerHTML=GEAR}
 /* a dot on Den when something there is waiting for you: an egg to hatch, or a creature ready to evolve */
-const denDot=()=>S&&S.onboard&&((S.eggs||[]).some(e=>e.at<=Date.now())||S.crea.some(canEvolve)||tripNew());
+const denDot=()=>S&&S.onboard&&((S.eggs||[]).some(e=>e.at<=Date.now())||S.crea.some(canEvolve)||tripNew()||nestReady());
 function buildTabs(){$('#tabs .in').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" ${k===view?'aria-current="page"':''}><span class="ti">${ICON[k]}${k==='den'&&denDot()?'<i class="dot" role="img" aria-label="Something is ready"></i>':''}</span>${l}</button>`).join('')}
 /* Pop-ups come in two kinds. toast(msg) is small talk: no ✕, it fades by itself after a time that grows with
    its length (a tap still clears it early). toast(msg,1) matters: it has a ✕ and stays until tapped.
@@ -3529,25 +3553,28 @@ function timeLeft(ms){const tm=Math.max(1,Math.ceil(ms/6e4)),h=Math.floor(tm/60)
 function paintEggs(){const el=$('#eggs');if(!el||view!=='den')return;const es=S.eggs||[];if(!es.length){el.innerHTML='';return}const now=Date.now();
   el.innerHTML=`<h3 class="gsh">Eggs <span>${es.length} of 3</span></h3><div class="grid sm">${es.map(e=>{const left=e.at-now,ready=left<=0;return `<button class="cc sm egc ${ready?'ready':''}" data-egg2="${e.id}" ${ready?'':'disabled'} ><div class="sp">${eggArt(SP[e.sp].t,ready)}</div><div class="nm">${ready?'Ready':'Egg'}</div><span class="mt">${ready?'Tap to hatch':timeLeft(left)+' left'}</span></button>`}).join('')}</div>`}
 function hatchEgg(id){const e=(S.eggs||[]).find(x=>x.id===id);if(!e||e.at>Date.now())return;if(denFull()){toast(denFullMsg(),1);return}
-  const sp=e.sp,t=SP[sp].t,el=document.createElement('div');el.className='ov rays';el.id='hz';$('#layer').appendChild(el);let taps=0;
-  el.innerHTML=`<div class="in center"><h3>Something is moving</h3><p class="muted" style="margin:0">Tap the egg. Gently. It can tell.</p><button class="egg" id="eg" style="width:190px;margin:0 auto" aria-label="Tap the egg">${eggArt(t)}</button><div class="mono muted" id="ec">0 / 6</div></div>`;
+  hatchFlow(e.sp,'',nm=>{S.eggs=S.eggs.filter(x=>x.id!==id);return newCreature(e.sp,1,{name:nm,bond:10})})}
+/* Tap it open, meet it, name it. make(name) uses the egg up and returns the creature. note: a line about where it came from;
+   then(c): what happens once it is in the Den; col: the egg's colour. */
+function hatchFlow(sp,note,make,then,col){const t=SP[sp].t,el=document.createElement('div');el.className='ov rays';el.id='hz';$('#layer').appendChild(el);let taps=0;
+  el.innerHTML=`<div class="in center"><h3>Something is moving</h3><p class="muted" style="margin:0">Tap the egg. Gently. It can tell.</p><button class="egg" id="eg" style="width:190px;margin:0 auto" aria-label="Tap the egg">${eggArt(t,false,col)}</button><div class="mono muted" id="ec">0 / 6</div></div>`;
   const eg=$('#eg',el);eg.onclick=async()=>{taps++;$('#ec',el).textContent=taps+' / 6';fx(eg,'wob');SFX.tap();tone(300+taps*60,.12,'triangle',.06);
-    if(taps>=6){eg.onclick=null;eg.innerHTML=eggArt(t,true);await sleep(500);SFX.hatch();crySoon(sp+':glad');eg.classList.add('flash');await sleep(700);
-      el.innerHTML=`<div class="in center"><div class="big-sprite">${draw(sp,'happy')}</div><h3>It's a ${SP[sp].n}.</h3><p class="muted" style="margin:0">${SP[sp].lore}</p><input class="txt" id="nin" maxlength="14" value="${SP[sp].n}" aria-label="Give it a name"><button class="btn pri" id="go">Welcome it</button></div>`;playCry(sp,'glad',$('.big-sprite',el));
-      $('#nin',el).select();const go=()=>{const nm=$('#nin',el).value.trim().slice(0,14)||SP[sp].n;const c=newCreature(sp,1,{name:nm,bond:10});S.crea.push(c);S.eggs=S.eggs.filter(x=>x.id!==id);S.stats.hatched=(S.stats.hatched||0)+1;save();el.remove();checkMedals();route('den')};$('#go',el).onclick=go;$('#nin',el).onkeydown=ev=>{if(ev.key==='Enter')go()}}}}
+    if(taps>=6){eg.onclick=null;eg.innerHTML=eggArt(t,true,col);await sleep(500);SFX.hatch();crySoon(sp+':glad');eg.classList.add('flash');await sleep(700);
+      el.innerHTML=`<div class="in center"><div class="big-sprite">${draw(sp,'happy')}</div><h3>It's a ${SP[sp].n}.</h3>${note?`<p style="margin:0">${note}</p>`:''}<p class="muted" style="margin:0">${SP[sp].lore}</p><input class="txt" id="nin" maxlength="14" value="${SP[sp].n}" aria-label="Give it a name"><button class="btn pri" id="go">Welcome it</button></div>`;playCry(sp,'glad',$('.big-sprite',el));
+      $('#nin',el).select();let met=false;const go=()=>{if(met)return;met=true;const c=make($('#nin',el).value.trim().slice(0,14)||SP[sp].n);S.crea.push(c);S.stats.hatched=(S.stats.hatched||0)+1;save();el.remove();checkMedals();route('den');if(then)then(c)};$('#go',el).onclick=go;$('#nin',el).onkeydown=ev=>{if(ev.key==='Enter')go()}}}}
 /* one small card per creature: who, how strong, how hurt. Used by the Den. */
 function denCard(c){const md=moodOf(c),sp=SP[c.sp],pi=S.party.indexOf(c.id),st=c.worn?'Worn out':canEvolve(c)?'Can evolve':md.label,k=c.worn||md.k==='sad'?'bad':canEvolve(c)||md.k==='happy'?'good':'';
   return `<div class="cc sm ${c.id===S.active?'active':''}" data-open="${c.id}" role="button" tabindex="0">${pi===0?'<span class="pbadge">Lead</span>':c.id===S.active?'<span class="pbadge">Home</span>':''}<div class="sp">${draw(c.sp,c.worn?'dizzy':md.k==='sleep'?'sleep':'ok')}</div><div class="nm">${esc(c.name)}</div><div class="lv">${scBadge(sp.sc,true)}Lv ${c.lv}</div>${miniBar(hpNow(c)*100)}<div class="mt pw ${k}">${st}</div></div>`}
-function renderDen(m){const party=S.party.map(byId).filter(Boolean),rest=S.crea.filter(c=>!S.party.includes(c.id)&&!tripOf(c)).sort((a,b)=>b.lv-a.lv);
-  m.innerHTML=`<div class="sectionh"><h2>Den${guideQ('befriend','befriending and the Den')}</h2><button class="btn sm" id="editParty">Edit party</button></div><div id="eggs"></div><div id="trips"></div><div id="dg">
+function renderDen(m){const party=S.party.map(byId).filter(Boolean),rest=S.crea.filter(c=>!S.party.includes(c.id)&&!isAway(c)).sort((a,b)=>b.lv-a.lv);
+  m.innerHTML=`<div class="sectionh"><h2>Den${guideQ('befriend','befriending and the Den')}</h2><button class="btn sm" id="editParty">Edit party</button></div><div id="eggs"></div><div id="nest"></div><div id="trips"></div><div id="dg">
    <h3 class="gsh">Party <span>${party.length} of 3</span></h3><div class="grid sm">${party.map(denCard).join('')}</div>
-   <h3 class="gsh">Resting here <span>${S.crea.length} of ${roomCap('den')} in the Den</span></h3>${denFull()?`<p class="muted" style="margin:-4px 0 10px;font-size:13px">${esc(denFullMsg())}</p>`:''}${rest.length?`<div class="grid sm">${rest.map(denCard).join('')}</div>`:'<p class="muted">Nobody yet. Coax a wild Gloamling to join you and it moves in here.</p>'}</div>`;paintEggs();paintTrips();$('#trips').onclick=tripClick;$('#eggs').onclick=e=>{const b=e.target.closest('[data-egg2]');if(b&&!b.disabled)hatchEgg(b.dataset.egg2)};
+   <h3 class="gsh">Resting here <span>${S.crea.length} of ${roomCap('den')} in the Den</span></h3>${denFull()?`<p class="muted" style="margin:-4px 0 10px;font-size:13px">${esc(denFullMsg())}</p>`:''}${rest.length?`<div class="grid sm">${rest.map(denCard).join('')}</div>`:'<p class="muted">Nobody yet. Coax a wild Gloamling to join you and it moves in here.</p>'}</div>`;paintEggs();paintNest();paintTrips();$('#nest').onclick=nestClick;$('#trips').onclick=tripClick;$('#eggs').onclick=e=>{const b=e.target.closest('[data-egg2]');if(b&&!b.disabled)hatchEgg(b.dataset.egg2)};
   $('#editParty').onclick=()=>{ac();partyEditor()};
   const g=$('#dg');
   g.onclick=e=>{const o=e.target.closest('[data-open]');if(o)denDetail(o.dataset.open)};
   g.onkeydown=e=>{if(e.key==='Enter'){const o=e.target.closest('[data-open]');if(o&&e.target===o)denDetail(o.dataset.open)}}}
 /* ---- party rules (1 to 3, slot order sets the lead) ---- */
-function partyAdd(id){if(S.party.includes(id))return true;if(tripOf(byId(id))){toast('It is out on an expedition.');return false}if(S.party.length>=3){toast('Party is full. Remove one first.');return false}S.party.push(id);return true}
+function partyAdd(id){if(S.party.includes(id))return true;if(isAway(byId(id))){toast(nestAway(byId(id))?'It is away with its mate.':'It is out on an expedition.');return false}if(S.party.length>=3){toast('Party is full. Remove one first.');return false}S.party.push(id);return true}
 function partyRemove(id){const i=S.party.indexOf(id);if(i<0)return true;if(S.party.length<=1){toast('You need at least one in the party.');return false}S.party.splice(i,1);if(S.active===id)S.active=S.party[0];return true}
 function partyMove(id,d){const i=S.party.indexOf(id),j=i+d;if(i<0||j<0||j>=S.party.length)return;[S.party[i],S.party[j]]=[S.party[j],S.party[i]]}
 function rerender(){if(view==='home')renderHome($('#view'));else if(view==='den')renderDen($('#view'));else if(view==='trials')renderTrials($('#view'))}
@@ -3555,14 +3582,14 @@ function rerender(){if(view==='home')renderHome($('#view'));else if(view==='den'
 function partyEditor(){let picking=false;const el=openSheet('<div id="pe"></div>',rerender);
   const KS=[['hp','HP'],['atk','Atk'],['def','Def'],['spd','Spd']];
   function paint(){const box=$('#pe',el),ps=S.party.map(byId).filter(Boolean);
-    if(picking){const pool=S.crea.filter(c=>!S.party.includes(c.id)&&!tripOf(c)).sort((a,b)=>b.lv-a.lv);
-      box.innerHTML=`<h3>Add to party</h3>${pool.length?`<div class="list">${pool.map(c=>{const sp=SP[c.sp];return `<button class="item" data-add="${c.id}"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':'ok')}</span><span class="grow"><div class="nm">${esc(c.name)} ${scTag(sp.sc)}</div><div class="ds mono">${c.sleeping?'Asleep · ':''}${c.worn?'Worn out · ':''}Lv ${c.lv} · ${KS.map(([k,l])=>l+' '+stat(c.sp,c.lv,k)).join(' · ')}</div></span></button>`}).join('')}</div>`:'<p class="muted">Everyone you have is already in the party.</p>'}<div style="height:12px"></div><button class="btn" style="width:100%" data-back>Back</button>`;return}
-    const best={};for(const[k]of KS)best[k]=Math.max(...ps.map(c=>stat(c.sp,c.lv,k)));
+    if(picking){const pool=S.crea.filter(c=>!S.party.includes(c.id)&&!isAway(c)).sort((a,b)=>b.lv-a.lv);
+      box.innerHTML=`<h3>Add to party</h3>${pool.length?`<div class="list">${pool.map(c=>{const sp=SP[c.sp];return `<button class="item" data-add="${c.id}"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':'ok')}</span><span class="grow"><div class="nm">${esc(c.name)} ${scTag(sp.sc)}</div><div class="ds mono">${c.sleeping?'Asleep · ':''}${c.worn?'Worn out · ':''}Lv ${c.lv} · ${KS.map(([k,l])=>l+' '+stat(c.sp,c.lv,k,c.bred)).join(' · ')}</div></span></button>`}).join('')}</div>`:'<p class="muted">Everyone you have is already in the party.</p>'}<div style="height:12px"></div><button class="btn" style="width:100%" data-back>Back</button>`;return}
+    const best={};for(const[k]of KS)best[k]=Math.max(...ps.map(c=>stat(c.sp,c.lv,k,c.bred)));
     box.innerHTML=`<h3>Party</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">Up to three. Slot 1 leads every fight; the rest follow in order. Highest stat in each column is marked. Sleeping creatures sit fights out; one woken for a fight starts groggy.</p>
      <div class="pslots">${[0,1,2].map(i=>{const c=ps[i];if(!c)return `<div class="pslot empty"><span class="slot mono">Slot ${i+1}</span><button class="btn sm" data-pick ${S.crea.length>ps.length?'':'disabled'}>+ Add</button></div>`;
        const sp=SP[c.sp],md=moodOf(c);return `<div class="pslot"><div class="row" style="gap:10px;align-items:center;flex-wrap:nowrap"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':md.k)}</span><span class="grow" style="min-width:0"><span class="slot mono">${i===0?'Lead':'Slot '+(i+1)}</span><div class="nm">${esc(c.name)}</div><div class="row" style="gap:6px">${scTag(sp.sc)}<span class="mt mono">Lv ${c.lv}</span><span class="mt">${c.sleeping?'Asleep · sits out fights':c.worn?'Worn out · sits out fights':md.label}</span>${c.sleeping?`<button class="btn sm" data-wake="${c.id}" aria-label="Wake ${esc(c.name)}">Wake</button>`:''}</div></span>
          <span class="pctl"><button class="btn sm ghost" data-up="${c.id}" aria-label="Move ${esc(c.name)} up" ${i===0?'disabled':''}>↑</button><button class="btn sm ghost" data-dn="${c.id}" aria-label="Move ${esc(c.name)} down" ${i===ps.length-1?'disabled':''}>↓</button><button class="btn sm ghost" data-rm="${c.id}" aria-label="Remove ${esc(c.name)}" ${ps.length<=1?'disabled':''}>✕</button></span></div>
-         <div class="stat4 sm">${KS.map(([k,l])=>{const v=stat(c.sp,c.lv,k);return `<div class="${ps.length>1&&v===best[k]?'top':''}"><b>${v}</b><span>${l}</span></div>`}).join('')}</div>
+         <div class="stat4 sm">${KS.map(([k,l])=>{const v=stat(c.sp,c.lv,k,c.bred);return `<div class="${ps.length>1&&v===best[k]?'top':''}"><b>${v}</b><span>${l}</span></div>`}).join('')}</div>
          <div class="row" style="gap:5px">${ensureMoves(c).moves.map(k=>mvTag(k,c)).join('')}</div></div>`}).join('')}</div>
      <div class="foot"><button class="btn pri grow" data-close>Done</button></div>`}
   el.addEventListener('click',e=>{const t=a=>e.target.closest('['+a+']');let b;
@@ -3573,9 +3600,10 @@ function partyEditor(){let picking=false;const el=openSheet('<div id="pe"></div>
     if(b=t('data-up')){partyMove(b.dataset.up,-1);SFX.tap();save();paint();return}
     if(b=t('data-dn')){partyMove(b.dataset.dn,1);SFX.tap();save();paint()}});
   paint()}
-function denDetail(id){const c=byId(id);if(!c)return;if(tripOf(c))return tripBack(c)?tripHome(c):tripAway(c);const sp=SP[c.sp],md=moodOf(c);const ms=ensureMoves(c).moves,inP=S.party.includes(c.id);
+function denDetail(id){const c=byId(id);if(!c)return;if(tripOf(c))return tripBack(c)?tripHome(c):tripAway(c);if(nestAway(c))return;const sp=SP[c.sp],md=moodOf(c);const ms=ensureMoves(c).moves,inP=S.party.includes(c.id);
   const el=openSheet(`<div class="big-sprite" style="width:min(48%,190px)">${draw(c.sp,md.k)}</div><h3 class="center" style="margin-top:6px">${esc(c.name)}${cryBtn(c.sp)}</h3><div class="center muted" style="margin-bottom:10px">${scTag(sp.sc)} ${esc(sp.n)}, level ${c.lv}. ${c.worn?"Worn out":md.label}${inP?', '+(S.party[0]===c.id?'party lead':'in the party'):''}.</div>
-   <div class="stat4"><div><b>${stat(c.sp,c.lv,'hp')}</b><span>HP</span></div><div><b>${stat(c.sp,c.lv,'atk')}</b><span>Atk</span></div><div><b>${stat(c.sp,c.lv,'def')}</b><span>Def</span></div><div><b>${stat(c.sp,c.lv,'spd')}</b><span>Spd</span></div></div>
+   <div class="stat4"><div><b>${stat(c.sp,c.lv,'hp',c.bred)}</b><span>HP</span></div><div><b>${stat(c.sp,c.lv,'atk',c.bred)}</b><span>Atk</span></div><div><b>${stat(c.sp,c.lv,'def',c.bred)}</b><span>Def</span></div><div><b>${stat(c.sp,c.lv,'spd',c.bred)}</b><span>Spd</span></div></div>
+   ${bredNote(c)}
    <div style="margin:12px 0">${needsHtml(c)}${hpNote(c)?`<div class="note">${hpNote(c)}</div>`:''}<div class="meters" style="margin-top:10px">${bar('XP',c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100,'xp')}${bar('Bond',c.bond,'bond')}</div></div>
    <div class="acts" style="margin-bottom:12px"><button class="btn" data-cf>${ICON.feed}Feed</button><button class="btn" data-cp>${ICON.play}Pet</button><button class="btn" data-cr>${ICON.rest}${c.sleeping?'Wake':'Rest'}</button><button class="btn" data-ch ${hpNow(c)<1?'':'disabled'}>${ICON.heal}Heal</button></div>
    <div class="row" style="gap:6px;margin-bottom:10px;align-items:center">${ms.map(k=>mvTag(k,c)).join('')}<button class="btn sm" data-mvs style="flex:1 1 100%">Choose moves${c.newMv&&c.newMv.length?' (new)':''}</button></div>
@@ -3588,6 +3616,7 @@ function denDetail(id){const c=byId(id);if(!c)return;if(tripOf(c))return tripBac
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close();
     if(e.target.closest('[data-cf]')){ac();feedSheet(c,again);return}
     if(e.target.closest('[data-cp]')){ac();if(c.sleeping){toast('Let it sleep.');return}if(!petOne(c))toast('It had one lately. Pets count every ten minutes.');save();again();petCry(c,[...document.querySelectorAll('.sheet .big-sprite')].pop());return}
+    if(e.target.closest('[data-bp]')){ac();el.remove();bredPick(c,()=>{rerender();denDetail(id)});return}
     if(e.target.closest('[data-mvs]')){ac();el.remove();movePicker(c,()=>denDetail(id));return}
     if(e.target.closest('[data-cr]')){ac();toggleRest(c);again();return}
     if(e.target.closest('[data-ch]')){ac();el.remove();healSheet(c,()=>{if(view==='den')renderDen($('#view'));denDetail(id)});return}
@@ -3595,18 +3624,19 @@ function denDetail(id){const c=byId(id);if(!c)return;if(tripOf(c))return tripBac
     if(e.target.closest('[data-tr]')){const no=tripFull()||tripBlock(c);if(no){toast(no);return}el.remove();tripSheet(id);return}
     if(e.target.closest('[data-v]')){S.active=id;save();el.close();toast(c.name+(inP?' is home.':' is visiting home.'));route('home');return}
     const r=e.target.closest('[data-rn]');if(r){el.close();renameDlg(r.dataset.rn)}
-    const rl=e.target.closest('[data-rel]');if(rl){if(S.crea.filter(x=>!tripOf(x)).length<=1){toast('You can’t release your only Gloamling.');return}if(rl.dataset.sure){const i=S.crea.findIndex(x=>x.id===id);S.crea.splice(i,1);S.party=S.party.filter(x=>x!==id);if(!S.party.length)S.party=[S.crea.find(x=>!tripOf(x)).id];if(S.active===id)S.active=S.party[0];save();el.close();toast('Released. It looked back once.');renderDen($('#view'))}else{rl.dataset.sure=1;rl.textContent='Tap again to release for good';rl.classList.remove('ghost')}}})}
+    const rl=e.target.closest('[data-rel]');if(rl){if(S.crea.filter(x=>!isAway(x)).length<=1){toast('You can’t release your only Gloamling.');return}if(rl.dataset.sure){const i=S.crea.findIndex(x=>x.id===id);S.crea.splice(i,1);S.party=S.party.filter(x=>x!==id);if(!S.party.length)S.party=[S.crea.find(x=>!isAway(x)).id];if(S.active===id)S.active=S.party[0];save();el.close();toast('Released. It looked back once.');renderDen($('#view'))}else{rl.dataset.sure=1;rl.textContent='Tap again to release for good';rl.classList.remove('ghost')}}})}
 function renameDlg(id){const c=byId(id);const el=openSheet(`<h3>Rename</h3><input class="txt" id="rnin" maxlength="14" value="${esc(c.name)}" aria-label="Name"><div class="row" style="margin-top:12px"><button class="btn pri grow" id="rok">Save</button><button class="btn" data-close>Cancel</button></div>`);const i=$('#rnin',el);i.focus();i.select();
   const ok=()=>{const v=i.value.trim().slice(0,14);if(v){c.name=v;save();el.close();if(view==='home')paintHome(true);else if(view==='den')renderDen($('#view'))}};$('#rok',el).onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok()};el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()})}
 
 /* ---- moves: four equipped out of everything learned ---- */
-function mvTag(k,c){const m=MV[k];return `<span class="tag" style="background:${m.t==='neutral'?'var(--mute-bg)':SC[SP[c.sp].sc].c}">${esc(mvName(k,c.sp))}</span>`}
+const mvScOf=(k,c)=>moveSc(MV[k],{sc:SP[c.sp].sc,inh:c.bred&&c.bred.sc});/* the school a move of c's shows and hits as */
+function mvTag(k,c){const m=MV[k];return `<span class="tag" style="background:${m.t==='neutral'?'var(--mute-bg)':SC[mvScOf(k,c)].c}">${esc(mvName(k,c.sp))}</span>`}
 function mvLine(m){return m.p?`Power ${m.p} · Acc ${m.a}`:esc(m.d||'Utility')}
 function movePicker(c,onClose){ensureMoves(c);const fresh=new Set(c.newMv||[]);delete c.newMv;save();
   const el=openSheet('<div id="mp"></div>',onClose);
-  const paint=()=>{const eq=c.moves,sc=SP[c.sp].sc;
+  const paint=()=>{const eq=c.moves;
     $('#mp',el).innerHTML=`<h3>${esc(c.name)}'s moves</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">Four go into battle. Tap to equip or unequip. ${eq.length}/4 equipped.</p>
-    <div class="list">${c.learned.map(k=>{const m=MV[k],on=eq.includes(k),full=!on&&eq.length>=4;
+    <div class="list">${c.learned.map(k=>{const m=MV[k],sc=mvScOf(k,c),on=eq.includes(k),full=!on&&eq.length>=4;
       return `<button class="item" data-mk="${k}" ${full?'aria-disabled="true"':''} style="${on?'outline:2px solid var(--accent);':''}${full?'opacity:.55':''}"><span class="ic" style="background:${m.t==='neutral'?'var(--mute-bg)':SC[sc].c};color:#fff;font-weight:700">${on?eq.indexOf(k)+1:''}</span><span class="grow"><div class="nm">${esc(mvName(k,c.sp))}${fresh.has(k)?' <span class="tag" style="background:var(--good)">New</span>':''}</div><div class="ds">${m.t==='neutral'?'Neutral':SC[sc].n} · ${mvLine(m)}</div></span></button>`}).join('')}</div>
     <p class="muted" id="mpn" style="font-size:12.5px;min-height:1em;margin:8px 0 0"></p>
     <div class="foot"><button class="btn pri grow" data-close>Done</button></div>`};
@@ -3681,7 +3711,7 @@ function packSheet(){let at=null,said=[];catchUp();const el=openSheet('<div id="
        <button class="btn" style="width:100%;margin-top:16px" data-shop>${ICON.shop}Buy more at a shop</button>`;return}
     const k=at,t=packThing(k),usable=!CHARMS[k]&&(FOOD[k]||ITEMS[k].out);
     const row=c=>{const f=packFit(k,c),chip=FOOD[k]&&!isDish(k)?tasteChip(knownTaste(c.sp,k)):'';return `<div class="item"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':moodOf(c).k)}</span><span class="grow"><div class="nm">${esc(c.name)} ${chip}</div><div class="ds">${f.t}</div>${f.warn?`<div class="ds taste-warn">${f.warn}</div>`:''}</span><button class="btn sm${f.ok&&!f.warn?' pri':''}" data-give="${c.id}" ${f.ok?'':'disabled'} aria-label="${packBtn(k)} ${esc(c.name)}">${packBtn(k)}</button></div>`};
-    const party=S.party.map(byId).filter(Boolean),den=usable?S.crea.filter(c=>!S.party.includes(c.id)&&!c.trip).filter(c=>{const f=packFit(k,c);return f.ok&&!f.warn}).sort((a,b)=>FOOD[k]?a.belly-b.belly:hpNow(a)-hpNow(b)):[];
+    const party=S.party.map(byId).filter(Boolean),den=usable?S.crea.filter(c=>!S.party.includes(c.id)&&!isAway(c)).filter(c=>{const f=packFit(k,c);return f.ok&&!f.warn}).sort((a,b)=>FOOD[k]?a.belly-b.belly:hpNow(a)-hpNow(b)):[];
     box.innerHTML=`<div class="pkh"><button class="btn sm ghost" data-back>‹ Pack</button></div>
      <div class="pkd"><span class="pi" aria-hidden="true">${t.i}</span><div class="grow"><h3>${t.n} <span class="mono muted">×${S.inv[k]}</span></h3><p>${t.d}</p>${isDish(k)?`<p><b>${dishRule(k)}</b> Belly ${DISH.room} or lower.</p>`:FOOD[k]?`<p><b>Belly +${t.belly}, Joy +${t.joy}.</b></p>`:''}</div></div>
      ${saidHtml()}
@@ -3753,6 +3783,11 @@ const GUIDE_PAGES=[
  {id:'befriend',g:'Raising them',n:'Befriending and the Den',body:()=>`
   <p>Offer a Coax Charm in a wild fight. It works better the more worn down the creature is, and a little better if it isn't above your creature's level. Fail and the foe gets a free turn.</p>
   <ul><li>Coax Charms come from any shop, the daily basket and errands.</li><li>Legendaries ignore them. ${guideGilded()?'A <b>Gilded Charm</b> might do it. Every boss gives you one, the first time only, so think before you use it.':"You'll need something stronger, and I am not telling you what."} They also won't hear a word from you until you hold enough of the gate key.</li><li>Your party holds 3. Everyone else waits in the Den, ${ROOM.den.start} creatures in all to begin with. Every region's shop sells one expansion, and they are not cheap.</li><li>Eggs from wins hatch in the Den, ${EGG_H.wild} hours after a wild fight and ${EGG_H.boss} after a boss. You name what comes out.</li><li>Releasing one makes room. It does not come back.</li></ul>`},
+ {id:'breeding',g:'Raising them',n:'Breeding',open:()=>breedOpen(),when:'Opens after the third Warden',body:()=>`
+  <p>Two Gloamlings who trust you can leave an egg in the Den's nest. It costs ${BREED.gl} glints. I don't know who gets them. I have stopped asking.</p>
+  <h4>Who can</h4><ul><li>Both parents are Lv ${BREED.lv[0]} to ${BREED.lv[1]}, with ${BREED.bond} bond or more.</li><li>They share a school, or their schools have no edge over each other either way. ${gSee('battle')}</li><li>Legendaries don't, and neither does anyone who was bred.</li></ul>
+  <h4>What the baby is</h4><ul><li>It takes after one of its parents, and you find out which when it hatches. It is a toss that leans a little to the higher level: ${BREED.lean*1000}% for every 10 levels between them, ${Math.round(BREED.leanMax*100)}% at most.</li><li>It hatches as the first form of that parent's line, at Lv 1. A few species have no first form, so nothing can take after them.</li><li>Its build is the average of its parents' builds.</li><li><b>Same school</b>: ${upPc()} on every stat, for life.</li><li><b>Different schools</b>: no bonus. Instead, when it hatches, you pick ${BREED.moves} moves its other parent knew. It learns each at the usual level, and they hit as that parent's school, without the same-school bonus.</li><li>It earns ${BREED.xp===2?'double':BREED.xp+' times the'} XP until it reaches the level its lower parent had.</li></ul>
+  <h4>How long it takes</h4><ul><li>The parents are gone ${BREED.away[0]} to ${BREED.away[1]} hours, longer the older they are, and they can't fight or be called back.</li><li>Then the egg takes ${BREED.hatch[0]} to ${BREED.hatch[1]} hours, and needs a free place in the Den.</li><li>The nest holds one egg. No new pair until it has hatched.</li><li>Each parent then waits ${BREED.rest[0]} to ${BREED.rest[1]} days. The Den tells you how many are left.</li></ul>`},
  {id:'evolution',g:'Raising them',n:'Evolution',body:()=>`
   <p>Most creatures change shape once or twice. Each species needs:</p>
   <ul><li>a <b>level</b>,</li><li>a <b>bond</b>,</li><li>and <b>one thing of its school's own</b>. Some schools care how it sleeps, some where it fights, some what it has eaten. You find out by raising one.</li></ul>
@@ -4051,7 +4086,7 @@ function gMedals(){const ms=MEDALS.map(x=>x.hide&&!S.medals[x.id]&&x.hide(S)?{..
 
 /* ---- settings (behind the gear) ---- */
 /* The number players see, at the foot of Settings. Change it with each release, along with CHANGELOG.md, and give Silas something to say about it in data/news.js. */
-const VERSION='2.0.1';
+const VERSION='2.1';
 function showCredits(){openSheetSimple(`<h3>Credits</h3>
    <p>Made by <b>Justin</b>, with <b>Claude</b>.</p>
    <p class="muted" style="font-size:13.5px">Every creature and place is drawn by the game's own code, and every note and cry is played by it. There are no recordings and no stock art.</p>
@@ -5658,7 +5693,7 @@ const ART={
 /* a small check after a creature's name once its species has ever been yours (S.owned: coaxed, hatched or evolved) */
 const ownMark=id=>S.owned[id]?'<svg class="own" viewBox="0 0 12 12" role="img" aria-label="Befriended"><path d="M2 6.500L5 9.500 10 3" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>':'';
 const ico=(k,cls='')=>{const a=ART[k];return a?`<svg class="gi${cls?' '+cls:''}" viewBox="0 0 48 48" aria-hidden="true"><g stroke="${a[0]}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${a[1]}</g></svg>`:''};
-const GUIDE_ICO={first:'sun',growth:'peak',care:'hungry',bond:'love',battle:'swords',heal:'salve',statuses:'frenzy',befriend:'charm',evolution:'evo',food:'reedComb',shops:'gilded',play:'dice',regions:'mapi',trips:'mapi',elders:'tree',road:'mist',daily:'flame'},
+const GUIDE_ICO={first:'sun',growth:'peak',care:'hungry',bond:'love',battle:'swords',heal:'salve',statuses:'frenzy',befriend:'charm',evolution:'evo',food:'reedComb',shops:'gilded',play:'dice',regions:'mapi',breeding:'egg',trips:'mapi',elders:'tree',road:'mist',daily:'flame'},
  STATUS_ICO={an_ward:'ward',an_hearth:'flame',an_honor:'urn',bl_rush:'rush',ch_scramble:'dice',ch_surge:'bolt',dr_daze:'daze',dr_drowse:'tired',dr_lucid:'eye',ho_chill:'chill',ho_blight:'blight',li_sear:'sun',li_halo:'halo',li_radiant:'evo',
   or_bulwark:'bulwark',or_shackle:'scales',ru_lock:'runelock',ru_inscribed:'inscribed',sh_shroud:'mist',sh_dread:'dread',vo_unmade:'unmade',vo_fade:'fade',wi_bloom:'bloom',wi_root:'tree'},
  MEDAL_ICO={hatch:'egg',five:'book',wins:'swords',evo:'evo',bond:'love',silas:'stone',guide:'scope',clear:'peak',metash:'wave',metjax:'bolt',half:'scales',null:'unmade',key:'runelock',hounds:'like',end:'sun',elder:'tree',trips:'mapi',road:'mist',far:'eye'};
@@ -5843,7 +5878,7 @@ function dmgCalc(m,a,d,rng=Math.random,opt={}){
 const SELF_HIT={n:'Self-hit',t:'neutral',p:50,a:100};
 function selfHit(b,rng=Math.random){return dmgCalc(SELF_HIT,b,Object.assign({},b,{guard:false}),rng,{crit:false}).dmg}
 /* A boss character's edge (bosses/<region>.js, default 1) scales its creatures' HP, Attack and Defence; the challenge screen says so. */
-function mkB(spec,isP){const id=spec.sp,L=spec.lv,mood=isP?moodOf(spec).mult:1,eg=!isP&&spec.edge||1;const hp=Math.round(stat(id,L,'hp')*eg),hp0=isP?Math.max(1,Math.round(hp*hpOf(spec))):hp;return {ref:spec,id:spec.id||uid(),sp:id,name:isP?spec.name:SP[id].n,lv:L,t:SP[id].t,sc:SP[id].sc,maxHp:hp,hp:hp0,atk:Math.round(stat(id,L,'atk')*eg),def:Math.round(stat(id,L,'def')*eg),spd:Math.max(1,Math.round(stat(id,L,'spd')*(!isP&&spec.tr&&spec.tr.slow||1))),tr:isP?null:spec.tr||null,st:{atk:0,def:0},guard:false,moves:isP?ensureMoves(spec).moves.slice():bestFour(id,L),mood,fainted:false,isP,used:false,sts:[],last:null}}
+function mkB(spec,isP){const id=spec.sp,L=spec.lv,br=spec.bred,mood=isP?moodOf(spec).mult:1,eg=!isP&&spec.edge||1;const hp=Math.round(stat(id,L,'hp',br)*eg),hp0=isP?Math.max(1,Math.round(hp*hpOf(spec))):hp;return {ref:spec,id:spec.id||uid(),sp:id,name:isP?spec.name:SP[id].n,lv:L,t:SP[id].t,sc:SP[id].sc,inh:br&&br.sc||null,maxHp:hp,hp:hp0,atk:Math.round(stat(id,L,'atk',br)*eg),def:Math.round(stat(id,L,'def',br)*eg),spd:Math.max(1,Math.round(stat(id,L,'spd',br)*(!isP&&spec.tr&&spec.tr.slow||1))),tr:isP?null:spec.tr||null,st:{atk:0,def:0},guard:false,moves:isP?ensureMoves(spec).moves.slice():bestFour(id,L),mood,fainted:false,isP,used:false,sts:[],last:null}}
 function beginBattle(cfg){
   const all=S.party.map(byId).filter(Boolean),awake=all.filter(canFight);
   if(!all.length){toast('Your party is empty.',1);return}
@@ -5884,7 +5919,7 @@ function menuEl(){const m=$('#bmenu');m.classList.remove('idle');m.inert=false;m
    The buttons do not say strong or weak against the foe: 1.7 took that hint out on purpose. */
 function moveBtn(k,p){const v=MV[k],sl=stSealed(p,k),neu=v.t==='neutral';
   const pow=v.sw?`${Math.round(v.p*v.sw[0])} to ${Math.round(v.p*v.sw[1])}`:v.p;
-  return `<button class="mv" style="--mc:${neu?'var(--muted)':SC[p.sc].c}" data-mv="${k}" ${sl?'disabled':''}><span class="mvt">${neu?'<i class="scb neu"></i>':scBadge(p.sc)}<b>${mvName(k,p.sp)}</b></span><small>${sl?'Sealed':v.p?`Power ${pow}${v.a<100?`, hits ${v.a}%`:''}`:v.d}</small></button>`}
+  return `<button class="mv" style="--mc:${neu?'var(--muted)':SC[moveSc(v,p)].c}" data-mv="${k}" ${sl?'disabled':''}><span class="mvt">${neu?'<i class="scb neu"></i>':scBadge(moveSc(v,p))}<b>${mvName(k,p.sp)}</b></span><small>${sl?'Sealed':v.p?`Power ${pow}${v.a<100?`, hits ${v.a}%`:''}`:v.d}</small></button>`}
 function mainMenu(){if(B.over)return;const m=menuEl(),wild=B.kind==='wild',p=cur(),left=ITEM_CAP-(B.items||0),tame=!B.elder&&houndCoax(foe().sp);
   const act=(k,ic,l,sub,on)=>`<button class="btn" data-b="${k}" ${on?'':'disabled'}>${ICON[ic]}<span>${l}</span>${sub?`<small>${sub}</small>`:''}</button>`;
   m.innerHTML=`<div class="menu">${p.moves.map(k=>moveBtn(k,p)).join('')}</div>
@@ -5962,7 +5997,7 @@ async function doMove(a,d,mk){const m=MV[mk],aSide=a.isP?'me':'foe',dSide=a.isP?
   const r=hitRoll(m,a,d);if(r!=='hit')return missed(r);
   const {dmg:raw,crit,e,pierced}=dmgCalc(m,a,d),dmg=Math.max(1,Math.round(raw*traitMul(a,d,m,mk)));if(d.guard&&!pierced)d.guard=false;
   d.hp=Math.max(0,d.hp-dmg);
-  const strong=e>1||crit;await beat(120);if(m.t!=='neutral'){SFX.school(a.sc);await beat(schoolFx(dSide,a.sc,strong))}
+  const strong=e>1||crit;await beat(120);if(m.t!=='neutral'){SFX.school(moveSc(m,a));await beat(schoolFx(dSide,moveSc(m,a),strong))}
   fx($(a.isP?'#ffoe':'#fme'),'shake');if(strong)fx($('.arena'),'jolt');(e>1?SFX.big:e<1?SFX.weak:SFX.hit)();if(m.t==='neutral')hitFx(dSide,'#fff',strong);floatDmg(dSide,'-'+dmg,strong?'big':e<1?'weak':'');paintHud();
   if(m.fx==='drain'){const h=Math.round(dmg*.5);a.hp=Math.min(a.maxHp,a.hp+h);floatDmg(aSide,'+'+h)}
   const tapped=traitHit(a,d,mk,dmg);if(tapped)floatDmg(aSide,'+'+tapped);
@@ -6716,7 +6751,7 @@ const tripFull=()=>{const n=tripSlots();return tripsOut().length>=n?(n===1?'Your
 const tripBack=c=>{const t=tripOf(c);return !!t&&t.end<=Date.now()};
 const tripRegions=()=>REGIONS.filter(r=>r.sc&&S.cleared[r.id]);
 /* '' when c can set out now, else why not */
-function tripBlock(c){if(tripOf(c))return 'Already out';if(S.party.includes(c.id))return 'In the party';if(c.id===S.active)return 'Visiting home';if(c.sleeping)return 'Asleep';if(c.worn)return 'Worn out';return ''}
+function tripBlock(c){if(tripOf(c))return 'Already out';if(nestAway(c))return 'Away with its mate';if(S.party.includes(c.id))return 'In the party';if(c.id===S.active)return 'Visiting home';if(c.sleeping)return 'Asleep';if(c.worn)return 'Worn out';return ''}
 /* how hard region r is on c: 1 at the region's top level, climbing fast below it */
 function tripHard(c,r){const T=r.lv[1],s=SP[c.sp].sc;return Math.max(TRIP.easy,Math.pow(T/c.lv,1.2)*Math.pow(2,(T-c.lv)/25))*(s===r.sc?TRIP.homeHp:effSc(r.sc,s)>1?TRIP.strong:effSc(s,r.sc)>1?TRIP.weak:1)}
 /* the estimate: what a trip costs, what c has, what is tightest, and the chance it makes it. v: will, might or wont */
@@ -6782,7 +6817,7 @@ function tripHome(c){catchUp();const o=tripEnd(c);if(o.why)return tripSad(c,o);c
 /* who, where, how long */
 function tripSheet(id){let who=id||null,k='day',rid=null,set=false;const dot=v=>`<i class="tripd ${v}" aria-label="${TRIP_V[v]}"></i>`;const el=openSheet('<div id="ts"></div>',rerender);
   const paint=()=>{const box=$('#ts',el),c=who&&byId(who);
-    if(!c){const l=S.crea.filter(x=>!S.party.includes(x.id)&&!tripOf(x)).sort((a,b)=>b.lv-a.lv);
+    if(!c){const l=S.crea.filter(x=>!S.party.includes(x.id)&&!isAway(x)).sort((a,b)=>b.lv-a.lv);
       box.innerHTML=`<h3>Who is going?</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">Anyone resting in the Den. The marks are for ${TRIP.len[k].n.toLowerCase()} in ${esc(REGION[rid||tripRegions().slice(-1)[0].id].n)}. You can change both next.</p>${l.length?`<div class="list">${l.map(x=>{const no=tripBlock(x);return `<button class="item" data-who="${x.id}" ${no?'disabled':''}><span class="ic pic">${draw(x.sp,x.sleeping?'sleep':'ok')}</span><span class="grow"><div class="nm">${esc(x.name)}</div><div class="ds">Lv ${x.lv}${no?' · '+no:''}</div>${no?'':(v=>`<div class="ds tripv ${v.v}">${dot(v.v)}${tripOdds(v)}</div>`)(tripPlan(x,REGION[rid||tripRegions().slice(-1)[0].id],k))}</span>${scTag(SP[x.sp].sc)}</button>`}).join('')}</div>`:'<p class="muted">Nobody is resting in the Den. Your party can’t go: you would miss them.</p>'}`;return}
     const rs=tripRegions(),home=rs.find(r=>r.sc===SP[c.sp].sc);/* until the player picks one: the best paid region it is sure to come back from */
     if(!set){const safe=rs.filter(x=>tripPlan(c,x,k).v==='will');rid=(safe.length?safe:rs.slice(0,1)).slice().sort((a,b)=>tripXp(c,b,k)-tripXp(c,a,k)||b.ord-a.ord)[0].id}const r=REGION[rid],P=tripPlan(c,r,k),to={};for(const x in P.cost)to[x]=P.have[x]-P.cost[x];
@@ -6799,6 +6834,116 @@ function tripSheet(id){let who=id||null,k='day',rid=null,set=false;const dot=v=>
     if(q('data-back')){who=null;paint();return}
     if(q('data-go')){catchUp();const c=byId(who),no=tripFull()||tripBlock(c);if(no||!tripSend(c,rid,k)){toast(no||'It can’t go right now.',1);return}
       SFX.win();el.close();toast(`${c.name} sets off for ${REGION[rid].n}.`)}});
+  paint()}
+/* ============ breeding: two parents, one nest, one egg ============ */
+/* S.nest={a, b: parent ids, names, at, back: when they return, end: when the egg can hatch, egg:{sp, bred}}. Everything, down to
+   which parent the baby takes after, is settled as they leave (and kept from the player until it hatches), so reloading changes nothing. Both are away until `back` (nestAway, js/creature.js): out of the party, no care, no fights.
+   c.bredAt is when a parent can breed again. A baby carries c.bred:
+     a     its other parent's build (an ARCH id): stat() averages the two
+     up    1 if both parents share a school: +BREED.up on every stat, for life
+     sc,mv the other parent's school and the moves it brings, [[level it is learned at, move], ...]. They hit as that school (moveSc)
+     opts  until the player picks those: the moves there are to choose from
+     to    its lower parent's level: XP counts BREED.xp times until then
+     par   [{name}, {name}]
+   Numbers: BREED (data/breeding.js). */
+const breedOpen=()=>{const r=REGIONS.find(x=>x.ord===BREED.ord);return !!(r&&S.cleared&&S.cleared[r.id])};
+/* the first form of a species' line, or null for one that has none */
+function babyOf(id){let s=id;for(let p=prevoOf(s);p;p=prevoOf(s))s=p;return SP[s].s===1&&!SP[s].legend?s:null}
+const daysLeft=t=>{const d=Math.ceil((t-Date.now())/864e5);return d+(d===1?' day':' days')};
+/* '' when c can be a parent now, else why not */
+function breedBlock(c){if(SP[c.sp].legend)return 'One of a kind';if(c.bred)return 'Bred, so it can’t have young';
+  if(tripOf(c))return 'Out on an expedition';if(nestAway(c))return 'Away with its mate';if(S.road&&(S.road.ids||[]).includes(c.id))return 'On the Night Road';
+  if(c.lv>BREED.lv[1])return 'Too old: past Lv '+BREED.lv[1];if(c.lv<BREED.lv[0])return 'Too young: needs Lv '+BREED.lv[0];
+  if(c.bond<BREED.bond)return `Needs ${BREED.bond} bond, has ${Math.floor(c.bond)}`;if(c.bredAt>Date.now())return 'Can breed again in '+daysLeft(c.bredAt);
+  if(c.sleeping)return 'Asleep';if(c.worn)return 'Worn out';return ''}
+/* '' when a and b suit each other, else why not */
+function pairBlock(a,b){const x=SP[a.sp].sc,y=SP[b.sp].sc;if(a.id===b.id)return 'That is the same one';if(x!==y&&effSc(x,y)!==1)return `${SC[x].n} and ${SC[y].n} don’t get along`;
+  if(!babyOf(a.sp)&&!babyOf(b.sp))return 'Neither has a baby form';return ''}
+/* what a baby taking after `p` can bring from `o`: moves of o's own school that it knows now, strongest first, with the level each is learned at */
+function breedMoves(p,o){const sc=SP[o.sp].sc;if(SP[p.sp].sc===sc)return [];ensureMoves(o);
+  return learnset(o.sp).filter(x=>MV[x[1]]&&MV[x[1]].sc===sc&&o.learned.includes(x[1])).sort((x,y)=>y[0]-x[0])}
+/* the chance, 0 to 1, that the baby takes after a: a toss, leaning to the higher level. A parent with no baby form can't be taken after. */
+function breedOdds(a,b){if(!babyOf(a.sp))return 0;if(!babyOf(b.sp))return 1;return .5+clamp((a.lv-b.lv)*BREED.lean,-BREED.leanMax,BREED.leanMax)}
+function breedHours(a,b){const t=((a.lv+b.lv)/2-BREED.lv[0])/(BREED.lv[1]-BREED.lv[0]);return BREED.away[0]+(BREED.away[1]-BREED.away[0])*clamp(t,0,1)}
+/* the baby of p (the parent it takes after) and o: its species and c.bred */
+function breedEgg(p,o){const x=SP[p.sp].sc,y=SP[o.sp].sc,g={a:SP[o.sp].arch,to:Math.min(p.lv,o.lv),par:[{name:p.name},{name:o.name}]};
+  if(x===y)g.up=1;else{g.sc=y;g.opts=breedMoves(p,o)}return {sp:babyOf(p.sp),bred:g}}
+/* the moves it brings, from c.bred.opts (what its other parent knew). They can be picked any time after it hatches. */
+const bredNeed=c=>c.bred&&c.bred.opts?Math.min(BREED.moves,c.bred.opts.length):0;
+function bredTake(c,ks){const g=c.bred,n=bredNeed(c),mv=n?g.opts.filter(m=>ks.includes(m[1])):[];if(!n||mv.length!==n)return false;
+  g.mv=mv.sort((a,b)=>a[0]-b[0]);delete g.opts;for(const [lv,k] of g.mv)if(lv<=c.lv)learnMove(c,k);return true}
+/* someone awake and unhurt enough to stay with the player while a and b are gone */
+const breedStay=(a,b)=>S.crea.some(c=>c.id!==a.id&&c.id!==b.id&&!isAway(c));
+/* '' when the pair can leave now, else why not */
+function nestBlock(a,b){const w=!breedOpen()?'Not yet':nestOf()?'The nest is taken':breedBlock(a)||breedBlock(b)||pairBlock(a,b);if(w)return w;
+  if(!breedStay(a,b))return 'Someone has to stay with you';if(S.glints<BREED.gl)return 'You need '+BREED.gl+' glints';return ''}
+function nestStart(a,b,now=Date.now()){if(nestBlock(a,b))return false;const roll=([x,y])=>x+Math.random()*(y-x),back=now+breedHours(a,b)*3.6e6,first=Math.random()<breedOdds(a,b);
+  S.nest={a:a.id,b:b.id,names:[{name:a.name},{name:b.name}],sps:[a.sp,b.sp],at:now,back,end:back+roll(BREED.hatch)*3.6e6,egg:first?breedEgg(a,b):breedEgg(b,a)};
+  S.glints-=BREED.gl;for(const c of [a,b])c.bredAt=back+roll(BREED.rest)*864e5;
+  S.party=S.party.filter(id=>id!==a.id&&id!==b.id);
+  if(!S.party.length){const l=S.crea.filter(c=>!isAway(c)).sort((x,y)=>canFight(y)-canFight(x)||y.lv-x.lv);S.party=[l[0].id]}
+  if(isAway(byId(S.active)))S.active=S.party[0];save();return true}
+const nestReady=()=>{const n=nestOf();return !!n&&n.end<=Date.now()};
+/* the egg is open: the baby itself, ready for the Den */
+function nestBaby(name){const e=nestOf().egg,c=newCreature(e.sp,1,{name,bond:10,bred:e.bred});if(c.bred.opts&&c.bred.opts.length<=BREED.moves)bredTake(c,c.bred.opts.map(m=>m[1]));
+  S.stats.bred=(S.stats.bred||0)+1;S.nest=null;return c}
+
+/* ---- the Den ---- */
+const NEST_EGG='#c98a3a';/* the same for every bred egg: its colour gives nothing away */
+const nestNames=n=>n.names.map(x=>esc(x.name)).join(' and ');
+/* pop-ups, from the timer in boot.js */
+function nestPing(){if(breedOpen()&&!S.nestSeen){S.nestSeen=1;toast('There is a nest in the Den now. Two Gloamlings who trust you can leave an egg in it.',1)}
+  const n=nestOf(),now=Date.now();if(!n)return;const nm=n.names.map(x=>x.name).join(' and ');
+  if(n.back<=now&&!n.p1){n.p1=1;if(n.end>now)toast(nm+' are back. There is an egg in the nest.',1)}
+  if(n.end<=now&&!n.p2){n.p2=1;toast('The egg in the nest is ready to hatch.',1)}}
+function nestHtml(){const n=nestOf();if(!n&&!breedOpen())return '';const now=Date.now();let card;
+  if(!n)card='<button class="cc sm tripadd" data-pair><span aria-hidden="true">+</span>Choose a pair</button>';
+  else if(n.back>now)card=`<button class="cc sm egc" data-nest><div class="sp nestduo">${n.sps.map(s=>draw(s,'happy')).join('')}</div><div class="nm">Away</div><span class="mt">${timeLeft(n.back-now)} left</span></button>`;
+  else{const r=n.end<=now;card=`<button class="cc sm egc ${r?'ready':''}" data-nest><div class="sp">${eggArt('dusk',r,NEST_EGG)}</div><div class="nm">${r?'Ready':'Egg'}</div><span class="mt">${r?'Tap to hatch':timeLeft(n.end-now)+' left'}</span></button>`}
+  return `<h3 class="gsh"><b style="font-weight:inherit">Nest${guideQ('breeding','breeding')}</b> <span>${n?1:0} of 1</span></h3><div class="grid sm">${card}</div>`}
+function paintNest(){const el=$('#nest');if(el&&view==='den')el.innerHTML=nestHtml()}
+function nestClick(e){if(e.target.closest('[data-pair]')){ac();SFX.tap();breedSheet();return}
+  if(!e.target.closest('[data-nest]'))return;ac();SFX.tap();if(nestReady())return nestHatch();
+  const n=nestOf(),now=Date.now(),away=n.back>now,el=openSheet(`<h3>${away?'Away together':'The egg'}</h3><p>${away?`${nestNames(n)} are back in ${timeLeft(n.back-now)}, with an egg.`:`It hatches in ${timeLeft(n.end-now)}.`} Nobody knows which of them the baby will take after.</p><p class="muted">${away?'They took nobody’s advice on where to go. Mine included.':'It needs a free place in the Den when it hatches.'}</p><div class="foot"><button class="btn grow" data-close>Close</button></div>`);
+  el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()})}
+function nestHatch(){if(!nestReady())return;if(denFull()){toast(denFullMsg(),1);return}const n=nestOf(),g=n.egg.bred;
+  hatchFlow(n.egg.sp,`It takes after ${esc(g.par[0].name)}.${g.up?` Bred: ${upPc()} on every stat.`:''}`,nestBaby,c=>{if(bredNeed(c))bredPick(c)},NEST_EGG)}
+/* choose the moves it brings from its other parent */
+function bredPick(c,onClose){const g=c.bred,need=bredNeed(c),from=esc(g.par[1].name);let mv=[];const el=openSheet('<div id="bp"></div>',onClose||rerender);
+  const paint=()=>{$('#bp',el).innerHTML=`<h3>What did ${esc(c.name)} get from ${from}?</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">Pick ${need}. They hit as ${SC[g.sc].n} moves, and you can’t change them later.</p>
+    <div class="list">${g.opts.map(([lv,k])=>{const on=mv.includes(k);return `<button class="item" data-mv="${k}" aria-pressed="${on}" style="${on?'outline:2px solid var(--accent)':''}"><span class="ic">${scBadge(g.sc)}</span><span class="grow"><div class="nm">${esc(mvName(k,c.sp))}</div><div class="ds">${mvLine(MV[k])} · learned at Lv ${lv}</div></span>${on?'<b aria-hidden="true">✓</b>':''}</button>`}).join('')}</div>
+    <div class="foot"><button class="btn grow" data-close>Decide later</button><button class="btn pri grow" data-ok ${mv.length===need?'':'disabled'}>${mv.length===need?'These':`${mv.length} of ${need} picked`}</button></div>`};
+  el.addEventListener('click',e=>{const t=e.target.closest('[data-mv]');if(t){const k=t.dataset.mv,i=mv.indexOf(k);if(i>=0)mv.splice(i,1);else{if(mv.length>=need)mv.shift();mv.push(k)}SFX.tap();paint();return}
+    if(e.target.closest('[data-ok]')){if(bredTake(c,mv)){SFX.win();save();el.close()}return}if(e.target.closest('[data-close]'))el.close()});paint()}
+const upPc=()=>`+${Math.round(BREED.up*100)}%`;
+/* what the Den says about a baby, or about a parent still resting */
+function bredNote(c){const g=c.bred;if(!g)return breedOpen()&&c.bredAt>Date.now()?`<div class="note">Can breed again in ${daysLeft(c.bredAt)}.</div>`:'';
+  const l=[`<b>Bred.</b> From ${(g.par||[]).map(x=>esc(x.name)).join(' and ')}.`];if(g.up)l.push(upPc()+' on every stat.');
+  for(const [lv,k] of g.mv||[])if(MV[k]&&lv>c.lv)l.push(`Learns ${esc(mvName(k,c.sp))} at Lv ${lv}.`);
+  if(c.lv<g.to)l.push(`${BREED.xp===2?'Double':BREED.xp+' times the'} XP until Lv ${g.to}.`);
+  return `<div class="note">${l.join(' ')}</div>${bredNeed(c)?`<button class="btn pri" style="width:100%;margin-top:8px" data-bp>Pick its moves from ${esc(g.par[1].name)}</button>`:''}`}
+/* first parent, second parent, then what they could have */
+function breedSheet(){let a=null,b=null;const el=openSheet('<div id="bs"></div>',rerender);
+  const row=(x,no,sub)=>`<button class="item" data-who="${x.id}" ${no?'disabled':''}><span class="ic pic">${draw(x.sp,x.sleeping?'sleep':'ok')}</span><span class="grow"><div class="nm">${esc(x.name)}</div><div class="ds">Lv ${x.lv} ${SP[x.sp].n}</div>${no||sub?`<div class="ds">${no||sub}</div>`:''}</span>${scTag(SP[x.sp].sc)}</button>`;
+  const list=(f,sub)=>S.crea.map(x=>({x,no:f(x)})).sort((p,q)=>!!p.no-!!q.no||q.x.lv-p.x.lv).map(o=>row(o.x,o.no,o.no?'':sub&&sub(o.x))).join('');
+  const paint=()=>{const box=$('#bs',el);
+    if(!a){box.innerHTML=`<h3>Who is the first parent?</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">Lv ${BREED.lv[0]} to ${BREED.lv[1]}, with ${BREED.bond} bond or more.</p><div class="list">${list(breedBlock)}</div>`;return}
+    if(!b){box.innerHTML=`<h3>Who goes with ${esc(a.name)}?</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">The same school makes a stronger baby. With another school, it brings two moves from the parent it doesn’t take after.</p><div class="list">${list(x=>x.id===a.id?'Already chosen':breedBlock(x)||pairBlock(a,x),x=>SP[x.sp].sc===SP[a.sp].sc?`Same school: ${upPc()} on every stat`:`${SC[SP[x.sp].sc].n} suits ${SC[SP[a.sp].sc].n}: two moves, no bonus`)}</div><div class="foot"><button class="btn grow" data-back>Back</button></div>`;return}
+    const same=SP[a.sp].sc===SP[b.sp].sc,no=nestBlock(a,b),KS=[['hp','HP'],['atk','Atk'],['def','Def'],['spd','Spd']],L=50,q=Math.round(breedOdds(a,b)*100),out=S.party.filter(id=>id===a.id||id===b.id).length;
+    const kid=(p,o,n)=>{if(!n)return '';const g=breedEgg(p,o),id=g.sp,pc=k=>{const v=Math.round((stat(id,L,k,g.bred)/stat(id,L,k)-1)*100);return (v>0?'+':v<0?'−':'')+Math.abs(v)+'%'};
+      return `<div class="kid"><div class="row" style="gap:10px;align-items:center;flex-wrap:nowrap"><span class="ic pic">${draw(id,'happy')}</span><span class="grow"><div class="nm">${SP[id].n} ${scTag(SP[id].sc)}</div><div class="ds">Takes after ${esc(p.name)}${g.bred.opts&&g.bred.opts.length?`, with ${Math.min(BREED.moves,g.bred.opts.length)} moves from ${esc(o.name)}`:''}</div></span><b class="odds">${n}%</b></div><div class="stat4 sm">${KS.map(([k,l])=>`<div><b>${pc(k)}</b><span>${l}</span></div>`).join('')}</div></div>`};
+    const twins=babyOf(a.sp)===babyOf(b.sp),bare=[a,b].find(c=>!babyOf(c.sp));
+    box.innerHTML=`<h3>${esc(a.name)} and ${esc(b.name)}</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">${twins?'There is only one way this can go.':bare?`${SP[bare.sp].n} has no baby form, so there is only one way this can go.`:a.lv===b.lv?'An even toss.':'A toss, leaning a little to the parent with the higher level.'} The stats are against an ordinary one.</p>
+     <div class="kids">${twins?kid(a,b,100):kid(a,b,q)+kid(b,a,100-q)}</div>
+     <p class="muted" style="font-size:13px;margin:8px 0 0">The average of its parents’ builds${same?`, and ${upPc()} for sharing a school`:'. You pick its moves when it hatches'}.</p>
+     <ul style="padding-left:18px;margin:14px 0 0"><li>Both are away for <b>${timeLeft(breedHours(a,b)*3.6e6)}</b>, and nobody can call them back.${out?' Whoever is in your party leaves it.':''}</li><li>Then the egg takes ${BREED.hatch[0]} to ${BREED.hatch[1]} hours.${denFull()?' <b>Your Den is full</b>, so make room before it hatches.':''}</li><li>Neither can breed again for ${BREED.rest[0]} to ${BREED.rest[1]} days.</li><li>The baby starts at Lv 1 and can’t have young of its own.</li></ul>
+     <div class="foot"><button class="btn grow" data-back>Back</button><button class="btn pri grow" data-go ${no?'disabled':''}>${no||`<span>Leave them to it<small style="display:block;font-weight:600;opacity:.85">${BREED.gl} glints</small></span>`}</button></div>`};
+  const top=()=>{paint();$('.box',el).scrollTop=0};
+  el.addEventListener('click',e=>{const q=x=>e.target.closest('['+x+']');let t;
+    if(t=q('data-who')){if(t.disabled)return;const c=byId(t.dataset.who);if(!a)a=c;else b=c;SFX.tap();top();return}
+    if(q('data-back')){if(b)b=null;else a=null;top();return}
+    if(q('data-go')){catchUp();const no=nestBlock(a,b);if(no||!nestStart(a,b)){toast(no||'They can’t go right now.',1);return}
+      SFX.win();el.close();refreshHeader();toast(`${a.name} and ${b.name} wander off together. Don’t ask.`)}});
   paint()}
 /* ============ the Night Road ============ */
 /* S.road is the walk in progress, and is gone when it ends:
@@ -6843,7 +6988,7 @@ function roadGifts(n){const g={};S.roadGift=S.roadGift||{};for(const k in ROAD.g
 
 /* ---- keeping the walk and the party in step ---- */
 /* the walk's HP is the party's HP while it lasts, however long the game was closed */
-function roadSync(){const R=S.road;if(!R)return false;const ok=Array.isArray(R.ids)&&R.ids.length&&R.ids.every(i=>byId(i)&&!byId(i).trip)&&R.hp&&R.pot&&R.b&&Array.isArray(R.next)&&R.next.every(f=>f&&SP[f.sp])&&(!R.offer||R.offer.every(k=>BOONS[k]));
+function roadSync(){const R=S.road;if(!R)return false;const ok=Array.isArray(R.ids)&&R.ids.length&&R.ids.every(i=>byId(i)&&!byId(i).trip&&!nestAway(byId(i)))&&R.hp&&R.pot&&R.b&&Array.isArray(R.next)&&R.next.every(f=>f&&SP[f.sp])&&(!R.offer||R.offer.every(k=>BOONS[k]));
   if(!ok){delete S.road;return false}
   S.party=R.ids.slice();for(const i of R.ids){const c=byId(i),h=clamp(+R.hp[i]||0,0,1);c.hpf=h;c.sleeping=false;if(h>0)delete c.worn;else c.worn=true}return true}
 /* a fight on the road begins (js/battle.js): boosts on, used items counted */
@@ -6952,6 +7097,13 @@ const ERRANDS=[
      list  the changelog in his words: a string is a paragraph, [title, text] is an item with a heading
    No spoilers: everyone who comes back reads this, however far they have got. */
 const NEWS=[
+ {v:'2.1',hi:"Good, you're back. I have news, and I would like it noted that I blushed.",
+  list:["Breeding. Two Gloamlings go away together, and an egg turns up. I asked where eggs come from once. I will not be asking again.",
+   ["When","After your third Warden. There is a nest in the Den from then on. I did not put it there."],
+   ["The same school","The baby is a little better at everything. It will not mention it. Its parents will."],
+   ["Different schools","Some schools get along and some don't. If they do, the baby picks up two moves from the parent it doesn't take after. Which one that is, you find out when it hatches. So do they."],
+   ["The catch","It costs glints, it takes most of a day, and the parents want a long rest after. The baby starts at the bottom like everyone else, though it learns fast."],
+   "The Guide has all of it, under Breeding. I kept it tasteful."]},
  {v:'2.0.1',hi:"There you are. I have news. It seems like someone likes you. I had them check the name twice.",
   list:["Promo codes. Somebody out there can now give you a secret word, and the word turns into presents. I was not consulted.",
    ["Where it goes","Settings, then Promo code. Settings is the gear at the top. You have walked past it every day."],
@@ -7034,7 +7186,7 @@ function boot(){
   refreshHeader();buildTabs();
   if(!S.onboard||!S.crea.length){S.onboard=false;$('#tabs').style.display='none';storyIntro(onboard);const o=setInterval(()=>{if(S.onboard){clearInterval(o);$('#tabs').style.display='';}},400)}
   else{catchUp();start();const go=()=>{if(endingDue())closingScene();else if(S.road)roadScreen()};if(newsDue().length)newsScene(go);else go()}
-  setInterval(()=>{if(!S||!S.onboard||B)return;const now=Date.now(),dt=(now-S.last)/3.6e6;for(const c of S.crea)tick(c,dt,c.id===S.active);S.last=now;for(const g of S.eggs||[])if(!g.ping&&g.at<=now){g.ping=true;toast('An egg in your Den is ready to hatch.',1)}tripPing();put();paintHome();paintEggs();paintTrips();buildTabs()},20000);
+  setInterval(()=>{if(!S||!S.onboard||B)return;const now=Date.now(),dt=(now-S.last)/3.6e6;for(const c of S.crea)tick(c,dt,c.id===S.active);S.last=now;for(const g of S.eggs||[])if(!g.ping&&g.at<=now){g.ping=true;toast('An egg in your Den is ready to hatch.',1)}tripPing();nestPing();put();paintHome();paintEggs();paintNest();paintTrips();buildTabs()},20000);
   setInterval(()=>{if(view==='home'&&S&&S.onboard&&!B){const c=act();if(c&&c.sleeping)paintMeters(c)}},1000);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})}
 boot();

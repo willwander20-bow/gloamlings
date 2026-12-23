@@ -2,6 +2,15 @@
 
 What changed for players, newest first. The number at the foot of Settings says which version you have.
 
+## 2.1
+
+Not released yet.
+
+- Breeding: after the third Warden, two Gloamlings can leave an egg in a nest in the Den. Which parent the baby takes after is a toss that leans a little to the higher level, and its build is the average of the two.
+- Parents of the same school have a baby with 5% more on every stat. Parents of schools that get along have one that brings two moves from its other parent.
+- Bred Gloamlings earn double XP until they reach their lower parent's level, and can't breed themselves.
+- A Breeding page in the Guide.
+
 ## 2.0.1
 - Promo codes: enter one in Settings to get what it gives. Each works once on a save and needs an internet connection.
 - When you come back after an update, Silas tells you what changed. What's new in Settings shows it again.

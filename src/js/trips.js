@@ -10,7 +10,7 @@ const tripFull=()=>{const n=tripSlots();return tripsOut().length>=n?(n===1?'Your
 const tripBack=c=>{const t=tripOf(c);return !!t&&t.end<=Date.now()};
 const tripRegions=()=>REGIONS.filter(r=>r.sc&&S.cleared[r.id]);
 /* '' when c can set out now, else why not */
-function tripBlock(c){if(tripOf(c))return 'Already out';if(S.party.includes(c.id))return 'In the party';if(c.id===S.active)return 'Visiting home';if(c.sleeping)return 'Asleep';if(c.worn)return 'Worn out';return ''}
+function tripBlock(c){if(tripOf(c))return 'Already out';if(nestAway(c))return 'Away with its mate';if(S.party.includes(c.id))return 'In the party';if(c.id===S.active)return 'Visiting home';if(c.sleeping)return 'Asleep';if(c.worn)return 'Worn out';return ''}
 /* how hard region r is on c: 1 at the region's top level, climbing fast below it */
 function tripHard(c,r){const T=r.lv[1],s=SP[c.sp].sc;return Math.max(TRIP.easy,Math.pow(T/c.lv,1.2)*Math.pow(2,(T-c.lv)/25))*(s===r.sc?TRIP.homeHp:effSc(r.sc,s)>1?TRIP.strong:effSc(s,r.sc)>1?TRIP.weak:1)}
 /* the estimate: what a trip costs, what c has, what is tightest, and the chance it makes it. v: will, might or wont */
@@ -76,7 +76,7 @@ function tripHome(c){catchUp();const o=tripEnd(c);if(o.why)return tripSad(c,o);c
 /* who, where, how long */
 function tripSheet(id){let who=id||null,k='day',rid=null,set=false;const dot=v=>`<i class="tripd ${v}" aria-label="${TRIP_V[v]}"></i>`;const el=openSheet('<div id="ts"></div>',rerender);
   const paint=()=>{const box=$('#ts',el),c=who&&byId(who);
-    if(!c){const l=S.crea.filter(x=>!S.party.includes(x.id)&&!tripOf(x)).sort((a,b)=>b.lv-a.lv);
+    if(!c){const l=S.crea.filter(x=>!S.party.includes(x.id)&&!isAway(x)).sort((a,b)=>b.lv-a.lv);
       box.innerHTML=`<h3>Who is going?</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">Anyone resting in the Den. The marks are for ${TRIP.len[k].n.toLowerCase()} in ${esc(REGION[rid||tripRegions().slice(-1)[0].id].n)}. You can change both next.</p>${l.length?`<div class="list">${l.map(x=>{const no=tripBlock(x);return `<button class="item" data-who="${x.id}" ${no?'disabled':''}><span class="ic pic">${draw(x.sp,x.sleeping?'sleep':'ok')}</span><span class="grow"><div class="nm">${esc(x.name)}</div><div class="ds">Lv ${x.lv}${no?' · '+no:''}</div>${no?'':(v=>`<div class="ds tripv ${v.v}">${dot(v.v)}${tripOdds(v)}</div>`)(tripPlan(x,REGION[rid||tripRegions().slice(-1)[0].id],k))}</span>${scTag(SP[x.sp].sc)}</button>`}).join('')}</div>`:'<p class="muted">Nobody is resting in the Den. Your party can’t go: you would miss them.</p>'}`;return}
     const rs=tripRegions(),home=rs.find(r=>r.sc===SP[c.sp].sc);/* until the player picks one: the best paid region it is sure to come back from */
     if(!set){const safe=rs.filter(x=>tripPlan(c,x,k).v==='will');rid=(safe.length?safe:rs.slice(0,1)).slice().sort((a,b)=>tripXp(c,b,k)-tripXp(c,a,k)||b.ord-a.ord)[0].id}const r=REGION[rid],P=tripPlan(c,r,k),to={};for(const x in P.cost)to[x]=P.have[x]-P.cost[x];

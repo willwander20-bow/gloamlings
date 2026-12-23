@@ -7,6 +7,13 @@
      list  the changelog in his words: a string is a paragraph, [title, text] is an item with a heading
    No spoilers: everyone who comes back reads this, however far they have got. */
 const NEWS=[
+ {v:'2.1',hi:"Good, you're back. I have news, and I would like it noted that I blushed.",
+  list:["Breeding. Two Gloamlings go away together, and an egg turns up. I asked where eggs come from once. I will not be asking again.",
+   ["When","After your third Warden. There is a nest in the Den from then on. I did not put it there."],
+   ["The same school","The baby is a little better at everything. It will not mention it. Its parents will."],
+   ["Different schools","Some schools get along and some don't. If they do, the baby picks up two moves from the parent it doesn't take after. Which one that is, you find out when it hatches. So do they."],
+   ["The catch","It costs glints, it takes most of a day, and the parents want a long rest after. The baby starts at the bottom like everyone else, though it learns fast."],
+   "The Guide has all of it, under Breeding. I kept it tasteful."]},
  {v:'2.0.1',hi:"There you are. I have news. It seems like someone likes you. I had them check the name twice.",
   list:["Promo codes. Somebody out there can now give you a secret word, and the word turns into presents. I was not consulted.",
    ["Where it goes","Settings, then Promo code. Settings is the gear at the top. You have walked past it every day."],
