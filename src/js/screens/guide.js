@@ -251,7 +251,7 @@ function gMedals(){const ms=MEDALS.map(x=>x.hide&&!S.medals[x.id]&&x.hide(S)?{..
 
 /* ---- settings (behind the gear) ---- */
 /* The number players see, at the foot of Settings. Change it with each release, along with CHANGELOG.md, and give Silas something to say about it in data/news.js. */
-const VERSION='2.0.1';
+const VERSION='2.1';
 function showCredits(){openSheetSimple(`<h3>Credits</h3>
    <p>Made by <b>Justin</b>, with <b>Claude</b>.</p>
    <p class="muted" style="font-size:13.5px">Every creature and place is drawn by the game's own code, and every note and cry is played by it. There are no recordings and no stock art.</p>

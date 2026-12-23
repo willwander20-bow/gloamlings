@@ -8,7 +8,7 @@ const man = JSON.parse(fs.readFileSync(path.join(SRC, 'manifest.json'), 'utf8'))
 const want = ['js/util.js', 'js/schools.js', 'js/rules.js', 'js/evolution.js'];
 const files = man.script.filter(f => f.startsWith('data/') || want.includes(f));
 const ctx = vm.createContext({ console });
-const G = vm.runInContext("var S={party:[],crea:[]};const dayPhase=()=>'day',isNight=()=>false,moodOf=()=>({label:'Content'}),MOOD=0;\n" +
+const G = vm.runInContext("var S={party:[],crea:[]};const dayPhase=()=>'day',isNight=()=>false,nestAway=()=>false,moodOf=()=>({label:'Content'}),MOOD=0;\n" +
   files.map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n') + '\n;({SP,SC_ORDER,SC_LEARN,EVO_COND,CARE,MV,evNew,evoWon,evoReqs,canEvolve,wildFloor,ORDER,TASTE,FOOD})', ctx);
 const fails = [], ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails.push(m); };
 const mk = (sp, o = {}) => Object.assign({ id: 1, sp, lv: G.SP[sp].evoLv, bond: 100, belly: 80, joy: 80, energy: 80, ev: G.evNew(), moves: [] }, o);
