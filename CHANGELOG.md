@@ -46,6 +46,8 @@ Not released yet. The biggest update so far: nearly everything has been rebuilt 
 - A written score and new sound effects. Music is on by default; the switch is in Settings.
 - A Pack that shows everything you own in one place. It holds 40 items to start, and shops sell bigger ones.
 - The Guide is rewritten: the rules are always there to read, and the details of each Gloamling fill in as you find them.
+- The Guide starts with a page for your first days, has a page on levels, stats and moves, and lists every item. Long pages fold up under their headings, and search looks through all of it.
+- A Story section in the Guide keeps the key, everyone you have met and the scenes you have seen, to watch again. Later parts of the game show as ??? until you reach them.
 - A ? beside most headings opens the page that explains it. In a fight, tap a name plate to read the statuses on it.
 - Settings in three plain groups, with real switches.
 - New app icon, and a picture when you share the link.

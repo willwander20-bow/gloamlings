@@ -2240,6 +2240,7 @@ const TASTE={
  decimite:{love:'tallyBiscuit',dislike:['inkMash','lullDumpling'],poison:'inkCandy'},
  mantissa:{love:'tallyBiscuit',dislike:['inkMash','lullDumpling'],poison:'inkCandy'}
 };
+/* hide(s): true while its name would give something away. The Guide shows it as ??? until then. */
 const MEDALS=[
  {id:'hatch',n:'First hatch',d:'Something is alive because of you.',f:s=>s.stats.hatched>=1},
  {id:'five',n:'Five kinds',d:'Own five different species.',f:s=>Object.keys(s.owned).length>=5},
@@ -2248,18 +2249,18 @@ const MEDALS=[
  {id:'bond',n:'Best friends',d:'Max out a bond.',f:s=>s.crea.some(c=>c.bond>=100)},
  {id:'silas',n:'Silas approves',d:'Receive Silas’s gift.',f:s=>!!s.owned.backlink},
  {id:'guide',n:'Field complete',d:'Record every species.',f:s=>ORDER.every(id=>SP[id].legend||s.seen[id])},
- {id:'clear',n:'Stormcrown',d:'Beat Thane Orrin.',f:s=>!!s.cleared.ridge},
- {id:'metash',n:'The Blue One',d:'Meet the legendary Ashmere.',f:s=>!!s.seen.ashmere},
- {id:'metjax',n:'The Dark One',d:'Meet the legendary Jaxen.',f:s=>!!s.seen.jaxen},
+ {id:'clear',n:'Stormcrown',d:'Beat Thane Orrin.',f:s=>!!s.cleared.ridge,hide:()=>!regionOpenById('ridge')},
+ {id:'metash',n:'The Blue One',d:'Meet the legendary Ashmere.',f:s=>!!s.seen.ashmere,hide:s=>!s.seen.ashmere},
+ {id:'metjax',n:'The Dark One',d:'Meet the legendary Jaxen.',f:s=>!!s.seen.jaxen,hide:s=>!s.seen.jaxen},
  {id:'half',n:'Half a key',d:'Hold six pieces of the gate key.',f:()=>keyCount()>=6},
- {id:'null',n:'Something from nothing',d:'Beat Margrave Null.',f:s=>!!s.cleared.nullreach},
+ {id:'null',n:'Something from nothing',d:'Beat Margrave Null.',f:s=>!!s.cleared.nullreach,hide:()=>!regionOpenById('nullreach')},
  {id:'key',n:'The whole key',d:'Hold all eleven pieces of the gate key.',f:()=>keyCount()>=11},
- {id:'hounds',n:'Good dogs',d:'Have both hounds at your side.',f:s=>!!(s.owned.jaxen&&s.owned.ashmere)},
+ {id:'hounds',n:'Good dogs',d:'Have both hounds at your side.',f:s=>!!(s.owned.jaxen&&s.owned.ashmere),hide:s=>!(s.seen.jaxen&&s.seen.ashmere)},
  {id:'end',n:'To the last page',d:'See the story through.',f:s=>!!s.ending},
- {id:'elder',n:'Respect your elders',d:'Beat an Elder.',f:s=>(s.stats.elders||0)>=1},
- {id:'trips',n:'Well travelled',d:'Welcome home ten expeditions.',f:s=>(s.stats.trips||0)>=10},
- {id:'road',n:'Past the lamps',d:'Clear step 10 of the Night Road.',f:s=>(s.roadBest||0)>=10},
- {id:'far',n:'Where the road gives up',d:'Clear step 30 of the Night Road.',f:s=>(s.roadBest||0)>=30}
+ {id:'elder',n:'Respect your elders',d:'Beat an Elder.',f:s=>(s.stats.elders||0)>=1,hide:()=>!lateOpen()},
+ {id:'trips',n:'Well travelled',d:'Welcome home ten expeditions.',f:s=>(s.stats.trips||0)>=10,hide:()=>!tripSlots()},
+ {id:'road',n:'Past the lamps',d:'Clear step 10 of the Night Road.',f:s=>(s.roadBest||0)>=10,hide:()=>!lateOpen()},
+ {id:'far',n:'Where the road gives up',d:'Clear step 30 of the Night Road.',f:s=>(s.roadBest||0)>=30,hide:()=>!lateOpen()}
 ];
 
 /* ============ evolution requirements ============ */
@@ -3680,11 +3681,20 @@ function packSheet(){let at=null,said=[];catchUp();const el=openSheet('<div id="
 /* Written once, in Silas's voice. Every number is read from the live system at render time (the bodies are
    functions), so a tuning pass changes the Guide with it. Where a rule's number sits inline in code rather than
    in a table, the comment names the function it mirrors: change both together.
-   Fields: id (the "?" markers open pages by id), n title, i icon, body() html. */
+   Fields: id (the "?" markers open pages by id), n title, i icon, g heading it is listed under, body() html.
+   In a body, everything from one <h4> to the next folds up under it (guideFold in js/screens/guide.js).
+   open(): leave it out for a page that is there from the start. A page with it is listed as ??? with its `when` until it returns true. */
 /* a link from one page to another */
 const gSee=id=>`<button type="button" class="gsee" data-gq="${id}">See ${GUIDE_PAGES.find(p=>p.id===id).n}</button>`;
 const GUIDE_PAGES=[
- {id:'care',n:'Care and meters',body:()=>{const P=DRAIN.party,D=DRAIN.den,pc=x=>Math.round(x*100);return `
+ {id:'first',g:'Start here',n:'Your first days',body:()=>`
+  <ol><li><b>Look after it.</b> Feed it, pet it and play with it at Home, and put it to bed when it droops. ${gSee('care')}</li>
+   <li><b>Go for a Wander.</b> Open Trials, pick ${REGIONS[0].n} and tap Wander. Wins pay XP and glints. ${gSee('battle')}</li>
+   <li><b>Make friends.</b> Wear a wild one down, then offer it a Coax Charm. Three travel with you, and the rest wait in the Den. ${gSee('befriend')}</li>
+   <li><b>Patch everyone up.</b> HP carries over from one fight to the next. Tap me at Home, and I do it for nothing while you are starting out. ${gSee('heal')}</li>
+   <li><b>Challenge the sub-boss, then the boss.</b> A beaten boss opens the next region and hands over a piece of the gate key. ${gSee('regions')}</li></ol>
+  <p>Stuck on something? Tap the ? beside a heading and I explain that one thing. Pages marked ??? fill in when you get there.</p>`},
+ {id:'care',g:'Raising them',n:'Care and meters',body:()=>{const P=DRAIN.party,D=DRAIN.den,pc=x=>Math.round(x*100);return `
   <p>Three meters, all out of 100. I check them so you don't have to. You should check them anyway.</p>
   <ul><li><b>Belly</b> goes down fastest. Food fills it.</li><li><b>Joy</b> goes down a bit slower. Petting, play, favourite foods and winning fill it.</li><li><b>Energy</b> goes down slowest. Sleep is the only real fix, and games and fights cost some.</li></ul>
   <p>Meters drain in real time, even with the game closed. Creatures in your party drain at ${pc(P.rate)}% of the base rate and stop at ${P.floor}. Creatures in the Den drain at ${pc(D.rate)}% and stop at ${D.floor}. Nobody starves while you are at work. They will tell you about it later.</p>
@@ -3695,12 +3705,12 @@ const GUIDE_PAGES=[
   <ul><li>${STATUS.hungry.i} <b>Hungry</b> (belly under ${CARE.hungry.belly}): hits softer.</li><li>${STATUS.tired.i} <b>Tired</b> (energy under ${CARE.tired.energy}): slower, sometimes nods off and loses a turn.</li><li>${STATUS.sulky.i} <b>Sulky</b> (joy under ${CARE.sulky.joy}): sometimes ignores you. Bond makes that rarer.</li><li>${STATUS.radiant.i} <b>Radiant</b> (every meter ${CARE.radiant.all} or more): a little stronger and faster.</li></ul>
   <h4>When one faints</h4><p>Fainting costs a creature ${FAINT.base.joy} joy, ${FAINT.base.energy} energy and ${FAINT.base.bond} bond, win or lose, and each school takes double on one of them and half on another. Low meters then show up as care statuses in the next fight.</p>
   <ul>${['joy','energy','bond'].map(k=>`<li>Hit hardest on <b>${k}</b>: ${Object.keys(FAINT.sc).filter(s=>FAINT.sc[s][k]===2).map(s=>SC[s].n).join(', ')}.</li>`).join('')}</ul>`}},
- {id:'bond',n:'Bond',body:()=>`
+ {id:'bond',g:'Raising them',n:'Bond',body:()=>`
   <p>Bond is how much it trusts you, out of 100. It moves slowly. That is the point of it.</p>
   <h4>What raises it</h4><ul><li>Petting it, a little at a time. A pet counts once every ten minutes.</li><li>Feeding it: its favourite food raises it most, food it likes a bit, anything else barely.</li><li>Playing with it, more for a better round and more again for its favourite game.</li><li>Fighting with it. Creatures that went out in a battle you won gain more than ones that sat on the bench.</li></ul>
   <h4>What lowers it</h4><ul><li>Food it dislikes, and much more for food that disagrees with it.</li><li>Fainting. ${gSee('care')}</li><li>An expedition that has to turn back: ${TRIP.fail.bond} bond, all at once.</li><li>Letting belly or joy fall under 12. Bond slips every hour it stays that way.</li></ul>
   <h4>What it does</h4><ul><li>Every evolution needs a bond level. Each species has its own.</li><li>A sulky creature ignores orders less often the higher its bond.</li></ul>`},
- {id:'battle',n:'Battles',body:()=>`
+ {id:'battle',g:'Fighting',n:'Battles',body:()=>`
   <p>Up to three creatures fight, one at a time. Each round you pick a move, a swap, an item, a Coax Charm or running away, and the foe picks a move.</p>
   <h4>Who goes first</h4><p>A move with priority goes first. Otherwise the faster creature goes first, and a tie usually goes your way. Speed drops from statuses count.</p>
   <h4>Damage</h4><ul><li>Attack against Defence, times the move's power, times a level factor, so a fight at Lv 5 takes about as many hits as one at Lv 150.</li>
@@ -3711,77 +3721,103 @@ const GUIDE_PAGES=[
    <li>Attack and Defence can be raised or lowered up to 3 steps each. Each step is worth about a fifth.</li></ul>
   <h4>Swapping and running</h4><p>Swapping costs your turn: the foe still acts. Running from a wild fight works 4 times in 5. You can't run from a boss, and some statuses stop both.</p>
   <h4>Winning and losing</h4><ul><li>A win pays glints. Wild fights pay more the higher the foe's level, and bosses pay their own purse.</li><li>Creatures that fought and stayed up get all the XP, ones that fought and fainted get 70%, and the bench gets 40%. Boss fights give 60% more XP.</li><li>A creature that faints pays for it, win or lose: joy, energy and bond, and which one hurts most depends on its school. ${gSee('care')}</li><li>Lose the whole party and I drag you out and take ${Math.round(WIPE.share*100)}% of your glints for the trouble. Until you have ${SILAS_HEAL.until} Gloamlings or beat your first boss, I let you keep them.</li><li>Wins sometimes leave an egg behind: about 1 in 8 after a wild fight, better after a boss, and the Den keeps at most 3 eggs.</li></ul>`},
- {id:'heal',n:'Healing and items',body:()=>`
+ {id:'heal',g:'Fighting',n:'Healing and items',body:()=>`
   <p>HP carries from one fight to the next. A creature that faints is <b>Worn out</b> and sits fights out until it is back to ${Math.round(HEAL.ready*100)}% HP. HP comes back on its own: ${HEAL.awake}% an hour awake, ${HEAL.sleep}% asleep, ${HEAL.bed}% in the Cosy Bed, a little slower for big creatures. A level-up gives back ${Math.round(HEAL.lvUp*100)}% (not to a Worn out one). Items are faster, and each region cooks a dish that heals.</p><p>Tap me at Home and I patch the whole party up to full. Until you have ${SILAS_HEAL.until} Gloamlings or beat your first boss, that is free, ${SILAS_HEAL.perDay} times a day, and if everyone is Worn out I always get one back on its feet. After that I charge: ${SILAS_HEAL.paid.perDay} a day, each dearer than the last, and the price grows with your strongest Gloamling. My count resets at midnight.</p>
-  <h4>Items</h4><p>Every shop has a pharmacy. In a fight, Items uses one on anyone in the party; it costs your turn, and you get ${ITEM_CAP} a fight. Outside a fight, Heal is on each creature in the Den and in Care for all on Home, or start from the item in your Pack.</p><ul>${Object.values(ITEMS).filter(it=>!it.st).map(it=>`<li>${it.i} <b>${it.n}</b>: ${it.d}${it.wins?' Its price goes up as your Gloamlings level.':''}</li>`).join('')}</ul>
-  <h4>Battle items</h4><p>Each region's shop sells one of its own. You may use one a fight, and it does not cost your turn, though it counts toward the ${ITEM_CAP}. The region's page in this Guide says what it does.</p>`},
- {id:'statuses',n:'Statuses',body:()=>`
+  <h4>Items</h4><p>Every shop has a pharmacy. In a fight, Items uses one on anyone in the party; it costs your turn, and you get ${ITEM_CAP} a fight. Outside a fight, Heal is on each creature in the Den and in Care for all on Home, or start from the item in your Pack.</p><ul>${Object.keys(ITEMS).filter(k=>!ITEMS[k].st&&guideItem(k)).map(k=>{const it=ITEMS[k];return `<li>${it.i} <b>${it.n}</b>: ${it.d}${it.wins?' Its price goes up as your Gloamlings level.':''}</li>`}).join('')}</ul>
+  <h4>Battle items</h4><p>Each region's shop sells one of its own. You may use one a fight, and it does not cost your turn, though it counts toward the ${ITEM_CAP}. Food and items in this Guide says what each one does, once its shop is open.</p>`},
+ {id:'statuses',g:'Fighting',n:'Statuses',body:()=>`
   <p>Statuses live only in battle and wear off when it ends. Most last a few turns, counted down at the end of each round.</p>
   <ul><li><b>Afflictions</b> are bad for whoever has them. A cleanse move clears them.</li><li><b>Boons</b> help. Strip and similar moves remove them, and while a creature is stripped no new boon can land on it.</li><li>A creature on the bench keeps counting its turns down but takes no damage and gets no healing until it is back out. A few holds, like Bind and Entangle, drop off the moment it is swapped out.</li><li>Some schools shrug off certain statuses or hold them for half as long.</li><li>Care statuses come from the meters, last the whole fight and can't be cleansed. ${gSee('care')}</li></ul>
   <p>In a fight, tap a creature's name plate to read the statuses on it. The full list is in the Guide, under Moves.</p>`},
- {id:'befriend',n:'Befriending and the Den',body:()=>`
+ {id:'befriend',g:'Raising them',n:'Befriending and the Den',body:()=>`
   <p>Offer a Coax Charm in a wild fight. It works better the more worn down the creature is, and a little better if it isn't above your creature's level. Fail and the foe gets a free turn.</p>
-  <ul><li>Coax Charms come from any shop, the daily basket and errands.</li><li>Legendaries ignore them. You'll need something stronger, and I am not telling you what. They also won't hear a word from you until you hold enough of the gate key.</li><li>Your party holds 3. Everyone else waits in the Den, ${ROOM.den.start} creatures in all to begin with. Every region's shop sells one expansion, and they are not cheap.</li><li>Eggs from wins hatch in the Den after a few hours. You name what comes out.</li></ul>`},
- {id:'evolution',n:'Evolution',body:()=>`
+  <ul><li>Coax Charms come from any shop, the daily basket and errands.</li><li>Legendaries ignore them. ${guideGilded()?'A <b>Gilded Charm</b> might do it. Every boss gives you one, the first time only, so think before you use it.':"You'll need something stronger, and I am not telling you what."} They also won't hear a word from you until you hold enough of the gate key.</li><li>Your party holds 3. Everyone else waits in the Den, ${ROOM.den.start} creatures in all to begin with. Every region's shop sells one expansion, and they are not cheap.</li><li>Eggs from wins hatch in the Den, ${EGG_H.wild} hours after a wild fight and ${EGG_H.boss} after a boss. You name what comes out.</li><li>Releasing one makes room. It does not come back.</li></ul>`},
+ {id:'evolution',g:'Raising them',n:'Evolution',body:()=>`
   <p>Most creatures change shape once or twice. Each species needs:</p>
   <ul><li>a <b>level</b>,</li><li>a <b>bond</b>,</li><li>and <b>one thing of its school's own</b>. Some schools care how it sleeps, some where it fights, some what it has eaten. You find out by raising one.</li></ul>
   <p>I write down a requirement once it is close enough to notice: three quarters of the level, or ${Math.round(EVO_SEE.bond*100)}% of the bond. The school's condition shows up once there is progress on it. Everything I have noticed goes in the Den and in the Guide.</p>
   <p>Ready to evolve? It has to be in a decent mood, not sulking, and you do it from Home. Progress starts again from zero for the next stage. Legendaries do not evolve.</p>
   <p>In the wild, an evolved form only turns up once you've beaten the boss of the region whose levels hold its evolution, and never below that level.</p>`},
- {id:'food',n:'Food and tastes',body:()=>`
+ {id:'growth',g:'Raising them',n:'Levels, stats and moves',body:()=>{const w=l=>Math.round(winsPerLv(l));return `
+  <h4>Levels</h4><p>XP comes from fights, and a little from games${tripSlots()?' and expeditions':''}. Against something its own size, a creature needs about ${w(5)} wins for a level at Lv 5, ${w(50)} at Lv 50 and ${w(100)} at Lv 100. The top is Lv ${MAX_LV}.</p>
+  <h4>Stats</h4><ul><li><b>HP</b> is how much it can take, <b>Attack</b> how hard it hits, <b>Defence</b> how little hits hurt, and <b>Speed</b> who goes first.</li><li>All four grow with level, by about ${Math.round((GROW10-1)*100)}% every ten levels. Evolving is a bigger jump.</li><li>Each species has a build. Some are hard to knock over, some are quick. It is on the creature's page here once you have befriended one, and Edit party in the Den compares your three side by side.</li></ul>
+  <h4>Moves</h4><ul><li>It learns moves as it levels, and keeps every one it learns.</li><li>Four go into battle. Change them in the Den, under Choose moves. If all four are taken, a new move waits there for you.</li><li>Its page here lists every move it will learn, and when, once you have befriended one.</li></ul>
+  <h4>Rarity</h4><p>Each species is Common, Uncommon, Rare or Very Rare. That is how often the wild sends you one, not how good it is.</p>`}},
+ {id:'food',g:'Raising them',n:'Food and tastes',body:()=>`
   <p>Every species has one favourite, a couple of foods it dislikes, and one that disagrees with it badly. Everything grown in its school's home region it likes. The rest it is neutral about.</p>
   <div class="gtbl">${['love','like','neutral','dislike','poison'].map(k=>{const x=TASTE_FX[k];return `<div><span class="chip taste ${k}">${x.i} ${x.lbl}</span><span>${k==='love'?`Big joy (+${x.joy} on top), bond +${x.bond}`:k==='like'?`Extra joy (+${x.joy}), bond +${x.bond}`:k==='neutral'?'Just the food':k==='dislike'?`Fills the belly but no joy from the food, joy ${x.joy}, bond ${x.bond}`:`Barely fills (belly +${x.belly}), joy ${x.joy}, energy ${x.energy}, bond ${x.bond}`}</span></div>`}).join('')}</div>
   <p class="muted" style="font-size:13px">A bad meal never pushes a meter below ${TASTE_FX.dislike.floor}.</p>
   <p>Whatever you learn goes in the Guide under that species, for good. Finding a favourite counts toward one school's evolution.</p>
   <h4>Where food comes from</h4><ul><li>Every region has a shop, and every shop sells the three staples.</li><li>Each region grows two foods, a hearty one for the belly and a treat for joy, and cooks one healing dish. Its shop opens with the region.</li><li>A won wild fight drops local produce about ${Math.round(FOOD_DROP*100)}% of the time, never a dish.</li><li>The daily basket brings Fenberries and a Honey Bun.</li></ul>
   <h4>Healing dishes</h4><p>They cost more and they heal, each by its own region's rule. A dish only works with Belly ${DISH.room} or lower, and a Worn out creature gets the meal but no HP. Nobody has a taste for or against them, and you can't eat in a fight.</p>
-  <ul>${Object.keys(FOOD).filter(k=>FOOD[k].dish).map(k=>`<li>${FOOD[k].i} <b>${FOOD[k].n}</b> (${foodRegionN(FOOD[k].r)}): ${dishRule(k)}</li>`).join('')}</ul>`},
- {id:'shops',n:'Shops and your Pack',body:()=>`
+  <ul>${Object.keys(FOOD).filter(k=>FOOD[k].dish&&guideFood(k)).map(k=>`<li>${FOOD[k].i} <b>${FOOD[k].n}</b> (${foodRegionN(FOOD[k].r)}): ${dishRule(k)}</li>`).join('')||'<li>None tried yet. Every region has one.</li>'}</ul>`},
+ {id:'shops',g:'Start here',n:'Shops and your Pack',body:()=>`
   <h4>Your Pack</h4><p>The Pack button at the top holds everything you own: food, dishes, charms and healing supplies. Tap an item to see what it does and who could use it, party first, then the Den.</p><p>It holds ${ROOM.pack.start} items to begin with, and every region's shop sells one expansion. When it is full, shops won't sell you more and whatever you find after a fight stays where it was. Gifts and Gilded Charms always fit.</p>
-  <h4>Shops</h4><ul><li>Each open region has a shop with four shelves: Market, Pharmacy, Specials and Upgrades.</li><li>Fenberries, Coax Charms, Moss Dabs and Fen Salves never run out. Everything else is counted, and comes back at midnight.</li><li>Some days a shop is out of something. Another day it won't be.</li><li>Specials come from other regions, sometimes from one you have not opened yet. They cost ${Math.round(STOCK.ship*100)}% extra for shipping.</li></ul>`},
- {id:'play',n:'Play',body:()=>{const R=PLAY_RULES;return `
+  <h4>Shops</h4><ul><li>Each open region has a shop with four shelves: Market, Pharmacy, Specials and Upgrades.</li><li>Fenberries, Coax Charms, Moss Dabs and Fen Salves never run out. Everything else is counted, and comes back at midnight.</li><li>Some days a shop is out of something. Another day it won't be.</li><li>Specials come from other regions, sometimes from one you have not opened yet. They cost ${Math.round(STOCK.ship*100)}% extra for shipping.</li></ul>
+  <h4>Glints</h4><ul><li>Fights pay best. Games, the day's errand and the daily basket add a little.</li><li>They go on food, supplies, room in the Den and the Pack, and me, once I start charging.</li><li>Lose a fight with your whole party and you lose ${Math.round(WIPE.share*100)}% of what you hold, so spend some before a boss.</li></ul>`},
+ {id:'play',g:'Raising them',n:'Play',body:()=>{const R=PLAY_RULES;return `
   <p>Play opens the creature's favourite game. Each species has one. You find out which the first time it really enjoys a round, and the Guide remembers.</p>
   <ul><li>It needs at least ${R.minEnergy} energy, and a round costs ${R.energy} energy and a little belly.</li><li>Rewards scale with your score against the game's par: joy, bond, XP and glints. Beating par pays up to ${Math.round(R.tierMax*100)}%.</li><li>Its favourite gives more joy and XP. "Try something else" is allowed, with less joy.</li><li>Games pay at most ${R.glintDay} glints a day in total. One round gives at most ${R.joyCap} joy. Bond and XP have no cap.</li><li>Playing counts as care for the school that keeps a care streak.</li></ul>
 `}},
- {id:'regions',n:'Regions and bosses',body:()=>`
+ {id:'regions',g:'The world',n:'Regions and bosses',body:()=>`
   <p>The continent is called Starfold. I was there when it got the name, and nobody asked me. It is a chain of regions, each with its own school, level band, foods and boss. Open them from the map in Trials.</p>
   <ul><li>The first region is always open. Each one after it opens when you beat the boss of the region before it.</li><li>Each region boss is a Warden and holds one of the eleven pieces of the gate key. The star chart under the map shows the ones you have.</li><li>Wild creatures there are mostly the region's own school, some from the regions it borders, and a few from anywhere. Night favours Shadow, Hollow and Dream. Day favours Light and Wild.</li><li>Every boss has sub-bosses. Beat all of them first, then the boss will see you.</li><li>Beaten bosses and sub-bosses take rematches, for ${Math.round(BOSS_REMATCH*100)}% of their purse.</li><li>Bosses only field their region's school. Sub-bosses bring anything that lives there.</li><li>Legendaries turn up in the wild very rarely, a little less rarely the longer your daily streak.</li><li>One region is sealed. Nobody has a map of it. That is the point.</li></ul>`},
- {id:'trips',n:'Expeditions',body:()=>`
+ {id:'trips',g:'The world',n:'Expeditions',open:()=>tripSlots()>0,when:`Opens with region ${TRIP.slots[0]}`,body:()=>`
   <p>Gloamlings resting in the Den can go out to a region whose Warden you have beaten, for ${Object.values(TRIP.len).map(l=>l.h).join(', ').replace(/, (\d+)$/,' or $1')} hours. They come back with XP, local food, a few glints and a story.</p>
   <ul><li>You can send one once region ${TRIP.slots[0]} opens, a second from region ${TRIP.slots[1]} and a third from region ${TRIP.slots[2]}.</li><li>Longer trips and higher regions teach more. Once it is over a region's top level, it earns a quarter of the XP and glints there.</li><li>In its school's own region it learns ${Math.round((TRIP.home-1)*100)}% more.</li><li>Every trip costs HP, belly and energy. Higher regions and longer trips cost more HP, and so does being below the region's level. I show you the estimate and the odds before you send anyone. The real cost can be up to ${Math.round(TRIP.swing*100)}% more or less.</li><li>If it runs out of any of them it has to turn back. Then it brings nothing home, and loses ${TRIP.fail.joy} joy and ${TRIP.fail.bond} bond.</li></ul>`},
- {id:'late',n:'The late game',body:()=>`
-  <p>Two things start once you hold ${LATE.pieces} pieces of the gate key.</p>
-  <h4>Elders</h4><p>From the ${ELDER.from}th region on, a Wander sometimes wakes something very large and very old. About 1 in ${Math.round(1/ELDER.chance)}, and I have never waited longer than ${ELDER.pity}. It is worth ${ELDER.xp} ordinary wins and always leaves something behind. No charm works on one. Each has a trick, and I will tell you which before the first round:</p>
-  <ul>${Object.values(TRAITS).map(t=>`<li><b>${t.n}</b>: ${t.d}</li>`).join('')}</ul>
-  <h4>The Night Road</h4><p>One fight after another, from the card under the map in Trials. Foes match your strongest Gloamling and get harder with every step.</p>
-  <ul><li>HP carries from fight to fight, and you get ${ROAD.items} items for the whole walk.</li><li>After each step you choose one boost of three. They last until you are home.</li><li>Every ${ROAD.guard.every}th step an old one is waiting with a friend, and pays about double.</li><li>Winnings go in a pot, and everyone who walked gets all of the XP in it. Go home and you keep the pot. Fall and you keep ${Math.round(ROAD.fall*100)}%, and I don't charge: I don't go up there.</li><li>Gifts wait at steps ${Object.keys(ROAD.gifts).join(', ')}, the first time you clear them.</li></ul>`},
- {id:'daily',n:'Days, streaks and errands',body:()=>`
+ {id:'elders',g:'The world',n:'Elders',open:()=>lateOpen(),when:`Opens at ${LATE.pieces} pieces of the gate key`,body:()=>`
+  <p>From the ${ELDER.from}th region on, a Wander sometimes wakes something very large and very old. About 1 in ${Math.round(1/ELDER.chance)}, and I have never waited longer than ${ELDER.pity}.</p>
+  <p>It is worth ${ELDER.xp} ordinary wins and always leaves something behind. No charm works on one.</p>
+  <h4>Their tricks</h4><p>Each one has a trick, and I tell you which before the first round. The ones we have met:</p>
+  <ul>${Object.keys(TRAITS).map(k=>guideBook().trait[k]?`<li><b>${TRAITS[k].n}</b>: ${TRAITS[k].d}</li>`:'<li class="muted">Not met yet</li>').join('')}</ul>`},
+ {id:'road',g:'The world',n:'The Night Road',open:()=>lateOpen(),when:`Opens at ${LATE.pieces} pieces of the gate key`,body:()=>`
+  <p>One fight after another, from the card under the map in Trials. Foes match your strongest Gloamling and get harder with every step.</p>
+  <h4>On the road</h4><ul><li>HP carries from fight to fight, and you get ${ROAD.items} items for the whole walk.</li><li>After each step you choose one boost of three. They last until you are home.</li><li>Every ${ROAD.guard.every}th step an old one is waiting with a friend, and pays about double.</li></ul>
+  <h4>Going home</h4><ul><li>Winnings go in a pot, and everyone who walked gets all of the XP in it. Go home and you keep the pot. Fall and you keep ${Math.round(ROAD.fall*100)}%, and I don't charge: I don't go up there.</li><li>Gifts wait at steps ${Object.keys(ROAD.gifts).join(', ')}, the first time you clear them.</li></ul>`},
+ {id:'daily',g:'Start here',n:'Days, streaks and errands',body:()=>`
   <ul><li>The first visit each day brings a basket: 3 Fenberries, a Honey Bun, a Coax Charm, a Fen Salve and 25 glints.</li><li>Visit on consecutive days to build a streak. Miss a single day and I cover for you, once a week.</li><li>Each day has one errand, like serving meals or winning fights. Finish it and claim the reward on Home.</li><li>The day and night cycle follows your clock. It changes who turns up in the wild, and some creatures care what time it is.</li></ul>`}
 ];
 /* ============ GUIDE (2.0 rebuild, C13) ============ */
 /* A hub with sections (a scrolling chip row on phones), search, and school and region filters.
-   Rules are always visible and read from the live systems. Creature specifics stay hidden until found:
-   where it was met (S.guide.met), tastes (S.tastes, the food rework), its favourite game (S.play.loved),
-   and evolution requirements Silas has noticed (S.guide.evo, copied from c.ev.seen so they outlive the creature).
+   Rules are always visible and read from the live systems. Specifics stay hidden until found:
+   where a creature was met (S.guide.met), tastes (S.tastes, the food rework), its favourite game (S.play.loved),
+   evolution requirements Silas has noticed (S.guide.evo, copied from c.ev.seen so they outlive the creature),
+   Elders' tricks (S.guide.trait), people (keeperMet), and food and items from regions not opened yet (guideFood, guideItem).
+   S.guide.read holds the pages that opened later and have been looked at; the others say New.
    S.guide is filled lazily (no save version bump), the same pattern as S.tastes.
    How to play pages: data/guide-pages.js. Other screens open one with guideQ(pageId) ("?" markers). */
-const GUIDE_SECS=[['creatures','Creatures'],['schools','Schools'],['regions','Regions'],['foods','Foods'],['moves','Moves'],['games','Games'],['howto','How to play'],['medals','Medals']];
+const GUIDE_SECS=[['creatures','Creatures'],['howto','How to play'],['regions','Regions'],['story','Story'],['foods','Food and items'],['schools','Schools'],['moves','Moves'],['games','Games'],['medals','Medals']];
 const GUIDE_FILTERS={creatures:['sc','rg'],schools:['sc'],regions:['sc'],foods:['rg'],moves:['sc']};
 const GD={sec:'creatures',q:'',sc:'',rg:''};
 const GEAR='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 
 /* ---- discovery book ---- */
-function guideBook(){const g=S.guide&&typeof S.guide==='object'?S.guide:(S.guide={});if(!g.met||typeof g.met!=='object')g.met={};if(!g.evo||typeof g.evo!=='object')g.evo={};return g}
+function guideBook(){const g=S.guide&&typeof S.guide==='object'?S.guide:(S.guide={});if(!g.met||typeof g.met!=='object')g.met={};for(const k of ['evo','trait','read'])if(!g[k]||typeof g[k]!=='object')g[k]={};return g}
 /* battle.js hook: every foe in a fight is recorded as met in that region */
-function guideMet(foes,z){if(!z||!z.id||!S)return;const m=guideBook().met;for(const f of foes||[]){if(f&&SP[f.sp])(m[f.sp]=m[f.sp]||{})[z.id]=1}}
+function guideMet(foes,z){if(!S)return;const g=guideBook(),m=g.met;for(const f of foes||[]){const k=f&&f.tr&&Object.keys(TRAITS).find(t=>TRAITS[t].n===f.tr.n);if(k)g.trait[k]=1}
+  if(!z||!z.id)return;for(const f of foes||[]){if(f&&SP[f.sp])(m[f.sp]=m[f.sp]||{})[z.id]=1}}
 /* copy what Silas has noticed on each creature into the book, per species, so it stays known after it evolves */
 function guideSync(){const ev=guideBook().evo;for(const c of S.crea||[]){if(!c||!SP[c.sp]||!SP[c.sp].evo)continue;evoReqs(c);const s=c.ev&&c.ev.seen||{};
   for(const k in s)if(s[k])(ev[c.sp]=ev[c.sp]||{})[k]=1}}
 
 /* ---- "?" markers: any screen can drop guideQ(page) next to a meter or header ---- */
 function guideQ(id,what){return `<button type="button" class="gq" data-gq="${id}" aria-label="How ${what||'this'} works">?</button>`}
-function guideHelp(id){const p=GUIDE_PAGES.find(x=>x.id===id);if(!p)return;openSheetSimple(`<h3>${p.i} ${p.n}</h3><div class="gpage">${p.body()}</div>`)}
-if(typeof document!=='undefined')document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gq]');if(!b)return;e.preventDefault();e.stopPropagation();guideHelp(b.dataset.gq)},true);
+const guideOpen=p=>!p.open||!!p.open();
+/* Under the opening lines, each <h4> becomes a heading that opens on a tap, so a page reads as a short list first. The first one
+   is open, and while searching so is any that holds the words. */
+function guideFold(h){const [top,...rest]=h.split('<h4>'),q=GD.q.trim().toLowerCase();
+  const it=rest.map(x=>{const i=x.indexOf('</h4>');return [x.slice(0,i),x.slice(i+5)]}),hit=it.map(x=>q&&x.join(' ').replace(/<[^>]+>/g,' ').toLowerCase().includes(q)),any=hit.some(Boolean);
+  return top+it.map(([n,b],i)=>`<details class="gdet" ${(any?hit[i]:!i)?'open':''}><summary>${n}</summary>${b}</details>`).join('')}
+function guideHelp(id){const p=GUIDE_PAGES.find(x=>x.id===id);if(!p||!guideOpen(p))return;if(p.open&&!guideBook().read[id]){guideBook().read[id]=1;save();if(view==='guide')guidePaint()}
+  openSheetSimple(`<h3>${p.i} ${p.n}</h3><div class="gpage">${guideFold(p.body())}</div>`)}
+if(typeof document!=='undefined')document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gq],[data-gp]');if(!b)return;e.preventDefault();e.stopPropagation();if(b.dataset.gp)gPerson(b.dataset.gp);else guideHelp(b.dataset.gq)},true);
+
+/* ---- what has been found so far ---- */
+const guideItem=k=>!ITEMS[k].r||regionOpenById(ITEMS[k].r)||(S.inv[k]||0)>0;
+const guideFood=k=>!FOOD[k].r||regionOpenById(FOOD[k].r)||(S.inv[k]||0)>0||gFans(k).length>0;
+const guideGilded=()=>(S.inv.gilded||0)>0||Object.keys(S.gildedFor||{}).length>0;
+/* a Warden (k -1) or sub-boss you have stood in front of */
+const keeperMet=(z,k)=>bossBeaten(z,k)||!!(S.bossMet&&S.bossMet[bossChar(z,k).n]);
 
 function guideCSS(){if(typeof document==='undefined'||document.getElementById('gcss'))return;const s=document.createElement('style');s.id='gcss';s.textContent=`
 .gq{position:relative;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;min-height:0;padding:0;margin-left:6px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font:700 12px/1 var(--f-body);vertical-align:middle;cursor:pointer}
@@ -3805,6 +3841,16 @@ button.gcard{cursor:pointer}button.gcard:hover{border-color:var(--accent)}
 .gsil svg{filter:brightness(0) opacity(.3)}
 .gmeta{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:6px 0}
 .gsec{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13.5px;display:grid;gap:4px}.gsec>b{font-size:13.5px}
+.gdet{border-top:1px solid var(--line)}.gdet summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;font-weight:700;font-size:15px;cursor:pointer;list-style:none}.gdet summary::-webkit-details-marker{display:none}
+.gdet summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 5px 0 0;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)}.gdet[open] summary::after{transform:rotate(-135deg);margin-top:4px}.gdet[open]{padding-bottom:8px}
+.gpage ol{margin:4px 0 8px;padding-left:22px}.gpage ol li{margin:10px 0}.gsee{white-space:nowrap}
+.gmvs>.gdet:first-child{border-top:0}.gmvs summary .mono{margin-left:auto;font-weight:400;font-size:13px;color:var(--muted)}
+.gnew{font-size:12px;font-weight:700;color:var(--accent);margin-left:auto}.gcard:disabled{opacity:.6}
+.gwho{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px 8px}.gwho button{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:center;cursor:pointer}.gwho button:disabled{cursor:default}
+.gwho .pt{display:block;aspect-ratio:5/6;border-radius:10px;overflow:hidden}.gwho .pt svg{width:100%;height:100%;display:block}.gwho .no{display:grid;place-items:center;background:var(--panel2);border:1px dashed var(--line);color:var(--muted);font-size:24px}
+.gwho .nm{display:block;font-weight:700;font-size:13px;line-height:1.25;margin-top:6px}.gwho .ds{display:block;font-size:12px;color:var(--muted)}
+.gface{width:min(46%,170px);margin:0 auto 10px;aspect-ratio:5/6;border-radius:14px;overflow:hidden}.gface svg{width:100%;height:100%;display:block}
+.gbtns{display:grid;gap:8px;margin-top:12px}
 .gfoods{display:flex;flex-wrap:wrap;gap:6px}
 .gempty{padding:18px 6px;text-align:center}
 #meters .meter .gq{margin-left:4px}
@@ -3816,21 +3862,25 @@ function renderGuide(m){guideCSS();guideSync();const fl=GUIDE_FILTERS[GD.sec]||[
   const opt=(v,l,cur)=>`<option value="${v}" ${v===cur?'selected':''}>${esc(l)}</option>`;
   m.innerHTML=`<div class="ghead"><h2>Guide</h2></div>
    <div class="gchips" id="gtabs" role="tablist" aria-label="Guide sections">${GUIDE_SECS.map(([k,n])=>`<button class="chip ${GD.sec===k?'on':''}" role="tab" aria-selected="${GD.sec===k}" data-gs="${k}">${n}</button>`).join('')}</div>
-   <div class="gbar"><input class="txt" id="gq" type="search" placeholder="Search ${esc((GUIDE_SECS.find(x=>x[0]===GD.sec)||[,''])[1].toLowerCase())}" aria-label="Search" value="${esc(GD.q)}" autocomplete="off">
+   <div class="gbar"><input class="txt" id="gq" type="search" placeholder="Search the Guide" aria-label="Search the Guide" value="${esc(GD.q)}" autocomplete="off">
     ${fl.includes('sc')?`<select id="gsc" aria-label="School">${opt('','All schools',GD.sc)}${SC_ORDER.map(k=>opt(k,SC[k].n,GD.sc)).join('')}</select>`:''}
     ${fl.includes('rg')?`<select id="grg" aria-label="Region">${opt('','All regions',GD.rg)}${REGIONS.filter(r=>!r.locked).map(r=>opt(r.id,r.n,GD.rg)).join('')}</select>`:''}</div>
    <div id="gbody"></div>`;
-  const on=$('#gtabs .on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'nearest'});
+  const on=$('#gtabs .on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center'});
   guidePaint();
   $('#gtabs').onclick=e=>{const b=e.target.closest('[data-gs]');if(!b||b.dataset.gs===GD.sec)return;GD.sec=b.dataset.gs;GD.q='';renderGuide(m)};
   $('#gq').oninput=e=>{GD.q=e.target.value;guidePaint()};
   if($('#gsc'))$('#gsc').onchange=e=>{GD.sc=e.target.value;guidePaint()};
   if($('#grg'))$('#grg').onchange=e=>{GD.rg=e.target.value;guidePaint()};
   $('#gbody').onclick=guideClick}
-function guidePaint(){const b=$('#gbody');if(!b)return;
-  b.innerHTML=({creatures:gCreatures,schools:gSchools,regions:gRegions,foods:gFoods,moves:gMoves,games:gGames,howto:gHowto,medals:gMedals})[GD.sec]()}
+const GUIDE_PAINT={creatures:()=>gCreatures(),schools:()=>gSchools(),regions:()=>gRegions(),story:()=>gStory(),foods:()=>gFoods(),moves:()=>gMoves(),games:()=>gGames(),howto:()=>gHowto(),medals:()=>gMedals()};
+/* what the search finds in the other sections: a button for each, on top of this section's own results */
+function guideElse(){if(GD.q.trim().length<2)return '';const {sc,rg}=GD;GD.sc=GD.rg='';
+  const out=GUIDE_SECS.filter(([k])=>k!==GD.sec).map(([k,n])=>[k,n,(GUIDE_PAINT[k]().match(/data-hit/g)||[]).length]).filter(x=>x[2]);GD.sc=sc;GD.rg=rg;
+  return out.length?`<p class="muted gcount" style="margin:0 0 6px">Also found in</p><div class="gfoods" style="margin-bottom:14px">${out.map(([k,n,c])=>`<button class="btn sm" data-gx="sec:${k}">${n} (${c})</button>`).join('')}</div>`:''}
+function guidePaint(){const b=$('#gbody');if(!b)return;b.innerHTML=guideElse()+GUIDE_PAINT[GD.sec]()}
 function guideClick(e){const t=e.target.closest('[data-gx]');if(!t)return;const [k,id]=t.dataset.gx.split(':');
-  ({sp:gSpecies,hint:gHint,web:showSchools,rg:gRegion,food:gFood,page:guideHelp,story:()=>storyIntro()})[k](id)}
+  ({sp:gSpecies,hint:gHint,web:showSchools,rg:gRegion,food:gFood,page:guideHelp,story:()=>storyIntro(),end:()=>closingScene(1),key:openKey,hounds:gHounds,sec:x=>{GD.sec=x;renderGuide($('#view'))}})[k](id)}
 const gHit=(...s)=>{const q=GD.q.trim().toLowerCase();return !q||s.some(x=>String(x||'').toLowerCase().includes(q))};
 const gEmpty=t=>`<p class="muted gempty">${t}</p>`;
 const gRegionN=id=>(REGIONS.find(r=>r.id===id)||{n:id}).n;
@@ -3841,7 +3891,7 @@ function gCreatures(){const met=guideBook().met,seen=ORDER.filter(id=>S.seen[id]
   const ids=ORDER.filter(id=>{const sp=SP[id];if(!filt)return true;if(!S.seen[id])return false;
     return gHit(sp.n)&&(!GD.sc||sp.sc===GD.sc)&&(!GD.rg||(met[id]&&met[id][GD.rg]))});
   const card=id=>{const sp=SP[id],s=S.seen[id],o=S.owned[id],pv=prevoOf(id),hint=!s&&pv&&S.seen[pv];
-    return `<button class="cc sm ${s?'':'unk'} ${s&&sp.legend?'legend':''}" ${s?`data-gx="sp:${id}"`:hint?`data-gx="hint:${id}"`:'disabled'}><div class="sp">${draw(id,'ok')}</div><div class="nm">${s?esc(sp.n):'???'}${s&&sp.legend?' '+ico('radiant'):''}</div><div class="mt">${s?scBadge(sp.sc,true)+' ':''}<span>${o?'Befriended':s?'Seen':hint?'Grows from '+esc(SP[pv].n):'Unknown'}</span></div></button>`};
+    return `<button data-hit class="cc sm ${s?'':'unk'} ${s&&sp.legend?'legend':''}" ${s?`data-gx="sp:${id}"`:hint?`data-gx="hint:${id}"`:'disabled'}><div class="sp">${draw(id,'ok')}</div><div class="nm">${s?esc(sp.n):'???'}${s&&sp.legend?' '+ico('radiant'):''}</div><div class="mt">${s?scBadge(sp.sc,true)+' ':''}<span>${o?'Befriended':s?'Seen':hint?'Grows from '+esc(SP[pv].n):'Unknown'}</span></div></button>`};
   return `<p class="muted mono gcount">${seen} of ${ORDER.length} recorded, ${owned} befriended</p>`
    +(ids.length?`<div class="grid sm">${ids.map(card).join('')}</div>`:gEmpty(GD.rg?'Nothing recorded there yet. Creatures go in the book by region once you meet them in the wild.':'Nothing recorded matches that.'))}
 function gHint(id){const pv=prevoOf(id);openSheetSimple(`<div class="big-sprite gsil" style="width:min(50%,200px)">${draw(id,'ok')}</div><h3 class="center">???</h3><p class="center muted">A later form of ${esc(SP[pv].n)}. I have a theory about what it looks like. I'm keeping it to myself.</p>`)}
@@ -3854,12 +3904,16 @@ function gEvo(id){const sp=SP[id];
   if(cd&&k.cond){const probe={sp:id,lv:0,bond:0,favKnown:false,ev:evNew()};rows.push(condRow(probe,cd,L,false,false)[0])}
   const all=rows.length===(cd?3:2),into=S.seen[sp.evo]?esc(SP[sp.evo].n):'something you haven’t met';
   return `<div class="gsec"><b>Evolution</b><span>Evolves into ${into}.</span>${rows.map(r=>`<span>○ ${esc(r)}</span>`).join('')}<span class="muted">${all?'':rows.length?'Silas has not worked out the rest yet.':S.owned[id]?'Too early to tell. Raise one and Silas takes notes.':'Befriend one and raise it to find out.'}</span></div>`}
+/* ARCH in data/species.js, in words */
+const GUIDE_BUILD={str:'Hits hard, with a little less Defence.',tank:'Hard to hurt, and slow.',bal:'Even all round.',spd:'Very fast, and hits well.',sneak:'Quick and sharp, and easily hurt.'};
+const gMatch=k=>{const n=(i,j)=>SC_BEATS.filter(b=>b[i]===k).map(b=>SC[b[j]].n).join(', ');return `<b>Strong against</b> ${n(0,1)} · <b>Weak to</b> ${n(1,0)}`};
 function gSpecies(id){const sp=SP[id],met=Object.keys(guideBook().met[id]||{}),fav=(playState().loved||{})[id]?PLAY[playFav(id)]:null;
   const lm=S.owned[id]?learnset(id).filter(x=>MV[x[1]]):null;
   openSheetSimple(`<div class="big-sprite" style="width:min(50%,200px)">${draw(id,'ok')}</div><h3 class="center">${esc(sp.n)}${cryBtn(id)}</h3>
-   <div class="gmeta">${scTag(sp.sc)}<span class="muted" style="font-size:12.5px">${TNAME[sp.t]||''}-touched${sp.rar?' · '+sp.rar:''}</span></div>
+   <div class="gmeta">${scTag(sp.sc)}<span class="muted" style="font-size:12.5px">${sp.rar||''}</span></div>
    <p class="center muted">${sp.lore||''}</p>
    <div class="gsec"><b>Where</b><span class="${met.length?'':'muted'}">${met.length?'Met in '+met.map(r=>esc(gRegionN(r))).join(', ')+'.':'Not recorded yet. Meet one in the wild and the region goes in the book.'}</span></div>
+   <div class="gsec"><b>In a fight</b><span>${gMatch(sp.sc)}</span><span class="${S.owned[id]?'':'muted'}">${S.owned[id]?GUIDE_BUILD[sp.arch]:'Befriend one to learn its build.'}</span></div>
    <div class="gsec"><b>Tastes</b>${tasteNote(id)}</div>
    <div class="gsec"><b>Favourite game</b><span class="${fav?'':'muted'}">${fav?esc(fav.n)+(fav.ready?'.':' (coming soon; it plays Wisp chase until then).'):'Unknown. Play with one and watch for the moment it really enjoys itself.'}</span></div>
    ${gEvo(id)}
@@ -3868,30 +3922,62 @@ function gSpecies(id){const sp=SP[id],met=Object.keys(guideBook().met[id]||{}),f
 /* ---- schools ---- */
 function gSchools(){const ks=SC_ORDER.filter(k=>(!GD.sc||k===GD.sc)&&gHit(SC[k].n,SC[k].d,SC[k].g));
   return `<button class="btn sm" data-gx="web:" style="margin-bottom:10px">Open the school web</button><p class="muted" style="font-size:13px;margin:0 0 10px">Strong hits do 1.5 times damage, resisted hits about two thirds. Neutral moves ignore schools.</p>
-   <div class="glist">${ks.map(k=>{const s=SC[k],w=SC_BEATS.filter(b=>b[0]===k).map(b=>SC[b[1]].n),l=SC_BEATS.filter(b=>b[1]===k).map(b=>SC[b[0]].n);
-    return `<button class="gcard" data-gx="web:${k}"><div class="row" style="gap:8px">${scTag(k)}<span class="gsub">${s.g}</span></div><div style="font-size:13.5px">${s.d}</div><div class="gsub"><b>Strong against</b> ${w.join(', ')} · <b>Weak to</b> ${l.join(', ')}</div></button>`}).join('')||gEmpty('No school matches that.')}</div>`}
+   <div class="glist">${ks.map(k=>{const s=SC[k];
+    return `<button data-hit class="gcard" data-gx="web:${k}"><div class="row" style="gap:8px">${scTag(k)}<span class="gsub">${s.g}</span></div><div style="font-size:13.5px">${s.d}</div><div class="gsub">${gMatch(k)}</div></button>`}).join('')||gEmpty('No school matches that.')}</div>`}
 
 /* ---- regions ---- */
 function gRegionState(r){if(r.locked)return 'Sealed';if(S.cleared[r.id])return 'Cleared';
   if(regionOpen(r,S.cleared))return 'Open';const p=REGIONS.find(x=>x.ord===r.ord-1);return p?'Beat '+gRegionN(p.id)+' first':'Locked'}
 function gRegions(){const rs=REGIONS.filter(r=>(!GD.sc||r.sc===GD.sc)&&gHit(r.n,r.d,r.sc&&SC[r.sc].n));
-  return `<button class="btn sm" data-gx="page:regions" style="margin-bottom:10px">How regions and bosses work</button><div class="glist">${rs.map(r=>`<button class="gcard" data-gx="rg:${r.id}"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(r.n)}</b><span class="mono muted" style="font-size:12px">${r.locked?'Lv ???':'Lv '+r.lv[0]+'–'+r.lv[1]}</span></div><div class="row" style="gap:8px">${r.sc?scTag(r.sc):''}<span class="gsub">${gRegionState(r)}</span></div><div class="gsub">${esc(r.d)}</div></button>`).join('')||gEmpty('No region matches that.')}</div>`}
+  return `<button class="btn sm" data-gx="page:regions" style="margin-bottom:10px">How regions and bosses work</button><div class="glist">${rs.map(r=>`<button data-hit class="gcard" data-gx="rg:${r.id}"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(r.n)}</b><span class="mono muted" style="font-size:12px">${r.locked?'Lv ???':'Lv '+r.lv[0]+'–'+r.lv[1]}</span></div><div class="row" style="gap:8px">${r.sc?scTag(r.sc):''}<span class="gsub">${gRegionState(r)}</span></div><div class="gsub">${esc(r.d)}</div></button>`).join('')||gEmpty('No region matches that.')}</div>`}
 function gRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;const open=!r.locked&&(regionOpen(r,S.cleared)||S.cleared[r.id]);
   const met=guideBook().met,here=ORDER.filter(k=>met[k]&&met[k][id]),foods=marketOf(id);
-  let boss='';if(!r.locked){const n=bossSubCount(r),who=k=>{const c=bossChar(r,k);return open?`<span>${k<0?'<b>Boss</b>':'Sub-boss'}: ${esc(c.n)}${c.title?' <span class="muted">· '+esc(c.title)+'</span>':''}${bossBeaten(r,k)?' ✓':''}</span>`:`<span class="muted">${k<0?'Boss':'Sub-boss'}: ???</span>`};
-    boss=`<div class="gsec"><b>Bosses</b>${Array.from({length:n},(_,k)=>who(k)).join('')}${who(-1)}${n?'<span class="muted" style="font-size:12.5px">Beat every sub-boss before the boss.</span>':''}</div>`}
+  const n=bossSubCount(r),boss=r.locked?'':`<div class="gsec"><b>Bosses</b>${open?gWho(r):`<span class="muted">${n} sub-boss${n>1?'es':''} and a boss. Names once the region opens.</span>`}</div>`,kin=ORDER.filter(k=>SP[k].sc===r.sc&&!SP[k].legend);
   openSheetSimple(`<h3>${esc(r.n)}</h3><div class="row" style="gap:8px;margin-bottom:6px">${r.sc?scTag(r.sc):''}<span class="gsub">${gRegionState(r)}${r.locked?'':' · Lv '+r.lv[0]+'–'+r.lv[1]}</span></div><p class="muted" style="margin:4px 0 8px">${esc(r.d)}</p>
    ${r.locked?'':`<div class="gsec"><b>Borders</b><span>${r.nb.map(gRegionN).map(esc).join(', ')}</span></div>`}
    ${boss}
-   ${SHOPS[id]?`<div class="gsec"><b>Shop</b><span>${esc(SHOPS[id].n)} <span class="muted">· ${esc(SHOPS[id].by)}</span></span><span>${ITEMS[localItem(id)].i} ${ITEMS[localItem(id)].n}: ${ITEMS[localItem(id)].d}</span></div>`:''}
-   ${foods.length?`<div class="gsec"><b>Grown here</b><div class="gfoods">${foods.map(k=>`<span class="chip">${FOOD[k].i} ${esc(FOOD[k].n)}</span>`).join('')}</div>${open?'':'<span class="muted" style="font-size:12.5px">The shop opens with the region.</span>'}</div>`:''}
-   ${r.locked?'':`<div class="gsec"><b>Met here</b>${here.length?`<div class="gfoods">${here.map(k=>`<span class="chip">${esc(SP[k].n)}</span>`).join('')}</div>`:'<span class="muted">Nobody yet.</span>'}</div>`}`)}
+   ${SHOPS[id]&&open?`<div class="gsec"><b>Shop</b><span>${esc(SHOPS[id].n)} <span class="muted">· ${esc(SHOPS[id].by)}</span></span><span>${ITEMS[localItem(id)].i} ${ITEMS[localItem(id)].n}: ${ITEMS[localItem(id)].d}</span></div>`:''}
+   ${foods.length&&open?`<div class="gsec"><b>Grown here</b><div class="gfoods">${foods.map(k=>`<span class="chip">${FOOD[k].i} ${esc(FOOD[k].n)}</span>`).join('')}</div></div>`:''}
+   ${r.locked?'':`<div class="gsec"><b>Met here</b>${here.length?`<div class="gfoods">${here.map(k=>`<span class="chip">${esc(SP[k].n)}</span>`).join('')}</div>`:'<span class="muted">Nobody yet.</span>'}<span class="muted">${kin.filter(k=>S.seen[k]).length} of ${kin.length} ${esc(SC[r.sc].n)} kinds recorded, from anywhere.</span></div>`}`)}
+
+/* ---- story and people ---- */
+const gFace=(r,k)=>k==='shop'?(SHOPS[r.id].face?portrait({n:SHOPS[r.id].by,...SHOPS[r.id].face}):heronFace()):portrait(bossChar(r,k));
+/* portraits of a region's Warden, sub-bosses and, with shop, its shopkeeper; anyone not met yet is a ? */
+function gWho(r,shop){const ks=[...Array.from({length:bossSubCount(r)},(_,k)=>k),-1].concat(shop?['shop']:[]);
+  return `<div class="gwho">${ks.map(k=>{const s=k==='shop',met=s||keeperMet(r,k),rank=s?'Shopkeeper':k<0?'Warden':'Sub-boss',n=s?SHOPS[r.id].by:bossChar(r,k).n;if(shop&&!gHit(met?n:'',met&&!s?bossChar(r,k).title:'',r.n))return '';
+    return `<button ${shop?'data-hit':''} ${met?`data-gp="${r.id}:${k}"`:'disabled'}><span class="pt ${met?'':'no'}">${met?gFace(r,k):'?'}</span><span class="nm">${met?esc(n):'???'}</span><span class="ds">${rank}${!s&&bossBeaten(r,k)?', beaten':''}</span></button>`}).join('')}</div>`}
+/* one person, from "regionId:k". What is said about them waits until you have beaten them. */
+function gPerson(key){const [id,x]=key.split(':'),r=REGION[id];if(!r)return;
+  if(x==='shop'){const s=SHOPS[id];openSheetSimple(`<div class="gface">${gFace(r,x)}</div><h3 class="center">${esc(s.by)}</h3><p class="center muted" style="margin:0">Keeps ${esc(s.n)} in ${esc(r.n)}</p>${s.say.map(l=>`<p class="center">${s.face?`“${esc(l)}”`:esc(l)}</p>`).join('')}`);return}
+  const k=+x,c=bossChar(r,k),beat=bossBeaten(r,k),team=c.team.map(t=>t[0]);if(!keeperMet(r,k))return;
+  const el=openSheet(`<div class="gface">${portrait(c)}</div><h3 class="center">${esc(c.n)}</h3><p class="center muted" style="margin:0">${esc(c.title)}</p><div class="gmeta">${scTag(r.sc)}<span class="muted" style="font-size:13px">${k<0?'Warden':'Sub-boss'}, ${esc(r.n)}</span></div>
+   ${c.line?`<p class="center">“${esc(c.line)}”</p>`:''}
+   <div class="gsec"><b>What I know</b><span class="${beat?'':'muted'}">${beat?esc((k<0?bossData(r).boss:bossData(r).subs[k]).lore||''):'Nothing I would swear to. People talk more once they have lost.'}</span></div>
+   <div class="gsec"><b>Brings</b><div class="gfoods">${team.map(i=>`<span class="chip">${S.seen[i]?esc(SP[i].n):'???'}</span>`).join('')}</div></div>
+   <div class="gbtns">${MEET_SCENE[c.n]?'<button class="btn" data-sc="meet">Watch the first meeting</button>':''}${k<0&&beat&&KEY_SCENE[id]?'<button class="btn" data-sc="key">Watch the piece change hands</button>':''}</div>`);
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(b)playScenes(b.dataset.sc==='key'?keyList(r):meetList(r,c),{label:c.n})})}
+/* the two legendaries, as far as the story has got */
+function gHoundNote(id){const h=S.hounds&&S.hounds[id]||{};
+  return S.owned[id]?'It is with you now. I still stand up straight when it walks in.':h.open?'You beat it. It bowed. A Coax Charm will not do, but it will hear you out if you meet it again.':houndReady(id)?'It would like a word, somewhere out on a Wander. With creatures.':'It will not be coaxed, not yet. It is waiting to see how much of the gate key you can win.'}
+function gHounds(){openSheetSimple(`<h3>The two hounds</h3><p class="muted">They kept the flocks, up there. I used to work for them.</p>${Object.keys(HOUND).map(id=>S.seen[id]?`<div class="gsec"><div class="row" style="gap:12px;flex-wrap:nowrap"><span style="width:84px;flex:none">${draw(id,'ok')}</span><span><b>${esc(SP[id].n)}</b><br>${gHoundNote(id)}</span></div></div>`:`<div class="gsec"><b>???</b><span class="muted">Still out there. I would know the footprints.</span></div>`).join('')}`)}
+function gStory(){const n=keyCount(),hs=Object.keys(HOUND).filter(id=>S.seen[id]),ks=REGIONS.filter(r=>r.sc),tot=ks.reduce((a,r)=>a+bossSubCount(r)+1,0),met=ks.reduce((a,r)=>a+[-1,...Array(bossSubCount(r)).keys()].filter(k=>keeperMet(r,k)).length,0);
+  const row=(x,ic,t,d)=>gHit(t,d)?`<button data-hit class="gcard" data-gx="${x}"><div class="row" style="gap:10px;flex-wrap:nowrap"><span style="font-size:20px;flex:none">${ic}</span><span><b>${t}</b><span class="gsub" style="display:block">${d}</span></span></div></button>`:'';
+  const top=row('story:',ico('evo'),'The story so far','Watch the opening again')+row('key:',ico('runelock'),'The gate key',`${n} of 11 pieces`)+(hs.length?row('hounds:',ico('like'),'The two hounds',hs.map(id=>SP[id].n).join(' and ')):'')+(S.ending?row('end:',ico('sun'),'The gate opens','Watch the ending again'):'');
+  const who=ks.filter(r=>regionOpen(r,S.cleared)||S.cleared[r.id]).map(r=>[r,gWho(r,1)]).filter(x=>x[1].includes('data-hit')).map(([r,h])=>`<div class="gh">${esc(r.n)}</div>${h}`).join('');
+  return top||who?`<div class="glist">${top}</div>${who?`<div class="sectionh" style="margin-top:22px"><h3 style="font-size:17px">People</h3><span class="muted mono">${met} of ${tot} challengers met</span></div>${who}`:''}`:gEmpty('Nothing in the story matches that.')}
 
 /* ---- foods ---- */
-function gFoods(){const ks=Object.keys(FOOD).filter(k=>{const f=FOOD[k];return (!GD.rg||f.r===GD.rg)&&gHit(f.n,f.d,f.r&&gRegionN(f.r))});
-  const row=k=>{const f=FOOD[k],n=gFans(k).length;return `<button class="item" data-gx="food:${k}" style="width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${esc(f.n)}</div><div class="ds">${esc(f.d)}</div>${f.dish?`<div class="ds"><b>${dishRule(k)}</b></div>`:''}<div class="ds mono">Belly +${f.belly} · Joy +${f.joy} · ${f.price} glints${n?` · ${n} reaction${n>1?'s':''} known`:''}</div></span></button>`};
+function gFoods(){const all=Object.keys(FOOD).filter(k=>(!GD.rg||FOOD[k].r===GD.rg)&&gHit(FOOD[k].n,FOOD[k].d,FOOD[k].r&&gRegionN(FOOD[k].r))),ks=all.filter(guideFood);
+  const row=k=>{const f=FOOD[k],n=gFans(k).length;return `<button data-hit class="item" data-gx="food:${k}" style="width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"><span class="ic">${f.i}</span><span class="grow"><div class="nm">${esc(f.n)}</div><div class="ds">${esc(f.d)}</div>${f.dish?`<div class="ds"><b>${dishRule(k)}</b></div>`:''}<div class="ds mono">Belly +${f.belly} · Joy +${f.joy} · ${f.price} glints${n?` · ${n} reaction${n>1?'s':''} known`:''}</div></span></button>`};
   return `<button class="btn sm" data-gx="page:food" style="margin-bottom:10px">How tastes work</button><div class="gfoods" style="margin-bottom:10px">${['love','like','neutral','dislike','poison'].map(k=>`<span class="chip taste ${k}">${TASTE_FX[k].i} ${TASTE_FX[k].lbl}</span>`).join('')}</div>
-   ${ks.length?`<div class="list">${foodGroupHtml(ks,row)}</div>`:gEmpty('No food matches that.')}`}
+   ${ks.length?`<div class="list">${foodGroupHtml(ks,row)}</div>`:''}${gItems()}${ks.length||gItems()?'':gEmpty(GD.q.trim()?'Nothing found so far matches that.':'That region has to open first.')}${gMore()}`}
+/* charms and supplies: everyday ones first, then each region's own */
+function gItems(){const ks=['charm',...(guideGilded()?['gilded']:[]),...Object.keys(ITEMS).filter(guideItem)].filter(k=>{const it=goods(k);return (!GD.rg||it.r===GD.rg)&&gHit(it.n,it.d,it.r&&gRegionN(it.r))}),
+   row=k=>{const it=goods(k);return `<div data-hit class="item"><span class="ic">${it.i}</span><span class="grow"><div class="nm">${esc(it.n)}</div><div class="ds">${esc(it.d)}</div><div class="ds mono">${k==='gilded'?'From a boss, the first time':`${goodsPrice(k)} glints · ${it.r?esc(it.local?SHOPS[it.r].n+', '+gRegionN(it.r):gRegionN(it.r)):'Every shop'}`}</div></span></div>`},
+   grp=(t,l)=>l.length?`<div class="gh">${t}</div><div class="list">${l.map(row).join('')}</div>`:'';
+  return grp('Charms',ks.filter(k=>CHARMS[k]))+grp('Healing supplies',ks.filter(k=>ITEMS[k]&&!ITEMS[k].local))+grp('Battle items',ks.filter(k=>ITEMS[k]&&ITEMS[k].local))}
+const gMore=()=>{const n=Object.keys(FOOD).filter(k=>!guideFood(k)).length+Object.keys(ITEMS).filter(k=>!guideItem(k)).length;return n&&!GD.q.trim()&&!GD.rg?`<p class="muted gempty">${n} more foods and items to find, in regions you haven't opened.</p>`:''};
+
 const gFans=k=>{const b=S.tastes||{};return ORDER.filter(sp=>b[sp]&&b[sp][k]).map(sp=>[sp,b[sp][k]])};
 function gFood(k){const f=FOOD[k],fans=gFans(k),order=['love','like','neutral','dislike','poison'];fans.sort((a,b)=>order.indexOf(a[1])-order.indexOf(b[1]));
   openSheetSimple(`<h3>${f.i} ${esc(f.n)}</h3><p class="muted" style="margin:0 0 8px">${esc(f.d)}</p>
@@ -3915,27 +4001,30 @@ function gStText(s){const o=[],per=s.stack==='stack'?' per stack':'';
   const t=s.dur?(s.dur[0]===s.dur[1]?s.dur[0]:s.dur[0]+'–'+s.dur[1])+' turns':'';return (o.join(', ')+(t?'. '+t+'.':'.')).replace(/^./,c=>c.toUpperCase())}
 function gMoves(){const ids=gMoveIds().filter(k=>{const m=MV[k];return (!GD.sc||m.sc===GD.sc)&&gHit(m.n,m.d,...Object.values(m.var||{}),m.st&&STATUS[m.st.id]&&STATUS[m.st.id].n)});
   const groups=[['neutral','Neutral (any school)']].concat(SC_ORDER.map(k=>[k,SC[k].n])).concat([['other','Older moves']]);
-  const row=k=>{const m=MV[k],v=Object.values(m.var||{});return `<div class="gmv"><b>${esc(m.n)}${v.length?` <span class="muted" style="font-weight:600;font-size:12px">also ${v.map(esc).join(', ')}</span>`:''}</b><span class="mono muted" style="font-size:12.5px">${m.p?'Pow '+(m.sw?Math.round(m.p*m.sw[0])+'–'+Math.round(m.p*m.sw[1]):m.p):'Utility'} · ${m.a}%</span>${gMvText(m)?`<span class="s">${esc(gMvText(m))}</span>`:''}</div>`};
-  const mv=groups.map(([g,n])=>{const ks=ids.filter(k=>gMvSchool(k)===g);return ks.length?`<div class="gh">${n}</div><div class="card pad" style="padding:4px 12px">${ks.map(row).join('')}</div>`:''}).join('');
+  const row=k=>{const m=MV[k],v=Object.values(m.var||{});return `<div data-hit class="gmv"><b>${esc(m.n)}${v.length?` <span class="muted" style="font-weight:600;font-size:12px">also ${v.map(esc).join(', ')}</span>`:''}</b><span class="mono muted" style="font-size:12.5px">${m.p?'Pow '+(m.sw?Math.round(m.p*m.sw[0])+'–'+Math.round(m.p*m.sw[1]):m.p):'Utility'} · ${m.a}%</span>${gMvText(m)?`<span class="s">${esc(gMvText(m))}</span>`:''}</div>`};
+  const mine=S.crea.length&&act()?SP[act().sp].sc:'',mv=groups.map(([g,n])=>{const ks=ids.filter(k=>gMvSchool(k)===g);return ks.length?`<details class="gdet" ${GD.q.trim()||GD.sc||g===mine?'open':''}><summary>${SC[g]?scTag(g):n}<span class="mono">${ks.length}</span></summary><div class="card pad" style="padding:4px 12px">${ks.map(row).join('')}</div></details>`:''}).join('');
   const sts=Object.keys(STATUS).filter(k=>{const s=STATUS[k];return !s.care&&!GD.sc&&gHit(s.n,s.lbl)});
-  const srow=k=>{const s=STATUS[k];return `<div class="gmv"><b>${s.i} ${esc(s.n)}</b><span class="mono muted" style="font-size:12px">${s.bad?'Affliction':'Boon'}</span><span class="s">${esc(gStText(s))}</span></div>`};
+  const srow=k=>{const s=STATUS[k];return `<div data-hit class="gmv"><b>${s.i} ${esc(s.n)}</b><span class="mono muted" style="font-size:12px">${s.bad?'Affliction':'Boon'}</span><span class="s">${esc(gStText(s))}</span></div>`};
   return `<p class="muted" style="font-size:13px;margin:0 0 4px">A creature takes four moves into battle and swaps them in the Den. A school's moves are cast in the caster's school.</p>`
-   +(mv||sts.length?mv+(sts.length?`<div class="gh">Statuses</div><div class="card pad" style="padding:4px 12px">${sts.map(srow).join('')}</div><button class="btn sm" data-gx="page:statuses" style="margin-top:10px">How statuses work</button>`:''):gEmpty('No move matches that.'))}
+   +(mv||sts.length?`<div class="gmvs">${mv}</div>`+(sts.length?`<div class="gh">Statuses</div><div class="card pad" style="padding:4px 12px">${sts.map(srow).join('')}</div><button class="btn sm" data-gx="page:statuses" style="margin-top:10px">How statuses work</button>`:''):gEmpty('No move matches that.'))}
 
 /* ---- games ---- */
 function gGames(){const loved=playState().loved||{},R=PLAY_RULES;
   const ids=PLAY_IDS.filter(id=>{const g=PLAY[id];return gHit(g.n,g.how,g.line)});
   return `<button class="btn sm" data-gx="page:play" style="margin-bottom:10px">How play works</button><p class="muted" style="font-size:13px;margin:0 0 10px">Every species has a favourite game. Up to ${R.glintDay} glints a day from play.</p><div class="glist">${ids.map(id=>{const g=PLAY[id],fans=ORDER.filter(sp=>loved[sp]&&playFav(sp)===id),hi=playHi(id);
-    return `<div class="gcard"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(g.n)}</b><span class="mono muted" style="font-size:12px">${g.ready?(hi?'Best '+hi+' '+esc(g.unit):'No score yet'):'Coming soon'}</span></div>${g.line?`<div style="font-size:13.5px">${g.line}</div>`:''}${g.how?`<div class="gsub">${g.how}</div>`:''}<div class="gsub"><b>Known fans:</b> ${fans.length?fans.map(sp=>esc(SP[sp].n)).join(', '):'none yet'}</div></div>`}).join('')||gEmpty('No game matches that.')}</div>`}
+    return `<div data-hit class="gcard"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(g.n)}</b><span class="mono muted" style="font-size:12px">${g.ready?(hi?'Best '+hi+' '+esc(g.unit):'No score yet'):'Coming soon'}</span></div>${g.line?`<div style="font-size:13.5px">${g.line}</div>`:''}${g.how?`<div class="gsub">${g.how}</div>`:''}<div class="gsub"><b>Known fans:</b> ${fans.length?fans.map(sp=>esc(SP[sp].n)).join(', '):'none yet'}</div></div>`}).join('')||gEmpty('No game matches that.')}</div>`}
 
 /* ---- how to play ---- */
-function gHowto(){const strip=h=>h.replace(/<[^>]+>/g,' ');const ps=GUIDE_PAGES.filter(p=>gHit(p.n,strip(p.body())));
-  return `<p class="muted" style="font-size:13px;margin:0 0 10px">The rules, as I understand them. I wrote them down so I'd stop being asked.</p><div class="glist">${gHit('The story so far','intro')?'<button class="gcard" data-gx="story:"><div class="row" style="gap:10px"><span style="font-size:20px">🌠</span><b>The story so far</b></div></button>':''}${ps.map(p=>`<button class="gcard" data-gx="page:${p.id}"><div class="row" style="gap:10px"><span style="font-size:20px">${p.i}</span><b>${p.n}</b></div></button>`).join('')||gEmpty('No page matches that.')}</div>`}
+function gHowto(){const strip=h=>h.replace(/<[^>]+>/g,' '),read=guideBook().read;
+  const ps=GUIDE_PAGES.filter(p=>guideOpen(p)?gHit(p.n,strip(p.body())):!GD.q.trim());
+  const card=p=>guideOpen(p)?`<button data-hit class="gcard" data-gx="page:${p.id}"><div class="row" style="gap:10px"><span style="font-size:20px">${p.i}</span><b>${p.n}</b>${p.open&&!read[p.id]?'<span class="gnew">New</span>':''}</div></button>`
+    :`<button class="gcard" disabled><div class="row" style="gap:10px;flex-wrap:nowrap"><span style="font-size:20px;width:20px;text-align:center" class="muted">?</span><span><b>???</b><span class="gsub" style="display:block">${p.when}</span></span></div></button>`;
+  return `<p class="muted" style="font-size:13px;margin:0 0 10px">The rules, as I understand them. I wrote them down so I'd stop being asked.</p>${[...new Set(GUIDE_PAGES.map(p=>p.g))].map(g=>{const l=ps.filter(p=>p.g===g);return l.length?`<div class="gh">${g}</div><div class="glist">${l.map(card).join('')}</div>`:''}).join('')||gEmpty('No page matches that.')}`}
 
 /* ---- medals and ledger ---- */
-function gMedals(){const ms=MEDALS.filter(x=>gHit(x.n,x.d));
+function gMedals(){const ms=MEDALS.map(x=>x.hide&&!S.medals[x.id]&&x.hide(S)?{...x,n:'???',d:'I will tell you when it matters.'}:x).filter(x=>gHit(x.n,x.d));
   return `<div class="sectionh"><h3 style="font-size:17px">Medals</h3><span class="muted mono">${Object.keys(S.medals).length}/${MEDALS.length}</span></div>
-   <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${ms.map(x=>`<div class="medal ${S.medals[x.id]?'got':''}"><span class="m">${x.i}</span><span><b>${x.n}</b><div class="muted" style="font-size:12.5px">${x.d}</div></span></div>`).join('')}</div>
+   <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${ms.map(x=>`<div data-hit class="medal ${S.medals[x.id]?'got':''}"><span class="m">${x.i}</span><span><b>${x.n}</b><div class="muted" style="font-size:12.5px">${x.d}</div></span></div>`).join('')}</div>
    <div class="sectionh" style="margin-top:22px"><h3 style="font-size:17px">Ledger</h3></div>
    <div class="card pad mono" style="font-size:13px;display:grid;gap:4px"><div>Battles won: ${S.stats.wins}</div><div>Meals served: ${S.stats.fed}</div>${playLedger()}<div>Evolutions: ${S.stats.evolves}</div><div>Eggs hatched: ${S.stats.hatched||0}</div>${S.streak?`<div>Best streak: ${S.streak.best||S.streak.n} days</div>`:''}</div>`}
 
@@ -4330,7 +4419,7 @@ function openRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;
   else{
     const tw=z&&(isNight()?z.night:z.day);
     body=`<div style="margin:12px 0 4px">${zi>=0?`<button class="btn pri" style="width:100%" data-wander>Wander</button>`:`<button class="btn" style="width:100%" disabled>Wander</button><div class="muted" style="font-size:12.5px;margin-top:4px">Wild creatures arrive here with the region update.</div>`}
-      ${tw?`<div class="note">${isNight()?'More common after dark':'More common by day'}: ${andList([...new Set(tw)].sort((x,y)=>(S.seen[y]||0)-(S.seen[x]||0)).map(i=>S.seen[i]?SP[i].n:'').filter(Boolean).concat([...new Set(tw)].some(i=>!S.seen[i])?['something you haven’t met']:[]))}.</div>`:''}${elderHere(r)?'<div class="note">Elders live out here. Now and then one gets up.</div>':''}</div>
+      ${tw?`<div class="note">${isNight()?'More common after dark':'More common by day'}: ${andList([...new Set(tw)].sort((x,y)=>(S.seen[y]||0)-(S.seen[x]||0)).map(i=>S.seen[i]?SP[i].n:'').filter(Boolean).concat([...new Set(tw)].some(i=>!S.seen[i])?['something you haven’t met']:[]))}.</div>`:''}${elderHere(r)?'<div class="note">Elders live out here. Now and then one gets up.'+guideQ('elders','an Elder')+'</div>':''}</div>
      ${SHOPS[r.id]?`<button class="btn" style="width:100%;margin-top:8px" data-shop>${ICON.shop}${esc(SHOPS[r.id].n)}</button>`:''}
      ${bossRowsHtml(r,zi>=0)}`}
   let disc='';
@@ -5498,7 +5587,7 @@ const ART={
 /* a small check after a creature's name once its species has ever been yours (S.owned: coaxed, hatched or evolved) */
 const ownMark=id=>S.owned[id]?'<svg class="own" viewBox="0 0 12 12" role="img" aria-label="Befriended"><path d="M2 6.500L5 9.500 10 3" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>':'';
 const ico=(k,cls='')=>{const a=ART[k];return a?`<svg class="gi${cls?' '+cls:''}" viewBox="0 0 48 48" aria-hidden="true"><g stroke="${a[0]}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${a[1]}</g></svg>`:''};
-const GUIDE_ICO={care:'hungry',bond:'love',battle:'swords',heal:'salve',statuses:'frenzy',befriend:'charm',evolution:'evo',food:'reedComb',shops:'gilded',play:'dice',regions:'mapi',trips:'mapi',late:'mist',daily:'flame'},
+const GUIDE_ICO={first:'sun',growth:'peak',care:'hungry',bond:'love',battle:'swords',heal:'salve',statuses:'frenzy',befriend:'charm',evolution:'evo',food:'reedComb',shops:'gilded',play:'dice',regions:'mapi',trips:'mapi',elders:'tree',road:'mist',daily:'flame'},
  STATUS_ICO={an_ward:'ward',an_hearth:'flame',an_honor:'urn',bl_rush:'rush',ch_scramble:'dice',ch_surge:'bolt',dr_daze:'daze',dr_drowse:'tired',dr_lucid:'eye',ho_chill:'chill',ho_blight:'blight',li_sear:'sun',li_halo:'halo',li_radiant:'evo',
   or_bulwark:'bulwark',or_shackle:'scales',ru_lock:'runelock',ru_inscribed:'inscribed',sh_shroud:'mist',sh_dread:'dread',vo_unmade:'unmade',vo_fade:'fade',wi_bloom:'bloom',wi_root:'tree'},
  MEDAL_ICO={hatch:'egg',five:'book',wins:'swords',evo:'evo',bond:'love',silas:'stone',guide:'scope',clear:'peak',metash:'wave',metjax:'bolt',half:'scales',null:'unmade',key:'runelock',hounds:'like',end:'sun',elder:'tree',trips:'mapi',road:'mist',far:'eye'};
@@ -6432,14 +6521,16 @@ function bossArt(z,c,hide){const w=portrait(c).replace('<svg ','<svg x="85" y="8
    html:stL(scenery(z.id,{bare:1}).replace('<svg ','<svg x="-150" y="-100" width="660" height="792" ')+`<rect x="-300" y="-300" width="960" height="1600" fill="#050914" opacity="${hide?.12:.35}"/>`,.7)
     +(hide?'':`<div class="in-rise" style="position:absolute;inset:0">${stL(`${inGlow(180,205,210,col,.5)}<rect x="79" y="80" width="202" height="240" rx="22" fill="#ffe2a0"/><svg x="85" y="86" width="190" height="228"><rect width="190" height="228" rx="17" fill="#10203a"/></svg><g class="id-breathe">${w}</g>`,1.5)}</div>`)}}
 const sceneLines=(scr,c)=>scr.map(([w,x])=>[w==='W'?c.n:w,x]);
+const meetList=(z,c)=>{const sc=MEET_SCENE[c.n]||[];return sc.map((t,i)=>[sceneLines(t,c),()=>bossArt(z,c,sc.length>1&&!i)])};
 /* First challenge only. S.bossMet[name] is set once the scene has played; go() opens the challenge screen. Returns true when a scene plays. */
 function meetScene(z,k,go){const c=bossChar(z,k),sc=MEET_SCENE[c.n];S.bossMet=S.bossMet||{};if(!sc||S.bossMet[c.n]||bossBeaten(z,k))return false;
-  playScenes(sc.map((t,i)=>[sceneLines(t,c),()=>bossArt(z,c,sc.length>1&&!i)]),{label:c.n,done:()=>{S.bossMet[c.n]=Date.now();save();go()}});return true}
+  playScenes(meetList(z,c),{label:c.n,done:()=>{S.bossMet[c.n]=Date.now();save();go()}});return true}
 /* Between a Warden's defeat and the result screen: they give up their piece, and it lights on the chart. */
-function keyScene(z){const c=bossChar(z,-1),sc=KEY_SCENE[z.id]||[[['',`${c.n} holds out a piece of the gate key.`]],[['',`${keyCount()} of eleven.`]]];
+function keyList(z){const c=bossChar(z,-1),sc=KEY_SCENE[z.id]||[[['',`${c.n} holds out a piece of the gate key.`]],[['',`${keyCount()} of eleven.`]]];
   const i=SC_ORDER.indexOf(z.sc),p=keyPieces()[i],chart=()=>({cue:'hounds',push:.4,sky:{top:'#050b1e',mid:'#0f2342',bot:'#16305a',neb:.8,band:.4,lx:p.x,ly:p.y,li:.1,lc:shade(SC[z.sc].c,.4)},dust:[16,{c:['#cfe6ff','#ffe2a0'],up:4,blink:1}],html:stL(keyChart(z.id),1),
     run(st,at){const c=shade(SC[z.sc].c,.45);at(250,()=>st.star(400,-160,p.x,p.y,{c,d:.85,r:5,len:.3,land(){st.ring(p.x,p.y,c,90,{flat:1});st.burst(p.x,p.y,c,30,150,{g:30});st.glide({li:.6},.4);SFX.star()}}))}});
-  return new Promise(done=>playScenes(sc.map((t,j)=>[sceneLines(t,c),j<sc.length-1?()=>bossArt(z,c):chart]),{done,label:'A piece of the gate key'}))}
+  return sc.map((t,j)=>[sceneLines(t,c),j<sc.length-1?()=>bossArt(z,c):chart])}
+function keyScene(z){return new Promise(done=>playScenes(keyList(z),{done,label:'A piece of the gate key'}))}
 /* ============ the ending ============ */
 /* Plays once, after the last piece of the gate key: when you leave that fight's result screen, or at the next start if the
    game was closed before then. The star chart replays it. S.ending: when it was seen, filled in lazily. From then on every
@@ -6710,7 +6801,7 @@ function roadEnd(share){const o=roadPay(share),fell=share<1;checkMedals();
 function roadCard(){if(!lateOpen())return '';const b=S.roadBest||0;
   return `<button class="item kcard roadc" data-road><span class="roadi" aria-hidden="true">${scenery('gloam',{band:1,phase:'night'})}</span><span class="grow"><div class="nm">The Night Road</div><div class="ds">${b?`Longest walk: ${b} step${b===1?'':'s'}`:'Something new, and very dark'}</div></span></button>`}
 function roadIntro(){catchUp();const ps=S.party.map(byId).filter(Boolean),fit=ps.filter(canFight),nx=Object.keys(ROAD.gifts).map(Number).find(k=>!(S.roadGift||{})[k]);
-  const el=openSheet(`<div class="mband">${scenery('gloam',{band:1,phase:'night'})}</div><h3 style="margin-top:10px">The Night Road</h3><p class="muted" style="margin:-2px 0 10px">"${pick(ROAD_SAY)}"</p>
+  const el=openSheet(`<div class="mband">${scenery('gloam',{band:1,phase:'night'})}</div><h3 style="margin-top:10px">The Night Road${guideQ('road','the Night Road')}</h3><p class="muted" style="margin:-2px 0 10px">"${pick(ROAD_SAY)}"</p>
    <ul class="roadr"><li>One fight after another, a little harder each time. Every ${ROAD.guard.every}th step, an old one is waiting.</li><li>After each step you choose one boost of three. They last until you are home.</li><li>Nobody rests on the road. HP carries over, and you get ${ROAD.items} items for the whole walk.</li><li>Winnings go in a pot. Go home and you keep all of it. Fall and you keep half. Closing the game mid-fight counts as falling.</li></ul>
    ${nx?`<p class="note">First time you clear step ${nx}: ${andList(Object.entries(ROAD.gifts[nx]).map(([k,n])=>n+' '+packThing(k).n+(n>1?'s':'')))}.</p>`:''}
    <div class="list" style="margin:12px 0">${ps.map(c=>`<div class="item"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':c.worn?'dizzy':moodOf(c).k)}</span><span class="grow"><div class="nm">${esc(c.name)} <span class="mono muted" style="font-size:12px">Lv ${c.lv}</span></div><div class="ds">${c.sleeping?'Asleep, stays behind':c.worn?'Worn out, stays behind':Math.round(hpNow(c)*100)+'% HP'}</div></span></div>`).join('')}</div>
