@@ -1,6 +1,6 @@
 // Network-first with cache fallback: updates show up as soon as you are online,
 // and the game still opens with no signal. Bump CACHE when files change.
-var CACHE = 'gloamlings-00e6de91';
+var CACHE = 'gloamlings-b946bd1c';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -18,6 +18,7 @@ self.addEventListener('activate', function (e) {
 });
 
 self.addEventListener('fetch', function (e) {
+  if (/\/codes\.json$/.test(new URL(e.request.url).pathname)) return; // promo codes always come fresh, never from the cache
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
     fetch(e.request, { cache: 'no-cache' }).then(function (res) {

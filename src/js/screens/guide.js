@@ -34,7 +34,7 @@ function guideHelp(id){const p=GUIDE_PAGES.find(x=>x.id===id);if(!p||!guideOpen(
 if(typeof document!=='undefined')document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gq],[data-gp]');if(!b)return;e.preventDefault();e.stopPropagation();if(b.dataset.gp)gPerson(b.dataset.gp);else guideHelp(b.dataset.gq)},true);
 
 /* ---- what has been found so far ---- */
-const guideItem=k=>!ITEMS[k].r||regionOpenById(ITEMS[k].r)||(S.inv[k]||0)>0;
+const guideItem=k=>ITEMS[k].gift?(S.inv[k]||0)>0||!!S[k]:!ITEMS[k].r||regionOpenById(ITEMS[k].r)||(S.inv[k]||0)>0;
 const guideFood=k=>!FOOD[k].r||regionOpenById(FOOD[k].r)||(S.inv[k]||0)>0||gFans(k).length>0;
 const guideGilded=()=>(S.inv.gilded||0)>0||Object.keys(S.gildedFor||{}).length>0;
 /* a Warden (k -1) or sub-boss you have stood in front of */
@@ -194,10 +194,10 @@ function gFoods(){const all=Object.keys(FOOD).filter(k=>(!GD.rg||FOOD[k].r===GD.
    ${ks.length?`<div class="list">${foodGroupHtml(ks,row)}</div>`:''}${gItems()}${ks.length||gItems()?'':gEmpty(GD.q.trim()?'Nothing found so far matches that.':'That region has to open first.')}${gMore()}`}
 /* charms and supplies: everyday ones first, then each region's own */
 function gItems(){const ks=['charm',...(guideGilded()?['gilded']:[]),...Object.keys(ITEMS).filter(guideItem)].filter(k=>{const it=goods(k);return (!GD.rg||it.r===GD.rg)&&gHit(it.n,it.d,it.r&&gRegionN(it.r))}),
-   row=k=>{const it=goods(k);return `<div data-hit class="item"><span class="ic">${it.i}</span><span class="grow"><div class="nm">${esc(it.n)}</div><div class="ds">${esc(it.d)}</div><div class="ds mono">${k==='gilded'?'From a boss, the first time':`${goodsPrice(k)} glints · ${it.r?esc(it.local?SHOPS[it.r].n+', '+gRegionN(it.r):gRegionN(it.r)):'Every shop'}`}</div></span></div>`},
+   row=k=>{const it=goods(k);return `<div data-hit class="item"><span class="ic">${it.i}</span><span class="grow"><div class="nm">${esc(it.n)}</div><div class="ds">${esc(it.d)}</div><div class="ds mono">${k==='gilded'?'From a boss, the first time':it.gift?'Not sold. Somebody has to give you one':`${goodsPrice(k)} glints · ${it.r?esc(it.local?SHOPS[it.r].n+', '+gRegionN(it.r):gRegionN(it.r)):'Every shop'}`}</div></span></div>`},
    grp=(t,l)=>l.length?`<div class="gh">${t}</div><div class="list">${l.map(row).join('')}</div>`:'';
   return grp('Charms',ks.filter(k=>CHARMS[k]))+grp('Healing supplies',ks.filter(k=>ITEMS[k]&&!ITEMS[k].local))+grp('Battle items',ks.filter(k=>ITEMS[k]&&ITEMS[k].local))}
-const gMore=()=>{const n=Object.keys(FOOD).filter(k=>!guideFood(k)).length+Object.keys(ITEMS).filter(k=>!guideItem(k)).length;return n&&!GD.q.trim()&&!GD.rg?`<p class="muted gempty">${n} more foods and items to find, in regions you haven't opened.</p>`:''};
+const gMore=()=>{const n=Object.keys(FOOD).filter(k=>!guideFood(k)).length+Object.keys(ITEMS).filter(k=>!ITEMS[k].gift&&!guideItem(k)).length;return n&&!GD.q.trim()&&!GD.rg?`<p class="muted gempty">${n} more foods and items to find, in regions you haven't opened.</p>`:''};
 
 const gFans=k=>{const b=S.tastes||{};return ORDER.filter(sp=>b[sp]&&b[sp][k]).map(sp=>[sp,b[sp][k]])};
 function gFood(k){const f=FOOD[k],fans=gFans(k),order=['love','like','neutral','dislike','poison'];fans.sort((a,b)=>order.indexOf(a[1])-order.indexOf(b[1]));
@@ -250,8 +250,8 @@ function gMedals(){const ms=MEDALS.map(x=>x.hide&&!S.medals[x.id]&&x.hide(S)?{..
    <div class="card pad mono" style="font-size:13px;display:grid;gap:4px"><div>Battles won: ${S.stats.wins}</div><div>Meals served: ${S.stats.fed}</div>${playLedger()}<div>Evolutions: ${S.stats.evolves}</div><div>Eggs hatched: ${S.stats.hatched||0}</div>${S.streak?`<div>Best streak: ${S.streak.best||S.streak.n} days</div>`:''}</div>`}
 
 /* ---- settings (behind the gear) ---- */
-/* The number players see, at the foot of Settings. Change it with each release, along with CHANGELOG.md. */
-const VERSION='2.0';
+/* The number players see, at the foot of Settings. Change it with each release, along with CHANGELOG.md, and give Silas something to say about it in data/news.js. */
+const VERSION='2.0.1';
 function showCredits(){openSheetSimple(`<h3>Credits</h3>
    <p>Made by <b>Justin</b>, with <b>Claude</b>.</p>
    <p class="muted" style="font-size:13.5px">Every creature and place is drawn by the game's own code, and every note and cry is played by it. There are no recordings and no stock art.</p>
@@ -264,14 +264,14 @@ function guideSettings(){const el=openSheet('<h3>Settings</h3><div id="gsl"></di
   const paint=()=>{const f=document.activeElement&&document.activeElement.dataset.s,has=S.onboard;
     $('#gsl',el).innerHTML=`<h4 class="fgh">Sound</h4><div class="sgrp">${sw('snd',ICON[S.sound?'snd':'sndoff'],'Sound','Everything you hear, music included',S.sound)}${sw('mus',ICON.mus,'Music',S.sound?'':'Turning this on turns Sound on too',S.sound&&S.music)}</div>
      <h4 class="fgh">Your save</h4><div class="sgrp">${has?go('exp',ICON.out,'Export save','Copy it as a code, to keep or to move to another device'):''}${go('imp',ICON.into,'Import save',has?'Paste a code. It replaces the save on this device':'Paste a code to carry on from another device')}</div>
-     <h4 class="fgh">Game</h4><div class="sgrp">${go('credits',ICON.guide,'Credits','')}${has?go('reset',ICON.again,'Start over','Erases this save and begins again',' data-danger'):''}</div>
+     <h4 class="fgh">Game</h4><div class="sgrp">${has?go('promo',ICON.gift,'Promo code','Enter one to get what it gives'):''}${has?go('news',ICON.scroll,'What\'s new','Silas and his scroll'):''}${go('credits',ICON.guide,'Credits','')}${has?go('reset',ICON.again,'Start over','Erases this save and begins again',' data-danger'):''}</div>
      <p class="muted sver">Gloamlings ${VERSION}</p>`;
     if(f){const b=$(`[data-s="${f}"]`,el);if(b)b.focus()}};
   paint();
   el.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;
     if(k==='snd'){S.sound=!S.sound;if(S.sound)ac();setMusic();save();refreshHeader();paint()}
     else if(k==='mus'){S.music=!(S.sound&&S.music);if(S.music){S.sound=true;ac()}setMusic();save();refreshHeader();paint()}/* from what the switch shows, so one tap always flips it */
-    else if(k==='credits')showCredits();
+    else if(k==='credits')showCredits();else if(k==='promo')promoSheet();else if(k==='news')newsScene(null,1);
     else if(k==='exp')exportSave();else if(k==='imp')importSave();
     else if(k==='reset')startOver()})}
 /* what a save holds, in a few words */

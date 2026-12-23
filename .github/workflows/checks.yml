@@ -17,6 +17,8 @@ jobs:
       - run: node tools/spawn-check.js
       - run: node tools/check-regions.js
       - run: node tools/save-check.js
+      - run: node tools/codes.js --check
+      - run: node tools/news-check.js
       - run: node tools/fight-check.js
       - run: node tools/dish-check.js
       - run: node tools/pack-check.js

@@ -39,5 +39,6 @@ const SP={
  jaxen:{n:'Jaxen',rar:'Legendary',t:'spark',sc:'chaos',s:3,legend:true,arch:'spd',boost:1.2,body:'chunk',pal:['#2a2a33','#f5f2eb','#ffe27a'],feet:'#b5733a',iris:['#8a5230','#8a5230'],x:{dark:'#1d1d24',white:'#f5f2eb',tan:'#b5733a',ear:'#2a2a33',tail:'#2a2a33'},feat:['halo','aussieEars:fluffy','plume','ruff','blaze','tanpts','sparkle'],lore:'Dark as the space between two lightning strikes, with the storm saved up in the ears. Fluffy, loyal, and absolutely certain you were about to share that.'}
 };
 const SPX={silas:{n:'Silas',t:'dusk',s:2,body:'tall',glow:true,pal:['#c0562e','#e8946a','#f5b83a'],feat:['bigears','pencil','arms','slashes','kintsugi','strap','satchel','brows']}};
+SPX.silasnews={...SPX.silas,feat:['bigears','pencil','arms:1','slashes','kintsugi','strap','satchel','scrollarm']};/* with a scroll in his hand */
 const LINES={smolt:'cinderfox',sprig:'mossback',drip:'brinefin',zipwing:'voltmoth',gloamlet:'vesperling'};
 const ORDER=Object.keys(SP);

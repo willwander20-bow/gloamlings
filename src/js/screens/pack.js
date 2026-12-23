@@ -38,6 +38,7 @@ function packSheet(){let at=null,said=[];catchUp();const el=openSheet('<div id="
      <div class="pkd"><span class="pi" aria-hidden="true">${t.i}</span><div class="grow"><h3>${t.n} <span class="mono muted">×${S.inv[k]}</span></h3><p>${t.d}</p>${isDish(k)?`<p><b>${dishRule(k)}</b> Belly ${DISH.room} or lower.</p>`:FOOD[k]?`<p><b>Belly +${t.belly}, Joy +${t.joy}.</b></p>`:''}</div></div>
      ${saidHtml()}
      ${usable?`<div class="fgh">Party</div><div class="list">${party.map(row).join('')}</div>${den.length?`<div class="fgh">In the Den</div><div class="list">${den.map(row).join('')}</div>`:''}`
+      :t.team?`<p class="muted" style="margin:14px 0 10px">${kettleMs()?`One is already on, with ${timeLeft(kettleMs())} left. Another adds ${KETTLE.h} hours to it.`:'It works on everyone at once, so it is worth saving for a day when several of them are hurt.'}</p><button class="btn pri" style="width:100%" data-team>Put it on</button>`
       :`<p class="muted" style="margin:14px 0 10px">${CHARMS[k]?'You use this from the Coax button in a wild fight.':ITEMS[k].st?'You use this from the Items button in a fight. One a fight, and it does not cost your turn.':'You use this from the Items button in a fight.'}</p><button class="btn pri" style="width:100%" data-trials>${ICON.trials}Go to Trials</button>`}`}
   el.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let b;
     if(q('data-close')){el.close();return}
@@ -45,6 +46,7 @@ function packSheet(){let at=null,said=[];catchUp();const el=openSheet('<div id="
     if(b=q('data-hush')){said.splice(+b.dataset.hush,1);paint();return}
     if(q('data-back')){at=null;hush();SFX.tap();paint();return}
     if(b=q('data-k')){ac();at=b.dataset.k;hush();SFX.tap();paint();$('.box',el).scrollTop=0;return}
+    if(q('data-team')){ac();if(!kettleOn())return;SFX.buff();say1(`The kettle is on. ${KETTLE.x} times as fast, for ${timeLeft(kettleMs())}.`);save();paint();return}
     if((b=q('data-give'))&&!b.disabled){ac();catchUp();const c=byId(b.dataset.give),k=at;if(!c)return;
       const r=ITEMS[k]?useItemOut(k,c):feedOne(c,k);if(!r)return;(ITEMS[k]?SFX.buff:SFX.eat)();say1(FOOD[k]&&!isDish(k)?`${c.name}: ${r}`:r,packMatters(k,c));save();checkMedals();paint()}});
   paint();return el}

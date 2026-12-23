@@ -8,14 +8,21 @@ const canFight=c=>!c.sleeping&&!wornOut(c);
 /* bigger creatures rest back slower (HEAL.hp); 1 for anything at or below the reference HP */
 function hpSize(c){const h=HEAL.hp;if(!h)return 1;return clamp(Math.pow(h.ref/stat(c.sp,c.lv,'hp'),h.pow),h.min,1)}
 function hpRate(c){return (c.sleeping?(S.bed?HEAL.bed:HEAL.sleep):HEAL.awake)*hpSize(c)}
+/* The Get-well Kettle. warmHours: what dt hours since the last tick (S.last) are worth in recovery, counting only the part the
+   kettle was on for. warmMs: how long, from now, until h ordinary hours of recovery have passed. */
+const kettleMs=()=>Math.max(0,(S.kettle||0)-Date.now());
+function warmHours(dt){return S.kettle?dt+(KETTLE.x-1)*clamp((S.kettle-S.last)/3.6e6,0,dt):dt}
+function warmMs(h){const on=kettleMs()/3.6e6;return (h<=on*KETTLE.x?h/KETTLE.x:h-on*(KETTLE.x-1))*3.6e6}
+const sinceTick=()=>warmHours(Math.max(0,Date.now()-S.last)/3.6e6);
+function kettleOn(){if(!(S.inv.kettle>0))return false;catchUp();S.inv.kettle--;S.kettle=Date.now()+kettleMs()+KETTLE.h*3.6e6;return true}
 /* called from tick: HP comes back over real time; a Worn out creature is fit again at HEAL.ready */
-function hpRegen(c,dt){const h=hpOf(c);if(h<1)c.hpf=Math.min(1,h+hpRate(c)/100*dt);if(c.worn&&c.hpf>=HEAL.ready)delete c.worn}
+function hpRegen(c,dt){const h=hpOf(c);if(h<1)c.hpf=Math.min(1,h+hpRate(c)/100*warmHours(dt));if(c.worn&&c.hpf>=HEAL.ready)delete c.worn}
 /* HP right now, counting time since the last tick (S.last), for display */
-function hpNow(c){const h=hpOf(c);return h>=1?1:Math.min(1,h+hpRate(c)/100*Math.max(0,Date.now()-S.last)/3.6e6)}
+function hpNow(c){const h=hpOf(c);return h>=1?1:Math.min(1,h+hpRate(c)/100*sinceTick())}
 /* one line under the HP bar: how long until fit to fight or fully healed */
-function hpNote(c){const h=hpNow(c),r=hpRate(c)/100/3.6e6;if(h>=1)return '';
-  if(c.worn&&h<HEAL.ready)return `${ico('bandage')} Worn out: fit to fight in ${timeLeft((HEAL.ready-h)/r)}${c.sleeping?'':' (faster asleep)'}`;
-  return `Fully healed in ${timeLeft((1-h)/r)}${c.sleeping?' while it sleeps':''}`}
+function hpNote(c){const h=hpNow(c),r=hpRate(c)/100;if(h>=1)return '';
+  if(c.worn&&h<HEAL.ready)return `${ico('bandage')} Worn out: fit to fight in ${timeLeft(warmMs((HEAL.ready-h)/r))}${c.sleeping?'':' (faster asleep)'}`;
+  return `Fully healed in ${timeLeft(warmMs((1-h)/r))}${c.sleeping?' while it sleeps':''}`}
 function hpBar(c){const h=hpNow(c),n=hpNote(c);return bar('HP',h*100,c.worn?'low':'')+(n?`<div class="muted" style="font-size:12.5px;padding-left:2px">${n}</div>`:'')}
 /* ---- faint costs ---- */
 function faintCost(c){const m=FAINT.sc[SP[c.sp].sc]||{joy:1,energy:1,bond:1},b=FAINT.base;
@@ -45,7 +52,8 @@ const healsHp=it=>!!(it.heal||it.flat);
 const itemShare=(it,maxHp)=>it.heal||(it.flat?it.flat/maxHp:0);
 /* a level-up gives back HEAL.lvUp of max HP, unless it is Worn out (giveXp calls this) */
 function lvHeal(c){if(!c.worn)c.hpf=Math.min(1,hpOf(c)+HEAL.lvUp)}
-function itemHeld(){return Object.keys(ITEMS).filter(k=>(S.inv[k]||0)>0)}
+/* what can be used on somebody, in a fight or from Heal */
+function itemHeld(){return Object.keys(ITEMS).filter(k=>(S.inv[k]||0)>0&&!ITEMS[k].team)}
 /* can item k do anything for battle fighter b right now? (b.fainted: only revives; benched only for revives) */
 function itemFitsB(k,b,active){const it=ITEMS[k];
   if(b.fainted)return !!it.revive&&!active;

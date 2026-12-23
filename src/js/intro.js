@@ -2,7 +2,8 @@
 /* The opening is the first thing a new game shows: tap-through screens, then done() (the egg choice). Skip is there from the
    first screen. The Guide's How to play section replays it. A scene is drawn from the game's own sprites, school symbols and
    map, in a 360 x 640 box, in front of the moving sky from js/stage.js:
-     {html: layers and actors, sky, smoke, dust, push: camera creep 0-1, cue: music (null for silence), run(st,at,q): what happens when}
+     {html: layers and actors, sky, smoke, dust, push: camera creep 0-1, cue: music (null for silence), run(st,at,q): what happens when,
+     panel: something to read or press in place of the words; the screen then only moves on from a [data-next] button in it}
    at(ms,fn) runs fn later unless the screen has been left; q(selector) finds something in this scene. */
 const INTRO_VERB={order:'keeps',chaos:'breaks',rune:'writes',dream:'wanders',blood:'pays',void:'swallows',light:'shows',shadow:'hides',hollow:'hungers',ancestral:'remembers',wild:'grows'};
 let INID=0;
@@ -126,6 +127,14 @@ function introCSS(){if($('#incss'))return;const s=document.createElement('style'
 #intro .shd{position:absolute;inset:auto 0 0;height:44%;background:linear-gradient(transparent,#00000066 45%,#000000b8);pointer-events:none}
 #intro .cp.si{padding:70px 14px calc(22px + env(safe-area-inset-bottom,0px))}#intro .cp div+div{margin-top:10px}#intro .cp.si div:not(.sp){padding:0 8px}
 #intro .cp .sp{background:#f6faf5;color:#16302b;border-radius:18px;padding:12px 16px;font:400 16px/1.4 var(--f-body);text-wrap:pretty;text-shadow:none}#intro .cp .sp b{display:block;font-family:var(--f-display)}
+#intro .pn{display:none}#intro.paneled .pn{position:absolute;inset:calc(34px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;pointer-events:none}#intro.paneled .ui{width:min(100vw,max(62vh,468px))}#intro.paneled .cp,#intro.paneled .sk,#intro.paneled .nx{display:none}
+#intro .pn>*{pointer-events:auto}#intro .pn .btn{width:100%;max-width:440px;flex:none}
+#intro .nscr{width:100%;max-width:440px;min-height:0;display:flex;flex-direction:column;filter:drop-shadow(0 14px 22px #0009)}
+#intro .nscr .rod{flex:none;height:26px;border-radius:9px;position:relative;z-index:1;background:linear-gradient(#a98243,#f3e0b1 30%,#dcc088 62%,#86602c);box-shadow:0 0 0 1.5px #6b4a20}#intro .nscr .rod::before,#intro .nscr .rod::after{content:"";position:absolute;top:5px;bottom:5px;width:9px;background:linear-gradient(#8a4a24,#c4753f 35%,#5a2c12);box-shadow:0 0 0 1.5px #3b2214}#intro .nscr .rod::before{left:-9px;border-radius:5px 0 0 5px}#intro .nscr .rod::after{right:-9px;border-radius:0 5px 5px 0}
+#intro .nscr .pap{min-height:0;display:flex;margin:-2px 9px;background:linear-gradient(#7a552555,transparent 22px),linear-gradient(0deg,#7a552555,transparent 22px),linear-gradient(90deg,#c9a56a,#f0dfb4 7%,#f4e6c2 50%,#f0dfb4 93%,#c9a56a)}
+#intro .ntx{overflow-y:auto;overscroll-behavior:contain;max-height:min(58vh,520px);padding:26px 22px 30px;color:#3b2616;font:400 16px/1.45 var(--f-body);outline:none;user-select:text;-webkit-user-select:text;scrollbar-width:thin;scrollbar-color:#a07a40 transparent;-webkit-mask:linear-gradient(transparent,#000 22px calc(100% - 30px),transparent);mask:linear-gradient(transparent,#000 22px calc(100% - 30px),transparent)}
+#intro .ntx:focus-visible{outline:2px solid #8a5a14;outline-offset:-6px}
+#intro .ntx h3{font-size:24px;margin:0 0 10px}#intro .ntx h4{font:700 17px/1.3 var(--f-display);margin:16px 0 2px;color:#8a3a1c}#intro .ntx p{margin:0 0 10px;text-wrap:pretty}#intro .ntx hr{border:0;border-top:2px dashed #b08a4c;margin:22px 0}#intro .ntx .sig{margin:18px 0 0;text-align:right;font:700 20px/1 var(--f-display);color:#8a3a1c}
 #intro .gh{opacity:.95}#intro .gh .eyes{opacity:.9}
 #intro .fill{position:relative}#intro .fill>div{position:absolute;inset:0}
 #intro .orb{transform-origin:50px 40px}#intro .thr{opacity:.4}
@@ -148,6 +157,7 @@ function introCSS(){if($('#incss'))return;const s=document.createElement('style'
 #intro .sc{animation:inScn .9s both}#intro .sc.gone{animation:outScn .75s both}
 #intro .cp span{animation:inWd .55s both;animation-delay:calc(.25s + var(--i)*45ms)}#intro .cp .sp{animation:inUp .5s .1s both}
 #intro .in-rise{animation:inUp 1.1s cubic-bezier(.2,.8,.3,1) both;animation-delay:var(--d)}
+#intro .nscr .pap{animation:unroll 1s .25s cubic-bezier(.3,.7,.2,1) both}#intro .pn .btn{animation:inUp .5s 1s both}
 #intro .in-lean{animation:inLean 1.5s cubic-bezier(.3,.7,.2,1) both}
 #intro .in-land{animation:inLand 1.6s cubic-bezier(.2,.8,.3,1) both}
 #intro .rush{animation:rush 3.6s cubic-bezier(.3,.1,.8,.75) infinite both;animation-delay:var(--d)}
@@ -172,7 +182,7 @@ function introCSS(){if($('#incss'))return;const s=document.createElement('style'
 #intro .lids i{animation:lidA 8s 3.2s ease-in-out infinite}#intro .lids i+i{animation-name:lidB}}
 @keyframes rush{0%{opacity:0;transform:translate(0,14%) scale(.06)}14%{opacity:1}78%{opacity:1}100%{opacity:0;transform:translate(calc(var(--ex)*1.9),calc(var(--ey)*1.9)) scale(1.9)}}
 @keyframes inScn{from{opacity:0;transform:scale(1.06)}}@keyframes outScn{to{opacity:0;transform:scale(.95) translateY(-3%)}}
-@keyframes inWd{from{opacity:0;transform:translateY(8px)}}@keyframes inUp{from{opacity:0;transform:translateY(44px)}}
+@keyframes unroll{from{max-height:0}to{max-height:600px}}@keyframes inWd{from{opacity:0;transform:translateY(8px)}}@keyframes inUp{from{opacity:0;transform:translateY(44px)}}
 @keyframes inLean{from{transform:translate(8%,10%) scale(.82)}}@keyframes inLand{from{opacity:0;transform:translateY(26%) scale(.7)}}
 @keyframes inGlim{from{opacity:0;filter:brightness(4)}}@keyframes inPop{from{opacity:0;transform:scale(.2)}}
 @keyframes outFill{to{opacity:0}}@keyframes inFill{0%{opacity:0;filter:brightness(6) saturate(0)}45%{opacity:1;filter:brightness(2.4) saturate(.4)}}
@@ -193,7 +203,7 @@ function introCSS(){if($('#incss'))return;const s=document.createElement('style'
    last screen or on Skip; a run without it is a replay, so Back on its first screen closes it. o.after: music to go back to. o.cues: the music of each screen, to get the next one ready. */
 function playScenes(list,o={}){introCSS();const done=o.done,back=document.activeElement,el=document.createElement('div');el.id='intro';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',o.label||'Story');$('#layer').appendChild(el);let i=0,timers=[],over=false;
   const st=openStage(el),ui=document.createElement('div');ui.className='ui';el.insertAdjacentHTML('beforeend','<div class="shd"></div>');el.appendChild(ui);
-  ui.innerHTML=`<button class="nx" aria-label="Next"></button><div class="bars" aria-hidden="true">${list.map(()=>'<i></i>').join('')}</div><button class="sk">Skip</button><div class="cp" role="status"></div>`;
+  ui.innerHTML=`<button class="nx" aria-label="Next"></button><div class="bars" aria-hidden="true">${list.map(()=>'<i></i>').join('')}</div><button class="sk">Skip</button><div class="cp" role="status"></div><div class="pn"></div>`;
   /* phone Back: one screen back, and out of a replay from its first screen */
   el.close=()=>{if(i)show(i-1);else if(!done)end()};
   const quiet=()=>{timers.forEach(clearTimeout);timers=[]};
@@ -205,12 +215,12 @@ function playScenes(list,o={}){introCSS();const done=o.done,back=document.active
     st.clear();st.clearHoles();st.sky(s.sky||{},n?1.5:.01);st.smoke(s.smoke||{amt:0},s.smoke?1.2:.8);st.push(s.push||0);if(s.dust)st.dust(...s.dust);
     let w=0;const words=x=>x.split(' ').map(y=>`<span style="--i:${w++};display:inline-block">${esc(y)}</span>`).join(' ');
     $('.cp',ui).className='cp'+(ls[ls.length-1][0]?' si':'');$('.cp',ui).innerHTML=ls.map(([a,x])=>a?`<div class="sp"><b>${esc(a)}</b>${words(x)}</div>`:`<div>${words(x)}</div>`).join('');
-    ui.querySelectorAll('.bars i').forEach((b,j)=>b.classList.toggle('on',j<=i));$('.nx',ui).focus({preventScroll:true});
+    ui.querySelectorAll('.bars i').forEach((b,j)=>b.classList.toggle('on',j<=i));$('.pn',ui).innerHTML=s.panel||'';el.classList.toggle('paneled',!!s.panel);($('.pn [tabindex]',ui)||$('.nx',ui)).focus({preventScroll:true});
     playMusic(s.cue===undefined?o.cue||'gate':s.cue,1.1);const nx=list[i+1];if(nx&&o.cues)musSoon(o.cues[i+1]);
     if(s.run)s.run(st,(ms,f)=>{const id=setTimeout(f,st.calm?0:ms);timers.push(id)},x=>sc.querySelector(x))};
   const key=e=>{if(e.key==='Escape')end();else if(e.key==='ArrowRight')show(i+1);else if(e.key==='ArrowLeft')show(i-1);else return;e.preventDefault();e.stopPropagation()};
   document.addEventListener('keydown',key,true);
-  el.onclick=e=>{ac();if(e.target.closest('.sk'))return end();const r=ui.getBoundingClientRect();show(e.detail&&e.clientX-r.left<r.width*.22?i-1:i+1)};
+  el.onclick=e=>{ac();if(e.target.closest('.sk'))return end();if(e.target.closest('[data-next]'))return show(i+1);if(el.classList.contains('paneled'))return;const r=ui.getBoundingClientRect();show(e.detail&&e.clientX-r.left<r.width*.22?i-1:i+1)};
   show(0)}
 const INTRO_CUE=['sky','hounds','flocks','gloam','falling','gate','landing','key','silas','silas'];
 const storyIntro=done=>playScenes(INTRO,{done,cues:INTRO_CUE,label:'The story so far',after:done?'title':'home'});

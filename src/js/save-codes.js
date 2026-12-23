@@ -37,6 +37,6 @@ function useSave(s){const was=S&&S.onboard;
   try{if(was)localStorage.setItem(KEY+'.bak',JSON.stringify(S))}catch(x){}/* the save being replaced, in case the code was a mistake */
   S=Object.assign(fresh(),s);SAVE_LOCKED=false;S.saved=Date.now();catchUp();save();
   document.querySelectorAll('#layer>*').forEach(x=>x.remove());/* Settings, or the egg choice */
-  if(was)route('home');else start();toast('Save imported.')}
+  if(was)route('home');else start();toast('Save imported.');if(newsDue().length)newsScene()}
 function openSheetSimple(h){const el=openSheet(h);el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()})}
 
