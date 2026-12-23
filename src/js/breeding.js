@@ -15,7 +15,7 @@ function babyOf(id){let s=id;for(let p=prevoOf(s);p;p=prevoOf(s))s=p;return SP[s
 const daysLeft=t=>{const d=Math.ceil((t-Date.now())/864e5);return d+(d===1?' day':' days')};
 /* '' when c can be a parent now, else why not */
 function breedBlock(c){if(SP[c.sp].legend)return 'One of a kind';if(c.bred)return 'Bred, so it can’t have young';
-  if(tripOf(c))return 'Out on an expedition';if(nestAway(c))return 'At the Broody House';if(S.road&&(S.road.ids||[]).includes(c.id))return 'On the Night Road';
+  if(tripOf(c))return 'Out on an expedition';if(nestAway(c))return 'At the Brood House';if(S.road&&(S.road.ids||[]).includes(c.id))return 'On the Night Road';
   if(c.lv>BREED.lv[1])return 'Too old: past Lv '+BREED.lv[1];if(c.lv<BREED.lv[0])return 'Too young: needs Lv '+BREED.lv[0];
   if(c.bond<BREED.bond)return `Needs ${BREED.bond} bond, has ${Math.floor(c.bond)}`;if(c.bredAt>Date.now())return 'Can breed again in '+daysLeft(c.bredAt);
   if(c.sleeping)return 'Asleep';if(c.worn)return 'Worn out';return ''}
@@ -51,7 +51,7 @@ const nestReady=()=>{const n=nestOf();return !!n&&n.end<=Date.now()};
 function nestBaby(name){const e=nestOf().egg,c=newCreature(e.sp,1,{name,bond:10,bred:e.bred});if(c.bred.opts&&c.bred.opts.length<=BREED.moves)bredTake(c,c.bred.opts.map(m=>m[1]));
   S.stats.bred=(S.stats.bred||0)+1;S.nest=null;return c}
 
-/* ---- the Broody House, in the region of BREED.ord (data/places.js) ---- */
+/* ---- the Brood House, in the region of BREED.ord (data/places.js) ---- */
 const NEST_EGG='#c98a3a';/* the same for every bred egg: its colour gives nothing away */
 const breederAt=()=>REGIONS.find(r=>r.ord===BREED.ord),breeder=()=>PLACES[breederAt().id].find(p=>p.id==='breeder');
 const theHouse=()=>breeder().n.replace(/^The /,'the ');
@@ -64,17 +64,17 @@ function nestPing(){const at=theHouse();
   if(n.end<=now&&!n.p2){n.p2=1;toast(`The egg at ${at} is ready to hatch.`,1)}}
 /* the Den only says where they went */
 function paintNest(){const el=$('#nest'),n=nestOf(),now=Date.now();if(el&&view==='den')el.innerHTML=n&&n.back>now?`<p class="muted" style="margin:-4px 0 10px;font-size:13px">${nestNames(n)} are at ${esc(theHouse())}, back in ${timeLeft(n.back-now)}.</p>`:'';
-  const b=$('#broody');if(b&&b.dataset.st!==broodySt())b.innerHTML=broodyHtml()}
+  const b=$('#brood');if(b&&b.dataset.st!==broodSt())b.innerHTML=broodHtml()}
 /* what the house is showing, to the minute: it is only redrawn when this changes */
-const broodySt=()=>{const n=nestOf(),now=Date.now();return !n?'0':n.back>now?'a'+timeLeft(n.back-now):nestReady()?'r':'e'+timeLeft(n.end-now)};
-function broodyHtml(){const n=nestOf(),now=Date.now(),b=$('#broody');if(b)b.dataset.st=broodySt();
+const broodSt=()=>{const n=nestOf(),now=Date.now();return !n?'0':n.back>now?'a'+timeLeft(n.back-now):nestReady()?'r':'e'+timeLeft(n.end-now)};
+function broodHtml(){const n=nestOf(),now=Date.now(),b=$('#brood');if(b)b.dataset.st=broodSt();
   if(!n)return `<p>Leave two Gloamlings who trust you, and ${BREED.gl} glints. An egg comes of it.</p><button class="btn pri" style="width:100%" data-pair>Choose a pair</button>`;
-  if(n.back>now)return `<div class="broody nestduo">${n.sps.map(s=>draw(s,'happy')).join('')}</div><p class="center"><b>${nestNames(n)}</b> are in the quiet room.<br>Back in ${timeLeft(n.back-now)}, with an egg.</p>`;
-  const r=n.end<=now;return `<div class="broody">${eggArt('dusk',r,NEST_EGG)}</div><p class="center">${r?'It is ready.':`It hatches in ${timeLeft(n.end-now)}.`} Nobody knows if it takes after ${n.names.map(x=>esc(x.name)).join(' or ')}.</p>${r?`${denFull()?`<p class="note">${esc(denFullMsg())}</p>`:''}<button class="btn pri" style="width:100%" data-hatch ${denFull()?'disabled':''}>Hatch it</button>`:denFull()?'<p class="note">Your Den is full. Make room before it hatches.</p>':''}`}
+  if(n.back>now)return `<div class="brood nestduo">${n.sps.map(s=>draw(s,'happy')).join('')}</div><p class="center"><b>${nestNames(n)}</b> are in the quiet room.<br>Back in ${timeLeft(n.back-now)}, with an egg.</p>`;
+  const r=n.end<=now;return `<div class="brood">${eggArt('dusk',r,NEST_EGG)}</div><p class="center">${r?'It is ready.':`It hatches in ${timeLeft(n.end-now)}.`} Nobody knows if it takes after ${n.names.map(x=>esc(x.name)).join(' or ')}.</p>${r?`${denFull()?`<p class="note">${esc(denFullMsg())}</p>`:''}<button class="btn pri" style="width:100%" data-hatch ${denFull()?'disabled':''}>Hatch it</button>`:denFull()?'<p class="note">Your Den is full. Make room before it hatches.</p>':''}`}
 function breederSheet(){const p=breeder(),r=breederAt();if(!p.open())return;if(S.nestSeen!==2){S.nestSeen=2;save();buildTabs()}
   const el=openSheet(`<div class="mband">${scenery(r.id,{band:1})}</div><div class="shkeep" style="padding:0"><div class="shface">${portrait({school:r.sc,...p.face})}</div><div class="grow"><h2>${esc(p.n)}${guideQ('breeding','breeding')}</h2><div class="muted">${esc(p.by)}, ${esc(r.n)}</div></div></div>
-    <p style="margin:8px 0 14px">${esc(p.say[dayNum(todayKey())%p.say.length])}</p><div id="broody"></div>`,rerender);
-  $('#broody',el).innerHTML=broodyHtml();
+    <p style="margin:8px 0 14px">${esc(p.say[dayNum(todayKey())%p.say.length])}</p><div id="brood"></div>`,rerender);
+  $('#brood',el).innerHTML=broodHtml();
   el.addEventListener('click',e=>{if(e.target.closest('[data-pair]')){ac();SFX.tap();el.close();breedSheet()}
     else if(e.target.closest('[data-hatch]')){ac();el.close();nestHatch()}})}
 function nestHatch(){if(!nestReady())return;if(denFull()){toast(denFullMsg(),1);return}const n=nestOf(),g=n.egg.bred;

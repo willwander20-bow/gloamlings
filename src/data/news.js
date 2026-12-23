@@ -8,7 +8,7 @@
    No spoilers: everyone who comes back reads this, however far they have got. */
 const NEWS=[
  {v:'2.1',hi:"Good, you're back. I have news, and I would like it noted that I blushed.",
-  list:["Nan Puddock has opened the Broody House in Gloam Marsh. Two Gloamlings go in, and an egg comes of it. I asked her how once. I will not be asking again.",
+  list:["Nan Puddock has opened the Brood House in Gloam Marsh. Two Gloamlings go in, and an egg comes of it. I asked her how once. I will not be asking again.",
    ["Where","Tap Gloam Marsh in Trials and look under Points of interest. She only opens once you have beaten the Warden there. She says it lowers the tone."],
    ["Points of interest","Every region lists them now. Mostly it is the shop. It was always the shop."],
    ["The same school","The baby is a little better at everything. It will not mention it. Its parents will."],
