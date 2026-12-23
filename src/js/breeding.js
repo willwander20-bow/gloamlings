@@ -15,7 +15,7 @@ function babyOf(id){let s=id;for(let p=prevoOf(s);p;p=prevoOf(s))s=p;return SP[s
 const daysLeft=t=>{const d=Math.ceil((t-Date.now())/864e5);return d+(d===1?' day':' days')};
 /* '' when c can be a parent now, else why not */
 function breedBlock(c){if(SP[c.sp].legend)return 'One of a kind';if(c.bred)return 'Bred, so it can’t have young';
-  if(tripOf(c))return 'Out on an expedition';if(nestAway(c))return 'Away with its mate';if(S.road&&(S.road.ids||[]).includes(c.id))return 'On the Night Road';
+  if(tripOf(c))return 'Out on an expedition';if(nestAway(c))return 'At the Broody House';if(S.road&&(S.road.ids||[]).includes(c.id))return 'On the Night Road';
   if(c.lv>BREED.lv[1])return 'Too old: past Lv '+BREED.lv[1];if(c.lv<BREED.lv[0])return 'Too young: needs Lv '+BREED.lv[0];
   if(c.bond<BREED.bond)return `Needs ${BREED.bond} bond, has ${Math.floor(c.bond)}`;if(c.bredAt>Date.now())return 'Can breed again in '+daysLeft(c.bredAt);
   if(c.sleeping)return 'Asleep';if(c.worn)return 'Worn out';return ''}
@@ -51,24 +51,32 @@ const nestReady=()=>{const n=nestOf();return !!n&&n.end<=Date.now()};
 function nestBaby(name){const e=nestOf().egg,c=newCreature(e.sp,1,{name,bond:10,bred:e.bred});if(c.bred.opts&&c.bred.opts.length<=BREED.moves)bredTake(c,c.bred.opts.map(m=>m[1]));
   S.stats.bred=(S.stats.bred||0)+1;S.nest=null;return c}
 
-/* ---- the Den ---- */
+/* ---- the Broody House, in the region of BREED.ord (data/places.js) ---- */
 const NEST_EGG='#c98a3a';/* the same for every bred egg: its colour gives nothing away */
+const breederAt=()=>REGIONS.find(r=>r.ord===BREED.ord),breeder=()=>PLACES[breederAt().id].find(p=>p.id==='breeder');
+const theHouse=()=>breeder().n.replace(/^The /,'the ');
 const nestNames=n=>n.names.map(x=>esc(x.name)).join(' and ');
-/* pop-ups, from the timer in boot.js */
-function nestPing(){if(breedOpen()&&!S.nestSeen){S.nestSeen=1;toast('There is a nest in the Den now. Two Gloamlings who trust you can leave an egg in it.',1)}
+/* pop-ups, from the timer in boot.js. S.nestSeen: 1 once the opening is announced, 2 once the player has been in. */
+function nestPing(){const at=theHouse();
+  if(breedOpen()&&!S.nestSeen){S.nestSeen=1;toast(`${breeder().by} has opened ${at} in ${breederAt().n}. Tap the region in Trials to visit.`,1)}
   const n=nestOf(),now=Date.now();if(!n)return;const nm=n.names.map(x=>x.name).join(' and ');
-  if(n.back<=now&&!n.p1){n.p1=1;if(n.end>now)toast(nm+' are back. There is an egg in the nest.',1)}
-  if(n.end<=now&&!n.p2){n.p2=1;toast('The egg in the nest is ready to hatch.',1)}}
-function nestHtml(){const n=nestOf();if(!n&&!breedOpen())return '';const now=Date.now();let card;
-  if(!n)card='<button class="cc sm tripadd" data-pair><span aria-hidden="true">+</span>Choose a pair</button>';
-  else if(n.back>now)card=`<button class="cc sm egc" data-nest><div class="sp nestduo">${n.sps.map(s=>draw(s,'happy')).join('')}</div><div class="nm">Away</div><span class="mt">${timeLeft(n.back-now)} left</span></button>`;
-  else{const r=n.end<=now;card=`<button class="cc sm egc ${r?'ready':''}" data-nest><div class="sp">${eggArt('dusk',r,NEST_EGG)}</div><div class="nm">${r?'Ready':'Egg'}</div><span class="mt">${r?'Tap to hatch':timeLeft(n.end-now)+' left'}</span></button>`}
-  return `<h3 class="gsh"><b style="font-weight:inherit">Nest${guideQ('breeding','breeding')}</b> <span>${n?1:0} of 1</span></h3><div class="grid sm">${card}</div>`}
-function paintNest(){const el=$('#nest');if(el&&view==='den')el.innerHTML=nestHtml()}
-function nestClick(e){if(e.target.closest('[data-pair]')){ac();SFX.tap();breedSheet();return}
-  if(!e.target.closest('[data-nest]'))return;ac();SFX.tap();if(nestReady())return nestHatch();
-  const n=nestOf(),now=Date.now(),away=n.back>now,el=openSheet(`<h3>${away?'Away together':'The egg'}</h3><p>${away?`${nestNames(n)} are back in ${timeLeft(n.back-now)}, with an egg.`:`It hatches in ${timeLeft(n.end-now)}.`} Nobody knows which of them the baby will take after.</p><p class="muted">${away?'They took nobody’s advice on where to go. Mine included.':'It needs a free place in the Den when it hatches.'}</p><div class="foot"><button class="btn grow" data-close>Close</button></div>`);
-  el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()})}
+  if(n.back<=now&&!n.p1){n.p1=1;if(n.end>now)toast(`${nm} are back. Their egg is still at ${at}.`,1)}
+  if(n.end<=now&&!n.p2){n.p2=1;toast(`The egg at ${at} is ready to hatch.`,1)}}
+/* the Den only says where they went */
+function paintNest(){const el=$('#nest'),n=nestOf(),now=Date.now();if(el&&view==='den')el.innerHTML=n&&n.back>now?`<p class="muted" style="margin:-4px 0 10px;font-size:13px">${nestNames(n)} are at ${esc(theHouse())}, back in ${timeLeft(n.back-now)}.</p>`:'';
+  const b=$('#broody');if(b&&b.dataset.st!==broodySt())b.innerHTML=broodyHtml()}
+/* what the house is showing, to the minute: it is only redrawn when this changes */
+const broodySt=()=>{const n=nestOf(),now=Date.now();return !n?'0':n.back>now?'a'+timeLeft(n.back-now):nestReady()?'r':'e'+timeLeft(n.end-now)};
+function broodyHtml(){const n=nestOf(),now=Date.now(),b=$('#broody');if(b)b.dataset.st=broodySt();
+  if(!n)return `<p>Leave two Gloamlings who trust you, and ${BREED.gl} glints. An egg comes of it.</p><button class="btn pri" style="width:100%" data-pair>Choose a pair</button>`;
+  if(n.back>now)return `<div class="broody nestduo">${n.sps.map(s=>draw(s,'happy')).join('')}</div><p class="center"><b>${nestNames(n)}</b> are in the quiet room.<br>Back in ${timeLeft(n.back-now)}, with an egg.</p>`;
+  const r=n.end<=now;return `<div class="broody">${eggArt('dusk',r,NEST_EGG)}</div><p class="center">${r?'It is ready.':`It hatches in ${timeLeft(n.end-now)}.`} Nobody knows if it takes after ${n.names.map(x=>esc(x.name)).join(' or ')}.</p>${r?`${denFull()?`<p class="note">${esc(denFullMsg())}</p>`:''}<button class="btn pri" style="width:100%" data-hatch ${denFull()?'disabled':''}>Hatch it</button>`:denFull()?'<p class="note">Your Den is full. Make room before it hatches.</p>':''}`}
+function breederSheet(){const p=breeder(),r=breederAt();if(!p.open())return;if(S.nestSeen!==2){S.nestSeen=2;save();buildTabs()}
+  const el=openSheet(`<div class="mband">${scenery(r.id,{band:1})}</div><div class="shkeep" style="padding:0"><div class="shface">${portrait({school:r.sc,...p.face})}</div><div class="grow"><h2>${esc(p.n)}${guideQ('breeding','breeding')}</h2><div class="muted">${esc(p.by)}, ${esc(r.n)}</div></div></div>
+    <p style="margin:8px 0 14px">${esc(p.say[dayNum(todayKey())%p.say.length])}</p><div id="broody"></div>`,rerender);
+  $('#broody',el).innerHTML=broodyHtml();
+  el.addEventListener('click',e=>{if(e.target.closest('[data-pair]')){ac();SFX.tap();el.close();breedSheet()}
+    else if(e.target.closest('[data-hatch]')){ac();el.close();nestHatch()}})}
 function nestHatch(){if(!nestReady())return;if(denFull()){toast(denFullMsg(),1);return}const n=nestOf(),g=n.egg.bred;
   hatchFlow(n.egg.sp,`It takes after ${esc(g.par[0].name)}.${g.up?` Bred: ${upPc()} on every stat.`:''}`,nestBaby,c=>{if(bredNeed(c))bredPick(c)},NEST_EGG)}
 /* choose the moves it brings from its other parent */
@@ -90,7 +98,7 @@ function breedSheet(){let a=null,b=null;const el=openSheet('<div id="bs"></div>'
   const row=(x,no,sub)=>`<button class="item" data-who="${x.id}" ${no?'disabled':''}><span class="ic pic">${draw(x.sp,x.sleeping?'sleep':'ok')}</span><span class="grow"><div class="nm">${esc(x.name)}</div><div class="ds">Lv ${x.lv} ${SP[x.sp].n}</div>${no||sub?`<div class="ds">${no||sub}</div>`:''}</span>${scTag(SP[x.sp].sc)}</button>`;
   const list=(f,sub)=>S.crea.map(x=>({x,no:f(x)})).sort((p,q)=>!!p.no-!!q.no||q.x.lv-p.x.lv).map(o=>row(o.x,o.no,o.no?'':sub&&sub(o.x))).join('');
   const paint=()=>{const box=$('#bs',el);
-    if(!a){box.innerHTML=`<h3>Who is the first parent?</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">Lv ${BREED.lv[0]} to ${BREED.lv[1]}, with ${BREED.bond} bond or more.</p><div class="list">${list(breedBlock)}</div>`;return}
+    if(!a){box.innerHTML=`<h3>Who is the first parent?</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">Lv ${BREED.lv[0]} to ${BREED.lv[1]}, with ${BREED.bond} bond or more.</p><div class="list">${list(breedBlock)}</div><div class="foot"><button class="btn grow" data-back>Back</button></div>`;return}
     if(!b){box.innerHTML=`<h3>Who goes with ${esc(a.name)}?</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">The same school makes a stronger baby. With another school, it brings two moves from the parent it doesn’t take after.</p><div class="list">${list(x=>x.id===a.id?'Already chosen':breedBlock(x)||pairBlock(a,x),x=>SP[x.sp].sc===SP[a.sp].sc?`Same school: ${upPc()} on every stat`:`${SC[SP[x.sp].sc].n} suits ${SC[SP[a.sp].sc].n}: two moves, no bonus`)}</div><div class="foot"><button class="btn grow" data-back>Back</button></div>`;return}
     const same=SP[a.sp].sc===SP[b.sp].sc,no=nestBlock(a,b),KS=[['hp','HP'],['atk','Atk'],['def','Def'],['spd','Spd']],L=50,q=Math.round(breedOdds(a,b)*100),out=S.party.filter(id=>id===a.id||id===b.id).length;
     const kid=(p,o,n)=>{if(!n)return '';const g=breedEgg(p,o),id=g.sp,pc=k=>{const v=Math.round((stat(id,L,k,g.bred)/stat(id,L,k)-1)*100);return (v>0?'+':v<0?'−':'')+Math.abs(v)+'%'};
@@ -104,7 +112,7 @@ function breedSheet(){let a=null,b=null;const el=openSheet('<div id="bs"></div>'
   const top=()=>{paint();$('.box',el).scrollTop=0};
   el.addEventListener('click',e=>{const q=x=>e.target.closest('['+x+']');let t;
     if(t=q('data-who')){if(t.disabled)return;const c=byId(t.dataset.who);if(!a)a=c;else b=c;SFX.tap();top();return}
-    if(q('data-back')){if(b)b=null;else a=null;top();return}
+    if(q('data-back')){if(b)b=null;else if(a)a=null;else{el.close();breederSheet();return}top();return}
     if(q('data-go')){catchUp();const no=nestBlock(a,b);if(no||!nestStart(a,b)){toast(no||'They can’t go right now.',1);return}
-      SFX.win();el.close();refreshHeader();toast(`${a.name} and ${b.name} wander off together. Don’t ask.`)}});
+      SFX.win();el.close();refreshHeader();breederSheet();toast(`${a.name} and ${b.name} go in. The door shuts. Don’t ask.`)}});
   paint()}

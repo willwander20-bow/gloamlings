@@ -8,8 +8,9 @@
    No spoilers: everyone who comes back reads this, however far they have got. */
 const NEWS=[
  {v:'2.1',hi:"Good, you're back. I have news, and I would like it noted that I blushed.",
-  list:["Breeding. Two Gloamlings go away together, and an egg turns up. I asked where eggs come from once. I will not be asking again.",
-   ["When","After your third Warden. There is a nest in the Den from then on. I did not put it there."],
+  list:["Nan Puddock has opened the Broody House in Gloam Marsh. Two Gloamlings go in, and an egg comes of it. I asked her how once. I will not be asking again.",
+   ["Where","Tap Gloam Marsh in Trials and look under Points of interest. She only opens once you have beaten the Warden there. She says it lowers the tone."],
+   ["Points of interest","Every region lists them now. Mostly it is the shop. It was always the shop."],
    ["The same school","The baby is a little better at everything. It will not mention it. Its parents will."],
    ["Different schools","Some schools get along and some don't. If they do, the baby picks up two moves from the parent it doesn't take after. Which one that is, you find out when it hatches. So do they."],
    ["The catch","It costs glints, it takes most of a day, and the parents want a long rest after. The baby starts at the bottom like everyone else, though it learns fast."],

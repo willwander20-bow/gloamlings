@@ -482,7 +482,9 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 textarea.code{width:100%;font:12px monospace;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:inherit;padding:8px 12px;resize:none;display:block}
 .cmsg{font-size:13px;min-height:1.4em;margin:8px 0 0;color:var(--muted)}.cmsg.err{color:var(--bad)}
 .gsee{border:0;background:none;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
-/* the nest: both parents in one card */
+/* points of interest on a region sheet, and the Broody House */
+.item .ic.poi{width:46px;height:55px;overflow:hidden;border-radius:8px}.poi svg{display:block;width:100%;height:100%}.item .nm .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-left:6px}
+.broody{height:150px;display:flex;justify-content:center}.broody svg{height:100%!important;width:auto!important;margin:0!important}
 .nestduo{display:flex!important;justify-content:center;align-items:center}.nestduo svg{width:56%!important;margin:0 -6%}.kids{display:grid;gap:10px}.kid{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--panel2);display:grid;gap:8px}.kid .ic{width:64px;height:64px;flex:none}.kid .nm{font-weight:700}.kid .ds{font-size:12.5px;color:var(--muted)}.kid .odds{font-size:20px;font-variant-numeric:tabular-nums}
 </style></head><body>
 
@@ -2501,6 +2503,20 @@ const ROAD_SAY=['It is only here after dark. It is always after dark somewhere.'
      up     what the same school adds to all four stats; moves: how many a baby brings from its other parent, if that one is of another school
      xp     how much faster it learns until it reaches the level of its lower parent */
 const BREED={ord:3,lv:[30,99],bond:50,gl:500,away:[12,18],hatch:[8,10],rest:[12,21],lean:.005,leanMax:.15,up:.05,moves:2,xp:2};
+/* ============ points of interest ============
+   What a region has to visit besides its fights. A new feature goes here, run by somebody who lives there, rather than on a
+   tab or a screen of its own. The region sheet (js/screens/map.js) lists a region's shop first, then these.
+     n     the sign; by: who runs it; d: one line about it
+     face  a portrait (js/portrait.js); say: what they say, one a day
+     open  is it open yet; until then the row says `shut`
+     due   something there is waiting for the player: a dot on Trials, on the map and on the row
+     go    opens it */
+const PLACES={
+ gloam:[{id:'breeder',n:'The Broody House',by:'Nan Puddock',d:'Two go in. Some time later, an egg.',shut:'Opens once the Warden here is beaten',
+  face:{seed:'nan-puddock',parts:{age:'old',hair:'curly',hairCol:'#d6d2ca',beard:'none',cloth:'wrap',mood:'wry',head:'none',mark1:'specs',mark2:'mole'}},
+  say:['I change the straw and I mind my business.','You would be surprised who asks for the quiet room.','I had a frog book in last week. On its own. I did not ask.'],
+  open:()=>breedOpen(),due:()=>S.nestSeen!==2||nestReady(),go:()=>breederSheet()}]
+};
 /* ============ region shops ============
    One shop per region, open once the region is. Three shelves: Market (what the region grows, its own battle item, staples
    and charms), Pharmacy, and Specials (goods shipped from other regions).
@@ -3044,8 +3060,11 @@ const TABS=[['home','Home'],['den','Den'],['trials','Trials'],['shop','Shops'],[
 let view='home';
 function refreshHeader(){$('#glints').textContent=S.glints;$('#packBtn').innerHTML=ICON.pack+'Pack';$('#setBtn').innerHTML=GEAR}
 /* a dot on Den when something there is waiting for you: an egg to hatch, or a creature ready to evolve */
-const denDot=()=>S&&S.onboard&&((S.eggs||[]).some(e=>e.at<=Date.now())||S.crea.some(canEvolve)||tripNew()||nestReady());
-function buildTabs(){$('#tabs .in').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" ${k===view?'aria-current="page"':''}><span class="ti">${ICON[k]}${k==='den'&&denDot()?'<i class="dot" role="img" aria-label="Something is ready"></i>':''}</span>${l}</button>`).join('')}
+const denDot=()=>S&&S.onboard&&((S.eggs||[]).some(e=>e.at<=Date.now())||S.crea.some(canEvolve)||tripNew());
+/* and on Trials, when a point of interest has something for you (data/places.js) */
+const placesDue=id=>(PLACES[id]||[]).some(p=>p.open()&&p.due());
+const trialsDot=()=>S&&S.onboard&&Object.keys(PLACES).some(placesDue);
+function buildTabs(){$('#tabs .in').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" ${k===view?'aria-current="page"':''}><span class="ti">${ICON[k]}${k==='den'&&denDot()||k==='trials'&&trialsDot()?'<i class="dot" role="img" aria-label="Something is ready"></i>':''}</span>${l}</button>`).join('')}
 /* Pop-ups come in two kinds. toast(msg) is small talk: no ✕, it fades by itself after a time that grows with
    its length (a tap still clears it early). toast(msg,1) matters: it has a ✕ and stays until tapped.
    What matters: anything about a fight, a favourite, disliked or poisonous food, medals and Gilded Charms,
@@ -3566,15 +3585,15 @@ function hatchFlow(sp,note,make,then,col){const t=SP[sp].t,el=document.createEle
 function denCard(c){const md=moodOf(c),sp=SP[c.sp],pi=S.party.indexOf(c.id),st=c.worn?'Worn out':canEvolve(c)?'Can evolve':md.label,k=c.worn||md.k==='sad'?'bad':canEvolve(c)||md.k==='happy'?'good':'';
   return `<div class="cc sm ${c.id===S.active?'active':''}" data-open="${c.id}" role="button" tabindex="0">${pi===0?'<span class="pbadge">Lead</span>':c.id===S.active?'<span class="pbadge">Home</span>':''}<div class="sp">${draw(c.sp,c.worn?'dizzy':md.k==='sleep'?'sleep':'ok')}</div><div class="nm">${esc(c.name)}</div><div class="lv">${scBadge(sp.sc,true)}Lv ${c.lv}</div>${miniBar(hpNow(c)*100)}<div class="mt pw ${k}">${st}</div></div>`}
 function renderDen(m){const party=S.party.map(byId).filter(Boolean),rest=S.crea.filter(c=>!S.party.includes(c.id)&&!isAway(c)).sort((a,b)=>b.lv-a.lv);
-  m.innerHTML=`<div class="sectionh"><h2>Den${guideQ('befriend','befriending and the Den')}</h2><button class="btn sm" id="editParty">Edit party</button></div><div id="eggs"></div><div id="nest"></div><div id="trips"></div><div id="dg">
+  m.innerHTML=`<div class="sectionh"><h2>Den${guideQ('befriend','befriending and the Den')}</h2><button class="btn sm" id="editParty">Edit party</button></div><div id="eggs"></div><div id="trips"></div><div id="dg">
    <h3 class="gsh">Party <span>${party.length} of 3</span></h3><div class="grid sm">${party.map(denCard).join('')}</div>
-   <h3 class="gsh">Resting here <span>${S.crea.length} of ${roomCap('den')} in the Den</span></h3>${denFull()?`<p class="muted" style="margin:-4px 0 10px;font-size:13px">${esc(denFullMsg())}</p>`:''}${rest.length?`<div class="grid sm">${rest.map(denCard).join('')}</div>`:'<p class="muted">Nobody yet. Coax a wild Gloamling to join you and it moves in here.</p>'}</div>`;paintEggs();paintNest();paintTrips();$('#nest').onclick=nestClick;$('#trips').onclick=tripClick;$('#eggs').onclick=e=>{const b=e.target.closest('[data-egg2]');if(b&&!b.disabled)hatchEgg(b.dataset.egg2)};
+   <h3 class="gsh">Resting here <span>${S.crea.length} of ${roomCap('den')} in the Den</span></h3><div id="nest"></div>${denFull()?`<p class="muted" style="margin:-4px 0 10px;font-size:13px">${esc(denFullMsg())}</p>`:''}${rest.length?`<div class="grid sm">${rest.map(denCard).join('')}</div>`:'<p class="muted">Nobody yet. Coax a wild Gloamling to join you and it moves in here.</p>'}</div>`;paintEggs();paintNest();paintTrips();$('#trips').onclick=tripClick;$('#eggs').onclick=e=>{const b=e.target.closest('[data-egg2]');if(b&&!b.disabled)hatchEgg(b.dataset.egg2)};
   $('#editParty').onclick=()=>{ac();partyEditor()};
   const g=$('#dg');
   g.onclick=e=>{const o=e.target.closest('[data-open]');if(o)denDetail(o.dataset.open)};
   g.onkeydown=e=>{if(e.key==='Enter'){const o=e.target.closest('[data-open]');if(o&&e.target===o)denDetail(o.dataset.open)}}}
 /* ---- party rules (1 to 3, slot order sets the lead) ---- */
-function partyAdd(id){if(S.party.includes(id))return true;if(isAway(byId(id))){toast(nestAway(byId(id))?'It is away with its mate.':'It is out on an expedition.');return false}if(S.party.length>=3){toast('Party is full. Remove one first.');return false}S.party.push(id);return true}
+function partyAdd(id){if(S.party.includes(id))return true;if(isAway(byId(id))){toast(nestAway(byId(id))?'It is at the Broody House with its mate.':'It is out on an expedition.');return false}if(S.party.length>=3){toast('Party is full. Remove one first.');return false}S.party.push(id);return true}
 function partyRemove(id){const i=S.party.indexOf(id);if(i<0)return true;if(S.party.length<=1){toast('You need at least one in the party.');return false}S.party.splice(i,1);if(S.active===id)S.active=S.party[0];return true}
 function partyMove(id,d){const i=S.party.indexOf(id),j=i+d;if(i<0||j<0||j>=S.party.length)return;[S.party[i],S.party[j]]=[S.party[j],S.party[i]]}
 function rerender(){if(view==='home')renderHome($('#view'));else if(view==='den')renderDen($('#view'));else if(view==='trials')renderTrials($('#view'))}
@@ -3784,10 +3803,10 @@ const GUIDE_PAGES=[
   <p>Offer a Coax Charm in a wild fight. It works better the more worn down the creature is, and a little better if it isn't above your creature's level. Fail and the foe gets a free turn.</p>
   <ul><li>Coax Charms come from any shop, the daily basket and errands.</li><li>Legendaries ignore them. ${guideGilded()?'A <b>Gilded Charm</b> might do it. Every boss gives you one, the first time only, so think before you use it.':"You'll need something stronger, and I am not telling you what."} They also won't hear a word from you until you hold enough of the gate key.</li><li>Your party holds 3. Everyone else waits in the Den, ${ROOM.den.start} creatures in all to begin with. Every region's shop sells one expansion, and they are not cheap.</li><li>Eggs from wins hatch in the Den, ${EGG_H.wild} hours after a wild fight and ${EGG_H.boss} after a boss. You name what comes out.</li><li>Releasing one makes room. It does not come back.</li></ul>`},
  {id:'breeding',g:'Raising them',n:'Breeding',open:()=>breedOpen(),when:'Opens after the third Warden',body:()=>`
-  <p>Two Gloamlings who trust you can leave an egg in the Den's nest. It costs ${BREED.gl} glints. I don't know who gets them. I have stopped asking.</p>
+  <p>${breeder().by} keeps ${theHouse()} in ${breederAt().n}: tap the region in Trials, then look under Points of interest. Two Gloamlings who trust you go in, and later there is an egg. It costs ${BREED.gl} glints. I don't know what the straw costs. Not that.</p>
   <h4>Who can</h4><ul><li>Both parents are Lv ${BREED.lv[0]} to ${BREED.lv[1]}, with ${BREED.bond} bond or more.</li><li>They share a school, or their schools have no edge over each other either way. ${gSee('battle')}</li><li>Legendaries don't, and neither does anyone who was bred.</li></ul>
   <h4>What the baby is</h4><ul><li>It takes after one of its parents, and you find out which when it hatches. It is a toss that leans a little to the higher level: ${BREED.lean*1000}% for every 10 levels between them, ${Math.round(BREED.leanMax*100)}% at most.</li><li>It hatches as the first form of that parent's line, at Lv 1. A few species have no first form, so nothing can take after them.</li><li>Its build is the average of its parents' builds.</li><li><b>Same school</b>: ${upPc()} on every stat, for life.</li><li><b>Different schools</b>: no bonus. Instead, when it hatches, you pick ${BREED.moves} moves its other parent knew. It learns each at the usual level, and they hit as that parent's school, without the same-school bonus.</li><li>It earns ${BREED.xp===2?'double':BREED.xp+' times the'} XP until it reaches the level its lower parent had.</li></ul>
-  <h4>How long it takes</h4><ul><li>The parents are gone ${BREED.away[0]} to ${BREED.away[1]} hours, longer the older they are, and they can't fight or be called back.</li><li>Then the egg takes ${BREED.hatch[0]} to ${BREED.hatch[1]} hours, and needs a free place in the Den.</li><li>The nest holds one egg. No new pair until it has hatched.</li><li>Each parent then waits ${BREED.rest[0]} to ${BREED.rest[1]} days. The Den tells you how many are left.</li></ul>`},
+  <h4>How long it takes</h4><ul><li>The parents are gone ${BREED.away[0]} to ${BREED.away[1]} hours, longer the older they are, and they can't fight or be called back.</li><li>Then the egg takes ${BREED.hatch[0]} to ${BREED.hatch[1]} hours, and needs a free place in the Den.</li><li>It waits for you at the house, which has one quiet room. No new pair until it has hatched.</li><li>Each parent then waits ${BREED.rest[0]} to ${BREED.rest[1]} days. The Den tells you how many are left.</li></ul>`},
  {id:'evolution',g:'Raising them',n:'Evolution',body:()=>`
   <p>Most creatures change shape once or twice. Each species needs:</p>
   <ul><li>a <b>level</b>,</li><li>a <b>bond</b>,</li><li>and <b>one thing of its school's own</b>. Some schools care how it sleeps, some where it fights, some what it has eaten. You find out by raising one.</li></ul>
@@ -3817,7 +3836,7 @@ const GUIDE_PAGES=[
 `}},
  {id:'regions',g:'The world',n:'Regions and bosses',body:()=>`
   <p>The continent is called Starfold. I was there when it got the name, and nobody asked me. It is a chain of regions, each with its own school, level band, foods and boss. Open them from the map in Trials.</p>
-  <ul><li>The first region is always open. Each one after it opens when you beat the boss of the region before it.</li><li>Each region boss is a Warden and holds one of the eleven pieces of the gate key. The star chart under the map shows the ones you have.</li><li>Wild creatures there are mostly the region's own school, some from the regions it borders, and a few from anywhere. Night favours Shadow, Hollow and Dream. Day favours Light and Wild.</li><li>Every boss has sub-bosses. Beat all of them first, then the boss will see you.</li><li>Beaten bosses and sub-bosses take rematches, for ${Math.round(BOSS_REMATCH*100)}% of their purse.</li><li>Bosses only field their region's school. Sub-bosses bring anything that lives there.</li><li>Legendaries turn up in the wild very rarely, a little less rarely the longer your daily streak.</li><li>One region is sealed. Nobody has a map of it. That is the point.</li></ul>`},
+  <ul><li>The first region is always open. Each one after it opens when you beat the boss of the region before it.</li><li>Every open region has points of interest: its shop, and now and then somebody who does something else.</li><li>Each region boss is a Warden and holds one of the eleven pieces of the gate key. The star chart under the map shows the ones you have.</li><li>Wild creatures there are mostly the region's own school, some from the regions it borders, and a few from anywhere. Night favours Shadow, Hollow and Dream. Day favours Light and Wild.</li><li>Every boss has sub-bosses. Beat all of them first, then the boss will see you.</li><li>Beaten bosses and sub-bosses take rematches, for ${Math.round(BOSS_REMATCH*100)}% of their purse.</li><li>Bosses only field their region's school. Sub-bosses bring anything that lives there.</li><li>Legendaries turn up in the wild very rarely, a little less rarely the longer your daily streak.</li><li>One region is sealed. Nobody has a map of it. That is the point.</li></ul>`},
  {id:'trips',g:'The world',n:'Expeditions',open:()=>tripSlots()>0,when:`Opens with region ${TRIP.slots[0]}`,body:()=>`
   <p>Gloamlings resting in the Den can go out to a region whose Warden you have beaten, for ${Object.values(TRIP.len).map(l=>l.h).join(', ').replace(/, (\d+)$/,' or $1')} hours. They come back with XP, local food, a few glints and a story.</p>
   <ul><li>You can send one once region ${TRIP.slots[0]} opens, a second from region ${TRIP.slots[1]} and a third from region ${TRIP.slots[2]}.</li><li>Longer trips and higher regions teach more. Once it is over a region's top level, it earns a quarter of the XP and glints there.</li><li>In its school's own region it learns ${Math.round((TRIP.home-1)*100)}% more.</li><li>Every trip costs HP, belly and energy. Higher regions and longer trips cost more HP, and so does being below the region's level. I show you the estimate and the odds before you send anyone. The real cost can be up to ${Math.round(TRIP.swing*100)}% more or less.</li><li>If it runs out of any of them it has to turn back. Then it brings nothing home, and loses ${TRIP.fail.joy} joy and ${TRIP.fail.bond} bond.</li></ul>`},
@@ -4485,8 +4504,9 @@ function mapLabel(r){const [x,y]=MAP_SVG.regions[r.map||r.id].label,st=mapState(
   const next=st==='open'?'<circle class="mnext" r="15"/>':'';
   const lock=st==='locked'||st==='sealed'?'<g transform="translate(9,-9)"><rect x="-4.5" y="-1.5" width="9" height="7" rx="1.5" fill="#3a4152"/><path d="M-2.6-1.5V-3.6a2.6 2.6 0 0 1 5.2 0V-1.5" stroke="#3a4152" stroke-width="1.6" fill="none"/></g>':'';
   const done=st==='cleared'?'<g transform="translate(9,-9)"><circle r="5.5" fill="#2f8a55" stroke="#fff" stroke-width="1.2"/><path d="M-2.5 0L-.6 2L2.6-1.8" stroke="#fff" stroke-width="1.5" fill="none"/></g>':'';
-  return `<g class="mlb ${st}${up?" cloud":""}" data-r="${r.id}" data-x="${x}" data-y="${y}" role="button" tabindex="0" aria-label="${esc(r.n)}, level ${r.lv[0]} to ${r.lv[1]}, ${st}" transform="translate(${x},${y})"><g class="ms">${next}
-    <circle r="11" fill="${mapCol(r)}" stroke="#fff" stroke-width="2"/><text class="mn" y="4">${r.sc?num:'?'}</text>${lock}${done}
+  const due=placesDue(r.id)?'<circle cx="-9" cy="-9" r="5" fill="var(--bad)" stroke="#fff" stroke-width="1.5"/>':'';
+  return `<g class="mlb ${st}${up?" cloud":""}" data-r="${r.id}" data-x="${x}" data-y="${y}" role="button" tabindex="0" aria-label="${esc(r.n)}, level ${r.lv[0]} to ${r.lv[1]}, ${st}${due?', something is waiting':''}" transform="translate(${x},${y})"><g class="ms">${next}
+    <circle r="11" fill="${mapCol(r)}" stroke="#fff" stroke-width="2"/><text class="mn" y="4">${r.sc?num:'?'}</text>${lock}${done}${due}
     <text class="mt1" y="${ty[0]}">${esc(r.n)}</text><text class="mt2" y="${ty[1]}">Lv ${r.lv[0]}–${r.lv[1]}</text></g></g>`}
 
 function renderMap(m){
@@ -4512,6 +4532,10 @@ function mapNext(){const r=[...REGIONS].reverse().find(x=>mapRegionOpen(x)&&mapZ
    <div class="pad"><p>${w?`Next up: <b>${esc(w.n)}</b>, ${k<0?'the boss':'sub-boss'}, Lv ${w.lead}.`:'Everyone here is beaten. Rematches are open.'}</p><div class="row"><button class="btn pri grow" data-nw="${mapZi(r)}">Wander</button>${w?`<button class="btn grow" data-nb="${k}" data-nr="${r.id}">Challenge</button>`:`<button class="btn grow" data-open="${r.id}">See the region</button>`}</div></div></div>`}
 
 /* ---- region sheet ---- */
+/* points of interest: the region's shop, then whatever PLACES (data/places.js) has here */
+function placesHtml(r){const sh=SHOPS[r.id],row=(at,face,n,by,d,o={})=>`<button class="item" ${at} ${o.off?'disabled':''}><span class="ic poi">${face}</span><span class="grow"><div class="nm">${esc(n)}${o.due?'<i class="dot" role="img" aria-label="Something is waiting"></i>':''}</div><div class="ds">${esc(by)}</div><div class="ds">${esc(d)}</div></span><span aria-hidden="true" class="muted">›</span></button>`,face=f=>portrait({school:r.sc,...f});
+  const l=(sh?[row('data-shop',sh.face?face(sh.face):heronFace(),sh.n,sh.by,'Food, healing and room to grow.')]:[]).concat((PLACES[r.id]||[]).map(p=>{const on=p.open();return row(`data-place="${p.id}"`,face(p.face),p.n,p.by,on?p.d:p.shut,{off:!on,due:on&&p.due()})}));
+  return l.length?`<div class="mh">Points of interest</div><div class="list">${l.join('')}</div>`:''}
 function openRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;
   const st=mapState(r),z=mapZone(r),zi=mapZi(r),p=mapPrev(r);
   const head=`<div class="mband${st==='locked'?' fog':''}">${scenery(r.id,{band:1})}</div><div class="mhead"><div class="row" style="gap:8px;align-items:center"><span class="mnum" style="background:${mapCol(r)}">${r.ord||'?'}</span><h3 style="margin:0">${esc(r.n)}</h3></div>
@@ -4525,7 +4549,7 @@ function openRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;
     const tw=z&&(isNight()?z.night:z.day);
     body=`<div style="margin:12px 0 4px">${zi>=0?`<button class="btn pri" style="width:100%" data-wander>Wander</button>`:`<button class="btn" style="width:100%" disabled>Wander</button><div class="muted" style="font-size:12.5px;margin-top:4px">Wild creatures arrive here with the region update.</div>`}
       ${tw?`<div class="note">${isNight()?'More common after dark':'More common by day'}: ${andList([...new Set(tw)].sort((x,y)=>(S.seen[y]||0)-(S.seen[x]||0)).map(i=>S.seen[i]?SP[i].n:'').filter(Boolean).concat([...new Set(tw)].some(i=>!S.seen[i])?['something you haven’t met']:[]))}.</div>`:''}${elderHere(r)?'<div class="note">Elders live out here. Now and then one gets up.'+guideQ('elders','an Elder')+'</div>':''}</div>
-     ${SHOPS[r.id]?`<button class="btn" style="width:100%;margin-top:8px" data-shop>${ICON.shop}${esc(SHOPS[r.id].n)}</button>`:''}
+     ${placesHtml(r)}
      ${bossRowsHtml(r,zi>=0)}`}
   let disc='';
   if(st==='open'||st==='cleared'){const pool=mapPool(r),seen=pool.filter(i=>S.seen[i]||S.owned[i]);
@@ -4535,6 +4559,7 @@ function openRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}
     if(e.target.closest('[data-wander]')){el.remove();startWild(zi);return}
     if(e.target.closest('[data-shop]')){el.close();S.shopAt=r.id;route('shop');return}
+    const pl=e.target.closest('[data-place]');if(pl){if(!pl.disabled){SFX.tap();el.close();PLACES[r.id].find(p=>p.id===pl.dataset.place).go()}return}
     if(bossRowClick(e,r,el))return})}
 
 /* ---- pan and zoom ---- */
@@ -6751,7 +6776,7 @@ const tripFull=()=>{const n=tripSlots();return tripsOut().length>=n?(n===1?'Your
 const tripBack=c=>{const t=tripOf(c);return !!t&&t.end<=Date.now()};
 const tripRegions=()=>REGIONS.filter(r=>r.sc&&S.cleared[r.id]);
 /* '' when c can set out now, else why not */
-function tripBlock(c){if(tripOf(c))return 'Already out';if(nestAway(c))return 'Away with its mate';if(S.party.includes(c.id))return 'In the party';if(c.id===S.active)return 'Visiting home';if(c.sleeping)return 'Asleep';if(c.worn)return 'Worn out';return ''}
+function tripBlock(c){if(tripOf(c))return 'Already out';if(nestAway(c))return 'At the Broody House';if(S.party.includes(c.id))return 'In the party';if(c.id===S.active)return 'Visiting home';if(c.sleeping)return 'Asleep';if(c.worn)return 'Worn out';return ''}
 /* how hard region r is on c: 1 at the region's top level, climbing fast below it */
 function tripHard(c,r){const T=r.lv[1],s=SP[c.sp].sc;return Math.max(TRIP.easy,Math.pow(T/c.lv,1.2)*Math.pow(2,(T-c.lv)/25))*(s===r.sc?TRIP.homeHp:effSc(r.sc,s)>1?TRIP.strong:effSc(s,r.sc)>1?TRIP.weak:1)}
 /* the estimate: what a trip costs, what c has, what is tightest, and the chance it makes it. v: will, might or wont */
@@ -6852,7 +6877,7 @@ function babyOf(id){let s=id;for(let p=prevoOf(s);p;p=prevoOf(s))s=p;return SP[s
 const daysLeft=t=>{const d=Math.ceil((t-Date.now())/864e5);return d+(d===1?' day':' days')};
 /* '' when c can be a parent now, else why not */
 function breedBlock(c){if(SP[c.sp].legend)return 'One of a kind';if(c.bred)return 'Bred, so it can’t have young';
-  if(tripOf(c))return 'Out on an expedition';if(nestAway(c))return 'Away with its mate';if(S.road&&(S.road.ids||[]).includes(c.id))return 'On the Night Road';
+  if(tripOf(c))return 'Out on an expedition';if(nestAway(c))return 'At the Broody House';if(S.road&&(S.road.ids||[]).includes(c.id))return 'On the Night Road';
   if(c.lv>BREED.lv[1])return 'Too old: past Lv '+BREED.lv[1];if(c.lv<BREED.lv[0])return 'Too young: needs Lv '+BREED.lv[0];
   if(c.bond<BREED.bond)return `Needs ${BREED.bond} bond, has ${Math.floor(c.bond)}`;if(c.bredAt>Date.now())return 'Can breed again in '+daysLeft(c.bredAt);
   if(c.sleeping)return 'Asleep';if(c.worn)return 'Worn out';return ''}
@@ -6888,24 +6913,32 @@ const nestReady=()=>{const n=nestOf();return !!n&&n.end<=Date.now()};
 function nestBaby(name){const e=nestOf().egg,c=newCreature(e.sp,1,{name,bond:10,bred:e.bred});if(c.bred.opts&&c.bred.opts.length<=BREED.moves)bredTake(c,c.bred.opts.map(m=>m[1]));
   S.stats.bred=(S.stats.bred||0)+1;S.nest=null;return c}
 
-/* ---- the Den ---- */
+/* ---- the Broody House, in the region of BREED.ord (data/places.js) ---- */
 const NEST_EGG='#c98a3a';/* the same for every bred egg: its colour gives nothing away */
+const breederAt=()=>REGIONS.find(r=>r.ord===BREED.ord),breeder=()=>PLACES[breederAt().id].find(p=>p.id==='breeder');
+const theHouse=()=>breeder().n.replace(/^The /,'the ');
 const nestNames=n=>n.names.map(x=>esc(x.name)).join(' and ');
-/* pop-ups, from the timer in boot.js */
-function nestPing(){if(breedOpen()&&!S.nestSeen){S.nestSeen=1;toast('There is a nest in the Den now. Two Gloamlings who trust you can leave an egg in it.',1)}
+/* pop-ups, from the timer in boot.js. S.nestSeen: 1 once the opening is announced, 2 once the player has been in. */
+function nestPing(){const at=theHouse();
+  if(breedOpen()&&!S.nestSeen){S.nestSeen=1;toast(`${breeder().by} has opened ${at} in ${breederAt().n}. Tap the region in Trials to visit.`,1)}
   const n=nestOf(),now=Date.now();if(!n)return;const nm=n.names.map(x=>x.name).join(' and ');
-  if(n.back<=now&&!n.p1){n.p1=1;if(n.end>now)toast(nm+' are back. There is an egg in the nest.',1)}
-  if(n.end<=now&&!n.p2){n.p2=1;toast('The egg in the nest is ready to hatch.',1)}}
-function nestHtml(){const n=nestOf();if(!n&&!breedOpen())return '';const now=Date.now();let card;
-  if(!n)card='<button class="cc sm tripadd" data-pair><span aria-hidden="true">+</span>Choose a pair</button>';
-  else if(n.back>now)card=`<button class="cc sm egc" data-nest><div class="sp nestduo">${n.sps.map(s=>draw(s,'happy')).join('')}</div><div class="nm">Away</div><span class="mt">${timeLeft(n.back-now)} left</span></button>`;
-  else{const r=n.end<=now;card=`<button class="cc sm egc ${r?'ready':''}" data-nest><div class="sp">${eggArt('dusk',r,NEST_EGG)}</div><div class="nm">${r?'Ready':'Egg'}</div><span class="mt">${r?'Tap to hatch':timeLeft(n.end-now)+' left'}</span></button>`}
-  return `<h3 class="gsh"><b style="font-weight:inherit">Nest${guideQ('breeding','breeding')}</b> <span>${n?1:0} of 1</span></h3><div class="grid sm">${card}</div>`}
-function paintNest(){const el=$('#nest');if(el&&view==='den')el.innerHTML=nestHtml()}
-function nestClick(e){if(e.target.closest('[data-pair]')){ac();SFX.tap();breedSheet();return}
-  if(!e.target.closest('[data-nest]'))return;ac();SFX.tap();if(nestReady())return nestHatch();
-  const n=nestOf(),now=Date.now(),away=n.back>now,el=openSheet(`<h3>${away?'Away together':'The egg'}</h3><p>${away?`${nestNames(n)} are back in ${timeLeft(n.back-now)}, with an egg.`:`It hatches in ${timeLeft(n.end-now)}.`} Nobody knows which of them the baby will take after.</p><p class="muted">${away?'They took nobody’s advice on where to go. Mine included.':'It needs a free place in the Den when it hatches.'}</p><div class="foot"><button class="btn grow" data-close>Close</button></div>`);
-  el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()})}
+  if(n.back<=now&&!n.p1){n.p1=1;if(n.end>now)toast(`${nm} are back. Their egg is still at ${at}.`,1)}
+  if(n.end<=now&&!n.p2){n.p2=1;toast(`The egg at ${at} is ready to hatch.`,1)}}
+/* the Den only says where they went */
+function paintNest(){const el=$('#nest'),n=nestOf(),now=Date.now();if(el&&view==='den')el.innerHTML=n&&n.back>now?`<p class="muted" style="margin:-4px 0 10px;font-size:13px">${nestNames(n)} are at ${esc(theHouse())}, back in ${timeLeft(n.back-now)}.</p>`:'';
+  const b=$('#broody');if(b&&b.dataset.st!==broodySt())b.innerHTML=broodyHtml()}
+/* what the house is showing, to the minute: it is only redrawn when this changes */
+const broodySt=()=>{const n=nestOf(),now=Date.now();return !n?'0':n.back>now?'a'+timeLeft(n.back-now):nestReady()?'r':'e'+timeLeft(n.end-now)};
+function broodyHtml(){const n=nestOf(),now=Date.now(),b=$('#broody');if(b)b.dataset.st=broodySt();
+  if(!n)return `<p>Leave two Gloamlings who trust you, and ${BREED.gl} glints. An egg comes of it.</p><button class="btn pri" style="width:100%" data-pair>Choose a pair</button>`;
+  if(n.back>now)return `<div class="broody nestduo">${n.sps.map(s=>draw(s,'happy')).join('')}</div><p class="center"><b>${nestNames(n)}</b> are in the quiet room.<br>Back in ${timeLeft(n.back-now)}, with an egg.</p>`;
+  const r=n.end<=now;return `<div class="broody">${eggArt('dusk',r,NEST_EGG)}</div><p class="center">${r?'It is ready.':`It hatches in ${timeLeft(n.end-now)}.`} Nobody knows if it takes after ${n.names.map(x=>esc(x.name)).join(' or ')}.</p>${r?`${denFull()?`<p class="note">${esc(denFullMsg())}</p>`:''}<button class="btn pri" style="width:100%" data-hatch ${denFull()?'disabled':''}>Hatch it</button>`:denFull()?'<p class="note">Your Den is full. Make room before it hatches.</p>':''}`}
+function breederSheet(){const p=breeder(),r=breederAt();if(!p.open())return;if(S.nestSeen!==2){S.nestSeen=2;save();buildTabs()}
+  const el=openSheet(`<div class="mband">${scenery(r.id,{band:1})}</div><div class="shkeep" style="padding:0"><div class="shface">${portrait({school:r.sc,...p.face})}</div><div class="grow"><h2>${esc(p.n)}${guideQ('breeding','breeding')}</h2><div class="muted">${esc(p.by)}, ${esc(r.n)}</div></div></div>
+    <p style="margin:8px 0 14px">${esc(p.say[dayNum(todayKey())%p.say.length])}</p><div id="broody"></div>`,rerender);
+  $('#broody',el).innerHTML=broodyHtml();
+  el.addEventListener('click',e=>{if(e.target.closest('[data-pair]')){ac();SFX.tap();el.close();breedSheet()}
+    else if(e.target.closest('[data-hatch]')){ac();el.close();nestHatch()}})}
 function nestHatch(){if(!nestReady())return;if(denFull()){toast(denFullMsg(),1);return}const n=nestOf(),g=n.egg.bred;
   hatchFlow(n.egg.sp,`It takes after ${esc(g.par[0].name)}.${g.up?` Bred: ${upPc()} on every stat.`:''}`,nestBaby,c=>{if(bredNeed(c))bredPick(c)},NEST_EGG)}
 /* choose the moves it brings from its other parent */
@@ -6927,7 +6960,7 @@ function breedSheet(){let a=null,b=null;const el=openSheet('<div id="bs"></div>'
   const row=(x,no,sub)=>`<button class="item" data-who="${x.id}" ${no?'disabled':''}><span class="ic pic">${draw(x.sp,x.sleeping?'sleep':'ok')}</span><span class="grow"><div class="nm">${esc(x.name)}</div><div class="ds">Lv ${x.lv} ${SP[x.sp].n}</div>${no||sub?`<div class="ds">${no||sub}</div>`:''}</span>${scTag(SP[x.sp].sc)}</button>`;
   const list=(f,sub)=>S.crea.map(x=>({x,no:f(x)})).sort((p,q)=>!!p.no-!!q.no||q.x.lv-p.x.lv).map(o=>row(o.x,o.no,o.no?'':sub&&sub(o.x))).join('');
   const paint=()=>{const box=$('#bs',el);
-    if(!a){box.innerHTML=`<h3>Who is the first parent?</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">Lv ${BREED.lv[0]} to ${BREED.lv[1]}, with ${BREED.bond} bond or more.</p><div class="list">${list(breedBlock)}</div>`;return}
+    if(!a){box.innerHTML=`<h3>Who is the first parent?</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">Lv ${BREED.lv[0]} to ${BREED.lv[1]}, with ${BREED.bond} bond or more.</p><div class="list">${list(breedBlock)}</div><div class="foot"><button class="btn grow" data-back>Back</button></div>`;return}
     if(!b){box.innerHTML=`<h3>Who goes with ${esc(a.name)}?</h3><p class="muted" style="margin:-4px 0 10px;font-size:13px">The same school makes a stronger baby. With another school, it brings two moves from the parent it doesn’t take after.</p><div class="list">${list(x=>x.id===a.id?'Already chosen':breedBlock(x)||pairBlock(a,x),x=>SP[x.sp].sc===SP[a.sp].sc?`Same school: ${upPc()} on every stat`:`${SC[SP[x.sp].sc].n} suits ${SC[SP[a.sp].sc].n}: two moves, no bonus`)}</div><div class="foot"><button class="btn grow" data-back>Back</button></div>`;return}
     const same=SP[a.sp].sc===SP[b.sp].sc,no=nestBlock(a,b),KS=[['hp','HP'],['atk','Atk'],['def','Def'],['spd','Spd']],L=50,q=Math.round(breedOdds(a,b)*100),out=S.party.filter(id=>id===a.id||id===b.id).length;
     const kid=(p,o,n)=>{if(!n)return '';const g=breedEgg(p,o),id=g.sp,pc=k=>{const v=Math.round((stat(id,L,k,g.bred)/stat(id,L,k)-1)*100);return (v>0?'+':v<0?'−':'')+Math.abs(v)+'%'};
@@ -6941,9 +6974,9 @@ function breedSheet(){let a=null,b=null;const el=openSheet('<div id="bs"></div>'
   const top=()=>{paint();$('.box',el).scrollTop=0};
   el.addEventListener('click',e=>{const q=x=>e.target.closest('['+x+']');let t;
     if(t=q('data-who')){if(t.disabled)return;const c=byId(t.dataset.who);if(!a)a=c;else b=c;SFX.tap();top();return}
-    if(q('data-back')){if(b)b=null;else a=null;top();return}
+    if(q('data-back')){if(b)b=null;else if(a)a=null;else{el.close();breederSheet();return}top();return}
     if(q('data-go')){catchUp();const no=nestBlock(a,b);if(no||!nestStart(a,b)){toast(no||'They can’t go right now.',1);return}
-      SFX.win();el.close();refreshHeader();toast(`${a.name} and ${b.name} wander off together. Don’t ask.`)}});
+      SFX.win();el.close();refreshHeader();breederSheet();toast(`${a.name} and ${b.name} go in. The door shuts. Don’t ask.`)}});
   paint()}
 /* ============ the Night Road ============ */
 /* S.road is the walk in progress, and is gone when it ends:
@@ -7098,8 +7131,9 @@ const ERRANDS=[
    No spoilers: everyone who comes back reads this, however far they have got. */
 const NEWS=[
  {v:'2.1',hi:"Good, you're back. I have news, and I would like it noted that I blushed.",
-  list:["Breeding. Two Gloamlings go away together, and an egg turns up. I asked where eggs come from once. I will not be asking again.",
-   ["When","After your third Warden. There is a nest in the Den from then on. I did not put it there."],
+  list:["Nan Puddock has opened the Broody House in Gloam Marsh. Two Gloamlings go in, and an egg comes of it. I asked her how once. I will not be asking again.",
+   ["Where","Tap Gloam Marsh in Trials and look under Points of interest. She only opens once you have beaten the Warden there. She says it lowers the tone."],
+   ["Points of interest","Every region lists them now. Mostly it is the shop. It was always the shop."],
    ["The same school","The baby is a little better at everything. It will not mention it. Its parents will."],
    ["Different schools","Some schools get along and some don't. If they do, the baby picks up two moves from the parent it doesn't take after. Which one that is, you find out when it hatches. So do they."],
    ["The catch","It costs glints, it takes most of a day, and the parents want a long rest after. The baby starts at the bottom like everyone else, though it learns fast."],

@@ -45,7 +45,7 @@
   "data/play.js",
   "data/stakes.js",
   "data/late.js",
-  "data/breeding.js",
+  "data/breeding.js", "data/places.js",
     "data/shops.js",
   "js/save.js",
   "js/creature.js",
