@@ -10,7 +10,7 @@ const tripFull=()=>{const n=tripSlots();return tripsOut().length>=n?(n===1?'Your
 const tripBack=c=>{const t=tripOf(c);return !!t&&t.end<=Date.now()};
 const tripRegions=()=>REGIONS.filter(r=>r.sc&&S.cleared[r.id]);
 /* '' when c can set out now, else why not */
-function tripBlock(c){if(tripOf(c))return 'Already out';if(nestAway(c))return 'At the Broody House';if(S.party.includes(c.id))return 'In the party';if(c.id===S.active)return 'Visiting home';if(c.sleeping)return 'Asleep';if(c.worn)return 'Worn out';return ''}
+function tripBlock(c){if(tripOf(c))return 'Already out';if(nestAway(c))return 'At the Brood House';if(S.party.includes(c.id))return 'In the party';if(c.id===S.active)return 'Visiting home';if(c.sleeping)return 'Asleep';if(c.worn)return 'Worn out';return ''}
 /* how hard region r is on c: 1 at the region's top level, climbing fast below it */
 function tripHard(c,r){const T=r.lv[1],s=SP[c.sp].sc;return Math.max(TRIP.easy,Math.pow(T/c.lv,1.2)*Math.pow(2,(T-c.lv)/25))*(s===r.sc?TRIP.homeHp:effSc(r.sc,s)>1?TRIP.strong:effSc(s,r.sc)>1?TRIP.weak:1)}
 /* the estimate: what a trip costs, what c has, what is tightest, and the chance it makes it. v: will, might or wont */

@@ -26,7 +26,7 @@ function renderDen(m){const party=S.party.map(byId).filter(Boolean),rest=S.crea.
   g.onclick=e=>{const o=e.target.closest('[data-open]');if(o)denDetail(o.dataset.open)};
   g.onkeydown=e=>{if(e.key==='Enter'){const o=e.target.closest('[data-open]');if(o&&e.target===o)denDetail(o.dataset.open)}}}
 /* ---- party rules (1 to 3, slot order sets the lead) ---- */
-function partyAdd(id){if(S.party.includes(id))return true;if(isAway(byId(id))){toast(nestAway(byId(id))?'It is at the Broody House with its mate.':'It is out on an expedition.');return false}if(S.party.length>=3){toast('Party is full. Remove one first.');return false}S.party.push(id);return true}
+function partyAdd(id){if(S.party.includes(id))return true;if(isAway(byId(id))){toast(nestAway(byId(id))?'It is at the Brood House with its mate.':'It is out on an expedition.');return false}if(S.party.length>=3){toast('Party is full. Remove one first.');return false}S.party.push(id);return true}
 function partyRemove(id){const i=S.party.indexOf(id);if(i<0)return true;if(S.party.length<=1){toast('You need at least one in the party.');return false}S.party.splice(i,1);if(S.active===id)S.active=S.party[0];return true}
 function partyMove(id,d){const i=S.party.indexOf(id),j=i+d;if(i<0||j<0||j>=S.party.length)return;[S.party[i],S.party[j]]=[S.party[j],S.party[i]]}
 function rerender(){if(view==='home')renderHome($('#view'));else if(view==='den')renderDen($('#view'));else if(view==='trials')renderTrials($('#view'))}

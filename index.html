@@ -482,9 +482,9 @@ input.txt{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1p
 textarea.code{width:100%;font:12px monospace;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:inherit;padding:8px 12px;resize:none;display:block}
 .cmsg{font-size:13px;min-height:1.4em;margin:8px 0 0;color:var(--muted)}.cmsg.err{color:var(--bad)}
 .gsee{border:0;background:none;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
-/* points of interest on a region sheet, and the Broody House */
+/* points of interest on a region sheet, and the Brood House */
 .item .ic.poi{width:46px;height:55px;overflow:hidden;border-radius:8px}.poi svg{display:block;width:100%;height:100%}.item .nm .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-left:6px}
-.broody{height:150px;display:flex;justify-content:center}.broody svg{height:100%!important;width:auto!important;margin:0!important}
+.brood{height:150px;display:flex;justify-content:center}.brood svg{height:100%!important;width:auto!important;margin:0!important}
 .nestduo{display:flex!important;justify-content:center;align-items:center}.nestduo svg{width:56%!important;margin:0 -6%}.kids{display:grid;gap:10px}.kid{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--panel2);display:grid;gap:8px}.kid .ic{width:64px;height:64px;flex:none}.kid .nm{font-weight:700}.kid .ds{font-size:12.5px;color:var(--muted)}.kid .odds{font-size:20px;font-variant-numeric:tabular-nums}
 </style></head><body>
 
@@ -2512,7 +2512,7 @@ const BREED={ord:3,lv:[30,99],bond:50,gl:500,away:[12,18],hatch:[8,10],rest:[12,
      due   something there is waiting for the player: a dot on Trials, on the map and on the row
      go    opens it */
 const PLACES={
- gloam:[{id:'breeder',n:'The Broody House',by:'Nan Puddock',d:'Two go in. Some time later, an egg.',shut:'Opens once the Warden here is beaten',
+ gloam:[{id:'breeder',n:'The Brood House',by:'Nan Puddock',d:'Two go in. Some time later, an egg.',shut:'Opens once the Warden here is beaten',
   face:{seed:'nan-puddock',parts:{age:'old',hair:'curly',hairCol:'#d6d2ca',beard:'none',cloth:'wrap',mood:'wry',head:'none',mark1:'specs',mark2:'mole'}},
   say:['I change the straw and I mind my business.','You would be surprised who asks for the quiet room.','I had a frog book in last week. On its own. I did not ask.'],
   open:()=>breedOpen(),due:()=>S.nestSeen!==2||nestReady(),go:()=>breederSheet()}]
@@ -3593,7 +3593,7 @@ function renderDen(m){const party=S.party.map(byId).filter(Boolean),rest=S.crea.
   g.onclick=e=>{const o=e.target.closest('[data-open]');if(o)denDetail(o.dataset.open)};
   g.onkeydown=e=>{if(e.key==='Enter'){const o=e.target.closest('[data-open]');if(o&&e.target===o)denDetail(o.dataset.open)}}}
 /* ---- party rules (1 to 3, slot order sets the lead) ---- */
-function partyAdd(id){if(S.party.includes(id))return true;if(isAway(byId(id))){toast(nestAway(byId(id))?'It is at the Broody House with its mate.':'It is out on an expedition.');return false}if(S.party.length>=3){toast('Party is full. Remove one first.');return false}S.party.push(id);return true}
+function partyAdd(id){if(S.party.includes(id))return true;if(isAway(byId(id))){toast(nestAway(byId(id))?'It is at the Brood House with its mate.':'It is out on an expedition.');return false}if(S.party.length>=3){toast('Party is full. Remove one first.');return false}S.party.push(id);return true}
 function partyRemove(id){const i=S.party.indexOf(id);if(i<0)return true;if(S.party.length<=1){toast('You need at least one in the party.');return false}S.party.splice(i,1);if(S.active===id)S.active=S.party[0];return true}
 function partyMove(id,d){const i=S.party.indexOf(id),j=i+d;if(i<0||j<0||j>=S.party.length)return;[S.party[i],S.party[j]]=[S.party[j],S.party[i]]}
 function rerender(){if(view==='home')renderHome($('#view'));else if(view==='den')renderDen($('#view'));else if(view==='trials')renderTrials($('#view'))}
@@ -6776,7 +6776,7 @@ const tripFull=()=>{const n=tripSlots();return tripsOut().length>=n?(n===1?'Your
 const tripBack=c=>{const t=tripOf(c);return !!t&&t.end<=Date.now()};
 const tripRegions=()=>REGIONS.filter(r=>r.sc&&S.cleared[r.id]);
 /* '' when c can set out now, else why not */
-function tripBlock(c){if(tripOf(c))return 'Already out';if(nestAway(c))return 'At the Broody House';if(S.party.includes(c.id))return 'In the party';if(c.id===S.active)return 'Visiting home';if(c.sleeping)return 'Asleep';if(c.worn)return 'Worn out';return ''}
+function tripBlock(c){if(tripOf(c))return 'Already out';if(nestAway(c))return 'At the Brood House';if(S.party.includes(c.id))return 'In the party';if(c.id===S.active)return 'Visiting home';if(c.sleeping)return 'Asleep';if(c.worn)return 'Worn out';return ''}
 /* how hard region r is on c: 1 at the region's top level, climbing fast below it */
 function tripHard(c,r){const T=r.lv[1],s=SP[c.sp].sc;return Math.max(TRIP.easy,Math.pow(T/c.lv,1.2)*Math.pow(2,(T-c.lv)/25))*(s===r.sc?TRIP.homeHp:effSc(r.sc,s)>1?TRIP.strong:effSc(s,r.sc)>1?TRIP.weak:1)}
 /* the estimate: what a trip costs, what c has, what is tightest, and the chance it makes it. v: will, might or wont */
@@ -6877,7 +6877,7 @@ function babyOf(id){let s=id;for(let p=prevoOf(s);p;p=prevoOf(s))s=p;return SP[s
 const daysLeft=t=>{const d=Math.ceil((t-Date.now())/864e5);return d+(d===1?' day':' days')};
 /* '' when c can be a parent now, else why not */
 function breedBlock(c){if(SP[c.sp].legend)return 'One of a kind';if(c.bred)return 'Bred, so it can’t have young';
-  if(tripOf(c))return 'Out on an expedition';if(nestAway(c))return 'At the Broody House';if(S.road&&(S.road.ids||[]).includes(c.id))return 'On the Night Road';
+  if(tripOf(c))return 'Out on an expedition';if(nestAway(c))return 'At the Brood House';if(S.road&&(S.road.ids||[]).includes(c.id))return 'On the Night Road';
   if(c.lv>BREED.lv[1])return 'Too old: past Lv '+BREED.lv[1];if(c.lv<BREED.lv[0])return 'Too young: needs Lv '+BREED.lv[0];
   if(c.bond<BREED.bond)return `Needs ${BREED.bond} bond, has ${Math.floor(c.bond)}`;if(c.bredAt>Date.now())return 'Can breed again in '+daysLeft(c.bredAt);
   if(c.sleeping)return 'Asleep';if(c.worn)return 'Worn out';return ''}
@@ -6913,7 +6913,7 @@ const nestReady=()=>{const n=nestOf();return !!n&&n.end<=Date.now()};
 function nestBaby(name){const e=nestOf().egg,c=newCreature(e.sp,1,{name,bond:10,bred:e.bred});if(c.bred.opts&&c.bred.opts.length<=BREED.moves)bredTake(c,c.bred.opts.map(m=>m[1]));
   S.stats.bred=(S.stats.bred||0)+1;S.nest=null;return c}
 
-/* ---- the Broody House, in the region of BREED.ord (data/places.js) ---- */
+/* ---- the Brood House, in the region of BREED.ord (data/places.js) ---- */
 const NEST_EGG='#c98a3a';/* the same for every bred egg: its colour gives nothing away */
 const breederAt=()=>REGIONS.find(r=>r.ord===BREED.ord),breeder=()=>PLACES[breederAt().id].find(p=>p.id==='breeder');
 const theHouse=()=>breeder().n.replace(/^The /,'the ');
@@ -6926,17 +6926,17 @@ function nestPing(){const at=theHouse();
   if(n.end<=now&&!n.p2){n.p2=1;toast(`The egg at ${at} is ready to hatch.`,1)}}
 /* the Den only says where they went */
 function paintNest(){const el=$('#nest'),n=nestOf(),now=Date.now();if(el&&view==='den')el.innerHTML=n&&n.back>now?`<p class="muted" style="margin:-4px 0 10px;font-size:13px">${nestNames(n)} are at ${esc(theHouse())}, back in ${timeLeft(n.back-now)}.</p>`:'';
-  const b=$('#broody');if(b&&b.dataset.st!==broodySt())b.innerHTML=broodyHtml()}
+  const b=$('#brood');if(b&&b.dataset.st!==broodSt())b.innerHTML=broodHtml()}
 /* what the house is showing, to the minute: it is only redrawn when this changes */
-const broodySt=()=>{const n=nestOf(),now=Date.now();return !n?'0':n.back>now?'a'+timeLeft(n.back-now):nestReady()?'r':'e'+timeLeft(n.end-now)};
-function broodyHtml(){const n=nestOf(),now=Date.now(),b=$('#broody');if(b)b.dataset.st=broodySt();
+const broodSt=()=>{const n=nestOf(),now=Date.now();return !n?'0':n.back>now?'a'+timeLeft(n.back-now):nestReady()?'r':'e'+timeLeft(n.end-now)};
+function broodHtml(){const n=nestOf(),now=Date.now(),b=$('#brood');if(b)b.dataset.st=broodSt();
   if(!n)return `<p>Leave two Gloamlings who trust you, and ${BREED.gl} glints. An egg comes of it.</p><button class="btn pri" style="width:100%" data-pair>Choose a pair</button>`;
-  if(n.back>now)return `<div class="broody nestduo">${n.sps.map(s=>draw(s,'happy')).join('')}</div><p class="center"><b>${nestNames(n)}</b> are in the quiet room.<br>Back in ${timeLeft(n.back-now)}, with an egg.</p>`;
-  const r=n.end<=now;return `<div class="broody">${eggArt('dusk',r,NEST_EGG)}</div><p class="center">${r?'It is ready.':`It hatches in ${timeLeft(n.end-now)}.`} Nobody knows if it takes after ${n.names.map(x=>esc(x.name)).join(' or ')}.</p>${r?`${denFull()?`<p class="note">${esc(denFullMsg())}</p>`:''}<button class="btn pri" style="width:100%" data-hatch ${denFull()?'disabled':''}>Hatch it</button>`:denFull()?'<p class="note">Your Den is full. Make room before it hatches.</p>':''}`}
+  if(n.back>now)return `<div class="brood nestduo">${n.sps.map(s=>draw(s,'happy')).join('')}</div><p class="center"><b>${nestNames(n)}</b> are in the quiet room.<br>Back in ${timeLeft(n.back-now)}, with an egg.</p>`;
+  const r=n.end<=now;return `<div class="brood">${eggArt('dusk',r,NEST_EGG)}</div><p class="center">${r?'It is ready.':`It hatches in ${timeLeft(n.end-now)}.`} Nobody knows if it takes after ${n.names.map(x=>esc(x.name)).join(' or ')}.</p>${r?`${denFull()?`<p class="note">${esc(denFullMsg())}</p>`:''}<button class="btn pri" style="width:100%" data-hatch ${denFull()?'disabled':''}>Hatch it</button>`:denFull()?'<p class="note">Your Den is full. Make room before it hatches.</p>':''}`}
 function breederSheet(){const p=breeder(),r=breederAt();if(!p.open())return;if(S.nestSeen!==2){S.nestSeen=2;save();buildTabs()}
   const el=openSheet(`<div class="mband">${scenery(r.id,{band:1})}</div><div class="shkeep" style="padding:0"><div class="shface">${portrait({school:r.sc,...p.face})}</div><div class="grow"><h2>${esc(p.n)}${guideQ('breeding','breeding')}</h2><div class="muted">${esc(p.by)}, ${esc(r.n)}</div></div></div>
-    <p style="margin:8px 0 14px">${esc(p.say[dayNum(todayKey())%p.say.length])}</p><div id="broody"></div>`,rerender);
-  $('#broody',el).innerHTML=broodyHtml();
+    <p style="margin:8px 0 14px">${esc(p.say[dayNum(todayKey())%p.say.length])}</p><div id="brood"></div>`,rerender);
+  $('#brood',el).innerHTML=broodHtml();
   el.addEventListener('click',e=>{if(e.target.closest('[data-pair]')){ac();SFX.tap();el.close();breedSheet()}
     else if(e.target.closest('[data-hatch]')){ac();el.close();nestHatch()}})}
 function nestHatch(){if(!nestReady())return;if(denFull()){toast(denFullMsg(),1);return}const n=nestOf(),g=n.egg.bred;
@@ -7131,7 +7131,7 @@ const ERRANDS=[
    No spoilers: everyone who comes back reads this, however far they have got. */
 const NEWS=[
  {v:'2.1',hi:"Good, you're back. I have news, and I would like it noted that I blushed.",
-  list:["Nan Puddock has opened the Broody House in Gloam Marsh. Two Gloamlings go in, and an egg comes of it. I asked her how once. I will not be asking again.",
+  list:["Nan Puddock has opened the Brood House in Gloam Marsh. Two Gloamlings go in, and an egg comes of it. I asked her how once. I will not be asking again.",
    ["Where","Tap Gloam Marsh in Trials and look under Points of interest. She only opens once you have beaten the Warden there. She says it lowers the tone."],
    ["Points of interest","Every region lists them now. Mostly it is the shop. It was always the shop."],
    ["The same school","The baby is a little better at everything. It will not mention it. Its parents will."],
