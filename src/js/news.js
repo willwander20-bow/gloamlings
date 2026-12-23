@@ -11,7 +11,7 @@ const newsDust=[22,{c:['#ff9a3c','#ffd27a'],up:30,y0:380,y1:560,side:150,r:1.2}]
 const newsWide=h=>`<g transform="translate(-900 0) scale(6 1)">${h}</g>`;/* wide enough for a computer screen */
 const newsHills=()=>stL(newsWide(inHill(330,26,'#12303a',11)),.4)+stL(newsWide(inHill(400,14,'#0b1f28',14)),.8);
 const newsSilas=()=>({cue:'silas',push:1.4,sky:newsSky(),dust:newsDust,
-  html:newsHills()+`<div class="ac" style="--x:-19;--y:182;--w:390;--z:1.2"><div class="in-lean"><div class="id-sway"><div class="lit">${draw('silasnews','smug')}</div></div></div></div>`,
+  html:newsHills()+`<div class="ac" style="--x:-54;--y:146;--w:470;--z:1.2"><div class="in-lean"><div class="id-sway"><div class="lit">${draw('silasnews','smug')}</div></div></div></div>`,
   run(st,at){at(250,()=>SFX.weak())}});
 const newsBody=l=>l.map(n=>`<h3>Version ${esc(n.v)}</h3>`+n.list.map(x=>Array.isArray(x)?`<h4>${esc(x[0])}</h4><p>${esc(x[1])}</p>`:`<p>${esc(x)}</p>`).join('')).join('<hr>');
 const newsScroll=l=>({cue:'silas',push:.4,sky:newsSky(),dust:newsDust,html:newsHills(),
