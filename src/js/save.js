@@ -38,7 +38,7 @@ function ownSave(){if(SAVE_LOCKED)return false;let t=null;try{t=localStorage.get
 /* The one place the save is written. Warns (at most once a minute) when storage is full or blocked. */
 function put(){if(!S||!ownSave())return;
   try{localStorage.setItem(KEY,JSON.stringify(S))}
-  catch(e){const t=Date.now();if(t-lastSaveWarn>6e4){lastSaveWarn=t;if(typeof toast==='function')toast('Could not save. Export your save from the Guide so you do not lose progress.',1)}}}
+  catch(e){const t=Date.now();if(t-lastSaveWarn>6e4){lastSaveWarn=t;if(typeof toast==='function')toast('Could not save. Export your save from Settings so you do not lose progress.',1)}}}
 function save(){if(!S)return;S.saved=Date.now();put()}
 window.addEventListener('pagehide',put);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S&&S.onboard)save()}else if(S&&S.onboard&&ownSave()){catchUp();dailyBasket();paintHome();refreshHeader()}});

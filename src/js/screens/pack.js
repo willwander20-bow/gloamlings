@@ -1,7 +1,7 @@
 /* ============ PACK: everything you own, in one sheet ============ */
 /* Opens over any screen. Pockets fill themselves from ITEMS, FOOD and CHARMS, so a new item needs no change here.
    Tap an item to see what it does and who could use it; giving it goes through the same rules as Feed and Heal. */
-const CHARMS={charm:{n:'Coax Charm',d:'Used in a wild encounter. Works best on tired creatures.'},gilded:{n:'Gilded Charm',get d(){return GILDED_D}}};
+const CHARMS={charm:{n:'Coax Charm',d:'Offer it in a wild fight. Works best when the foe is low on HP.'},gilded:{n:'Gilded Charm',get d(){return GILDED_D}}};
 const packHas=k=>(S.inv[k]||0)>0;
 const packThing=k=>ITEMS[k]||CHARMS[k]||FOOD[k];
 const POCKETS=[
@@ -28,7 +28,7 @@ function packSheet(){let at=null,said=[];catchUp();const el=openSheet('<div id="
   function paint(){const box=$('#pk',el);
     if(at&&!packHas(at))at=null;
     if(!at){const ps=POCKETS.map(([h,f])=>[h,f().filter(packHas)]).filter(x=>x[1].length);
-      box.innerHTML=`<div class="pkh"><h3>Pack</h3><span class="muted" style="font-size:13px;font-weight:600">${packCount()} of ${roomCap('pack')} items</span></div>${packFull()?`<p class="muted" style="margin:0 0 8px;font-size:13px">${esc(packFullMsg())}</p>`:''}${saidHtml()}
+      box.innerHTML=`<div class="pkh"><h3>Pack${guideQ('shops','shops and your Pack')}</h3><span class="muted" style="font-size:13px;font-weight:600">${packCount()} of ${roomCap('pack')} items</span></div>${packFull()?`<p class="muted" style="margin:0 0 8px;font-size:13px">${esc(packFullMsg())}</p>`:''}${saidHtml()}
        ${ps.length?ps.map(([h,ks])=>`<div class="fgh">${h}</div><div class="pkg">${ks.map(k=>{const t=packThing(k);return `<button class="pkt" data-k="${k}"><span class="pi" aria-hidden="true">${t.i}</span><span class="pc mono">×${S.inv[k]}</span><span class="pn">${t.n}</span></button>`}).join('')}</div>`).join(''):'<p class="muted">Empty. There is a button in the bottom, but it is not one of ours.</p>'}
        <button class="btn" style="width:100%;margin-top:16px" data-shop>${ICON.shop}Buy more at a shop</button>`;return}
     const k=at,t=packThing(k),usable=!CHARMS[k]&&(FOOD[k]||ITEMS[k].out);

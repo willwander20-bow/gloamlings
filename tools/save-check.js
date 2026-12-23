@@ -25,6 +25,7 @@ const code = s => { G.setS(s); return G.saveCode() };
 
 // import: a good code passes, bad creatures and oversized dens do not
 ok(G.parseSaveCode(code(good())).save, 'a good save code should import');
+ok(/newer version/.test(G.parseSaveCode(code(Object.assign(good(), { v: G.SAVE_V + 1 }))).err), 'a save from a newer version should say so');
 const unknown = good(); unknown.crea[0].sp = 'nosuchcreature';
 ok(G.parseSaveCode(code(unknown)).err, 'a creature with an unknown species should be refused');
 const noLv = good(); noLv.crea[0].lv = 'x';
