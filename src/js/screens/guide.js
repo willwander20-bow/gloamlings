@@ -250,7 +250,7 @@ function gMedals(){const ms=MEDALS.map(x=>x.hide&&!S.medals[x.id]&&x.hide(S)?{..
    <div class="card pad mono" style="font-size:13px;display:grid;gap:4px"><div>Battles won: ${S.stats.wins}</div><div>Meals served: ${S.stats.fed}</div>${playLedger()}<div>Evolutions: ${S.stats.evolves}</div><div>Eggs hatched: ${S.stats.hatched||0}</div>${S.streak?`<div>Best streak: ${S.streak.best||S.streak.n} days</div>`:''}</div>`}
 
 /* ---- settings (behind the gear) ---- */
-/* The number players see, at the foot of Settings. Change it with each release, along with CHANGELOG.md. */
+/* The number players see, at the foot of Settings. Change it with each release, along with CHANGELOG.md, and give Silas something to say about it in data/news.js. */
 const VERSION='2.0.1';
 function showCredits(){openSheetSimple(`<h3>Credits</h3>
    <p>Made by <b>Justin</b>, with <b>Claude</b>.</p>
@@ -264,14 +264,14 @@ function guideSettings(){const el=openSheet('<h3>Settings</h3><div id="gsl"></di
   const paint=()=>{const f=document.activeElement&&document.activeElement.dataset.s,has=S.onboard;
     $('#gsl',el).innerHTML=`<h4 class="fgh">Sound</h4><div class="sgrp">${sw('snd',ICON[S.sound?'snd':'sndoff'],'Sound','Everything you hear, music included',S.sound)}${sw('mus',ICON.mus,'Music',S.sound?'':'Turning this on turns Sound on too',S.sound&&S.music)}</div>
      <h4 class="fgh">Your save</h4><div class="sgrp">${has?go('exp',ICON.out,'Export save','Copy it as a code, to keep or to move to another device'):''}${go('imp',ICON.into,'Import save',has?'Paste a code. It replaces the save on this device':'Paste a code to carry on from another device')}</div>
-     <h4 class="fgh">Game</h4><div class="sgrp">${has?go('promo',ICON.gift,'Promo code','Enter one to get what it gives'):''}${go('credits',ICON.guide,'Credits','')}${has?go('reset',ICON.again,'Start over','Erases this save and begins again',' data-danger'):''}</div>
+     <h4 class="fgh">Game</h4><div class="sgrp">${has?go('promo',ICON.gift,'Promo code','Enter one to get what it gives'):''}${has?go('news',ICON.scroll,'What\'s new','Silas and his scroll'):''}${go('credits',ICON.guide,'Credits','')}${has?go('reset',ICON.again,'Start over','Erases this save and begins again',' data-danger'):''}</div>
      <p class="muted sver">Gloamlings ${VERSION}</p>`;
     if(f){const b=$(`[data-s="${f}"]`,el);if(b)b.focus()}};
   paint();
   el.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;
     if(k==='snd'){S.sound=!S.sound;if(S.sound)ac();setMusic();save();refreshHeader();paint()}
     else if(k==='mus'){S.music=!(S.sound&&S.music);if(S.music){S.sound=true;ac()}setMusic();save();refreshHeader();paint()}/* from what the switch shows, so one tap always flips it */
-    else if(k==='credits')showCredits();else if(k==='promo')promoSheet();
+    else if(k==='credits')showCredits();else if(k==='promo')promoSheet();else if(k==='news')newsScene(null,1);
     else if(k==='exp')exportSave();else if(k==='imp')importSave();
     else if(k==='reset')startOver()})}
 /* what a save holds, in a few words */

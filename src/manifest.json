@@ -110,6 +110,8 @@
   "js/onboarding.js",
   "js/daily.js",
   "data/errands.js",
+  "data/news.js",
+  "js/news.js",
   "js/daily-errands.js",
   "js/debug.js",
   "js/spawn-debug.js",

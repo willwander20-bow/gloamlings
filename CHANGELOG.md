@@ -4,6 +4,7 @@ What changed for players, newest first. The number at the foot of Settings says 
 
 ## 2.0.1
 - Promo codes: enter one in Settings to get what it gives. Each works once on a save and needs an internet connection.
+- When you come back after an update, Silas tells you what changed. What's new in Settings shows it again.
 
 ## 2.0
 
