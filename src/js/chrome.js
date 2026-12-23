@@ -31,8 +31,11 @@ const TABS=[['home','Home'],['den','Den'],['trials','Trials'],['shop','Shops'],[
 let view='home';
 function refreshHeader(){$('#glints').textContent=S.glints;$('#packBtn').innerHTML=ICON.pack+'Pack';$('#setBtn').innerHTML=GEAR}
 /* a dot on Den when something there is waiting for you: an egg to hatch, or a creature ready to evolve */
-const denDot=()=>S&&S.onboard&&((S.eggs||[]).some(e=>e.at<=Date.now())||S.crea.some(canEvolve)||tripNew()||nestReady());
-function buildTabs(){$('#tabs .in').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" ${k===view?'aria-current="page"':''}><span class="ti">${ICON[k]}${k==='den'&&denDot()?'<i class="dot" role="img" aria-label="Something is ready"></i>':''}</span>${l}</button>`).join('')}
+const denDot=()=>S&&S.onboard&&((S.eggs||[]).some(e=>e.at<=Date.now())||S.crea.some(canEvolve)||tripNew());
+/* and on Trials, when a point of interest has something for you (data/places.js) */
+const placesDue=id=>(PLACES[id]||[]).some(p=>p.open()&&p.due());
+const trialsDot=()=>S&&S.onboard&&Object.keys(PLACES).some(placesDue);
+function buildTabs(){$('#tabs .in').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" ${k===view?'aria-current="page"':''}><span class="ti">${ICON[k]}${k==='den'&&denDot()||k==='trials'&&trialsDot()?'<i class="dot" role="img" aria-label="Something is ready"></i>':''}</span>${l}</button>`).join('')}
 /* Pop-ups come in two kinds. toast(msg) is small talk: no ✕, it fades by itself after a time that grows with
    its length (a tap still clears it early). toast(msg,1) matters: it has a ✕ and stays until tapped.
    What matters: anything about a fight, a favourite, disliked or poisonous food, medals and Gilded Charms,

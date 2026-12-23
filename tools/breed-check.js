@@ -8,7 +8,7 @@ const want = ['util', 'schools', 'rules', 'creature', 'evolution', 'status', 'st
 const noop = () => {}, ctx = vm.createContext({ console, setTimeout: f => f(), clearTimeout: noop, window: { addEventListener: noop }, document: { querySelector: () => null, querySelectorAll: () => [], addEventListener: noop }, draw: () => '', TOASTS: [] });
 const G = vm.runInContext(`var S={};const save=()=>{},toast=m=>TOASTS.push(m),dayPhase=()=>'day',isNight=()=>false;
 ${man.script.filter(f => f.startsWith('data/') || want.includes(f)).map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n')}
-;({SP,MV,SC_ORDER,ORDER,REGIONS,ARCH,BREED,learnset,effSc,breedOpen,babyOf,breedBlock,pairBlock,breedMoves,breedOdds,bredNeed,bredTake,breedHours,breedEgg,nestBlock,nestStart,nestReady,nestAway,nestBaby,nestPing,isAway,
+;({PLACES,SHOPS,breeder,breederAt,SP,MV,SC_ORDER,ORDER,REGIONS,ARCH,BREED,learnset,effSc,breedOpen,babyOf,breedBlock,pairBlock,breedMoves,breedOdds,bredNeed,bredTake,breedHours,breedEgg,nestBlock,nestStart,nestReady,nestAway,nestBaby,nestPing,isAway,
  tick,tripBlock,stat,mkB,dmgCalc,moveEff,newCreature,giveXp,xpNeed,canEvolve,ensureMoves,setS:x=>{S=x},toasts:TOASTS})`, ctx);
 const fails = [], ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails.push(m); };
 const B = G.BREED, H = 3.6e6, D = 864e5, regs = G.REGIONS.filter(r => r.sc);
@@ -62,5 +62,7 @@ ok(G.babyOf('kilnhound') === 'smolt' && G.babyOf('sailfang') === null, 'Kilnhoun
 ok(G.breedHours({ lv: 30 }, { lv: 30 }) === B.away[0] && G.breedHours({ lv: 99 }, { lv: 99 }) === B.away[1], 'away 12 hours at Lv 30, 18 at Lv 99');
 { const s = state([['smolt', 50], ['smolt', 50]]); ok(/stay/.test(G.nestBlock(s.crea[0], s.crea[1])), 'two alone cannot both leave'); delete s.nest; ok(!G.isAway(s.crea[0]) && !G.nestReady(), 'a save from before breeding has an empty nest'); s.nest = { a: s.crea[0].id, back: 9e15 }; ok(!G.isAway(s.crea[0]), 'a damaged nest holds nobody'); }
 { const s = state([['smolt', 50], ['smolt', 50], ['smolt', 50]]); s.road = { ids: [s.crea[0].id] }; ok(!!G.breedBlock(s.crea[0]) && !G.breedBlock(s.crea[1]), 'nobody leaves in the middle of a Night Road walk'); }
-{ const s = state([['smolt', 50], ['smolt', 50], ['smolt', 50]]); G.nestPing(); G.nestPing(); ok(G.toasts.length === 1, 'the nest is announced once'); }
+{ const s = state([['smolt', 50], ['smolt', 50], ['smolt', 50]]); G.nestPing(); G.nestPing(); ok(G.toasts.length === 1 && G.toasts[0].includes(G.breeder().n.replace('The ', '')) && G.toasts[0].includes(G.breederAt().n), 'the opening is announced once, with who and where'); }
+{ const regs = new Set(G.REGIONS.map(r => r.id)), all = Object.entries(G.PLACES).flatMap(([r, l]) => l.map(p => [r, p])); ok(all.every(([r, p]) => regs.has(r) && p.n && p.by && p.d && p.shut && p.face && p.say.length && ['open', 'due', 'go'].every(k => typeof p[k] === 'function')), 'every point of interest is in a real region and complete');
+  state([['smolt', 50]], B.ord - 1); ok(!G.breeder().open(), 'the house is shut before its Warden falls'); const s = state([['smolt', 50]]); ok(G.breeder().open() && G.breeder().due(), 'then open, with a dot'); s.nestSeen = 2; ok(!G.breeder().due(), 'until it has been visited'); }
 console.log(fails.length ? `${fails.length} breeding checks FAILED: ${fails.join('; ')}` : 'all breeding checks passed'); process.exit(fails.length ? 1 : 0);
