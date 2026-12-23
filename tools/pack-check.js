@@ -38,11 +38,11 @@ for (const k of everything.filter(k => !G.CHARMS[k] && (G.FOOD[k] || G.ITEMS[k].
   const near = (a, b) => Math.abs(a - b) < 1e-6, per = run({}, 0, 1, 1).hpf;
   ok(near(run({}, 6, 1, 1).hpf, per * G.KETTLE.x), 'kettle: HP comes back ' + G.KETTLE.x + ' times as fast');
   ok(near(run({}, 1, 3, 1).hpf, per * (G.KETTLE.x + 2)) && near(run({}, 1, 3, 60).hpf, per * (G.KETTLE.x + 2)), 'kettle: only its own hours count, whether the game was open or closed');
-  ok(near(run({ sleeping: true }, 6, 1, 1).energy, 3 * run({ sleeping: true }, 0, 1, 1).energy), 'kettle: sleep gives energy back faster too');
+  ok(near(run({ sleeping: true }, 6, 1, 1).energy, Math.min(100, G.KETTLE.x * run({ sleeping: true }, 0, 1, 1).energy)), 'kettle: sleep gives energy back faster too');
   ok(near(run({}, -5, 1, 1).hpf, per), 'kettle: one that has run out does nothing');
   const s = team({ hpf: .5 }); G.setS(s);
   ok(!G.itemHeld().includes('kettle'), 'kettle: not offered in fights or on one creature');
   ok(G.kettleOn() && Math.abs(G.kettleMs() / H - G.KETTLE.h) < .01 && G.kettleOn() && Math.abs(G.kettleMs() / H - 2 * G.KETTLE.h) < .01 && s.inv.kettle === 0 && !G.kettleOn(), 'kettle: a second adds its hours, and none left means none used');
-  s.kettle = Date.now() + H; ok(near(G.warmMs(1) / H, 1 / G.KETTLE.x) && Math.abs(G.warmMs(5) / H - 3) < .01, 'kettle: the time shown allows for it running out');
+  s.kettle = Date.now() + H; ok(near(G.warmMs(1) / H, 1 / G.KETTLE.x) && Math.abs(G.warmMs(G.KETTLE.x + 2) / H - 3) < .01, 'kettle: the time shown allows for it running out');
 }
 console.log(fails.length ? `${fails.length} failed` : 'all pack checks passed'); process.exit(fails.length ? 1 : 0);
