@@ -1,0 +1,29 @@
+name: checks
+on:
+  pull_request:
+  push:
+    branches: [next]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/build.js --check
+      - run: node tools/engine-check.js
+      - run: node tools/boss-check.js
+      - run: node tools/spawn-check.js
+      - run: node tools/check-regions.js
+      - run: node tools/save-check.js
+      - run: node tools/fight-check.js
+      - run: node tools/dish-check.js
+      - run: node tools/pack-check.js
+      - run: node tools/shop-check.js
+      - run: node tools/story-check.js
+      - run: node tools/evo-check.js
+      - run: node tools/late-check.js
+      - run: node tools/icon-check.js
+      - run: node tools/cry-check.js
+      - run: node tools/music-check.js
