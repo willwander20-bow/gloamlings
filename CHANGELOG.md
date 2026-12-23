@@ -4,7 +4,7 @@ What changed for players, newest first. The number at the foot of Settings says 
 
 ## 2.0
 
-Not released yet. The biggest update so far: nearly everything has been rebuilt or added to.
+Released 2026-12-22. The biggest update so far: nearly everything has been rebuilt or added to.
 
 **World**
 - A continent, Starfold, with eleven regions to open one after another. Each has its own scenery, wild Gloamlings and shop.
