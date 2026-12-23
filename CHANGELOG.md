@@ -2,6 +2,9 @@
 
 What changed for players, newest first. The number at the foot of Settings says which version you have.
 
+## 2.0.1
+- Promo codes: enter one in Settings to get what it gives. Each works once on a save and needs an internet connection.
+
 ## 2.0
 
 Released 2026-12-22. The biggest update so far: nearly everything has been rebuilt or added to.

@@ -251,7 +251,7 @@ function gMedals(){const ms=MEDALS.map(x=>x.hide&&!S.medals[x.id]&&x.hide(S)?{..
 
 /* ---- settings (behind the gear) ---- */
 /* The number players see, at the foot of Settings. Change it with each release, along with CHANGELOG.md. */
-const VERSION='2.0';
+const VERSION='2.0.1';
 function showCredits(){openSheetSimple(`<h3>Credits</h3>
    <p>Made by <b>Justin</b>, with <b>Claude</b>.</p>
    <p class="muted" style="font-size:13.5px">Every creature and place is drawn by the game's own code, and every note and cry is played by it. There are no recordings and no stock art.</p>
@@ -264,14 +264,14 @@ function guideSettings(){const el=openSheet('<h3>Settings</h3><div id="gsl"></di
   const paint=()=>{const f=document.activeElement&&document.activeElement.dataset.s,has=S.onboard;
     $('#gsl',el).innerHTML=`<h4 class="fgh">Sound</h4><div class="sgrp">${sw('snd',ICON[S.sound?'snd':'sndoff'],'Sound','Everything you hear, music included',S.sound)}${sw('mus',ICON.mus,'Music',S.sound?'':'Turning this on turns Sound on too',S.sound&&S.music)}</div>
      <h4 class="fgh">Your save</h4><div class="sgrp">${has?go('exp',ICON.out,'Export save','Copy it as a code, to keep or to move to another device'):''}${go('imp',ICON.into,'Import save',has?'Paste a code. It replaces the save on this device':'Paste a code to carry on from another device')}</div>
-     <h4 class="fgh">Game</h4><div class="sgrp">${go('credits',ICON.guide,'Credits','')}${has?go('reset',ICON.again,'Start over','Erases this save and begins again',' data-danger'):''}</div>
+     <h4 class="fgh">Game</h4><div class="sgrp">${has?go('promo',ICON.gift,'Promo code','Enter one to get what it gives'):''}${go('credits',ICON.guide,'Credits','')}${has?go('reset',ICON.again,'Start over','Erases this save and begins again',' data-danger'):''}</div>
      <p class="muted sver">Gloamlings ${VERSION}</p>`;
     if(f){const b=$(`[data-s="${f}"]`,el);if(b)b.focus()}};
   paint();
   el.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;
     if(k==='snd'){S.sound=!S.sound;if(S.sound)ac();setMusic();save();refreshHeader();paint()}
     else if(k==='mus'){S.music=!(S.sound&&S.music);if(S.music){S.sound=true;ac()}setMusic();save();refreshHeader();paint()}/* from what the switch shows, so one tap always flips it */
-    else if(k==='credits')showCredits();
+    else if(k==='credits')showCredits();else if(k==='promo')promoSheet();
     else if(k==='exp')exportSave();else if(k==='imp')importSave();
     else if(k==='reset')startOver()})}
 /* what a save holds, in a few words */

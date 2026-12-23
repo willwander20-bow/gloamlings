@@ -65,6 +65,7 @@
   "data/guide-pages.js",
   "js/screens/guide.js",
   "js/save-codes.js",
+  "js/promo.js",
   "js/spawn.js",
   "js/screens/trials.js",
   "js/bosses.js",

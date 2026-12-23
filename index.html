@@ -2977,6 +2977,7 @@ const ICON={
  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
  out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 13v7h14v-7"/></svg>',
  into:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M5 13v7h14v-7"/></svg>',
+ gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16v4H4zM6 12v8h12v-8M12 8v12"/><path d="M12 8C9 8 7 7 7 5.500S10 3 12 8c2-5 5-4 5-2.500S15 8 12 8z"/></svg>',
  again:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.500-5.800"/><path d="M4 4v5h5"/></svg>',
  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>',
  swap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>',
@@ -4030,7 +4031,7 @@ function gMedals(){const ms=MEDALS.map(x=>x.hide&&!S.medals[x.id]&&x.hide(S)?{..
 
 /* ---- settings (behind the gear) ---- */
 /* The number players see, at the foot of Settings. Change it with each release, along with CHANGELOG.md. */
-const VERSION='2.0';
+const VERSION='2.0.1';
 function showCredits(){openSheetSimple(`<h3>Credits</h3>
    <p>Made by <b>Justin</b>, with <b>Claude</b>.</p>
    <p class="muted" style="font-size:13.5px">Every creature and place is drawn by the game's own code, and every note and cry is played by it. There are no recordings and no stock art.</p>
@@ -4043,14 +4044,14 @@ function guideSettings(){const el=openSheet('<h3>Settings</h3><div id="gsl"></di
   const paint=()=>{const f=document.activeElement&&document.activeElement.dataset.s,has=S.onboard;
     $('#gsl',el).innerHTML=`<h4 class="fgh">Sound</h4><div class="sgrp">${sw('snd',ICON[S.sound?'snd':'sndoff'],'Sound','Everything you hear, music included',S.sound)}${sw('mus',ICON.mus,'Music',S.sound?'':'Turning this on turns Sound on too',S.sound&&S.music)}</div>
      <h4 class="fgh">Your save</h4><div class="sgrp">${has?go('exp',ICON.out,'Export save','Copy it as a code, to keep or to move to another device'):''}${go('imp',ICON.into,'Import save',has?'Paste a code. It replaces the save on this device':'Paste a code to carry on from another device')}</div>
-     <h4 class="fgh">Game</h4><div class="sgrp">${go('credits',ICON.guide,'Credits','')}${has?go('reset',ICON.again,'Start over','Erases this save and begins again',' data-danger'):''}</div>
+     <h4 class="fgh">Game</h4><div class="sgrp">${has?go('promo',ICON.gift,'Promo code','Enter one to get what it gives'):''}${go('credits',ICON.guide,'Credits','')}${has?go('reset',ICON.again,'Start over','Erases this save and begins again',' data-danger'):''}</div>
      <p class="muted sver">Gloamlings ${VERSION}</p>`;
     if(f){const b=$(`[data-s="${f}"]`,el);if(b)b.focus()}};
   paint();
   el.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;
     if(k==='snd'){S.sound=!S.sound;if(S.sound)ac();setMusic();save();refreshHeader();paint()}
     else if(k==='mus'){S.music=!(S.sound&&S.music);if(S.music){S.sound=true;ac()}setMusic();save();refreshHeader();paint()}/* from what the switch shows, so one tap always flips it */
-    else if(k==='credits')showCredits();
+    else if(k==='credits')showCredits();else if(k==='promo')promoSheet();
     else if(k==='exp')exportSave();else if(k==='imp')importSave();
     else if(k==='reset')startOver()})}
 /* what a save holds, in a few words */
@@ -4104,6 +4105,55 @@ function useSave(s){const was=S&&S.onboard;
   if(was)route('home');else start();toast('Save imported.')}
 function openSheetSimple(h){const el=openSheet(h);el.addEventListener('click',e=>{if(e.target.closest('[data-close]'))el.close()})}
 
+/* ============ promo codes (Settings) ============ */
+/* The codes live in codes.json, next to index.html on the live site and fetched when one is entered, so a new code needs no
+   new version of the game. The repo is public, so the file holds no readable code or gift: each entry's name is a hash of its
+   code, and the gift inside is locked with a key made from the same code. Entries are made with tools/codes.js.
+   A gift: {g: glints, inv: {item: count}, until: 'YYYY-MM-DD' (last day it works), note: a line shown with it}.
+   To give something new later, add it here: an older copy of the game meeting a gift it doesn't know asks for an update.
+   S.codes[id] marks a code used, once per save. There is no server, so a code can't be limited to one person. */
+const PROMO_ROUNDS=200000,PROMO_SALT='gloamlings-promo';
+const promoNorm=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+/* a code -> {id: its name in codes.json, key: what opens its gift}. Slow on purpose, so guessing codes in bulk is too. */
+async function promoKey(code){const sub=crypto.subtle,raw=await sub.importKey('raw',new TextEncoder().encode(promoNorm(code)),'PBKDF2',false,['deriveBits']),
+  b=new Uint8Array(await sub.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(PROMO_SALT),iterations:PROMO_ROUNDS},raw,384));
+  return {id:[...b.slice(0,16)].map(x=>x.toString(16).padStart(2,'0')).join(''),key:await sub.importKey('raw',b.slice(16),'AES-GCM',false,['encrypt','decrypt'])}}
+/* an entry is base64 of a 12-byte IV and the locked gift */
+async function promoOpen(key,entry){const b=Uint8Array.from(atob(entry),c=>c.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))))}
+/* true when this version of the game knows everything in the gift */
+const promoKnown=r=>Object.keys(r).every(k=>['g','inv','until','note'].includes(k))&&Object.keys(r.inv||{}).every(k=>goods(k));
+const promoOver=r=>{if(!r.until)return false;const [y,m,d]=r.until.split('-').map(Number);return new Date()>=new Date(y,m-1,d+1)};
+/* Gives the gift. Gifts always fit, even in a full Pack. */
+function promoGive(id,r){S.codes=S.codes||{};if(S.codes[id])return false;S.codes[id]=Date.now();
+  S.glints+=r.g||0;for(const k in r.inv||{})S.inv[k]=(S.inv[k]||0)+r.inv[k];
+  save();return true}
+const promoRows=r=>[...(r.g?[['',r.g+' glint'+(r.g===1?'':'s'),'']]:[]),...Object.keys(r.inv||{}).map(k=>[goods(k).i,goods(k).n+' ×'+r.inv[k],'In your Pack'])];
+/* what went wrong, in words, or {id, r} */
+async function promoLook(code){if(!promoNorm(code))return {err:'Type a code first.'};
+  let list;try{const res=await fetch('codes.json',{cache:'no-cache'});if(!res.ok)throw 0;list=(await res.json()).codes;if(!list||!crypto.subtle)throw 0}
+  catch(e){return {err:'Codes need an internet connection. Check yours, then try again.'}}
+  try{const {id,key}=await promoKey(code);
+    if(S.codes&&S.codes[id])return {err:'You have already used that code on this save.'};
+    if(!Object.hasOwn(list,id))return {err:'That code did not work. Check the spelling. A brand new code can take a few minutes to start working.'};
+    const r=await promoOpen(key,list[id]);
+    if(promoOver(r))return {err:'That code has run out.'};
+    if(!promoKnown(r))return {err:'That code is for a newer version of the game. Close and reopen the game to update it, then try again.'};
+    return {id,r}}
+  catch(e){return {err:'Something went wrong with that code. Nothing was used up, so you can try again.'}}}
+function promoSheet(){
+  const el=openSheet(`<h3>Promo code</h3><p class="muted">Each code works once on a save.</p><input class="txt" id="pcIn" maxlength="40" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Promo code"><p class="cmsg err" role="alert"></p><div class="foot"><button class="btn pri" id="pcGo">Use code</button></div>`);
+  const inp=$('#pcIn',el),er=$('.cmsg',el),b=$('#pcGo',el);let busy=false;
+  inp.oninput=()=>{er.textContent=''};inp.focus();
+  const go=async()=>{if(busy)return;busy=true;er.textContent='';b.disabled=true;b.textContent='Checking';
+    const p=await promoLook(inp.value);busy=false;if(!el.isConnected)return;/* closed while it was checking: nothing is used */
+    b.disabled=false;b.textContent='Use code';
+    if(p.err){er.textContent=p.err;return}
+    if(!promoGive(p.id,p.r))return;
+    SFX.win();el.close();refreshHeader();route(view);
+    openSheetSimple(`<h3>It worked</h3><p>${esc(p.r.note||'Silas says it was on the step when he got there. He is not taking questions.')}</p><div class="list">${promoRows(p.r).map(([i,n,d])=>`<div class="item">${i?`<span class="ic">${i}</span>`:''}<span class="grow"><div class="nm">${esc(n)}</div>${d?`<div class="ds">${d}</div>`:''}</span></div>`).join('')}</div><div class="foot"><button class="btn pri" data-close>Take it</button></div>`);
+    checkMedals()};
+  b.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}}
 /* ============ spawn engine (B3) ============ */
 /* Who turns up in the wild, and at what level. Pure: everything comes in as arguments or from the data
    globals (SP, REGIONS, SPAWN_MIX, RARITY, SPAWN_TUNE, MAX_LV; data/regions.js and data/spawn-tune.js), nothing reads S or the clock.
