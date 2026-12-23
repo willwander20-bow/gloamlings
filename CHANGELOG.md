@@ -14,7 +14,7 @@ Not released yet. The biggest update so far: nearly everything has been rebuilt 
 **Gloamlings**
 - 61 new ones, for 94 in all.
 - Eleven schools of magic replace the five old types, each with its own symbol, colour, strengths and weaknesses.
-- Levels go to 155. Evolving now asks for more than a level: how you raise a Gloamling, and where, can count.
+- Levels go to 155. Evolving now asks for more than a level: every school has its own condition, in how you raise a Gloamling, how it fights or where.
 - Every Gloamling has its own cry.
 
 **Fights**
@@ -31,6 +31,7 @@ Not released yet. The biggest update so far: nearly everything has been rebuilt 
 **From the seventh region on**
 - Elders: huge old wild Gloamlings, each with a trick of its own. Worth five ordinary wins, and they always leave something behind.
 - The Night Road: one fight after another, with a boost to choose after each. Go home with your winnings, or risk them for more.
+- Nine new medals for the later game.
 
 **Looking after them**
 - Expeditions, from the third region: send a Gloamling resting in the Den to a region you have cleared. It comes back hours later with XP, food and a story, if it had the HP, food and energy to make it. You see the odds first. More can go at once as you get further.

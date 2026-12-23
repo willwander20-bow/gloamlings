@@ -5,7 +5,7 @@
 //   node tools/build.js          write index.html and sw.js
 //   node tools/build.js --check  fail if either is out of date with src/
 'use strict';
-const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const fs = require('fs'), path = require('path'), crypto = require('crypto'), vm = require('vm');
 const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'src');
 // Normalise CRLF so a Windows checkout builds the same bytes as a Linux one.
 const read = (f, dir = SRC) => fs.readFileSync(path.join(dir, f), 'utf8').replace(/\r\n/g, '\n');
@@ -35,6 +35,8 @@ function stampSw(html) {
   const id = 'gloamlings-' + crypto.createHash('sha1').update(html).digest('hex').slice(0, 8);
   const sw = read('sw.js', ROOT);
   if (!/var CACHE = '[^']*';/.test(sw)) throw new Error("sw.js needs a line: var CACHE = '...';");
+  // A bad merge once left conflict markers in here, which stops the game working offline without any error on screen.
+  try { new vm.Script(sw, { filename: 'sw.js' }); } catch (e) { throw new Error('sw.js does not parse (' + e.message + '). Fix it, then build again.'); }
   return sw.replace(/var CACHE = '[^']*';/, "var CACHE = '" + id + "';");
 }
 
