@@ -18,7 +18,7 @@ function shopStock(id){const sold=shopSold(),r=ptRng(`${shopDay()} ${id}`);
   const out=r()<STOCK.miss?[may[Math.floor(r()*may.length)]]:[];
   const market=own.filter(k=>!out.includes(k)).map(k=>row(k,STOCK.kind[FOOD[k]?FOOD[k].k:'local']));
   const staples=[...Object.keys(FOOD).filter(k=>!FOOD[k].r),'charm'].map(k=>row(k,STOCK.kind.staple));
-  const pharmacy=Object.keys(ITEMS).filter(k=>!ITEMS[k].local&&(!ITEMS[k].r||ITEMS[k].r===id)).map(k=>row(k,STOCK.pharmacy[k]));
+  const pharmacy=Object.keys(ITEMS).filter(k=>!ITEMS[k].local&&!ITEMS[k].gift&&(!ITEMS[k].r||ITEMS[k].r===id)).map(k=>row(k,STOCK.pharmacy[k]));
   return {market,staples,pharmacy,out,special:shopSpecials(id).map(({k,from})=>row(k,STOCK.special,{price:shipPrice(k),from}))}}
 /* goods from the other regions, in an order that is fixed for the day; a few may come from the next region, still closed */
 function shopSpecials(id){const open=shopIds(),all=foodRegionOrder(),next=all.find(x=>!open.includes(x));

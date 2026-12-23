@@ -43,8 +43,9 @@ const NEEDS=[['hp','HP','heal'],['belly','Belly','feed'],['joy','Joy','joy'],['e
 function needsHtml(c,en=c.energy){const v={hp:hpNow(c)*100,belly:c.belly,joy:c.joy,energy:en};
   return `<div class="needs">${NEEDS.map(([k,l,ic])=>{const n=Math.round(v[k]),lv=k==='energy'&&c.sleeping?'rest':k==='hp'&&c.worn||n<25?'low':n<50?'mid':'';return `<div class="need ${lv}" role="img" aria-label="${l} ${n} of 100"><span>${ICON[ic]}${l}</span><b>${n}</b><div class="bar ${lv}"><i style="width:${n}%"></i></div></div>`}).join('')}</div>`}
 function paintMeters(c){const el=$('#needs');if(!el)return;let en=c.energy;const notes=[];
-  if(c.sleeping){const rate=S.bed?36:24;en=Math.min(100,c.energy+rate*Math.max(0,Date.now()-S.last)/3.6e6);notes.push(`${ico('sleep')} Resting${S.bed?' in the Cosy Bed':''}: fully rested in ${en>=99.5?'a moment':timeLeft((100-en)/rate*3.6e6)}`)}
+  if(c.sleeping){const rate=S.bed?36:24;en=Math.min(100,c.energy+rate*sinceTick());notes.push(`${ico('sleep')} Resting${S.bed?' in the Cosy Bed':''}: fully rested in ${en>=99.5?'a moment':timeLeft(warmMs((100-en)/rate))}`)}
   const hn=hpNote(c);if(hn)notes.push(hn);
+  if(kettleMs())notes.push(`${ico('kettle')} Kettle on: HP and rest ${KETTLE.x} times as fast for ${timeLeft(kettleMs())}`);
   el.innerHTML=needsHtml(c,en)+(notes.length?`<div class="note">${notes.join('<br>')}</div>`:'');
   $('#meters').innerHTML=`<h3>Growing up${guideQ('evolution','evolution')}</h3>`+bar('XP',c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100,'xp')+bar('Bond'+guideQ('bond','bond'),c.bond,'bond')+(canEvolve(c)?'':(h=>h?`<div class="note">${h}.</div>`:'')(evoHint(c)))}
 let tmpMood=null,tmpUntil=0;
@@ -69,7 +70,7 @@ function paintHome(force){paintDaily();
   $('#restBtn').innerHTML=c.sleeping?`${ICON.rest}Wake`:`${ICON.rest}Rest`;
   const k=c.sleeping?'sleep':canEvolve(c)?'evo':md.label==='Hungry'||md.label==='Sulking'&&c.belly<c.joy?'hungry':md.label==='Bored'?'bored':md.label==='Drowsy'?'sleepy':md.k==='happy'?'happy':'ok';
   const hurt=partyHurt().length&&(silasLeft()>0||silasOn()&&partyAllWorn());$('#silasBtn').classList.toggle('heal',!!hurt);
-  if(hurt&&silasKey!=='heal'){silasKey='heal';setSilas(silasOn()&&!silasLeft()?'Everyone is down. Tap me and I will get one of them back on its feet.':silasOn()?`Someone looks battered. Tap me and I will patch the party up${silasLeft()<SILAS_HEAL.perDay?` (${silasLeft()} left today)`:''}. Free, until you have a proper team.`:`Someone looks battered. I can patch the party up for ${silasPrice()} glints. Or rest them, which is free and slow.`)}
+  if(hurt&&(force||silasKey!=='heal')){silasKey='heal';setSilas(silasOn()&&!silasLeft()?'Everyone is down. Tap me and I will get one of them back on its feet.':silasOn()?`Someone looks battered. Tap me and I will patch the party up${silasLeft()<SILAS_HEAL.perDay?` (${silasLeft()} left today)`:''}. Free, until you have a proper team.`:`Someone looks battered. I can patch the party up for ${silasPrice()} glints. Or rest them, which is free and slow.`)}
   else if(!hurt&&(force||silasKey!==k)){silasKey=k;setSilas(S.silasNote&&Math.random()<.5?S.silasNote:silasLine(k))}
   refreshHeader()}
 let silasKey='';

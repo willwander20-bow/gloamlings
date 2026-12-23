@@ -1,6 +1,6 @@
 // Network-first with cache fallback: updates show up as soon as you are online,
 // and the game still opens with no signal. Bump CACHE when files change.
-var CACHE = 'gloamlings-40a05b86';
+var CACHE = 'gloamlings-178ed2f4';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {

@@ -5,12 +5,12 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const SRC = path.join(__dirname, '..', 'src');
 const man = JSON.parse(fs.readFileSync(path.join(SRC, 'manifest.json'), 'utf8'));
-const want = ['js/util.js', 'js/rules.js', 'js/status.js', 'js/evolution.js', 'js/daily.js', 'js/onboarding.js', 'js/food.js', 'js/dishes.js', 'js/stakes.js', 'js/screens/pack.js'];
+const want = ['js/util.js', 'js/rules.js', 'js/status.js', 'js/evolution.js', 'js/creature.js', 'js/daily.js', 'js/onboarding.js', 'js/food.js', 'js/dishes.js', 'js/stakes.js', 'js/screens/pack.js'];
 const files = man.script.filter(f => f.startsWith('data/') || want.includes(f));
 const ctx = { console, window: { addEventListener() {} }, document: { addEventListener() {} }, isNight: () => false };
 vm.createContext(ctx);
-const G = vm.runInContext("var S={};const GILDED_D='';const byId=id=>S.crea.find(c=>c.id===id);\n" + files.map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n') +
-  '\n;({FOOD,ITEMS,CHARMS,POCKETS,SP,HEAL,packThing,packFit,useItemOut,feedOne,reactionOf,setS:x=>{S=x},getS:()=>S})', ctx);
+const G = vm.runInContext("var S={};const GILDED_D='';let B=null;\n" + files.map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n') +
+  '\n;({FOOD,ITEMS,CHARMS,POCKETS,SP,HEAL,packThing,packFit,useItemOut,feedOne,reactionOf,KETTLE,kettleOn,kettleMs,hpNow,tick,warmMs,itemHeld,setS:x=>{S=x},getS:()=>S})', ctx);
 const fails = [], ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails.push(m); };
 const sp = Object.keys(G.SP)[0];
 const states = [{}, { hpf: 1 }, { hpf: 0, worn: true }, { hpf: .2, worn: true }, { sleeping: true }, { belly: 96 }, { belly: 71 }];
@@ -30,5 +30,19 @@ for (const k of everything.filter(k => !G.CHARMS[k] && (G.FOOD[k] || G.ITEMS[k].
     if (told && Math.abs(+told[1] - c.hpf * 100) > 1) bad += ` ${JSON.stringify(s)}: promised ${told[1]}%, gave ${Math.round(c.hpf * 100)}%.`;
   }
   ok(!bad, `${k}: offered only when it works, HP as shown.${bad}`);
+}
+// the Get-well Kettle: speeds up HP and sleep for its hours and no longer, however rarely the game ticks
+{
+  const H = 3.6e6, now = Date.now(), team = o => ({ crea: [Object.assign({ id: 'a', sp, name: 'a', lv: 10, xp: 0, belly: 80, joy: 80, energy: 0, bond: 20, hpf: 0, sleeping: false }, o)], party: ['a'], inv: { kettle: 2 }, stats: {}, last: now });
+  const run = (o, kettle, hours, steps) => { const s = team(o); if (kettle) s.kettle = now + kettle * H; G.setS(s); for (let i = 0; i < steps; i++) { G.tick(s.crea[0], hours / steps); s.last += hours / steps * H; } return s.crea[0]; };
+  const near = (a, b) => Math.abs(a - b) < 1e-6, per = run({}, 0, 1, 1).hpf;
+  ok(near(run({}, 6, 1, 1).hpf, per * G.KETTLE.x), 'kettle: HP comes back ' + G.KETTLE.x + ' times as fast');
+  ok(near(run({}, 1, 3, 1).hpf, per * (G.KETTLE.x + 2)) && near(run({}, 1, 3, 60).hpf, per * (G.KETTLE.x + 2)), 'kettle: only its own hours count, whether the game was open or closed');
+  ok(near(run({ sleeping: true }, 6, 1, 1).energy, 3 * run({ sleeping: true }, 0, 1, 1).energy), 'kettle: sleep gives energy back faster too');
+  ok(near(run({}, -5, 1, 1).hpf, per), 'kettle: one that has run out does nothing');
+  const s = team({ hpf: .5 }); G.setS(s);
+  ok(!G.itemHeld().includes('kettle'), 'kettle: not offered in fights or on one creature');
+  ok(G.kettleOn() && Math.abs(G.kettleMs() / H - G.KETTLE.h) < .01 && G.kettleOn() && Math.abs(G.kettleMs() / H - 2 * G.KETTLE.h) < .01 && s.inv.kettle === 0 && !G.kettleOn(), 'kettle: a second adds its hours, and none left means none used');
+  s.kettle = Date.now() + H; ok(near(G.warmMs(1) / H, 1 / G.KETTLE.x) && Math.abs(G.warmMs(5) / H - 3) < .01, 'kettle: the time shown allows for it running out');
 }
 console.log(fails.length ? `${fails.length} failed` : 'all pack checks passed'); process.exit(fails.length ? 1 : 0);

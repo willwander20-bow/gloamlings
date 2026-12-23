@@ -2373,6 +2373,7 @@ const silasPriceAt=(n,lv)=>SILAS_HEAL.paid.wins[n]*winPay(lv);
 /* ITEMS: supplies held in S.inv like the Coax Charm.
    heal: share of max HP restored · flat: HP restored, whatever the size · cure: clears battle afflictions (never Hungry, Tired or Sulky) ·
    revive: brings a fainted / Worn out creature back at that share · out: usable outside battle ·
+   team: works on every Gloamling at once, from the Pack · gift: never sold or found, only given (promo codes) ·
    r: sold only once that region is open. price: glints; with wins, the price is never below that many wild wins
    at the player's level (itemPriceAt). */
 const ITEMS={
@@ -2382,6 +2383,7 @@ const ITEMS={
  drop:{n:'Clearwater Drop',cure:true,price:18,d:'In battle: clears bleeding, sleep, binds, seals and every other affliction. Food and rest still fix hunger and moods.'},
  wick:{n:'Ember Wick',revive:.4,out:true,price:60,d:'Brings a fainted creature back at 40% HP. In battle, only on one waiting on the bench.'},
  draught:{n:'Lantern Draught',heal:1,cure:true,revive:1,out:true,price:90,r:'candlecoast',d:'Full HP, every affliction cleared. Bottled late sunlight.'},
+ kettle:{n:'Get-well Kettle',team:true,gift:true,d:'For 6 hours, all your Gloamlings get HP back 3 times as fast, and rest 3 times as fast too. It whistles when it is proud of itself.'},
  /* one battle item per region (local), sold only in its shop: st puts one of the region's school statuses on the creature
     that is out, or with foe, on the one it faces. One a fight, and it does not cost the turn: at the cost of a turn every
     one of them lowered the win rate against bosses (tools/sim/items.js). It still counts toward ITEM_CAP. */
@@ -2398,6 +2400,9 @@ const ITEMS={
  shade:{n:'Loose Shadow',st:'sh_shroud',local:true,r:'veilwood',price:60,d:'Faster, and some hits miss, for 2 or 3 turns. The owner has not noticed yet.'}
 };
 const itemPriceAt=(k,lv)=>{const it=ITEMS[k];return it.wins?Math.max(it.price,Math.round(winPay(lv)*it.wins)):it.price};
+/* KETTLE: the Get-well Kettle multiplies HP recovery and the energy sleep gives back by x for h hours. S.kettle is when it
+   runs out; a second one adds its hours to the end. Its item text says both numbers. */
+const KETTLE={x:3,h:6};
 const ITEM_CAP=3;     // items per fight, wild and boss alike
 const ITEM_DROP=.1;   // chance a wild win also drops a Fen Salve
 /* GILDED: the boss reward charm. Works like the Coax Charm with a far better rate, and on creatures the Coax
@@ -2574,7 +2579,7 @@ function learnMove(c,k){if(!MV[k]||c.learned.includes(k))return false;c.learned.
 const DRAIN={party:{rate:.8,floor:20},den:{rate:.5,floor:35}};
 function tick(c,dt){evoAway(c);if(c.trip)return;/* out on an expedition: what that costs is settled when it is back */const d=S.party.includes(c.id)||c.id===S.active?DRAIN.party:DRAIN.den,rate=d.rate,fl=d.floor;
   const dn=(v,amt)=>Math.max(Math.min(fl,v),v-amt*dt*rate);/* drains toward the floor, never lifts a value already below it */
-  if(c.sleeping){const zr=S.bed?36:24;evoSlept(c,Math.min(dt,Math.max(0,100-c.energy)/zr));c.energy=Math.min(100,c.energy+zr*dt);c.belly=dn(c.belly,2.5);c.joy=dn(c.joy,1);if(c.energy>=100&&hpOf(c)>=1)c.sleeping=false}
+  if(c.sleeping){const zr=S.bed?36:24,wh=warmHours(dt);evoSlept(c,Math.min(wh,Math.max(0,100-c.energy)/zr));/* a night's rest counts the same however fast it went */c.energy=Math.min(100,c.energy+zr*wh);c.belly=dn(c.belly,2.5);c.joy=dn(c.joy,1);if(c.energy>=100&&hpOf(c)>=1)c.sleeping=false}
   else{c.belly=dn(c.belly,6);c.joy=dn(c.joy,4);c.energy=dn(c.energy,3)}
   hpRegen(c,dt);
   if(Math.min(c.belly,c.joy)<12)c.bond=Math.max(0,c.bond-.4*dt)}
@@ -2802,14 +2807,21 @@ const canFight=c=>!c.sleeping&&!wornOut(c);
 /* bigger creatures rest back slower (HEAL.hp); 1 for anything at or below the reference HP */
 function hpSize(c){const h=HEAL.hp;if(!h)return 1;return clamp(Math.pow(h.ref/stat(c.sp,c.lv,'hp'),h.pow),h.min,1)}
 function hpRate(c){return (c.sleeping?(S.bed?HEAL.bed:HEAL.sleep):HEAL.awake)*hpSize(c)}
+/* The Get-well Kettle. warmHours: what dt hours since the last tick (S.last) are worth in recovery, counting only the part the
+   kettle was on for. warmMs: how long, from now, until h ordinary hours of recovery have passed. */
+const kettleMs=()=>Math.max(0,(S.kettle||0)-Date.now());
+function warmHours(dt){return S.kettle?dt+(KETTLE.x-1)*clamp((S.kettle-S.last)/3.6e6,0,dt):dt}
+function warmMs(h){const on=kettleMs()/3.6e6;return (h<=on*KETTLE.x?h/KETTLE.x:h-on*(KETTLE.x-1))*3.6e6}
+const sinceTick=()=>warmHours(Math.max(0,Date.now()-S.last)/3.6e6);
+function kettleOn(){if(!(S.inv.kettle>0))return false;catchUp();S.inv.kettle--;S.kettle=Date.now()+kettleMs()+KETTLE.h*3.6e6;return true}
 /* called from tick: HP comes back over real time; a Worn out creature is fit again at HEAL.ready */
-function hpRegen(c,dt){const h=hpOf(c);if(h<1)c.hpf=Math.min(1,h+hpRate(c)/100*dt);if(c.worn&&c.hpf>=HEAL.ready)delete c.worn}
+function hpRegen(c,dt){const h=hpOf(c);if(h<1)c.hpf=Math.min(1,h+hpRate(c)/100*warmHours(dt));if(c.worn&&c.hpf>=HEAL.ready)delete c.worn}
 /* HP right now, counting time since the last tick (S.last), for display */
-function hpNow(c){const h=hpOf(c);return h>=1?1:Math.min(1,h+hpRate(c)/100*Math.max(0,Date.now()-S.last)/3.6e6)}
+function hpNow(c){const h=hpOf(c);return h>=1?1:Math.min(1,h+hpRate(c)/100*sinceTick())}
 /* one line under the HP bar: how long until fit to fight or fully healed */
-function hpNote(c){const h=hpNow(c),r=hpRate(c)/100/3.6e6;if(h>=1)return '';
-  if(c.worn&&h<HEAL.ready)return `${ico('bandage')} Worn out: fit to fight in ${timeLeft((HEAL.ready-h)/r)}${c.sleeping?'':' (faster asleep)'}`;
-  return `Fully healed in ${timeLeft((1-h)/r)}${c.sleeping?' while it sleeps':''}`}
+function hpNote(c){const h=hpNow(c),r=hpRate(c)/100;if(h>=1)return '';
+  if(c.worn&&h<HEAL.ready)return `${ico('bandage')} Worn out: fit to fight in ${timeLeft(warmMs((HEAL.ready-h)/r))}${c.sleeping?'':' (faster asleep)'}`;
+  return `Fully healed in ${timeLeft(warmMs((1-h)/r))}${c.sleeping?' while it sleeps':''}`}
 function hpBar(c){const h=hpNow(c),n=hpNote(c);return bar('HP',h*100,c.worn?'low':'')+(n?`<div class="muted" style="font-size:12.5px;padding-left:2px">${n}</div>`:'')}
 /* ---- faint costs ---- */
 function faintCost(c){const m=FAINT.sc[SP[c.sp].sc]||{joy:1,energy:1,bond:1},b=FAINT.base;
@@ -2839,7 +2851,8 @@ const healsHp=it=>!!(it.heal||it.flat);
 const itemShare=(it,maxHp)=>it.heal||(it.flat?it.flat/maxHp:0);
 /* a level-up gives back HEAL.lvUp of max HP, unless it is Worn out (giveXp calls this) */
 function lvHeal(c){if(!c.worn)c.hpf=Math.min(1,hpOf(c)+HEAL.lvUp)}
-function itemHeld(){return Object.keys(ITEMS).filter(k=>(S.inv[k]||0)>0)}
+/* what can be used on somebody, in a fight or from Heal */
+function itemHeld(){return Object.keys(ITEMS).filter(k=>(S.inv[k]||0)>0&&!ITEMS[k].team)}
 /* can item k do anything for battle fighter b right now? (b.fainted: only revives; benched only for revives) */
 function itemFitsB(k,b,active){const it=ITEMS[k];
   if(b.fainted)return !!it.revive&&!active;
@@ -2927,7 +2940,7 @@ function shopStock(id){const sold=shopSold(),r=ptRng(`${shopDay()} ${id}`);
   const out=r()<STOCK.miss?[may[Math.floor(r()*may.length)]]:[];
   const market=own.filter(k=>!out.includes(k)).map(k=>row(k,STOCK.kind[FOOD[k]?FOOD[k].k:'local']));
   const staples=[...Object.keys(FOOD).filter(k=>!FOOD[k].r),'charm'].map(k=>row(k,STOCK.kind.staple));
-  const pharmacy=Object.keys(ITEMS).filter(k=>!ITEMS[k].local&&(!ITEMS[k].r||ITEMS[k].r===id)).map(k=>row(k,STOCK.pharmacy[k]));
+  const pharmacy=Object.keys(ITEMS).filter(k=>!ITEMS[k].local&&!ITEMS[k].gift&&(!ITEMS[k].r||ITEMS[k].r===id)).map(k=>row(k,STOCK.pharmacy[k]));
   return {market,staples,pharmacy,out,special:shopSpecials(id).map(({k,from})=>row(k,STOCK.special,{price:shipPrice(k),from}))}}
 /* goods from the other regions, in an order that is fixed for the day; a few may come from the next region, still closed */
 function shopSpecials(id){const open=shopIds(),all=foodRegionOrder(),next=all.find(x=>!open.includes(x));
@@ -3432,8 +3445,9 @@ const NEEDS=[['hp','HP','heal'],['belly','Belly','feed'],['joy','Joy','joy'],['e
 function needsHtml(c,en=c.energy){const v={hp:hpNow(c)*100,belly:c.belly,joy:c.joy,energy:en};
   return `<div class="needs">${NEEDS.map(([k,l,ic])=>{const n=Math.round(v[k]),lv=k==='energy'&&c.sleeping?'rest':k==='hp'&&c.worn||n<25?'low':n<50?'mid':'';return `<div class="need ${lv}" role="img" aria-label="${l} ${n} of 100"><span>${ICON[ic]}${l}</span><b>${n}</b><div class="bar ${lv}"><i style="width:${n}%"></i></div></div>`}).join('')}</div>`}
 function paintMeters(c){const el=$('#needs');if(!el)return;let en=c.energy;const notes=[];
-  if(c.sleeping){const rate=S.bed?36:24;en=Math.min(100,c.energy+rate*Math.max(0,Date.now()-S.last)/3.6e6);notes.push(`${ico('sleep')} Resting${S.bed?' in the Cosy Bed':''}: fully rested in ${en>=99.5?'a moment':timeLeft((100-en)/rate*3.6e6)}`)}
+  if(c.sleeping){const rate=S.bed?36:24;en=Math.min(100,c.energy+rate*sinceTick());notes.push(`${ico('sleep')} Resting${S.bed?' in the Cosy Bed':''}: fully rested in ${en>=99.5?'a moment':timeLeft(warmMs((100-en)/rate))}`)}
   const hn=hpNote(c);if(hn)notes.push(hn);
+  if(kettleMs())notes.push(`${ico('kettle')} Kettle on: HP and rest ${KETTLE.x} times as fast for ${timeLeft(kettleMs())}`);
   el.innerHTML=needsHtml(c,en)+(notes.length?`<div class="note">${notes.join('<br>')}</div>`:'');
   $('#meters').innerHTML=`<h3>Growing up${guideQ('evolution','evolution')}</h3>`+bar('XP',c.lv>=MAX_LV?100:c.xp/xpNeed(c.lv)*100,'xp')+bar('Bond'+guideQ('bond','bond'),c.bond,'bond')+(canEvolve(c)?'':(h=>h?`<div class="note">${h}.</div>`:'')(evoHint(c)))}
 let tmpMood=null,tmpUntil=0;
@@ -3458,7 +3472,7 @@ function paintHome(force){paintDaily();
   $('#restBtn').innerHTML=c.sleeping?`${ICON.rest}Wake`:`${ICON.rest}Rest`;
   const k=c.sleeping?'sleep':canEvolve(c)?'evo':md.label==='Hungry'||md.label==='Sulking'&&c.belly<c.joy?'hungry':md.label==='Bored'?'bored':md.label==='Drowsy'?'sleepy':md.k==='happy'?'happy':'ok';
   const hurt=partyHurt().length&&(silasLeft()>0||silasOn()&&partyAllWorn());$('#silasBtn').classList.toggle('heal',!!hurt);
-  if(hurt&&silasKey!=='heal'){silasKey='heal';setSilas(silasOn()&&!silasLeft()?'Everyone is down. Tap me and I will get one of them back on its feet.':silasOn()?`Someone looks battered. Tap me and I will patch the party up${silasLeft()<SILAS_HEAL.perDay?` (${silasLeft()} left today)`:''}. Free, until you have a proper team.`:`Someone looks battered. I can patch the party up for ${silasPrice()} glints. Or rest them, which is free and slow.`)}
+  if(hurt&&(force||silasKey!=='heal')){silasKey='heal';setSilas(silasOn()&&!silasLeft()?'Everyone is down. Tap me and I will get one of them back on its feet.':silasOn()?`Someone looks battered. Tap me and I will patch the party up${silasLeft()<SILAS_HEAL.perDay?` (${silasLeft()} left today)`:''}. Free, until you have a proper team.`:`Someone looks battered. I can patch the party up for ${silasPrice()} glints. Or rest them, which is free and slow.`)}
   else if(!hurt&&(force||silasKey!==k)){silasKey=k;setSilas(S.silasNote&&Math.random()<.5?S.silasNote:silasLine(k))}
   refreshHeader()}
 let silasKey='';
@@ -3672,6 +3686,7 @@ function packSheet(){let at=null,said=[];catchUp();const el=openSheet('<div id="
      <div class="pkd"><span class="pi" aria-hidden="true">${t.i}</span><div class="grow"><h3>${t.n} <span class="mono muted">×${S.inv[k]}</span></h3><p>${t.d}</p>${isDish(k)?`<p><b>${dishRule(k)}</b> Belly ${DISH.room} or lower.</p>`:FOOD[k]?`<p><b>Belly +${t.belly}, Joy +${t.joy}.</b></p>`:''}</div></div>
      ${saidHtml()}
      ${usable?`<div class="fgh">Party</div><div class="list">${party.map(row).join('')}</div>${den.length?`<div class="fgh">In the Den</div><div class="list">${den.map(row).join('')}</div>`:''}`
+      :t.team?`<p class="muted" style="margin:14px 0 10px">${kettleMs()?`One is already on, with ${timeLeft(kettleMs())} left. Another adds ${KETTLE.h} hours to it.`:'It works on everyone at once, so it is worth saving for a day when several of them are hurt.'}</p><button class="btn pri" style="width:100%" data-team>Put it on</button>`
       :`<p class="muted" style="margin:14px 0 10px">${CHARMS[k]?'You use this from the Coax button in a wild fight.':ITEMS[k].st?'You use this from the Items button in a fight. One a fight, and it does not cost your turn.':'You use this from the Items button in a fight.'}</p><button class="btn pri" style="width:100%" data-trials>${ICON.trials}Go to Trials</button>`}`}
   el.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let b;
     if(q('data-close')){el.close();return}
@@ -3679,6 +3694,7 @@ function packSheet(){let at=null,said=[];catchUp();const el=openSheet('<div id="
     if(b=q('data-hush')){said.splice(+b.dataset.hush,1);paint();return}
     if(q('data-back')){at=null;hush();SFX.tap();paint();return}
     if(b=q('data-k')){ac();at=b.dataset.k;hush();SFX.tap();paint();$('.box',el).scrollTop=0;return}
+    if(q('data-team')){ac();if(!kettleOn())return;SFX.buff();say1(`The kettle is on. ${KETTLE.x} times as fast, for ${timeLeft(kettleMs())}.`);save();paint();return}
     if((b=q('data-give'))&&!b.disabled){ac();catchUp();const c=byId(b.dataset.give),k=at;if(!c)return;
       const r=ITEMS[k]?useItemOut(k,c):feedOne(c,k);if(!r)return;(ITEMS[k]?SFX.buff:SFX.eat)();say1(FOOD[k]&&!isDish(k)?`${c.name}: ${r}`:r,packMatters(k,c));save();checkMedals();paint()}});
   paint();return el}
@@ -3818,7 +3834,7 @@ function guideHelp(id){const p=GUIDE_PAGES.find(x=>x.id===id);if(!p||!guideOpen(
 if(typeof document!=='undefined')document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gq],[data-gp]');if(!b)return;e.preventDefault();e.stopPropagation();if(b.dataset.gp)gPerson(b.dataset.gp);else guideHelp(b.dataset.gq)},true);
 
 /* ---- what has been found so far ---- */
-const guideItem=k=>!ITEMS[k].r||regionOpenById(ITEMS[k].r)||(S.inv[k]||0)>0;
+const guideItem=k=>ITEMS[k].gift?(S.inv[k]||0)>0||!!S[k]:!ITEMS[k].r||regionOpenById(ITEMS[k].r)||(S.inv[k]||0)>0;
 const guideFood=k=>!FOOD[k].r||regionOpenById(FOOD[k].r)||(S.inv[k]||0)>0||gFans(k).length>0;
 const guideGilded=()=>(S.inv.gilded||0)>0||Object.keys(S.gildedFor||{}).length>0;
 /* a Warden (k -1) or sub-boss you have stood in front of */
@@ -3978,10 +3994,10 @@ function gFoods(){const all=Object.keys(FOOD).filter(k=>(!GD.rg||FOOD[k].r===GD.
    ${ks.length?`<div class="list">${foodGroupHtml(ks,row)}</div>`:''}${gItems()}${ks.length||gItems()?'':gEmpty(GD.q.trim()?'Nothing found so far matches that.':'That region has to open first.')}${gMore()}`}
 /* charms and supplies: everyday ones first, then each region's own */
 function gItems(){const ks=['charm',...(guideGilded()?['gilded']:[]),...Object.keys(ITEMS).filter(guideItem)].filter(k=>{const it=goods(k);return (!GD.rg||it.r===GD.rg)&&gHit(it.n,it.d,it.r&&gRegionN(it.r))}),
-   row=k=>{const it=goods(k);return `<div data-hit class="item"><span class="ic">${it.i}</span><span class="grow"><div class="nm">${esc(it.n)}</div><div class="ds">${esc(it.d)}</div><div class="ds mono">${k==='gilded'?'From a boss, the first time':`${goodsPrice(k)} glints · ${it.r?esc(it.local?SHOPS[it.r].n+', '+gRegionN(it.r):gRegionN(it.r)):'Every shop'}`}</div></span></div>`},
+   row=k=>{const it=goods(k);return `<div data-hit class="item"><span class="ic">${it.i}</span><span class="grow"><div class="nm">${esc(it.n)}</div><div class="ds">${esc(it.d)}</div><div class="ds mono">${k==='gilded'?'From a boss, the first time':it.gift?'Not sold. Somebody has to give you one':`${goodsPrice(k)} glints · ${it.r?esc(it.local?SHOPS[it.r].n+', '+gRegionN(it.r):gRegionN(it.r)):'Every shop'}`}</div></span></div>`},
    grp=(t,l)=>l.length?`<div class="gh">${t}</div><div class="list">${l.map(row).join('')}</div>`:'';
   return grp('Charms',ks.filter(k=>CHARMS[k]))+grp('Healing supplies',ks.filter(k=>ITEMS[k]&&!ITEMS[k].local))+grp('Battle items',ks.filter(k=>ITEMS[k]&&ITEMS[k].local))}
-const gMore=()=>{const n=Object.keys(FOOD).filter(k=>!guideFood(k)).length+Object.keys(ITEMS).filter(k=>!guideItem(k)).length;return n&&!GD.q.trim()&&!GD.rg?`<p class="muted gempty">${n} more foods and items to find, in regions you haven't opened.</p>`:''};
+const gMore=()=>{const n=Object.keys(FOOD).filter(k=>!guideFood(k)).length+Object.keys(ITEMS).filter(k=>!ITEMS[k].gift&&!guideItem(k)).length;return n&&!GD.q.trim()&&!GD.rg?`<p class="muted gempty">${n} more foods and items to find, in regions you haven't opened.</p>`:''};
 
 const gFans=k=>{const b=S.tastes||{};return ORDER.filter(sp=>b[sp]&&b[sp][k]).map(sp=>[sp,b[sp][k]])};
 function gFood(k){const f=FOOD[k],fans=gFans(k),order=['love','like','neutral','dislike','poison'];fans.sort((a,b)=>order.indexOf(a[1])-order.indexOf(b[1]));
@@ -5520,6 +5536,7 @@ const ART={
  drop:['#1f5688',_p(_drop,'#6fc3ee')+_h('M17 28C17 32 19 35 23 36')+_n(_c(29,22,2,'#d6f1ff'))],
  wick:['#6b4a22',_r(16,22,16,20,3,'#f6ead0')+_p('M16 27C16 24 18 30 20 30S21 27 23 27S25 33 27 33S29 27 32 27V22H16Z','#fff8e8')+_l('M24 22V18')+_p('M24 3C29 9 30 12 30 14A6 6 0 0 1 18 14C18 12 20 9 24 3Z','#ffa832')+_n(_p('M24 10C26 13 27 14 27 15.5A3 3 0 0 1 21 15.5C21 14 22 13 24 10Z','#fff1a8'))+_e(24,42,14,3,'#c98a3a')],
  draught:['#7a5410',_p('M17 6H31V14L36 20V38C36 41 34 43 31 43H17C14 43 12 41 12 38V20L17 14Z','#fff4c8')+_n(_p('M14 24H34V37C34 40 33 41 30 41H18C15 41 14 40 14 37Z','#ffc53a')+_p('M24 25C25 30 27 31 31 32C27 33 25 34 24 39C23 34 21 33 17 32C21 31 23 30 24 25Z','#fffbe2'))+_r(15,3,18,6,2,'#c98a3a')+_h('M16 21L19 17')],
+ kettle:['#5a2a20',_l('M13 20C13 7 35 7 35 20','#5a2a20',4)+_p('M36 27L45 19L43 32L36 37Z','#c94f3a')+_p('M8 38C6 26 13 18 24 18S42 26 40 38C40 41 37 43 34 43H14C11 43 8 41 8 38Z','#e2694c')+_e(24,19,9,3,'#f0b43a')+_c(24,14.500,2.6,'#f0b43a')+_n(_p('M24 38C18 34 17 31 17 29A3.600 3.600 0 0 1 24 27.500A3.600 3.600 0 0 1 31 29C31 31 30 34 24 38Z','#ffe9c9'))+_h('M12 34C12 29 14 25 17 23')],
  /* ---- the regions' battle items ---- */
  bulb:['#3a4a1c',_l('M24 20C22 12 14 10 10 12C12 18 18 20 24 20M24 20C25 10 32 5 39 6C39 14 32 19 24 20',null,2).replace('fill="none"','fill="#7cbf5a"')+_p('M24 18C36 18 40 28 36 34C33 39 28 39 24 39S15 39 12 34C8 28 12 18 24 18Z','#d9a86a')+_l('M18 39L15 45M24 39V46M30 39L33 45')+_h('M16 26C15 29 16 32 18 34')],
  button:['#5a3218',_c(24,24,18,'#c9793a')+_c(24,24,12,'#e09a55')+_n(_c(20,20,2.4,'#5a3218')+_c(28,20,2.4,'#5a3218')+_c(20,28,2.4,'#5a3218')+_c(28,28,2.4,'#5a3218'))+_l('M20 20L28 28M28 20L20 28','#f4e3bd',2)],

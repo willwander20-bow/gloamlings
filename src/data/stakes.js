@@ -39,6 +39,7 @@ const silasPriceAt=(n,lv)=>SILAS_HEAL.paid.wins[n]*winPay(lv);
 /* ITEMS: supplies held in S.inv like the Coax Charm.
    heal: share of max HP restored · flat: HP restored, whatever the size · cure: clears battle afflictions (never Hungry, Tired or Sulky) ·
    revive: brings a fainted / Worn out creature back at that share · out: usable outside battle ·
+   team: works on every Gloamling at once, from the Pack · gift: never sold or found, only given (promo codes) ·
    r: sold only once that region is open. price: glints; with wins, the price is never below that many wild wins
    at the player's level (itemPriceAt). */
 const ITEMS={
@@ -48,6 +49,7 @@ const ITEMS={
  drop:{n:'Clearwater Drop',cure:true,price:18,d:'In battle: clears bleeding, sleep, binds, seals and every other affliction. Food and rest still fix hunger and moods.'},
  wick:{n:'Ember Wick',revive:.4,out:true,price:60,d:'Brings a fainted creature back at 40% HP. In battle, only on one waiting on the bench.'},
  draught:{n:'Lantern Draught',heal:1,cure:true,revive:1,out:true,price:90,r:'candlecoast',d:'Full HP, every affliction cleared. Bottled late sunlight.'},
+ kettle:{n:'Get-well Kettle',team:true,gift:true,d:'For 6 hours, all your Gloamlings get HP back 3 times as fast, and rest 3 times as fast too. It whistles when it is proud of itself.'},
  /* one battle item per region (local), sold only in its shop: st puts one of the region's school statuses on the creature
     that is out, or with foe, on the one it faces. One a fight, and it does not cost the turn: at the cost of a turn every
     one of them lowered the win rate against bosses (tools/sim/items.js). It still counts toward ITEM_CAP. */
@@ -64,6 +66,9 @@ const ITEMS={
  shade:{n:'Loose Shadow',st:'sh_shroud',local:true,r:'veilwood',price:60,d:'Faster, and some hits miss, for 2 or 3 turns. The owner has not noticed yet.'}
 };
 const itemPriceAt=(k,lv)=>{const it=ITEMS[k];return it.wins?Math.max(it.price,Math.round(winPay(lv)*it.wins)):it.price};
+/* KETTLE: the Get-well Kettle multiplies HP recovery and the energy sleep gives back by x for h hours. S.kettle is when it
+   runs out; a second one adds its hours to the end. Its item text says both numbers. */
+const KETTLE={x:3,h:6};
 const ITEM_CAP=3;     // items per fight, wild and boss alike
 const ITEM_DROP=.1;   // chance a wild win also drops a Fen Salve
 /* GILDED: the boss reward charm. Works like the Coax Charm with a far better rate, and on creatures the Coax
