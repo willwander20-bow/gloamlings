@@ -59,6 +59,8 @@ async function stTick(b){if(b.hp<=0)return;
 function stBenchTick(b){if(b.fainted||b.hp<=0)return;b.sts=b.sts.filter(s=>{if(STATUS[s.id].care)return true;if(s.fresh){s.fresh=false;return true}return --s.left>0})}
 function stSwapOut(b){const n=b.sts.length;b.sts=b.sts.filter(s=>!STATUS[s.id].swapClear);return n-b.sts.length}
 function stChips(b){if(!b.sts.length)return '';return `<div class="sts">${b.sts.map(s=>{const d=STATUS[s.id];return `<span class="stc${d.bad?'':' good'}" title="${esc(d.n)}${s.mv?': '+esc(MV[s.mv].n):''}${d.care?'':`, ${s.left} turn${s.left===1?'':'s'}`}"><i aria-hidden="true">${d.i}</i>${esc(d.lbl)}${s.stacks>1?' ×'+s.stacks:''}${d.care?'':`<small class="mono">${s.left}</small>`}</span>`}).join('')}</div>`}
+/* Tap a fighter's name plate between rounds to read what its statuses do. A phone never shows the title above. */
+function stSheet(b){if(!b||!b.sts.length)return;openSheet(`<h3>${esc(b.name)}</h3><div class="list">${b.sts.map(s=>{const d=STATUS[s.id];return `<div class="item"><span class="ic">${d.i}</span><span class="grow"><div class="nm">${esc(d.n)}${s.stacks>1?' ×'+s.stacks:''}</div><div class="ds">${s.mv?esc(MV[s.mv].n)+' is sealed. ':''}${esc(gStText(d))}</div><div class="ds">${d.care?'Lasts the whole fight.':`${s.left} turn${s.left===1?'':'s'} left.`}</div></span></div>`}).join('')}</div>`)}
 // Debug hook, from the browser console during a battle: dbgStatus('foe','bleed') or dbgStatus('me','sleep')
 async function dbgStatus(side,id){if(!B||!STATUS[id])return 'no battle or unknown status';const b=side==='me'?cur():foe();const busy=B.busy;B.busy=true;const r=await stApply(b,id);paintHud();B.busy=busy;if(!busy)mainMenu();return r}
 // A move's status rider, after it hits (or, for a status-only move, after it lands)

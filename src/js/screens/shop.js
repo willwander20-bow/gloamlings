@@ -21,7 +21,7 @@ function renderShop(m){const ids=shopIds(),id=shopAt(),sh=SHOPS[id],st=shopStock
    <div class="card shtop"><div class="shband">${scenery(id,{band:1})}</div><div class="shkeep"><div class="shface">${sh.face?portrait({school:REGION[id].sc,...sh.face}):heronFace()}</div><div class="grow"><h2>${esc(sh.n)}</h2><div class="muted">${esc(sh.by)}</div></div></div>
    <p class="shsay">${esc(sh.say[dayNum(shopDay())%sh.say.length])}</p></div>
    <div class="shtabs" role="tablist">${SHELVES.map(([k,n])=>`<button role="tab" data-shelf="${k}" aria-selected="${k===shelf}">${n}</button>`).join('')}</div>
-   ${shelf==='room'?'':`<div class="shnew">${packFull()?`<b class="taste-warn">${esc(packFullMsg())}</b>`:`New stock at midnight, in ${restockIn()} · Pack ${packCount()} of ${roomCap('pack')}`}</div>`}
+   ${shelf==='room'?'':`<div class="shnew">${packFull()?`<b class="taste-warn">${esc(packFullMsg())}</b>`:`New stock at midnight, in ${restockIn()} · Pack ${packCount()} of ${roomCap('pack')}`}${guideQ('shops','shops and your Pack')}</div>`}
    ${shelfHtml(id,st)}`;
   const strip=$('.shstrip',m),cur=$('[aria-current]',strip);if(x0!=null)strip.scrollLeft=x0;if(cur){const a=cur.offsetLeft,b=a+cur.offsetWidth;if(a<strip.scrollLeft||b>strip.scrollLeft+strip.clientWidth)strip.scrollLeft=a-16}
   m.onclick=e=>{m.classList.remove('viewin');/* the entrance fade is for arriving, not for every tap */const q=a=>e.target.closest('['+a+']');let b;

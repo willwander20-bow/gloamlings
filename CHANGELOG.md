@@ -46,11 +46,14 @@ Not released yet. The biggest update so far: nearly everything has been rebuilt 
 - A written score and new sound effects. Music is on by default; the switch is in Settings.
 - A Pack that shows everything you own in one place. It holds 40 items to start, and shops sell bigger ones.
 - The Guide is rewritten: the rules are always there to read, and the details of each Gloamling fill in as you find them.
+- A ? beside most headings opens the page that explains it. In a fight, tap a name plate to read the statuses on it.
+- Settings in three plain groups, with real switches.
 - New app icon, and a picture when you share the link.
 
 **Saves**
 - A save that can't be read is left alone instead of being overwritten, and you are warned if saving fails.
 - If the game is open twice, only the newest copy saves.
+- Starting over has a screen of its own that says what you would lose. Importing shows what a code holds before it replaces anything, and works from the egg choice on a new device.
 - Saves from 1.x still load. Your old save is kept as a backup the first time.
 
 ## 1.7.1

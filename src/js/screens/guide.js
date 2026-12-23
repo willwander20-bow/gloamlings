@@ -24,7 +24,8 @@ function guideHelp(id){const p=GUIDE_PAGES.find(x=>x.id===id);if(!p)return;openS
 if(typeof document!=='undefined')document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gq]');if(!b)return;e.preventDefault();e.stopPropagation();guideHelp(b.dataset.gq)},true);
 
 function guideCSS(){if(typeof document==='undefined'||document.getElementById('gcss'))return;const s=document.createElement('style');s.id='gcss';s.textContent=`
-.gq{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;min-height:0;padding:0;margin-left:4px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font:700 11px/1 var(--f-body);vertical-align:middle;cursor:pointer}
+.gq{position:relative;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;min-height:0;padding:0;margin-left:6px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font:700 12px/1 var(--f-body);vertical-align:middle;cursor:pointer}
+.gq::after{content:"";position:absolute;inset:-13px}/* the mark is small, the place to tap is not */
 .gq:hover{color:var(--ink);border-color:var(--accent)}
 .ghead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px}.ghead h2{font-size:22px}
 .gchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:2px 16px 4px;scroll-snap-type:x proximity}.gchips::-webkit-scrollbar{display:none}
@@ -46,7 +47,7 @@ button.gcard{cursor:pointer}button.gcard:hover{border-color:var(--accent)}
 .gsec{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13.5px;display:grid;gap:4px}.gsec>b{font-size:13.5px}
 .gfoods{display:flex;flex-wrap:wrap;gap:6px}
 .gempty{padding:18px 6px;text-align:center}
-#meters .gq,.meter .gq{margin-left:3px}
+#meters .meter .gq{margin-left:4px}
 `;document.head.appendChild(s)}
 if(typeof document!=='undefined')guideCSS();
 
@@ -186,16 +187,29 @@ function showCredits(){openSheetSimple(`<h3>Credits</h3>
    <p class="muted" style="font-size:13.5px">Every creature and place is drawn by the game's own code, and every note and cry is played by it. There are no recordings and no stock art.</p>
    <h4 style="margin:16px 0 4px">Typefaces</h4><p style="margin:0;font-size:13.5px"><b>Bricolage Grotesque</b>, by The Bricolage Grotesque Project Authors<br><b>Figtree</b>, by The Figtree Project Authors</p>
    <p class="muted" style="font-size:13px;margin:6px 0 0">Both are used under the <a href="https://openfontlicense.org" target="_blank" rel="noopener" style="color:inherit">SIL Open Font License 1.1</a>.</p>`)}
-function guideSettings(){const el=openSheet(`<h3>Settings</h3><div class="list" id="gsl"></div>
-   <h4 style="margin:16px 0 4px">Move your save</h4><p class="muted" style="margin:0 0 8px;font-size:13px">Copy your save as a code, then paste it on another device to carry on there.</p>
-   <div class="row" style="gap:8px"><button class="btn sm" data-s="exp">Export save</button><button class="btn sm" data-s="imp">Import save</button></div>
-   <div class="row" style="margin-top:18px;gap:8px"><button class="btn sm ghost" data-s="reset">Start over</button><button class="btn sm ghost" data-s="credits">Credits</button></div>
-   <p class="muted" style="margin:14px 0 0;font-size:12.5px">Gloamlings ${VERSION}</p>`);
-  const paint=()=>{$('#gsl',el).innerHTML=[['snd','Sound',S.sound,ICON.snd],['mus','Music',S.music&&S.sound,ICON.mus]].map(([k,n,v,ic])=>`<button class="item" data-s="${k}" role="switch" aria-checked="${!!v}" style="width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"><span class="ic">${ic}</span><span class="grow"><div class="nm">${n}</div></span><span class="mono ${v?'':'muted'}">${v?'On':'Off'}</span></button>`).join('')};
+/* Three groups, each one card of rows: a switch acts at once, a row with an arrow opens something. Starting over sits last, in red. */
+function guideSettings(){const el=openSheet('<h3>Settings</h3><div id="gsl"></div>');
+  const row=(k,ic,n,d,end,x='')=>`<button class="srow" data-s="${k}"${x}><span class="ic">${ic}</span><span class="grow"><span class="nm">${n}</span>${d?`<span class="ds">${d}</span>`:''}</span>${end}</button>`,
+   sw=(k,ic,n,d,on)=>row(k,ic,n,d,'<i class="sw" aria-hidden="true"></i>',` role="switch" aria-checked="${!!on}"`),go=(k,ic,n,d,x='')=>row(k,ic,n,d,`<span class="chev" aria-hidden="true">${ICON.chev}</span>`,x);
+  const paint=()=>{const f=document.activeElement&&document.activeElement.dataset.s,has=S.onboard;
+    $('#gsl',el).innerHTML=`<h4 class="fgh">Sound</h4><div class="sgrp">${sw('snd',ICON[S.sound?'snd':'sndoff'],'Sound','Everything you hear, music included',S.sound)}${sw('mus',ICON.mus,'Music',S.sound?'':'Turning this on turns Sound on too',S.sound&&S.music)}</div>
+     <h4 class="fgh">Your save</h4><div class="sgrp">${has?go('exp',ICON.out,'Export save','Copy it as a code, to keep or to move to another device'):''}${go('imp',ICON.into,'Import save',has?'Paste a code. It replaces the save on this device':'Paste a code to carry on from another device')}</div>
+     <h4 class="fgh">Game</h4><div class="sgrp">${go('credits',ICON.guide,'Credits','')}${has?go('reset',ICON.again,'Start over','Erases this save and begins again',' data-danger'):''}</div>
+     <p class="muted sver">Gloamlings ${VERSION}</p>`;
+    if(f){const b=$(`[data-s="${f}"]`,el);if(b)b.focus()}};
   paint();
-  el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;
     if(k==='snd'){S.sound=!S.sound;if(S.sound)ac();setMusic();save();refreshHeader();paint()}
-    else if(k==='mus'){S.music=!S.music;if(S.music){S.sound=true;ac()}setMusic();save();refreshHeader();paint()}
+    else if(k==='mus'){S.music=!(S.sound&&S.music);if(S.music){S.sound=true;ac()}setMusic();save();refreshHeader();paint()}/* from what the switch shows, so one tap always flips it */
     else if(k==='credits')showCredits();
     else if(k==='exp')exportSave();else if(k==='imp')importSave();
-    else if(k==='reset'){if(b.dataset.ok){try{localStorage.removeItem(KEY)}catch(e){}S=fresh();save();location.reload()}else{b.dataset.ok=1;b.textContent='Tap again. This erases everything.';b.classList.remove('ghost')}}})}
+    else if(k==='reset')startOver()})}
+/* what a save holds, in a few words */
+const saveSum=s=>`${s.crea.length} Gloamling${s.crea.length===1?'':'s'} and ${s.glints} glint${s.glints===1?'':'s'}`;
+/* The one thing in the game that cannot be undone, so it has a sheet of its own. The erase button ignores the first moment, so a
+   double tap on the row that opened it can't reach it. */
+function startOver(){const t0=Date.now(),el=openSheet(`<h3>Start over?</h3><p>This erases ${saveSum(S)}, along with your medals, items and progress. It can't be undone.</p>
+   <p class="muted">Export your save first and you can come back to it.</p><button class="btn" data-exp style="width:100%">Export save</button>
+   <div class="foot"><button class="btn" data-keep>Keep my save</button><button class="btn bad" data-erase>Erase everything</button></div>`);
+  el.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');if(q('data-keep'))el.close();else if(q('data-exp'))exportSave();
+    else if(q('data-erase')&&Date.now()-t0>600){const {sound,music}=S;try{localStorage.removeItem(KEY)}catch(x){}S=Object.assign(fresh(),{sound,music});save();location.reload()}})}
