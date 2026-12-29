@@ -6449,10 +6449,13 @@ function playScenes(list,o={}){introCSS();const done=o.done,back=document.active
   const quiet=()=>{timers.forEach(clearTimeout);timers=[]};
   const end=()=>{if(over)return;over=true;quiet();document.removeEventListener('keydown',key,true);el.classList.add('bye');el.inert=true;setTimeout(()=>{st.end();el.remove()},620);
     playMusic(o.after||'home');if(done)done();else if(back&&back.focus)back.focus()};
+  let kept='';/* screens with the same s.keep are one picture: it stays put, and only its [data-who] is redrawn when s.who changes */
   const show=n=>{if(over)return;if(n>=list.length)return end();i=Math.max(0,n);quiet();const [t,art,who]=list[i],ls=Array.isArray(t)?t:[[who||'',t]],s=art();
-    st.box.querySelectorAll('.sc').forEach(x=>{if(x.classList.contains('gone'))return x.remove();x.classList.add('gone');setTimeout(()=>x.remove(),st.calm?0:760)});
-    const sc=document.createElement('div');sc.className='sc';sc.innerHTML=s.html;st.box.appendChild(sc);
-    st.clear();st.clearHoles();st.sky(s.sky||{},n?1.5:.01);st.smoke(s.smoke||{amt:0},s.smoke?1.2:.8);st.push(s.push||0);if(s.dust)st.dust(...s.dust);
+    let sc=s.keep&&s.keep===kept?st.box.querySelector('.sc:not(.gone)'):null;kept=s.keep||'';
+    if(sc){const h=sc.querySelector('[data-who]');if(h.dataset.who!==s.who){const t=document.createElement('div');t.innerHTML=s.html;h.replaceWith(t.querySelector('[data-who]'))}}
+    else{st.box.querySelectorAll('.sc').forEach(x=>{if(x.classList.contains('gone'))return x.remove();x.classList.add('gone');setTimeout(()=>x.remove(),st.calm?0:760)});
+      sc=document.createElement('div');sc.className='sc';sc.innerHTML=s.html;st.box.appendChild(sc);
+      st.clear();st.clearHoles();st.sky(s.sky||{},n?1.5:.01);st.smoke(s.smoke||{amt:0},s.smoke?1.2:.8);st.push(s.push||0);if(s.dust)st.dust(...s.dust);}
     let w=0;const words=x=>x.split(' ').map(y=>`<span style="--i:${w++};display:inline-block">${esc(y)}</span>`).join(' ');
     $('.cp',ui).className='cp'+(ls[ls.length-1][0]?' si':'');$('.cp',ui).innerHTML=ls.map(([a,x])=>a?`<div class="sp"><b>${esc(a)}</b>${words(x)}</div>`:`<div>${words(x)}</div>`).join('');
     ui.querySelectorAll('.bars i').forEach((b,j)=>b.classList.toggle('on',j<=i));$('.pn',ui).innerHTML=s.panel||'';el.classList.toggle('paneled',!!s.panel);($('.pn [tabindex]',ui)||$('.nx',ui)).focus({preventScroll:true});
@@ -6941,13 +6944,15 @@ const theHouse=()=>breeder().n.replace(/^The /,'the ');
 const nestNames=n=>n.names.map(x=>esc(x.name)).join(' and ');
 /* ---- the scene: Silas says who has moved in (words: BROOD_SCENE, data/story-scenes.js) ---- */
 /* the marsh, and the house in it with its lamps lit */
-function broodArt(k){if(k==='fire')return stSilas(0);const r=breederAt(),p=breeder(),c={school:r.sc,...p.face};if(k==='keeper')return bossArt(r,c,false);
+function broodArt(k){if(k==='fire')return stSilas(0);const r=breederAt(),p=breeder(),c={school:r.sc,...p.face};
   const back=stL(scenery(r.id,{bare:1,phase:'night'}).replace('<svg ','<svg x="-150" y="-100" width="660" height="792" '),.5),
     house=stL(`${inGlow(180,350,150,'#ffc866',.45)}${stHouse(180,420,4.6,0,0,'#2b1d3b')}<rect x="189" y="365" width="36" height="36" rx="5" fill="#ffd27a"/><path d="M207 365v36M189 383h36" stroke="#8a5420" stroke-width="3"/>`,1)+stLamp(96,414,1.6,0,1.1)+stLamp(262,414,1.6,1,1.1)+stL(inHill(436,18,'#140d1d',5),1.4);
-  const who=k==='pair'?stA(draw('smolt','happy'),24,372,128,{in:'rise',d:.2,idle:'bob',z:1.5})+stA(draw('drip','happy'),208,372,128,{in:'rise',d:.7,idle:'bob',z:1.5})
+  /* Nan is a small picture of her own: an animation inside a full-screen layer repaints all of it, and a phone blinks */
+  const who=k==='keeper'?stA(`<div style="padding:calc(6*var(--u));background:#ffe2a0;border-radius:calc(22*var(--u))"><div style="background:#10203a;border-radius:calc(17*var(--u));overflow:hidden">${portrait(c)}</div></div>`,79,80,202,{in:'pop',d:.2,z:1.5})
+    :k==='pair'?stA(draw('smolt','happy'),24,372,128,{in:'rise',d:.2,idle:'bob',z:1.5})+stA(draw('drip','happy'),208,372,128,{in:'rise',d:.7,idle:'bob',z:1.5})
     :k==='egg'?stA(eggArt('dusk',false,NEST_EGG),130,356,100,{in:'pop',d:.3,idle:'bob',z:1.6}):'';
   return {cue:'silas',push:.5,sky:{top:'#0b0718',mid:'#2a1740',bot:'#5a4060',neb:.35,star:.6,lx:180,ly:380,li:.35,lc:'#ffc866'},smoke:{amt:.14,up:1,c:'#4a3a66',rim:'#8a6ab0'},dust:[18,{c:['#ffd27a','#ffe9b0'],up:10,blink:1}],
-    html:back+house+who}}
+    keep:'house',who:k,html:back+house+`<div data-who="${k}">${who}</div>`}}
 function broodScene(done){const l=BROOD_SCENE.map(([k,t])=>[t,()=>broodArt(k),'Silas']);
   playScenes(l,{label:'The Brood House',cues:l.map(()=>'silas'),done:()=>{if(!S.nestSeen){S.nestSeen=1;save();buildTabs()}if(done)done()}})}
 /* It plays by itself once, the first time the house is open and nothing else is on the screen. */
