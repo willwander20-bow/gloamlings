@@ -8,14 +8,14 @@
      gift  optional: items (ITEMS keys and how many) a returning player is handed with this scroll, once
    No spoilers: everyone who comes back reads this, however far they have got. */
 const NEWS=[
- {v:'2.1',gift:{hamper:1},hi:"Good, you're back. I have news, and I would like it noted that I blushed.",
-  list:["Breeding. Two Gloamlings go in, and an egg comes out. I asked how once. I will not be asking again.",
-   ["Somebody moved in","Nan Puddock has opened the Brood House in Gloam Marsh. Her door opens once you have beaten the Warden there. She says the waiting keeps out the riffraff."],
-   ["The baby","It takes after one of its parents, by a toss. With parents of one school it is a little better at everything. With two schools that get along, it brings two moves."],
-   ["The catch","Glints, most of a day, and a long rest for the parents."],
+ {v:'2.1',gift:{hamper:1},hi:"Good, you're back. I have news. Some of it is about where eggs come from, so I will be brief.",
+  list:["Breeding. Two Gloamlings go in and an egg comes out. I have now been offered an explanation three times.",
+   ["Somebody moved in","Nan Puddock has opened the Brood House in Gloam Marsh. Beat the Warden there and she will open the door. She says that keeps out the riffraff. She let me in anyway, eventually."],
+   ["The baby","A coin toss picks which parent it takes after. One school: it is a little better at everything. Two friendly schools: it borrows two moves."],
+   ["The catch","Glints, most of a day, and a long lie down for the parents. None for you. You just wait."],
    ["Points of interest","Every region lists them now. Mostly it is the shop. It was always the shop."],
-   ["A present","The new neighbour sent round a hamper. I have checked it. It is in your Pack, under Healing: open it once and everyone is healed, fed and close to cheerful."],
-   "The Guide has all of it, under Breeding. I kept it tasteful."]},
+   ["A present","The new neighbour sent round a hamper. I have checked it, parts of it twice. It is in your Pack, under Healing: open it once and everyone is healed, fed and close to cheerful."],
+   "The Guide has all of it, under Breeding. No diagram."]},
  {v:'2.0.1',hi:"There you are. I have news. It seems like someone likes you. I had them check the name twice.",
   list:["Promo codes. Somebody out there can now give you a secret word, and the word turns into presents. I was not consulted.",
    ["Where it goes","Settings, then Promo code. Settings is the gear at the top. You have walked past it every day."],
