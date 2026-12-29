@@ -16,7 +16,8 @@ const MAX_LV=LV_CAP,GROW10=1.19,DMG_K=.35;
 const SCHOOL_BONUS=1.15;
 const lvGrow=L=>Math.pow(GROW10,(L-1)/10);
 const lvDmg=L=>DMG_K*lvGrow(L);
-function stat(id,L,k){const sp=SP[id];let v=STG[sp.s][k]*ARCH[sp.arch][k]*lvGrow(L)*(sp.boost||1);return Math.floor(k==='hp'?v+8:v)}
+/* br: a bred creature's c.bred (js/breeding.js), which averages its build with its other parent's and may add the same-school bonus */
+function stat(id,L,k,br){const sp=SP[id],o=br&&ARCH[br.a];let v=STG[sp.s][k]*(o?(ARCH[sp.arch][k]+o[k])/2:ARCH[sp.arch][k])*(br&&br.up?1+BREED.up:1)*lvGrow(L)*(sp.boost||1);return Math.floor(k==='hp'?v+8:v)}
 /* XP: a level takes winsPerLv(L) wins over a same-level foe.
    Bands: Lv 1-10 about 3 wins, 11-30 about 4.5, 31-60 about 7, 61-100 about 10.5, 101-155 about 15.
    Lv 1 to 25 is about 90 wins (was about 50); Lv 1 to 155 is about 1,580. */

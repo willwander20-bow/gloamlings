@@ -41,7 +41,7 @@ function roadGifts(n){const g={};S.roadGift=S.roadGift||{};for(const k in ROAD.g
 
 /* ---- keeping the walk and the party in step ---- */
 /* the walk's HP is the party's HP while it lasts, however long the game was closed */
-function roadSync(){const R=S.road;if(!R)return false;const ok=Array.isArray(R.ids)&&R.ids.length&&R.ids.every(i=>byId(i)&&!byId(i).trip)&&R.hp&&R.pot&&R.b&&Array.isArray(R.next)&&R.next.every(f=>f&&SP[f.sp])&&(!R.offer||R.offer.every(k=>BOONS[k]));
+function roadSync(){const R=S.road;if(!R)return false;const ok=Array.isArray(R.ids)&&R.ids.length&&R.ids.every(i=>byId(i)&&!byId(i).trip&&!nestAway(byId(i)))&&R.hp&&R.pot&&R.b&&Array.isArray(R.next)&&R.next.every(f=>f&&SP[f.sp])&&(!R.offer||R.offer.every(k=>BOONS[k]));
   if(!ok){delete S.road;return false}
   S.party=R.ids.slice();for(const i of R.ids){const c=byId(i),h=clamp(+R.hp[i]||0,0,1);c.hpf=h;c.sleeping=false;if(h>0)delete c.worn;else c.worn=true}return true}
 /* a fight on the road begins (js/battle.js): boosts on, used items counted */

@@ -6,7 +6,7 @@ function hpOf(c){if(typeof c.hpf!=='number'||!(c.hpf>=0))c.hpf=1;return c.hpf}
 const wornOut=c=>!!c.worn;
 const canFight=c=>!c.sleeping&&!wornOut(c);
 /* bigger creatures rest back slower (HEAL.hp); 1 for anything at or below the reference HP */
-function hpSize(c){const h=HEAL.hp;if(!h)return 1;return clamp(Math.pow(h.ref/stat(c.sp,c.lv,'hp'),h.pow),h.min,1)}
+function hpSize(c){const h=HEAL.hp;if(!h)return 1;return clamp(Math.pow(h.ref/stat(c.sp,c.lv,'hp',c.bred),h.pow),h.min,1)}
 function hpRate(c){return (c.sleeping?(S.bed?HEAL.bed:HEAL.sleep):HEAL.awake)*hpSize(c)}
 /* The Get-well Kettle. warmHours: what dt hours since the last tick (S.last) are worth in recovery, counting only the part the
    kettle was on for. warmMs: how long, from now, until h ordinary hours of recovery have passed. */
@@ -14,6 +14,9 @@ const kettleMs=()=>Math.max(0,(S.kettle||0)-Date.now());
 function warmHours(dt){return S.kettle?dt+(KETTLE.x-1)*clamp((S.kettle-S.last)/3.6e6,0,dt):dt}
 function warmMs(h){const on=kettleMs()/3.6e6;return (h<=on*KETTLE.x?h/KETTLE.x:h-on*(KETTLE.x-1))*3.6e6}
 const sinceTick=()=>warmHours(Math.max(0,Date.now()-S.last)/3.6e6);
+/* The Housewarming Hamper: everyone, wherever they are. It only ever raises a meter. */
+function hamperOn(){if(!(S.inv.hamper>0))return false;catchUp();S.inv.hamper--;S.hamper=Date.now();
+  for(const c of S.crea){c.hpf=1;delete c.worn;for(const k of ['belly','joy','energy'])c[k]=Math.max(c[k],HAMPER.to)}return true}
 function kettleOn(){if(!(S.inv.kettle>0))return false;catchUp();S.inv.kettle--;S.kettle=Date.now()+kettleMs()+KETTLE.h*3.6e6;return true}
 /* called from tick: HP comes back over real time; a Worn out creature is fit again at HEAL.ready */
 function hpRegen(c,dt){const h=hpOf(c);if(h<1)c.hpf=Math.min(1,h+hpRate(c)/100*warmHours(dt));if(c.worn&&c.hpf>=HEAL.ready)delete c.worn}
@@ -68,7 +71,7 @@ async function useItemB(k,i){const it=ITEMS[k],b=B.party[i];S.inv[k]--;B.items=(
 /* outside battle: heal, or revive a Worn out creature. Returns a toast line, or '' when it would do nothing. */
 function itemFitsOut(k,c){const it=ITEMS[k];if(!it.out)return false;if(c.worn)return !!(it.revive||healsHp(it));return healsHp(it)&&hpOf(c)<1}
 /* HP share after using item k on c outside battle */
-function itemAfter(k,c,h=hpOf(c)){const it=ITEMS[k];if(c.worn&&it.revive)h=Math.max(h,it.revive);return Math.min(1,h+itemShare(it,stat(c.sp,c.lv,'hp')))}
+function itemAfter(k,c,h=hpOf(c)){const it=ITEMS[k];if(c.worn&&it.revive)h=Math.max(h,it.revive);return Math.min(1,h+itemShare(it,stat(c.sp,c.lv,'hp',c.bred)))}
 function useItemOut(k,c){const it=ITEMS[k];if(!(S.inv[k]>0)||!itemFitsOut(k,c))return '';S.inv[k]--;
   c.hpf=itemAfter(k,c);if(c.hpf>=HEAL.ready)delete c.worn;
   return `${c.name}: ${c.worn?'still worn out':Math.round(c.hpf*100)+'% HP'}.`}

@@ -26,6 +26,7 @@ jobs:
       - run: node tools/story-check.js
       - run: node tools/evo-check.js
       - run: node tools/late-check.js
+      - run: node tools/breed-check.js
       - run: node tools/icon-check.js
       - run: node tools/cry-check.js
       - run: node tools/music-check.js

@@ -2,6 +2,16 @@
 
 What changed for players, newest first. The number at the foot of Settings says which version you have.
 
+## 2.1
+
+- A Housewarming Hamper for returning players, one use: full HP for everyone, and belly, joy and energy brought up to just short of Radiant wherever they are lower.
+- Silas tells you when somebody new has moved in: a scene the first time the Brood House is open to you, kept in the Guide under Story.
+- The Brood House in Gloam Marsh, open once its Warden is beaten: Nan Puddock looks after two of your Gloamlings, and they leave an egg. Which parent the baby takes after is a toss that leans a little to the higher level, and its build is the average of the two.
+- Parents of the same school have a baby with 5% more on every stat. Parents of schools that get along have one that brings two moves from its other parent.
+- Bred Gloamlings earn double XP until they reach their lower parent's level, and can't breed themselves.
+- Regions list their points of interest: the shop, and anyone else worth a visit.
+- A Breeding page in the Guide.
+
 ## 2.0.1
 - Promo codes: enter one in Settings to get what it gives. Each works once on a save and needs an internet connection.
 - When you come back after an update, Silas tells you what changed. What's new in Settings shows it again.

@@ -10,7 +10,7 @@ const files = man.script.filter(f => f.startsWith('data/') || want.includes(f));
 const ctx = { console, window: { addEventListener() {} }, document: { addEventListener() {} }, isNight: () => false };
 vm.createContext(ctx);
 const G = vm.runInContext("var S={};const GILDED_D='';let B=null;\n" + files.map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n') +
-  '\n;({FOOD,ITEMS,CHARMS,POCKETS,SP,HEAL,packThing,packFit,useItemOut,feedOne,reactionOf,KETTLE,kettleOn,kettleMs,hpNow,tick,warmMs,itemHeld,setS:x=>{S=x},getS:()=>S})', ctx);
+  '\n;({HAMPER,hamperOn,FOOD,ITEMS,CHARMS,POCKETS,SP,HEAL,packThing,packFit,useItemOut,feedOne,reactionOf,KETTLE,kettleOn,kettleMs,hpNow,tick,warmMs,itemHeld,setS:x=>{S=x},getS:()=>S})', ctx);
 const fails = [], ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails.push(m); };
 const sp = Object.keys(G.SP)[0];
 const states = [{}, { hpf: 1 }, { hpf: 0, worn: true }, { hpf: .2, worn: true }, { sleeping: true }, { belly: 96 }, { belly: 71 }];
@@ -44,5 +44,13 @@ for (const k of everything.filter(k => !G.CHARMS[k] && (G.FOOD[k] || G.ITEMS[k].
   ok(!G.itemHeld().includes('kettle'), 'kettle: not offered in fights or on one creature');
   ok(G.kettleOn() && Math.abs(G.kettleMs() / H - G.KETTLE.h) < .01 && G.kettleOn() && Math.abs(G.kettleMs() / H - 2 * G.KETTLE.h) < .01 && s.inv.kettle === 0 && !G.kettleOn(), 'kettle: a second adds its hours, and none left means none used');
   s.kettle = Date.now() + H; ok(near(G.warmMs(1) / H, 1 / G.KETTLE.x) && Math.abs(G.warmMs(G.KETTLE.x + 2) / H - 3) < .01, 'kettle: the time shown allows for it running out');
+  const mk = o => Object.assign({ id: o.id, sp, name: o.id, lv: 10, xp: 0, bond: 20, sleeping: false }, o);
+  const h = { crea: [mk({ id: 'a', belly: 10, joy: 90, energy: 0, hpf: 0, worn: true }), mk({ id: 'b', belly: 100, joy: 40, energy: 70, hpf: .5 })], party: ['a'], inv: { hamper: 1 }, stats: {}, last: Date.now() };
+  G.setS(h); ok(!G.itemHeld().includes('hamper'), 'hamper: not offered in fights or on one creature');
+  ok(G.hamperOn() && !G.hamperOn() && h.inv.hamper === 0, 'hamper: one use');
+  const [x, y] = h.crea, T = G.HAMPER.to;
+  ok(T === 69 && x.hpf === 1 && !x.worn && y.hpf === 1, 'hamper: everyone at full HP, Den as well as party, and nobody worn out');
+  ok(Math.round(x.belly) === T && Math.round(x.energy) === T && Math.round(y.joy) === T, 'hamper: low meters come up to just under Radiant');
+  ok(x.joy > 89 && y.belly > 99 && y.energy >= 69.9, 'hamper: higher meters are left alone');
 }
 console.log(fails.length ? `${fails.length} failed` : 'all pack checks passed'); process.exit(fails.length ? 1 : 0);

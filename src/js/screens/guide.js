@@ -101,7 +101,7 @@ function guideElse(){if(GD.q.trim().length<2)return '';const {sc,rg}=GD;GD.sc=GD
   return out.length?`<p class="muted gcount" style="margin:0 0 6px">Also found in</p><div class="gfoods" style="margin-bottom:14px">${out.map(([k,n,c])=>`<button class="btn sm" data-gx="sec:${k}">${n} (${c})</button>`).join('')}</div>`:''}
 function guidePaint(){const b=$('#gbody');if(!b)return;b.innerHTML=guideElse()+GUIDE_PAINT[GD.sec]()}
 function guideClick(e){const t=e.target.closest('[data-gx]');if(!t)return;const [k,id]=t.dataset.gx.split(':');
-  ({sp:gSpecies,hint:gHint,web:showSchools,rg:gRegion,food:gFood,page:guideHelp,story:()=>storyIntro(),end:()=>closingScene(1),key:openKey,hounds:gHounds,sec:x=>{GD.sec=x;renderGuide($('#view'))}})[k](id)}
+  ({sp:gSpecies,hint:gHint,web:showSchools,rg:gRegion,food:gFood,page:guideHelp,story:()=>storyIntro(),brood:()=>broodScene(),end:()=>closingScene(1),key:openKey,hounds:gHounds,sec:x=>{GD.sec=x;renderGuide($('#view'))}})[k](id)}
 const gHit=(...s)=>{const q=GD.q.trim().toLowerCase();return !q||s.some(x=>String(x||'').toLowerCase().includes(q))};
 const gEmpty=t=>`<p class="muted gempty">${t}</p>`;
 const gRegionN=id=>(REGIONS.find(r=>r.id===id)||{n:id}).n;
@@ -183,7 +183,7 @@ function gHoundNote(id){const h=S.hounds&&S.hounds[id]||{};
 function gHounds(){openSheetSimple(`<h3>The two hounds</h3><p class="muted">They kept the flocks, up there. I used to work for them.</p>${Object.keys(HOUND).map(id=>S.seen[id]?`<div class="gsec"><div class="row" style="gap:12px;flex-wrap:nowrap"><span style="width:84px;flex:none">${draw(id,'ok')}</span><span><b>${esc(SP[id].n)}</b><br>${gHoundNote(id)}</span></div></div>`:`<div class="gsec"><b>???</b><span class="muted">Still out there. I would know the footprints.</span></div>`).join('')}`)}
 function gStory(){const n=keyCount(),hs=Object.keys(HOUND).filter(id=>S.seen[id]),ks=REGIONS.filter(r=>r.sc),tot=ks.reduce((a,r)=>a+bossSubCount(r)+1,0),met=ks.reduce((a,r)=>a+[-1,...Array(bossSubCount(r)).keys()].filter(k=>keeperMet(r,k)).length,0);
   const row=(x,ic,t,d)=>gHit(t,d)?`<button data-hit class="gcard" data-gx="${x}"><div class="row" style="gap:10px;flex-wrap:nowrap"><span style="font-size:20px;flex:none">${ic}</span><span><b>${t}</b><span class="gsub" style="display:block">${d}</span></span></div></button>`:'';
-  const top=row('story:',ico('evo'),'The story so far','Watch the opening again')+row('key:',ico('runelock'),'The gate key',`${n} of 11 pieces`)+(hs.length?row('hounds:',ico('like'),'The two hounds',hs.map(id=>SP[id].n).join(' and ')):'')+(S.ending?row('end:',ico('sun'),'The gate opens','Watch the ending again'):'');
+  const top=row('story:',ico('evo'),'The story so far','Watch the opening again')+(S.nestSeen?row('brood:',ico('egg'),'Somebody moves in','Silas on the Brood House'):'')+row('key:',ico('runelock'),'The gate key',`${n} of 11 pieces`)+(hs.length?row('hounds:',ico('like'),'The two hounds',hs.map(id=>SP[id].n).join(' and ')):'')+(S.ending?row('end:',ico('sun'),'The gate opens','Watch the ending again'):'');
   const who=ks.filter(r=>regionOpen(r,S.cleared)||S.cleared[r.id]).map(r=>[r,gWho(r,1)]).filter(x=>x[1].includes('data-hit')).map(([r,h])=>`<div class="gh">${esc(r.n)}</div>${h}`).join('');
   return top||who?`<div class="glist">${top}</div>${who?`<div class="sectionh" style="margin-top:22px"><h3 style="font-size:17px">People</h3><span class="muted mono">${met} of ${tot} challengers met</span></div>${who}`:''}`:gEmpty('Nothing in the story matches that.')}
 
@@ -251,7 +251,7 @@ function gMedals(){const ms=MEDALS.map(x=>x.hide&&!S.medals[x.id]&&x.hide(S)?{..
 
 /* ---- settings (behind the gear) ---- */
 /* The number players see, at the foot of Settings. Change it with each release, along with CHANGELOG.md, and give Silas something to say about it in data/news.js. */
-const VERSION='2.0.1';
+const VERSION='2.1';
 function showCredits(){openSheetSimple(`<h3>Credits</h3>
    <p>Made by <b>Justin</b>, with <b>Claude</b>.</p>
    <p class="muted" style="font-size:13.5px">Every creature and place is drawn by the game's own code, and every note and cry is played by it. There are no recordings and no stock art.</p>

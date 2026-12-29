@@ -70,8 +70,9 @@ function mapLabel(r){const [x,y]=MAP_SVG.regions[r.map||r.id].label,st=mapState(
   const next=st==='open'?'<circle class="mnext" r="15"/>':'';
   const lock=st==='locked'||st==='sealed'?'<g transform="translate(9,-9)"><rect x="-4.5" y="-1.5" width="9" height="7" rx="1.5" fill="#3a4152"/><path d="M-2.6-1.5V-3.6a2.6 2.6 0 0 1 5.2 0V-1.5" stroke="#3a4152" stroke-width="1.6" fill="none"/></g>':'';
   const done=st==='cleared'?'<g transform="translate(9,-9)"><circle r="5.5" fill="#2f8a55" stroke="#fff" stroke-width="1.2"/><path d="M-2.5 0L-.6 2L2.6-1.8" stroke="#fff" stroke-width="1.5" fill="none"/></g>':'';
-  return `<g class="mlb ${st}${up?" cloud":""}" data-r="${r.id}" data-x="${x}" data-y="${y}" role="button" tabindex="0" aria-label="${esc(r.n)}, level ${r.lv[0]} to ${r.lv[1]}, ${st}" transform="translate(${x},${y})"><g class="ms">${next}
-    <circle r="11" fill="${mapCol(r)}" stroke="#fff" stroke-width="2"/><text class="mn" y="4">${r.sc?num:'?'}</text>${lock}${done}
+  const due=placesDue(r.id)?'<circle cx="-9" cy="-9" r="5" fill="var(--bad)" stroke="#fff" stroke-width="1.5"/>':'';
+  return `<g class="mlb ${st}${up?" cloud":""}" data-r="${r.id}" data-x="${x}" data-y="${y}" role="button" tabindex="0" aria-label="${esc(r.n)}, level ${r.lv[0]} to ${r.lv[1]}, ${st}${due?', something is waiting':''}" transform="translate(${x},${y})"><g class="ms">${next}
+    <circle r="11" fill="${mapCol(r)}" stroke="#fff" stroke-width="2"/><text class="mn" y="4">${r.sc?num:'?'}</text>${lock}${done}${due}
     <text class="mt1" y="${ty[0]}">${esc(r.n)}</text><text class="mt2" y="${ty[1]}">Lv ${r.lv[0]}–${r.lv[1]}</text></g></g>`}
 
 function renderMap(m){
@@ -97,6 +98,10 @@ function mapNext(){const r=[...REGIONS].reverse().find(x=>mapRegionOpen(x)&&mapZ
    <div class="pad"><p>${w?`Next up: <b>${esc(w.n)}</b>, ${k<0?'the boss':'sub-boss'}, Lv ${w.lead}.`:'Everyone here is beaten. Rematches are open.'}</p><div class="row"><button class="btn pri grow" data-nw="${mapZi(r)}">Wander</button>${w?`<button class="btn grow" data-nb="${k}" data-nr="${r.id}">Challenge</button>`:`<button class="btn grow" data-open="${r.id}">See the region</button>`}</div></div></div>`}
 
 /* ---- region sheet ---- */
+/* points of interest: the region's shop, then whatever PLACES (data/places.js) has here */
+function placesHtml(r){const sh=SHOPS[r.id],row=(at,face,n,by,d,o={})=>`<button class="item" ${at} ${o.off?'disabled':''}><span class="ic poi">${face}</span><span class="grow"><div class="nm">${esc(n)}${o.due?'<i class="dot" role="img" aria-label="Something is waiting"></i>':''}</div><div class="ds">${esc(by)}</div><div class="ds">${esc(d)}</div></span><span aria-hidden="true" class="muted">›</span></button>`,face=f=>portrait({school:r.sc,...f});
+  const l=(sh?[row('data-shop',sh.face?face(sh.face):heronFace(),sh.n,sh.by,'Food, healing and room to grow.')]:[]).concat((PLACES[r.id]||[]).map(p=>{const on=p.open();return row(`data-place="${p.id}"`,face(p.face),p.n,p.by,on?p.d:p.shut,{off:!on,due:on&&p.due()})}));
+  return l.length?`<div class="mh">Points of interest</div><div class="list">${l.join('')}</div>`:''}
 function openRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;
   const st=mapState(r),z=mapZone(r),zi=mapZi(r),p=mapPrev(r);
   const head=`<div class="mband${st==='locked'?' fog':''}">${scenery(r.id,{band:1})}</div><div class="mhead"><div class="row" style="gap:8px;align-items:center"><span class="mnum" style="background:${mapCol(r)}">${r.ord||'?'}</span><h3 style="margin:0">${esc(r.n)}</h3></div>
@@ -110,7 +115,7 @@ function openRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;
     const tw=z&&(isNight()?z.night:z.day);
     body=`<div style="margin:12px 0 4px">${zi>=0?`<button class="btn pri" style="width:100%" data-wander>Wander</button>`:`<button class="btn" style="width:100%" disabled>Wander</button><div class="muted" style="font-size:12.5px;margin-top:4px">Wild creatures arrive here with the region update.</div>`}
       ${tw?`<div class="note">${isNight()?'More common after dark':'More common by day'}: ${andList([...new Set(tw)].sort((x,y)=>(S.seen[y]||0)-(S.seen[x]||0)).map(i=>S.seen[i]?SP[i].n:'').filter(Boolean).concat([...new Set(tw)].some(i=>!S.seen[i])?['something you haven’t met']:[]))}.</div>`:''}${elderHere(r)?'<div class="note">Elders live out here. Now and then one gets up.'+guideQ('elders','an Elder')+'</div>':''}</div>
-     ${SHOPS[r.id]?`<button class="btn" style="width:100%;margin-top:8px" data-shop>${ICON.shop}${esc(SHOPS[r.id].n)}</button>`:''}
+     ${placesHtml(r)}
      ${bossRowsHtml(r,zi>=0)}`}
   let disc='';
   if(st==='open'||st==='cleared'){const pool=mapPool(r),seen=pool.filter(i=>S.seen[i]||S.owned[i]);
@@ -120,6 +125,7 @@ function openRegion(id){const r=REGIONS.find(x=>x.id===id);if(!r)return;
   el.addEventListener('click',e=>{if(e.target.closest('[data-close]')){el.close();return}
     if(e.target.closest('[data-wander]')){el.remove();startWild(zi);return}
     if(e.target.closest('[data-shop]')){el.close();S.shopAt=r.id;route('shop');return}
+    const pl=e.target.closest('[data-place]');if(pl){if(!pl.disabled){SFX.tap();el.close();PLACES[r.id].find(p=>p.id===pl.dataset.place).go()}return}
     if(bossRowClick(e,r,el))return})}
 
 /* ---- pan and zoom ---- */

@@ -33,11 +33,12 @@ function packSheet(){let at=null,said=[];catchUp();const el=openSheet('<div id="
        <button class="btn" style="width:100%;margin-top:16px" data-shop>${ICON.shop}Buy more at a shop</button>`;return}
     const k=at,t=packThing(k),usable=!CHARMS[k]&&(FOOD[k]||ITEMS[k].out);
     const row=c=>{const f=packFit(k,c),chip=FOOD[k]&&!isDish(k)?tasteChip(knownTaste(c.sp,k)):'';return `<div class="item"><span class="ic pic">${draw(c.sp,c.sleeping?'sleep':moodOf(c).k)}</span><span class="grow"><div class="nm">${esc(c.name)} ${chip}</div><div class="ds">${f.t}</div>${f.warn?`<div class="ds taste-warn">${f.warn}</div>`:''}</span><button class="btn sm${f.ok&&!f.warn?' pri':''}" data-give="${c.id}" ${f.ok?'':'disabled'} aria-label="${packBtn(k)} ${esc(c.name)}">${packBtn(k)}</button></div>`};
-    const party=S.party.map(byId).filter(Boolean),den=usable?S.crea.filter(c=>!S.party.includes(c.id)&&!c.trip).filter(c=>{const f=packFit(k,c);return f.ok&&!f.warn}).sort((a,b)=>FOOD[k]?a.belly-b.belly:hpNow(a)-hpNow(b)):[];
+    const party=S.party.map(byId).filter(Boolean),den=usable?S.crea.filter(c=>!S.party.includes(c.id)&&!isAway(c)).filter(c=>{const f=packFit(k,c);return f.ok&&!f.warn}).sort((a,b)=>FOOD[k]?a.belly-b.belly:hpNow(a)-hpNow(b)):[];
     box.innerHTML=`<div class="pkh"><button class="btn sm ghost" data-back>‹ Pack</button></div>
      <div class="pkd"><span class="pi" aria-hidden="true">${t.i}</span><div class="grow"><h3>${t.n} <span class="mono muted">×${S.inv[k]}</span></h3><p>${t.d}</p>${isDish(k)?`<p><b>${dishRule(k)}</b> Belly ${DISH.room} or lower.</p>`:FOOD[k]?`<p><b>Belly +${t.belly}, Joy +${t.joy}.</b></p>`:''}</div></div>
      ${saidHtml()}
      ${usable?`<div class="fgh">Party</div><div class="list">${party.map(row).join('')}</div>${den.length?`<div class="fgh">In the Den</div><div class="list">${den.map(row).join('')}</div>`:''}`
+      :k==='hamper'?`<p class="muted" style="margin:14px 0 10px">There is only the one, so it is worth saving for a bad day.</p><button class="btn pri" style="width:100%" data-team>Open it</button>`
       :t.team?`<p class="muted" style="margin:14px 0 10px">${kettleMs()?`One is already on, with ${timeLeft(kettleMs())} left. Another adds ${KETTLE.h} hours to it.`:'It works on everyone at once, so it is worth saving for a day when several of them are hurt.'}</p><button class="btn pri" style="width:100%" data-team>Put it on</button>`
       :`<p class="muted" style="margin:14px 0 10px">${CHARMS[k]?'You use this from the Coax button in a wild fight.':ITEMS[k].st?'You use this from the Items button in a fight. One a fight, and it does not cost your turn.':'You use this from the Items button in a fight.'}</p><button class="btn pri" style="width:100%" data-trials>${ICON.trials}Go to Trials</button>`}`}
   el.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let b;
@@ -46,7 +47,7 @@ function packSheet(){let at=null,said=[];catchUp();const el=openSheet('<div id="
     if(b=q('data-hush')){said.splice(+b.dataset.hush,1);paint();return}
     if(q('data-back')){at=null;hush();SFX.tap();paint();return}
     if(b=q('data-k')){ac();at=b.dataset.k;hush();SFX.tap();paint();$('.box',el).scrollTop=0;return}
-    if(q('data-team')){ac();if(!kettleOn())return;SFX.buff();say1(`The kettle is on. ${KETTLE.x} times as fast, for ${timeLeft(kettleMs())}.`);save();paint();return}
+    if(q('data-team')){ac();if(at==='hamper'){if(!hamperOn())return;SFX.buff();toast('The hamper is open. Everyone is healed, fed and cheerful enough.',1);save();paint();return}if(!kettleOn())return;SFX.buff();say1(`The kettle is on. ${KETTLE.x} times as fast, for ${timeLeft(kettleMs())}.`);save();paint();return}
     if((b=q('data-give'))&&!b.disabled){ac();catchUp();const c=byId(b.dataset.give),k=at;if(!c)return;
       const r=ITEMS[k]?useItemOut(k,c):feedOne(c,k);if(!r)return;(ITEMS[k]?SFX.buff:SFX.eat)();say1(FOOD[k]&&!isDish(k)?`${c.name}: ${r}`:r,packMatters(k,c));save();checkMedals();paint()}});
   paint();return el}

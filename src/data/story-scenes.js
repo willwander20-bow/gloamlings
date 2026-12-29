@@ -142,3 +142,15 @@ const KEY_SCENE={
   [['W','I was left one instruction. Never let anybody finish the key. Please do not go up there.']],
   [['','Eleven pieces, all warm, all leaning toward each other.'],['Silas','Eleven. I have wanted that gate back for so long. I have stopped being sure why.']]]
 };
+/* Silas, the first time the Brood House is open to you (js/breeding.js): [art, words]. The numbers come from BREED.
+   art: fire, house, keeper, pair or egg. */
+const BROOD_SCENE=[
+ ['fire','Sit. Somebody has moved into Gloam Marsh. I went to investigate, thoroughly, from behind a tree. She brought the tree a cup of tea.'],
+ ['keeper','This is Nan Puddock. She has opened the Brood House. It is a respectable establishment. She said so before I had asked anything.'],
+ ['pair',`You leave her two Gloamlings who trust you, and ${BREED.gl} glints. Later there is an egg. I asked how. She got out a diagram.`],
+ ['pair',`I left before the diagram, but after the rules. Lv ${BREED.lv[0]} to ${BREED.lv[1]}, ${BREED.bond} bond, and one school, or two with no quarrel. She will not referee.`],
+ ['egg','The baby takes after one of them. A coin toss, leaning to the higher level. Nobody knows which until it hatches. She takes no bets. I asked.'],
+ ['egg','Same school, and it comes out a little stronger. Different schools, and it learns two of the other one\u2019s moves. Choose your in-laws.'],
+ ['house',`Most of a day with her, then a night for the egg. After that the parents want ${BREED.rest[0]} to ${BREED.rest[1]} days off. Nobody will tell me why that long.`],
+ ['house','She is in Gloam Marsh, under Points of interest. Knock loudly. And if she reaches for the diagram, you have somewhere to be.']
+];

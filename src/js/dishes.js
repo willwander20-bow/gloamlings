@@ -31,7 +31,7 @@ function dishBlock(c,k){const r=FOOD[k].dish,d=DISH[r],h=hpNow(c);
   return ''}
 /* the share of max HP the eater gets now */
 function dishHeal(c,r){const d=DISH[r],h=hpOf(c);
-  if(r==='flat')return d.hp/stat(c.sp,c.lv,'hp');
+  if(r==='flat')return d.hp/stat(c.sp,c.lv,'hp',c.bred);
   if(r==='dice')return d.min+Math.random()*(d.max-d.min);
   if(r==='third'){for(let i=1;i<=d.steps;i++)if(i/d.steps>h+.001)return i/d.steps-h;return 0}
   if(r==='night')return isNight()?d.night:d.day;

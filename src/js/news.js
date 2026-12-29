@@ -17,6 +17,8 @@ const newsBody=l=>l.map(n=>`<h3>Version ${esc(n.v)}</h3>`+n.list.map(x=>Array.is
 const newsScroll=l=>({cue:'silas',push:.4,sky:newsSky(),dust:newsDust,html:newsHills(),
   panel:`<div class="nscr"><div class="rod"></div><div class="pap"><div class="ntx" tabindex="0" role="region" aria-label="What's new">${newsBody(l)}<p class="sig">Silas</p></div></div><div class="rod"></div></div><button class="btn pri" data-next>Roll it back up</button>`,
   run(st,at){at(120,()=>SFX.wisp())}});
+/* what a release hands a returning player, once, as its scroll is rolled up. A replay from Settings gives nothing. */
+function newsGifts(l){for(const n of l)for(const k in n.gift||{}){S.inv[k]=(S.inv[k]||0)+n.gift[k];toast(`Silas put a ${ITEMS[k].n} in your Pack.`,1)}}
 /* all: a replay from Settings, with every scroll so far. Otherwise only what this save has missed. */
 function newsScene(done,all){const l=all?NEWS:newsDue();
-  playScenes([[[['Silas',l[0].hi]],newsSilas],[[['','']],()=>newsScroll(l)]],{label:'News from Silas',cues:['silas','silas'],done:all?undefined:()=>{newsSeen();save();if(done)done()}})}
+  playScenes([[[['Silas',l[0].hi]],newsSilas],[[['','']],()=>newsScroll(l)]],{label:'News from Silas',cues:['silas','silas'],done:all?undefined:()=>{newsGifts(l);newsSeen();save();if(done)done()}})}

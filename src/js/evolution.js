@@ -48,7 +48,7 @@ function evoReqs(c){const sp=SP[c.sp];if(!sp||!sp.evo)return null;const t=evT(c)
   if(cd){const [n,have,met,prog]=condRow(c,cd,L,lvOk,bdOk);rows.push({id:'cond',n,have,met,see:met||prog||(lvOk&&bdOk)})}
   for(const r of rows){if(r.see)t.seen[r.id]=1;r.see=!!t.seen[r.id]}
   return rows}
-function canEvolve(c){const sp=SP[c.sp];if(!sp||!sp.evo||c.trip||moodOf(c).label==='Sulking')return false;if(evT(c).grand)return true;return evoReqs(c).every(r=>r.met)}
+function canEvolve(c){const sp=SP[c.sp];if(!sp||!sp.evo||c.trip||nestAway(c)||moodOf(c).label==='Sulking')return false;if(evT(c).grand)return true;return evoReqs(c).every(r=>r.met)}
 /* one line for Home: only what has been discovered */
 function evoHint(c){const rows=evoReqs(c);if(!rows)return null;
   if(evT(c).grand||rows.every(r=>r.met))return 'Ready, but it needs to be in a good mood';
