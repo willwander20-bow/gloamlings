@@ -209,10 +209,13 @@ function playScenes(list,o={}){introCSS();const done=o.done,back=document.active
   const quiet=()=>{timers.forEach(clearTimeout);timers=[]};
   const end=()=>{if(over)return;over=true;quiet();document.removeEventListener('keydown',key,true);el.classList.add('bye');el.inert=true;setTimeout(()=>{st.end();el.remove()},620);
     playMusic(o.after||'home');if(done)done();else if(back&&back.focus)back.focus()};
+  let kept='';/* screens with the same s.keep are one picture: it stays put, and only its [data-who] is redrawn when s.who changes */
   const show=n=>{if(over)return;if(n>=list.length)return end();i=Math.max(0,n);quiet();const [t,art,who]=list[i],ls=Array.isArray(t)?t:[[who||'',t]],s=art();
-    st.box.querySelectorAll('.sc').forEach(x=>{if(x.classList.contains('gone'))return x.remove();x.classList.add('gone');setTimeout(()=>x.remove(),st.calm?0:760)});
-    const sc=document.createElement('div');sc.className='sc';sc.innerHTML=s.html;st.box.appendChild(sc);
-    st.clear();st.clearHoles();st.sky(s.sky||{},n?1.5:.01);st.smoke(s.smoke||{amt:0},s.smoke?1.2:.8);st.push(s.push||0);if(s.dust)st.dust(...s.dust);
+    let sc=s.keep&&s.keep===kept?st.box.querySelector('.sc:not(.gone)'):null;kept=s.keep||'';
+    if(sc){const h=sc.querySelector('[data-who]');if(h.dataset.who!==s.who){const t=document.createElement('div');t.innerHTML=s.html;h.replaceWith(t.querySelector('[data-who]'))}}
+    else{st.box.querySelectorAll('.sc').forEach(x=>{if(x.classList.contains('gone'))return x.remove();x.classList.add('gone');setTimeout(()=>x.remove(),st.calm?0:760)});
+      sc=document.createElement('div');sc.className='sc';sc.innerHTML=s.html;st.box.appendChild(sc);
+      st.clear();st.clearHoles();st.sky(s.sky||{},n?1.5:.01);st.smoke(s.smoke||{amt:0},s.smoke?1.2:.8);st.push(s.push||0);if(s.dust)st.dust(...s.dust);}
     let w=0;const words=x=>x.split(' ').map(y=>`<span style="--i:${w++};display:inline-block">${esc(y)}</span>`).join(' ');
     $('.cp',ui).className='cp'+(ls[ls.length-1][0]?' si':'');$('.cp',ui).innerHTML=ls.map(([a,x])=>a?`<div class="sp"><b>${esc(a)}</b>${words(x)}</div>`:`<div>${words(x)}</div>`).join('');
     ui.querySelectorAll('.bars i').forEach((b,j)=>b.classList.toggle('on',j<=i));$('.pn',ui).innerHTML=s.panel||'';el.classList.toggle('paneled',!!s.panel);($('.pn [tabindex]',ui)||$('.nx',ui)).focus({preventScroll:true});

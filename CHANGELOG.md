@@ -4,6 +4,7 @@ What changed for players, newest first. The number at the foot of Settings says 
 
 ## 2.1
 
+- Fixed the picture blinking between the screens of Silas’s Brood House scene.
 - A Housewarming Hamper for returning players, one use: full HP for everyone, and belly, joy and energy brought up to just short of Radiant wherever they are lower.
 - Silas tells you when somebody new has moved in: a scene the first time the Brood House is open to you, kept in the Guide under Story.
 - The Brood House in Gloam Marsh, open once its Warden is beaten: Nan Puddock looks after two of your Gloamlings, and they leave an egg. Which parent the baby takes after is a toss that leans a little to the higher level, and its build is the average of the two.
