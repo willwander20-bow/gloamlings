@@ -197,7 +197,7 @@ async function defeat(){B.over=true;stakesEnd();idleMenu();await say('Everyone i
   const lost=wipeCost();S.stats.losses=(S.stats.losses||0)+1;S.silasNote=silasLine('lose');save();
   resultScreen({z:B.zone,title:'Not today',lost:true,cast:[draw('silas','ok')],body:`<p>Silas drags you out by the collar${lost?` and takes his fee: <b>${lost} glints</b>. You can protect yourself now, so he charges`:silasOn()?`. No charge while your team is this small. Once you have a full team and can protect yourself, he starts charging`:''}. Your party is worn out: let them rest or heal them before the next fight.</p>`,
     foot:`<button class="btn" id="bdone">Back to the fen</button><button class="btn pri" id="bden">To the Den</button>`});$('#bdone').onclick=endBattle;$('#bden').onclick=()=>{endBattle();route('den')}}
-function endBattle(){const el=$('#bt');if(el)el.remove();B=null;playMusic('home');if(view==='trials')renderTrials($('#view'));else route(view);checkMedals()}
+function endBattle(){const el=$('#bt');if(el)el.remove();B=null;playMusic('home');if(view==='trials')renderTrials($('#view'));else route(view);checkMedals();if(!endingDue())nestPing()}
 async function doFlee(){B.busy=true;idleMenu();if(Math.random()<.8){await say('You back away. Sensibly.',800);B.over=true;stakesEnd();save();endBattle()}else{await say('It blocks the way.',700);if(!await foeTurn())await endRound()}}
 /* Coax menu: straight to the Coax Charm unless a Gilded Charm is held, then a choice between the two. */
 function coaxMenu(){if(!(S.inv.gilded>0))return doCoax('charm');const m=menuEl();

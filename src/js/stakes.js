@@ -14,6 +14,9 @@ const kettleMs=()=>Math.max(0,(S.kettle||0)-Date.now());
 function warmHours(dt){return S.kettle?dt+(KETTLE.x-1)*clamp((S.kettle-S.last)/3.6e6,0,dt):dt}
 function warmMs(h){const on=kettleMs()/3.6e6;return (h<=on*KETTLE.x?h/KETTLE.x:h-on*(KETTLE.x-1))*3.6e6}
 const sinceTick=()=>warmHours(Math.max(0,Date.now()-S.last)/3.6e6);
+/* The Housewarming Hamper: everyone, wherever they are. It only ever raises a meter. */
+function hamperOn(){if(!(S.inv.hamper>0))return false;catchUp();S.inv.hamper--;S.hamper=Date.now();
+  for(const c of S.crea){c.hpf=1;delete c.worn;for(const k of ['belly','joy','energy'])c[k]=Math.max(c[k],HAMPER.to)}return true}
 function kettleOn(){if(!(S.inv.kettle>0))return false;catchUp();S.inv.kettle--;S.kettle=Date.now()+kettleMs()+KETTLE.h*3.6e6;return true}
 /* called from tick: HP comes back over real time; a Worn out creature is fit again at HEAL.ready */
 function hpRegen(c,dt){const h=hpOf(c);if(h<1)c.hpf=Math.min(1,h+hpRate(c)/100*warmHours(dt));if(c.worn&&c.hpf>=HEAL.ready)delete c.worn}
