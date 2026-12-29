@@ -56,9 +56,23 @@ const NEST_EGG='#c98a3a';/* the same for every bred egg: its colour gives nothin
 const breederAt=()=>REGIONS.find(r=>r.ord===BREED.ord),breeder=()=>PLACES[breederAt().id].find(p=>p.id==='breeder');
 const theHouse=()=>breeder().n.replace(/^The /,'the ');
 const nestNames=n=>n.names.map(x=>esc(x.name)).join(' and ');
-/* pop-ups, from the timer in boot.js. S.nestSeen: 1 once the opening is announced, 2 once the player has been in. */
+/* ---- the scene: Silas says who has moved in (words: BROOD_SCENE, data/story-scenes.js) ---- */
+/* the marsh, and the house in it with its lamps lit */
+function broodArt(k){if(k==='fire')return stSilas(0);const r=breederAt(),p=breeder(),c={school:r.sc,...p.face};if(k==='keeper')return bossArt(r,c,false);
+  const back=stL(scenery(r.id,{bare:1,phase:'night'}).replace('<svg ','<svg x="-150" y="-100" width="660" height="792" '),.5),
+    house=stL(`${inGlow(180,350,150,'#ffc866',.45)}${stHouse(180,420,4.6,0,0,'#2b1d3b')}<rect x="189" y="365" width="36" height="36" rx="5" fill="#ffd27a"/><path d="M207 365v36M189 383h36" stroke="#8a5420" stroke-width="3"/>`,1)+stLamp(96,414,1.6,0,1.1)+stLamp(262,414,1.6,1,1.1)+stL(inHill(436,18,'#140d1d',5),1.4);
+  const who=k==='pair'?stA(draw('smolt','happy'),24,372,128,{in:'rise',d:.2,idle:'bob',z:1.5})+stA(draw('drip','happy'),208,372,128,{in:'rise',d:.7,idle:'bob',z:1.5})
+    :k==='egg'?stA(eggArt('dusk',false,NEST_EGG),130,356,100,{in:'pop',d:.3,idle:'bob',z:1.6}):'';
+  return {cue:'silas',push:.5,sky:{top:'#0b0718',mid:'#2a1740',bot:'#5a4060',neb:.35,star:.6,lx:180,ly:380,li:.35,lc:'#ffc866'},smoke:{amt:.14,up:1,c:'#4a3a66',rim:'#8a6ab0'},dust:[18,{c:['#ffd27a','#ffe9b0'],up:10,blink:1}],
+    html:back+house+who}}
+function broodScene(done){const l=BROOD_SCENE.map(([k,t])=>[t,()=>broodArt(k),'Silas']);
+  playScenes(l,{label:'The Brood House',cues:l.map(()=>'silas'),done:()=>{if(!S.nestSeen){S.nestSeen=1;save();buildTabs()}if(done)done()}})}
+/* It plays by itself once, the first time the house is open and nothing else is on the screen. */
+const broodDue=()=>breedOpen()&&!S.nestSeen&&!B&&!$('.ov')&&!$('.sheet')&&!$('#intro:not(.bye)');/* a scene on its way out doesn't count */
+
+/* pop-ups, from the timer in boot.js. S.nestSeen: 1 once the scene has played, 2 once the player has been in. */
 function nestPing(){const at=theHouse();
-  if(breedOpen()&&!S.nestSeen){S.nestSeen=1;toast(`${breeder().by} has opened ${at} in ${breederAt().n}. Tap the region in Trials to visit.`,1)}
+  if(broodDue())broodScene();
   const n=nestOf(),now=Date.now();if(!n)return;const nm=n.names.map(x=>x.name).join(' and ');
   if(n.back<=now&&!n.p1){n.p1=1;if(n.end>now)toast(`${nm} are back. Their egg is still at ${at}.`,1)}
   if(n.end<=now&&!n.p2){n.p2=1;toast(`The egg at ${at} is ready to hatch.`,1)}}
@@ -71,7 +85,7 @@ function broodHtml(){const n=nestOf(),now=Date.now(),b=$('#brood');if(b)b.datase
   if(!n)return `<p>Leave two Gloamlings who trust you, and ${BREED.gl} glints. An egg comes of it.</p><button class="btn pri" style="width:100%" data-pair>Choose a pair</button>`;
   if(n.back>now)return `<div class="brood nestduo">${n.sps.map(s=>draw(s,'happy')).join('')}</div><p class="center"><b>${nestNames(n)}</b> are in the quiet room.<br>Back in ${timeLeft(n.back-now)}, with an egg.</p>`;
   const r=n.end<=now;return `<div class="brood">${eggArt('dusk',r,NEST_EGG)}</div><p class="center">${r?'It is ready.':`It hatches in ${timeLeft(n.end-now)}.`} Nobody knows if it takes after ${n.names.map(x=>esc(x.name)).join(' or ')}.</p>${r?`${denFull()?`<p class="note">${esc(denFullMsg())}</p>`:''}<button class="btn pri" style="width:100%" data-hatch ${denFull()?'disabled':''}>Hatch it</button>`:denFull()?'<p class="note">Your Den is full. Make room before it hatches.</p>':''}`}
-function breederSheet(){const p=breeder(),r=breederAt();if(!p.open())return;if(S.nestSeen!==2){S.nestSeen=2;save();buildTabs()}
+function breederSheet(){const p=breeder(),r=breederAt();if(!p.open())return;if(!S.nestSeen)return broodScene(breederSheet);if(S.nestSeen!==2){S.nestSeen=2;save();buildTabs()}
   const el=openSheet(`<div class="mband">${scenery(r.id,{band:1})}</div><div class="shkeep" style="padding:0"><div class="shface">${portrait({school:r.sc,...p.face})}</div><div class="grow"><h2>${esc(p.n)}${guideQ('breeding','breeding')}</h2><div class="muted">${esc(p.by)}, ${esc(r.n)}</div></div></div>
     <p style="margin:8px 0 14px">${esc(p.say[dayNum(todayKey())%p.say.length])}</p><div id="brood"></div>`,rerender);
   $('#brood',el).innerHTML=broodHtml();

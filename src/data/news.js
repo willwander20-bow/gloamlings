@@ -5,15 +5,16 @@
      v     the version
      hi    what he says before he unrolls it: a line or two, dry
      list  the changelog in his words: a string is a paragraph, [title, text] is an item with a heading
+     gift  optional: items (ITEMS keys and how many) a returning player is handed with this scroll, once
    No spoilers: everyone who comes back reads this, however far they have got. */
 const NEWS=[
- {v:'2.1',hi:"Good, you're back. I have news, and I would like it noted that I blushed.",
-  list:["Nan Puddock has opened the Brood House in Gloam Marsh. Two Gloamlings go in, and an egg comes of it. I asked her how once. I will not be asking again.",
-   ["Where","Tap Gloam Marsh in Trials and look under Points of interest. She only opens once you have beaten the Warden there. She says it lowers the tone."],
+ {v:'2.1',gift:{hamper:1},hi:"Good, you're back. I have news, and I would like it noted that I blushed.",
+  list:["Breeding. Two Gloamlings go in, and an egg comes out. I asked how once. I will not be asking again.",
+   ["Somebody moved in","Nan Puddock has opened the Brood House in Gloam Marsh. Her door opens once you have beaten the Warden there. She says the waiting keeps out the riffraff."],
+   ["The baby","It takes after one of its parents, by a toss. With parents of one school it is a little better at everything. With two schools that get along, it brings two moves."],
+   ["The catch","Glints, most of a day, and a long rest for the parents."],
    ["Points of interest","Every region lists them now. Mostly it is the shop. It was always the shop."],
-   ["The same school","The baby is a little better at everything. It will not mention it. Its parents will."],
-   ["Different schools","Some schools get along and some don't. If they do, the baby picks up two moves from the parent it doesn't take after. Which one that is, you find out when it hatches. So do they."],
-   ["The catch","It costs glints, it takes most of a day, and the parents want a long rest after. The baby starts at the bottom like everyone else, though it learns fast."],
+   ["A present","The new neighbour sent round a hamper. I have checked it. It is in your Pack, under Healing: open it once and everyone is healed, fed and close to cheerful."],
    "The Guide has all of it, under Breeding. I kept it tasteful."]},
  {v:'2.0.1',hi:"There you are. I have news. It seems like someone likes you. I had them check the name twice.",
   list:["Promo codes. Somebody out there can now give you a secret word, and the word turns into presents. I was not consulted.",

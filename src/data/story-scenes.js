@@ -142,3 +142,15 @@ const KEY_SCENE={
   [['W','I was left one instruction. Never let anybody finish the key. Please do not go up there.']],
   [['','Eleven pieces, all warm, all leaning toward each other.'],['Silas','Eleven. I have wanted that gate back for so long. I have stopped being sure why.']]]
 };
+/* Silas, the first time the Brood House is open to you (js/breeding.js): [art, words]. The numbers come from BREED.
+   art: fire, house, keeper, pair or egg. */
+const BROOD_SCENE=[
+ ['fire','Sit down. Somebody has moved into Gloam Marsh. I went to look. From a distance, at first.'],
+ ['keeper','This is Nan Puddock. She has opened the Brood House, and she would like it known that it is a respectable establishment.'],
+ ['pair',`Leave her two Gloamlings who trust you, and ${BREED.gl} glints. Some time later there is an egg. I did not ask.`],
+ ['pair',`They want to be Lv ${BREED.lv[0]} to ${BREED.lv[1]}, with ${BREED.bond} bond, and of one school, or two that have no quarrel.`],
+ ['egg','The baby takes after one of them. It is a toss that leans to the higher level. You find out when it hatches.'],
+ ['egg','Same school, and it is a little stronger. Different schools, and it picks up two of the other one\u2019s moves.'],
+ ['house',`It takes most of a day, and then the egg takes the night. After that the parents want ${BREED.rest[0]} to ${BREED.rest[1]} days off.`],
+ ['house','She is in Gloam Marsh, under Points of interest. Knock loudly. She does not always hear.']
+];
